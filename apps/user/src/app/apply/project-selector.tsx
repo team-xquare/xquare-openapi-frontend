@@ -218,6 +218,7 @@ export function ProjectSelector({
         <CreateProjectModal
           onClose={() => setIsCreateOpen(false)}
           onCreate={(name) => {
+            if (projects.some((project) => project.name === name)) return false;
             if (!addStoredProject(name)) return false;
             setProjects((current) =>
               current.some((project) => project.name === name)

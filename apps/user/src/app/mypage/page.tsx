@@ -39,6 +39,7 @@ import { CreateProjectModal } from "../apply/project-selector";
 import {
   addStoredProject,
   getStoredProjects,
+  hasStoredProjectList,
   removeStoredProject,
   renameStoredProject,
 } from "../apply/project-storage";
@@ -117,9 +118,11 @@ export default function MyPage() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const storedProjects = getStoredProjects();
-      const projectNames = storedProjects.length
+      const hasStoredProjects = hasStoredProjectList();
+      const projectNames = hasStoredProjects
         ? storedProjects
         : [DEFAULT_PROJECT.name];
+      if (!hasStoredProjects) addStoredProject(DEFAULT_PROJECT.name);
       setProjects(
         projectNames.map((name) =>
           name === DEFAULT_PROJECT.name
@@ -315,6 +318,9 @@ export default function MyPage() {
           <CreateProjectModal
             onClose={() => setIsCreateOpen(false)}
             onCreate={(name) => {
+              if (projects.some((project) => project.name === name)) {
+                return false;
+              }
               if (!addStoredProject(name)) return false;
               setProjects((current) => [
                 { name, apiKey: "", issuedAt: "", expiresAt: "", areas: [] },

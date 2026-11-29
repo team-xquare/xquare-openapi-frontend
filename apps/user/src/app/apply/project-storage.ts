@@ -1,5 +1,14 @@
 export const PROJECT_STORAGE_KEY = "xquare-projects";
 
+export function hasStoredProjectList() {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(PROJECT_STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 // 임시 저장
 export function getStoredProjects(): string[] {
   if (typeof window === "undefined") return [];
@@ -19,7 +28,7 @@ export function getStoredProjects(): string[] {
 
 export function addStoredProject(name: string) {
   const projects = getStoredProjects();
-  if (projects.includes(name)) return true;
+  if (projects.includes(name)) return false;
   try {
     window.localStorage.setItem(
       PROJECT_STORAGE_KEY,
