@@ -5,11 +5,11 @@ export interface EndpointItem {
   detailId?: string;
 }
 
-// 분야의 접근 단계: 공개(키 없이) · 교내(신청하면 자동 승인) · 제한(관리자 승인)
+// 분야의 접근 단계: 공개(신청 · 키 없이) · 교내(신청하면 자동 승인) · 제한(관리자 승인)
 export type EndpointAccess = "public" | "school" | "restricted";
 
 export const ENDPOINT_ACCESS_LABELS: Record<EndpointAccess, string> = {
-  public: "공개 · 키 없이 호출",
+  public: "공개 · 신청이나 키 없이 호출",
   school: "교내 · 신청하면 자동 승인",
   restricted: "제한 · 관리자 승인 필요",
 };
