@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   ActionButton,
   AddProjectButton,
@@ -44,6 +45,7 @@ import {
   ReissueConfirmModal,
   RenewConfirmModal,
   RenewSuccessModal,
+  AddFieldModal,
 } from "./mypage-modal";
 import { formatExpiry, renewedExpiry } from "./api-key-renew";
 import {
@@ -112,6 +114,8 @@ export default function MyPage() {
     );
     setRenewedProject(renewed);
   };
+  const [addFieldProject, setAddFieldProject] = useState<Project | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -194,7 +198,12 @@ export default function MyPage() {
                       </ProjectNameEdit>
                     </ProjectName>
                     <CardActions>
-                      <ActionButton type="button">분야 추가</ActionButton>
+                      <ActionButton
+                        type="button"
+                        onClick={() => setAddFieldProject(project)}
+                      >
+                        분야 추가
+                      </ActionButton>
                       {project.apiKey && (
                         <>
                           <ActionButton
@@ -290,7 +299,11 @@ export default function MyPage() {
                                 ) : area.status === "pending" ? (
                                   <TextLink href="#">신청 취소</TextLink>
                                 ) : (
-                                  <TextLink href="#">다시 신청</TextLink>
+                                  <TextLink
+                                    href={`/apply/${area.field.toLowerCase()}?reapply=true&project=${encodeURIComponent(project.name)}&projectId=${String(project.projectId ?? "")}&serviceUrl=${encodeURIComponent(project.serviceUrl ?? "")}&purpose=${encodeURIComponent(area.purpose)}&rejectReason=${encodeURIComponent(area.rejectReason ?? "")}&rejectedAt=${encodeURIComponent(area.appliedAt)}`}
+                                  >
+                                    다시 신청
+                                  </TextLink>
                                 )}
                               </TableCell>
                             </TableRow>
@@ -330,6 +343,23 @@ export default function MyPage() {
                 },
                 ...current,
               ]);
+            }}
+          />
+        )}
+
+        {addFieldProject && (
+          <AddFieldModal
+            projectName={addFieldProject.name}
+            areas={addFieldProject.areas.map((area) => ({
+              name: area.name,
+              status: area.status,
+            }))}
+            onClose={() => setAddFieldProject(null)}
+            onApply={(category) => {
+              setAddFieldProject(null);
+              router.push(
+                `/apply/${category}?project=${encodeURIComponent(addFieldProject.name)}&projectId=${String(addFieldProject.projectId ?? "")}&serviceUrl=${encodeURIComponent(addFieldProject.serviceUrl ?? "")}&hasApiKey=${String(Boolean(addFieldProject.apiKey))}`,
+              );
             }}
           />
         )}

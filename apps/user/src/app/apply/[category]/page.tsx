@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Modal } from "../../../components/modal";
 import { EmailVerificationModal } from "../email-verification-modal";
@@ -73,6 +73,19 @@ export default function IntermediateApplyPage() {
   const [hasApiKey, setHasApiKey] = useState(true);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isVerificationOpen, setIsVerificationOpen] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const searchParams = new URLSearchParams(window.location.search);
+      const selectedProject = searchParams.get("project")?.trim();
+      const selectedProjectHasApiKey = searchParams.get("hasApiKey");
+      if (selectedProject) setProject(selectedProject);
+      if (selectedProjectHasApiKey !== null) {
+        setHasApiKey(selectedProjectHasApiKey === "true");
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const canSubmit =
     project.trim().length > 0 &&
