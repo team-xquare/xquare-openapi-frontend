@@ -29,7 +29,7 @@ export const AUTH_INFO: InfoListItem[] = [
   {
     label: "키 발급",
     value:
-      "API 활용 신청 시 발급됩니다. 개발계정은 자동승인되어 바로 발급됩니다.",
+      "프로젝트의 첫 활용 신청이 승인될 때 발급됩니다. 교내 분야는 신청하면 바로, 제한 분야는 선생님 승인 후 발급됩니다.",
   },
   { label: "요청 헤더", value: "X-API-KEY: {apiKey}", isCode: true },
   { label: "유효기간", value: "발급일부터 60일" },
@@ -146,7 +146,7 @@ export const GETTING_STARTED_STEPS: StepCard[] = [
   {
     title: "API 활용 신청",
     description:
-      "사용할 API를 활용 신청하면 개발계정은 자동승인되어 API 키가 바로 발급됩니다. 키는 이때만 전체가 표시되니 복사해 보관합니다.",
+      "사용할 분야를 활용 신청합니다. 교내 분야는 바로 승인되고, 제한 분야는 사용 용도를 자세히 적으면 선생님이 보고 승인합니다. 첫 승인 때 API 키가 발급되며, 키는 이때만 전체가 표시되니 복사해 보관합니다.",
   },
   {
     title: "헤더에 API 키 실어 호출",
