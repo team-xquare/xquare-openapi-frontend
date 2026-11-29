@@ -24,18 +24,18 @@ import { addStoredProject, getStoredProjects } from "./project-storage";
 
 interface ProjectSelectorProps {
   value: string;
-  onChange: (value: string) => void;
-  onCreated?: () => void;
+  onChange: (value: string, hasApiKey: boolean) => void;
 }
 
 interface ProjectOptionData {
   name: string;
   description: string;
+  hasApiKey: boolean;
 }
 
 const PROJECTS: ProjectOptionData[] = [
-  { name: "team-xquare", description: "키 있음 · 동아리, 일정" },
-  { name: "dsm-timetable", description: "키 있음 · 일정" },
+  { name: "team-xquare", description: "키 있음 · 동아리, 일정", hasApiKey: true },
+  { name: "dsm-timetable", description: "키 있음 · 일정", hasApiKey: true },
 ] as const;
 
 const CreateProjectInput = styled.input`
@@ -77,10 +77,21 @@ export function CreateProjectModal({
   onCreate,
 }: {
   onClose: () => void;
-  onCreate: (name: string) => void;
+  onCreate: (name: string) => void | boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState("");
+  const [error, setError] = useState("");
+
+  const handleCreate = () => {
+    const trimmedName = name.trim();
+    if (!trimmedName) return;
+    if (onCreate(trimmedName) === false) {
+      setError("프로젝트를 저장하지 못했습니다. 다시 시도해주세요.");
+      return;
+    }
+    dialogRef.current?.close("create");
+  };
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -90,12 +101,7 @@ export function CreateProjectModal({
   return (
     <ModalDialog
       ref={dialogRef}
-      onClose={(event) => {
-        if (event.currentTarget.returnValue === "create" && name.trim()) {
-          onCreate(name.trim());
-        }
-        onClose();
-      }}
+      onClose={onClose}
       aria-labelledby="create-project-title"
     >
       <ModalTitle id="create-project-title">새 프로젝트 만들기</ModalTitle>
@@ -104,8 +110,12 @@ export function CreateProjectModal({
         aria-label="프로젝트 이름"
         placeholder="프로젝트 이름 (예: dsm-dorm)"
         value={name}
-        onChange={(event) => setName(event.target.value)}
+        onChange={(event) => {
+          setName(event.target.value);
+          setError("");
+        }}
       />
+      {error && <CreateProjectDescription role="alert">{error}</CreateProjectDescription>}
       <CreateProjectDescription>
         이름을 정하면 빈 프로젝트가 만들어집니다. 만든 뒤 [분야 추가]로 쓸
         분야를 신청하고, 처음 승인될 때 이 프로젝트의 API 키가 발급됩니다.
@@ -114,7 +124,7 @@ export function CreateProjectModal({
         <PrimaryButton
           type="button"
           disabled={!name.trim()}
-          onClick={() => dialogRef.current?.close("create")}
+          onClick={handleCreate}
         >
           만들기
         </PrimaryButton>
@@ -132,7 +142,6 @@ export function CreateProjectModal({
 export function ProjectSelector({
   value,
   onChange,
-  onCreated,
 }: ProjectSelectorProps) {
   const [open, setOpen] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -145,7 +154,11 @@ export function ProjectSelector({
         ...current,
         ...storedProjects
           .filter((name) => !current.some((project) => project.name === name))
-          .map((name) => ({ name, description: "키 없음 · 분야 신청 필요" })),
+          .map((name) => ({
+            name,
+            description: "키 없음 · 분야 신청 필요",
+            hasApiKey: false,
+          })),
       ]);
     }, 0);
     return () => window.clearTimeout(timer);
@@ -173,7 +186,7 @@ export function ProjectSelector({
                 aria-selected={value === project.name}
                 selected={value === project.name}
                 onClick={() => {
-                  onChange(project.name);
+                  onChange(project.name, project.hasApiKey);
                   setOpen(false);
                 }}
               >
@@ -205,17 +218,21 @@ export function ProjectSelector({
         <CreateProjectModal
           onClose={() => setIsCreateOpen(false)}
           onCreate={(name) => {
-            addStoredProject(name);
+            if (!addStoredProject(name)) return false;
             setProjects((current) =>
               current.some((project) => project.name === name)
                 ? current
                 : [
                     ...current,
-                    { name, description: "키 없음 · 분야 신청 필요" },
+                    {
+                      name,
+                      description: "키 없음 · 분야 신청 필요",
+                      hasApiKey: false,
+                    },
                   ],
             );
-            onChange(name);
-            onCreated?.();
+            onChange(name, false);
+            return true;
           }}
         />
       )}

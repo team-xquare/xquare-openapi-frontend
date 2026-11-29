@@ -64,7 +64,12 @@ export function EmailVerificationModal({
     <ModalDialog
       ref={dialogRef}
       onClose={(event) => {
-        if (event.currentTarget.returnValue === "confirm") onVerify();
+        if (
+          event.currentTarget.returnValue === "confirm" &&
+          secondsLeft > 0
+        ) {
+          onVerify();
+        }
         onClose();
       }}
       aria-labelledby={`${id}-title`}
@@ -108,7 +113,7 @@ export function EmailVerificationModal({
       <ModalActions>
         <PrimaryButton
           type="button"
-          disabled={code.length !== 6}
+          disabled={code.length !== 6 || secondsLeft === 0}
           onClick={() => close("confirm")}
         >
           {mode === "reissue" ? "인증하고 재발급" : "인증하고 바로 사용"}

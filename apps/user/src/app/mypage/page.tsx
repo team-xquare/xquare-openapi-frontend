@@ -36,7 +36,12 @@ import {
   TextLink,
 } from "./page-style";
 import { CreateProjectModal } from "../apply/project-selector";
-import { addStoredProject, getStoredProjects } from "../apply/project-storage";
+import {
+  addStoredProject,
+  getStoredProjects,
+  removeStoredProject,
+  renameStoredProject,
+} from "../apply/project-storage";
 import { EmailVerificationModal } from "../apply/email-verification-modal";
 import {
   ProjectDeleteModal,
@@ -111,8 +116,17 @@ export default function MyPage() {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      const firstProjectName = getStoredProjects()[0] ?? DEFAULT_PROJECT.name;
-      setProjects([{ ...DEFAULT_PROJECT, name: firstProjectName }]);
+      const storedProjects = getStoredProjects();
+      const projectNames = storedProjects.length
+        ? storedProjects
+        : [DEFAULT_PROJECT.name];
+      setProjects(
+        projectNames.map((name) =>
+          name === DEFAULT_PROJECT.name
+            ? { ...DEFAULT_PROJECT }
+            : { name, apiKey: "", issuedAt: "", expiresAt: "", areas: [] },
+        ),
+      );
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -301,11 +315,12 @@ export default function MyPage() {
           <CreateProjectModal
             onClose={() => setIsCreateOpen(false)}
             onCreate={(name) => {
-              addStoredProject(name);
+              if (!addStoredProject(name)) return false;
               setProjects((current) => [
                 { name, apiKey: "", issuedAt: "", expiresAt: "", areas: [] },
                 ...current,
               ]);
+              return true;
             }}
           />
         )}
@@ -315,6 +330,7 @@ export default function MyPage() {
             projectName={editingProject}
             onClose={() => setEditingProject(null)}
             onSave={(name) => {
+              if (!renameStoredProject(editingProject, name)) return false;
               setProjects((current) =>
                 current.map((project) =>
                   project.name === editingProject
@@ -322,6 +338,7 @@ export default function MyPage() {
                     : project,
                 ),
               );
+              return true;
             }}
           />
         )}
@@ -333,12 +350,14 @@ export default function MyPage() {
             areas={deletingProject.areas.map((area) => area.name)}
             onClose={() => setDeletingProject(null)}
             onDelete={() => {
+              if (!removeStoredProject(deletingProject.name)) return false;
               setProjects((current) =>
                 current.filter(
                   (project) => project.name !== deletingProject.name,
                 ),
               );
               setDeletingProject(null);
+              return true;
             }}
           />
         )}
@@ -347,6 +366,7 @@ export default function MyPage() {
           <ReissueConfirmModal
             projectName={reissueProject.name}
             apiKey={reissueProject.apiKey}
+            areas={reissueProject.areas.map((area) => area.name)}
             onClose={() => setReissueProject(null)}
             onConfirm={() => {
               setReissueVerificationProject(reissueProject);

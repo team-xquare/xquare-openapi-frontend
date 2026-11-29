@@ -19,9 +19,47 @@ export function getStoredProjects(): string[] {
 
 export function addStoredProject(name: string) {
   const projects = getStoredProjects();
-  if (projects.includes(name)) return;
-  window.localStorage.setItem(
-    PROJECT_STORAGE_KEY,
-    JSON.stringify([...projects, name]),
-  );
+  if (projects.includes(name)) return true;
+  try {
+    window.localStorage.setItem(
+      PROJECT_STORAGE_KEY,
+      JSON.stringify([...projects, name]),
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function renameStoredProject(currentName: string, nextName: string) {
+  const projects = getStoredProjects();
+  if (currentName === nextName) return true;
+  if (projects.includes(nextName)) return false;
+
+  try {
+    window.localStorage.setItem(
+      PROJECT_STORAGE_KEY,
+      JSON.stringify(
+        projects.map((project) =>
+          project === currentName ? nextName : project,
+        ),
+      ),
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function removeStoredProject(name: string) {
+  const projects = getStoredProjects();
+  try {
+    window.localStorage.setItem(
+      PROJECT_STORAGE_KEY,
+      JSON.stringify(projects.filter((project) => project !== name)),
+    );
+    return true;
+  } catch {
+    return false;
+  }
 }

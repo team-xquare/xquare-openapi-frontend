@@ -19,10 +19,11 @@ export function ProjectNameEditModal({
 }: {
   projectName: string;
   onClose: () => void;
-  onSave: (name: string) => void;
+  onSave: (name: string) => void | boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState(projectName);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -39,8 +40,12 @@ export function ProjectNameEditModal({
         autoFocus
         aria-label="프로젝트 이름"
         value={name}
-        onChange={(event) => setName(event.target.value)}
+        onChange={(event) => {
+          setName(event.target.value);
+          setError("");
+        }}
       />
+      {error && <ModalError role="alert">{error}</ModalError>}
       <ModalDescription align="left">
         이름만 바뀌고 API 키와 신청 분야는 그대로입니다.
       </ModalDescription>
@@ -49,7 +54,10 @@ export function ProjectNameEditModal({
           type="button"
           disabled={!name.trim()}
           onClick={() => {
-            onSave(name.trim());
+            if (onSave(name.trim()) === false) {
+              setError("프로젝트 이름을 저장하지 못했습니다.");
+              return;
+            }
             dialogRef.current?.close();
           }}
         >
@@ -77,9 +85,10 @@ export function ProjectDeleteModal({
   apiKey: string;
   areas: string[];
   onClose: () => void;
-  onDelete: () => void;
+  onDelete: () => void | boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -103,7 +112,10 @@ export function ProjectDeleteModal({
         <DeleteConfirmButton
           type="button"
           onClick={() => {
-            onDelete();
+            if (onDelete() === false) {
+              setError("프로젝트를 삭제하지 못했습니다.");
+              return;
+            }
             dialogRef.current?.close();
           }}
         >
@@ -116,6 +128,7 @@ export function ProjectDeleteModal({
           취소
         </SecondaryButton>
       </DeleteModalButtons>
+      {error && <ModalError role="alert">{error}</ModalError>}
     </ModalDialog>
   );
 }
@@ -125,11 +138,13 @@ const API_KEY = "xq_test_d41e07b9c3a2f5168e2b";
 export function ReissueConfirmModal({
   projectName,
   apiKey,
+  areas,
   onClose,
   onConfirm,
 }: {
   projectName: string;
   apiKey: string;
+  areas: string[];
   onClose: () => void;
   onConfirm: () => void;
 }) {
@@ -139,7 +154,7 @@ export function ReissueConfirmModal({
       description={
         <>
           재발급하면 {projectName}의 키 값만 바뀌고, 이 프로젝트의 신청 분야
-          (동아리, 일정)는 그대로 유지됩니다.
+          ({areas.length > 0 ? areas.join(", ") : "없음"})는 그대로 유지됩니다.
           <br />
           지금 쓰는 키({apiKey})는 바로 쓸 수 없게 되고, 이 키를 쓰는 서비스의
           설정도 바꿔 주세요. 새 키는 재발급일부터 60일 동안 쓸 수 있고, 다른
@@ -168,6 +183,13 @@ export function ApiKeySuccessModal({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);
+  const expiryDate = new Date();
+  expiryDate.setDate(expiryDate.getDate() + 60);
+  const formattedExpiryDate = [
+    expiryDate.getFullYear(),
+    String(expiryDate.getMonth() + 1).padStart(2, "0"),
+    String(expiryDate.getDate()).padStart(2, "0"),
+  ].join("-");
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -188,7 +210,7 @@ export function ApiKeySuccessModal({
       <p>
         {projectName} · 신청 분야:{" "}
         {areas.length > 0 ? areas.join(", ") : "없음"} (그대로) · 만료일
-        2027-01-19 (오늘부터 60일)
+        {formattedExpiryDate} (오늘부터 60일)
       </p>
       <KeyRow>
         <code>{API_KEY}</code>
@@ -300,6 +322,12 @@ const ModalButtons = styled.div`
   display: flex;
   gap: 12px;
   margin-top: 30px;
+`;
+
+const ModalError = styled.p`
+  color: ${Xquare_colors.red[600]};
+  font-size: 14px;
+  margin: 12px 0 0;
 `;
 
 const ConfirmButton = styled.button`

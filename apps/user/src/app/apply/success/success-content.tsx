@@ -30,7 +30,7 @@ export function ApplySuccessContent() {
   const serviceName = searchParams.get("serviceName")?.trim() || "team-xquare";
   const category = searchParams.get("category");
   const purpose = searchParams.get("purpose")?.trim() || "-";
-  const isFirstApproval = searchParams.get("firstApproval") === "true";
+  const hasApiKey = searchParams.get("hasApiKey") === "true";
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
     "idle",
   );
@@ -132,9 +132,7 @@ export function ApplySuccessContent() {
       ? "동아리 (GET /clubs, GET /clubs/{clubId})"
       : "일정 (학교 통합 일정 조회)";
     const availableAreas = isClub ? "동아리" : "동아리, 일정";
-    const lead = isClub
-      ? `동아리 분야 · 중간 · 자동 승인 · ${isFirstApproval ? "프로젝트 첫 승인 · API 키 발급" : "기존 키에 추가"}`
-      : "일정 분야 · 중간 · 자동 승인 · 기존 키에 추가";
+    const lead = `${isClub ? "동아리" : "일정"} 분야 · 중간 · 자동 승인 · ${hasApiKey ? "기존 키에 추가" : "프로젝트 첫 승인 · API 키 발급"}`;
 
     return (
       <SuccessPage>
@@ -170,7 +168,7 @@ export function ApplySuccessContent() {
             <dt>만료일</dt>
             <dd>
               2026-12-20 (
-              {isFirstApproval ? "발급일부터 60일" : "키 만료일 그대로"})
+              {hasApiKey ? "키 만료일 그대로" : "발급일부터 60일"})
             </dd>
           </DetailRow>
         </ApplicationDetails>
@@ -178,18 +176,16 @@ export function ApplySuccessContent() {
         <section aria-label="발급된 API 키">
           <KeyPanel>
             <ApiKey>
-              {isFirstApproval
-                ? SAMPLE_APPLICATION.apiKey
-                : "xq_test_8f3a••••a0c9"}
+              {hasApiKey ? "xq_test_8f3a••••a0c9" : SAMPLE_APPLICATION.apiKey}
             </ApiKey>
-            {isFirstApproval && (
+            {!hasApiKey && (
               <CopyButton type="button" onClick={copyKey}>
                 {copyStatus === "copied" ? "복사 완료" : "키 복사"}
               </CopyButton>
             )}
           </KeyPanel>
           <KeyNotice>
-            {isFirstApproval
+            {!hasApiKey
               ? "이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관하고, 서버에서만 쓰세요(프론트엔드 코드에 넣지 마세요). 이 프로젝트에서 다른 분야를 신청해도 이 키로 호출합니다."
               : `새 키는 발급되지 않습니다. 이 프로젝트의 키로 ${isClub ? "동아리" : "일정"} API를 바로 호출할 수 있습니다. 키를 잃어버렸다면 마이페이지에서 재발급하세요.`}
           </KeyNotice>

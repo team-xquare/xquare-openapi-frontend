@@ -70,7 +70,7 @@ export default function IntermediateApplyPage() {
   const [project, setProject] = useState("team-xquare");
   const [purpose, setPurpose] = useState("");
   const [serviceUrl, setServiceUrl] = useState("TEST.TEST.COM");
-  const [isFirstApproval, setIsFirstApproval] = useState(false);
+  const [hasApiKey, setHasApiKey] = useState(true);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isVerificationOpen, setIsVerificationOpen] = useState(false);
 
@@ -113,11 +113,10 @@ export default function IntermediateApplyPage() {
             <FieldLabel htmlFor="project">프로젝트</FieldLabel>
             <ProjectSelector
               value={project}
-              onChange={(value) => {
+              onChange={(value, projectHasApiKey) => {
                 setProject(value);
-                setIsFirstApproval(false);
+                setHasApiKey(projectHasApiKey);
               }}
-              onCreated={() => setIsFirstApproval(true)}
             />
           </FieldRow>
           <ApplyLead>
@@ -204,7 +203,7 @@ export default function IntermediateApplyPage() {
           onClose={() => setIsVerificationOpen(false)}
           onVerify={() =>
             router.push(
-              `/apply/success?serviceName=${encodeURIComponent(project.trim())}&category=${category}&purpose=${encodeURIComponent(purpose.trim())}&firstApproval=${String(isFirstApproval)}`,
+              `/apply/success?serviceName=${encodeURIComponent(project.trim())}&category=${category}&purpose=${encodeURIComponent(purpose.trim())}&hasApiKey=${String(hasApiKey)}`,
             )
           }
         />
