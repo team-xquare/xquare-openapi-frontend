@@ -1,7 +1,7 @@
 import { ApiError } from "@xquare/api";
 import { api } from "@/lib/api";
 
-export type AccessTier = "공개" | "중간" | "제한";
+export type AccessTier = "공개" | "교내" | "제한";
 
 // 서버 시각 문자열을 서울 시각 "2026-11-24 19:39"로 바꿈.
 // 오프셋(Z, +09:00 등)이 있으면 서울 시각으로 환산하고, 없으면 이미 서울 시각으로 봄
@@ -36,7 +36,7 @@ export type ApplicationField =
   | "SCHEDULE"
   | "STUDY_SUPERVISOR"
   | "MEAL";
-// 서버가 공개(PUBLIC) 단계를 추가할 예정. SCHOOL은 화면에서 "중간"으로 부름
+// 서버가 공개(PUBLIC) 단계를 추가할 예정. SCHOOL은 서버와 같이 "교내"로 부름
 export type ApplicationLevel = "PUBLIC" | "SCHOOL" | "RESTRICTED";
 export type ApplicationStatus = "PENDING" | "APPROVED" | "REJECTED";
 
@@ -96,10 +96,10 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
   REJECTED: "반려",
 };
 
-// 단계는 서버가 분야로 정해 내려줌: 개인정보가 들어간 분야는 제한, 나머지는 중간
+// 단계는 서버가 분야로 정해 내려줌: 개인정보가 들어간 분야는 제한, 나머지는 교내
 // (공개는 서버가 추가하기 전까지 내려오지 않음)
 const tierOf = (level: ApplicationLevel): AccessTier =>
-  level === "RESTRICTED" ? "제한" : level === "PUBLIC" ? "공개" : "중간";
+  level === "RESTRICTED" ? "제한" : level === "PUBLIC" ? "공개" : "교내";
 
 export const APPLICATION_PAGE_SIZE = 10;
 

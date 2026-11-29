@@ -41,14 +41,14 @@ import {
 
 const ACCESS_TEXT = {
   공개: "공개 — 이메일 인증·승인 없이 신청하면 바로 사용",
-  중간: "중간 — 신청하면 자동 승인",
+  교내: "교내 — 신청하면 자동 승인",
   제한: "제한 — 개인정보가 들어가거나 민감한 데이터라 관리자 승인이 있어야 호출할 수 있습니다",
 } as const;
 
-// 공개 · 중간은 신청하면 바로 승인되므로 처리 시각 대신 이 문구를 보여 줌
+// 공개 · 교내는 신청하면 바로 승인되므로 처리 시각 대신 이 문구를 보여 줌
 const AUTO_APPROVED_TEXT = {
   공개: " (공개 · 바로 승인)",
-  중간: " (중간 · 자동 승인)",
+  교내: " (교내 · 자동 승인)",
 } as const;
 
 export function ApplicationDetailContent({ id }: { id: string }) {
@@ -141,7 +141,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
   }
 
   const { applicant, tier } = shown;
-  // 승인 · 반려는 제한 단계의 대기 신청만. 공개 · 중간은 자동 승인됨
+  // 승인 · 반려는 제한 단계의 대기 신청만. 공개 · 교내는 자동 승인됨
   const isPending = tier === "제한" && shown.status === "PENDING";
   const messageHere = actionMessage?.id === id ? actionMessage : null;
 
