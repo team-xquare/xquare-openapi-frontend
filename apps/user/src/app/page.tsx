@@ -67,7 +67,7 @@ export default function Home() {
       <DocSection
         id="auth"
         title="인증"
-        description="교내 · 제한 분야 API는 활용 신청으로 발급받은 API 키를 요구합니다. 공개 API(급식 등)는 신청이나 키 없이 호출합니다."
+        description="교내 · 제한 분야 API는 활용 신청으로 발급받은 API 키를 요구합니다. 공개 API(급식 · 시간표)는 신청이나 키 없이 호출합니다."
       >
         <InfoList items={AUTH_INFO} />
         <CodeBlock

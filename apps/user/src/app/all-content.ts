@@ -30,6 +30,12 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     endpoints: [{ method: "GET", description: "월간 급식 정보 조회" }],
   },
   {
+    id: "timetable",
+    title: "시간표",
+    access: "public",
+    endpoints: [{ method: "GET", description: "학급 주간 시간표 조회" }],
+  },
+  {
     id: "schedule",
     title: "일정",
     access: "school",
