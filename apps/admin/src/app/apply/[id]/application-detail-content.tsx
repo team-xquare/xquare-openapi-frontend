@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import {
@@ -9,7 +9,7 @@ import {
   isNotFoundError,
 } from "../../notice-content";
 import {
-  FIELD_LABELS,
+  fieldLabel,
   REJECT_REASON_MAX_LENGTH,
   STATUS_LABELS,
   approveApplication,
@@ -39,6 +39,18 @@ import {
   TierValue,
 } from "./page-style";
 
+const ACCESS_TEXT = {
+  공개: "공개 — 이메일 인증·승인 없이 신청하면 바로 사용",
+  중간: "중간 — 신청하면 자동 승인",
+  제한: "제한 — 개인정보가 들어간 데이터라 관리자 승인이 있어야 호출할 수 있습니다",
+} as const;
+
+// 공개 · 중간은 신청하면 바로 승인되므로 처리 시각 대신 이 문구를 보여 줌
+const AUTO_APPROVED_TEXT = {
+  공개: " (공개 · 바로 승인)",
+  중간: " (중간 · 자동 승인)",
+} as const;
+
 export function ApplicationDetailContent({ id }: { id: string }) {
   const router = useRouter();
   const [application, setApplication] = useState<ApplicationDetail | null>(
@@ -62,6 +74,8 @@ export function ApplicationDetailContent({ id }: { id: string }) {
   } | null>(null);
   // 반려를 눌렀는데 사유가 비어 있으면 입력칸에 오류 표시
   const [reasonMissing, setReasonMissing] = useState(false);
+  // 진행 중인 상세 조회. 승인 · 반려를 시작하면 취소해 늦게 온 조회 응답이 결과를 덮어쓰지 않게 함
+  const loadRequest = useRef<AbortController | null>(null);
 
   // 다른 화면에서 돌아와 다시 보일 때도 effect가 다시 돌아 최신 내용을 받음
   useEffect(() => {
@@ -71,6 +85,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
       return;
     }
     const request = new AbortController();
+    loadRequest.current = request;
     fetchApplication(id, request.signal)
       .then((loaded) => {
         setApplication(loaded);
@@ -126,7 +141,8 @@ export function ApplicationDetailContent({ id }: { id: string }) {
   }
 
   const { applicant, tier } = shown;
-  const isPending = shown.status === "PENDING";
+  // 승인 · 반려는 제한 단계의 대기 신청만. 공개 · 중간은 자동 승인됨
+  const isPending = tier === "제한" && shown.status === "PENDING";
   const messageHere = actionMessage?.id === id ? actionMessage : null;
 
   const decide = async (action: "approve" | "reject") => {
@@ -136,6 +152,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
       document.getElementById("reject-reason")?.focus();
       return;
     }
+    loadRequest.current?.abort();
     setDeciding(action);
     setActionMessage(null);
     try {
@@ -181,7 +198,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
       <PageHead>
         <PageTitle>활용신청 상세</PageTitle>
         <PageDescription>
-          {shown.projectName} · {FIELD_LABELS[shown.field]}
+          {shown.projectName} · {fieldLabel(shown.field)} 분야 · {tier} API
         </PageDescription>
       </PageHead>
 
@@ -206,15 +223,13 @@ export function ApplicationDetailContent({ id }: { id: string }) {
         </DetailRow>
         <DetailRow>
           <dt>분야</dt>
-          <dd>{FIELD_LABELS[shown.field]}</dd>
+          <dd>{fieldLabel(shown.field)}</dd>
         </DetailRow>
         <DetailRow>
           <dt>접근 단계</dt>
           <dd>
             <TierValue $tier={tier}>
-              {tier === "제한"
-                ? "제한 — 개인정보가 들어간 데이터라 관리자 승인이 있어야 호출할 수 있습니다"
-                : "교내 — 신청하면 자동 승인"}
+              {ACCESS_TEXT[tier]}
             </TierValue>
           </dd>
         </DetailRow>
@@ -224,7 +239,9 @@ export function ApplicationDetailContent({ id }: { id: string }) {
             <StatusText $status={shown.status}>
               {STATUS_LABELS[shown.status]}
             </StatusText>
-            {shown.decidedAt && ` (${shown.decidedAt} 처리)`}
+            {shown.status === "APPROVED" && tier !== "제한"
+              ? AUTO_APPROVED_TEXT[tier]
+              : shown.decidedAt && ` (${shown.decidedAt} 처리)`}
           </dd>
         </DetailRow>
         {shown.status === "REJECTED" && (
@@ -234,7 +251,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
           </DetailRow>
         )}
         <DetailRow>
-          <dt>사용 목적</dt>
+          <dt>{tier === "제한" ? "사용 목적" : "사용 내용"}</dt>
           <dd>{shown.purpose}</dd>
         </DetailRow>
         <DetailRow>
@@ -248,7 +265,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
               ? shown.projectFields
                   .map(
                     (item) =>
-                      `${FIELD_LABELS[item.field]} (${STATUS_LABELS[item.status]})`,
+                      `${fieldLabel(item.field)} (${STATUS_LABELS[item.status]})`,
                   )
                   .join(" · ")
               : "—"}
@@ -259,7 +276,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
           <dd>
             {shown.keyIssued
               ? "발급됨"
-              : "아직 발급 전 (프로젝트의 첫 승인 때 발급)"}
+              : "아직 발급 전 (프로젝트에서 처음 분야를 신청할 때 발급)"}
           </dd>
         </DetailRow>
         {isPending && (
