@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import {
@@ -74,6 +74,8 @@ export function ApplicationDetailContent({ id }: { id: string }) {
   } | null>(null);
   // 반려를 눌렀는데 사유가 비어 있으면 입력칸에 오류 표시
   const [reasonMissing, setReasonMissing] = useState(false);
+  // 진행 중인 상세 조회. 승인 · 반려를 시작하면 취소해 늦게 온 조회 응답이 결과를 덮어쓰지 않게 함
+  const loadRequest = useRef<AbortController | null>(null);
 
   // 다른 화면에서 돌아와 다시 보일 때도 effect가 다시 돌아 최신 내용을 받음
   useEffect(() => {
@@ -83,6 +85,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
       return;
     }
     const request = new AbortController();
+    loadRequest.current = request;
     fetchApplication(id, request.signal)
       .then((loaded) => {
         setApplication(loaded);
@@ -149,6 +152,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
       document.getElementById("reject-reason")?.focus();
       return;
     }
+    loadRequest.current?.abort();
     setDeciding(action);
     setActionMessage(null);
     try {
