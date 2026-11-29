@@ -38,7 +38,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
   {
     id: "club",
     title: "동아리",
-    access: "school",
+    access: "restricted",
     endpoints: [{ method: "GET", description: "동아리 정보 조회" }],
   },
   {
@@ -53,7 +53,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
   {
     id: "supervisor",
     title: "자습감독",
-    access: "restricted",
+    access: "school",
     endpoints: [
       { method: "GET", description: "자습 감독 정보 전체 조회" },
       { method: "GET", description: "자습 감독 정보 일별로 조회" },

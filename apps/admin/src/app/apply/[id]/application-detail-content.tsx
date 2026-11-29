@@ -54,7 +54,7 @@ export function ApplicationDetailContent({
           <dd>
             <TierValue $tier={application.tier}>
               {isRestricted
-                ? "제한 — 개인정보가 들어간 데이터라 관리자 승인이 있어야 호출할 수 있습니다"
+                ? "제한 — 개인정보가 들어가거나 민감한 데이터라 관리자 승인이 있어야 호출할 수 있습니다"
                 : "교내 — 신청하면 자동 승인"}
             </TierValue>
           </dd>
