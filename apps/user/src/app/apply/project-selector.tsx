@@ -21,16 +21,24 @@ import {
 import styled from "@emotion/styled";
 import { Xquare_colors } from "../../styles/colors";
 import { addStoredProject, getStoredProjects } from "./project-storage";
+import { createProject, fetchProjects } from "../mypage/project-api";
 
 interface ProjectSelectorProps {
   value: string;
-  onChange: (value: string, hasApiKey: boolean) => void;
+  onChange: (
+    value: string,
+    hasApiKey: boolean,
+    projectId?: number,
+    serviceUrl?: string,
+  ) => void;
 }
 
 interface ProjectOptionData {
   name: string;
   description: string;
   hasApiKey: boolean;
+  projectId?: number;
+  serviceUrl?: string;
 }
 
 const PROJECTS: ProjectOptionData[] = [
@@ -77,17 +85,17 @@ export function CreateProjectModal({
   onCreate,
 }: {
   onClose: () => void;
-  onCreate: (name: string) => void | boolean;
+  onCreate: (name: string) => void | boolean | Promise<void | boolean>;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
     const trimmedName = name.trim();
     if (!trimmedName) return;
-    if (onCreate(trimmedName) === false) {
-      setError("프로젝트를 저장하지 못했습니다. 다시 시도해주세요.");
+    if ((await onCreate(trimmedName)) === false) {
+      setError("프로젝트를 저장하지 못했습니다. 이미 있는 이름인지 확인해주세요.");
       return;
     }
     dialogRef.current?.close("create");
@@ -145,23 +153,47 @@ export function ProjectSelector({
 }: ProjectSelectorProps) {
   const [open, setOpen] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [projects, setProjects] = useState([...PROJECTS]);
+  const [projects, setProjects] = useState<ProjectOptionData[]>(() => [
+    ...PROJECTS,
+    ...getStoredProjects()
+      .filter((name) => !PROJECTS.some((project) => project.name === name))
+      .map((name) => ({
+        name,
+        description: "키 없음 · 분야 신청 필요",
+        hasApiKey: false,
+      })),
+  ]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const storedProjects = getStoredProjects();
-      setProjects((current) => [
-        ...current,
-        ...storedProjects
-          .filter((name) => !current.some((project) => project.name === name))
-          .map((name) => ({
-            name,
-            description: "키 없음 · 분야 신청 필요",
-            hasApiKey: false,
-          })),
-      ]);
-    }, 0);
-    return () => window.clearTimeout(timer);
+    const controller = new AbortController();
+
+    fetchProjects(controller.signal)
+      .then((remoteProjects) => {
+        const remoteByName = new Map(
+          remoteProjects.map((project) => [project.name, project]),
+        );
+        setProjects((current) =>
+          current.map((project) => {
+            const remoteProject = remoteByName.get(project.name);
+            if (!remoteProject) return project;
+            const hasApiKey = Boolean(remoteProject.apiKey);
+            return {
+              ...project,
+              projectId: remoteProject.projectId,
+              serviceUrl: remoteProject.serviceUrl,
+              description: hasApiKey
+                ? "키 있음 · 신청 분야 사용 가능"
+                : "키 없음 · 분야 신청 필요",
+              hasApiKey,
+            };
+          }),
+        );
+      })
+      .catch(() => {
+        // Keep the local fallback list when the project API is unavailable.
+      });
+
+    return () => controller.abort();
   }, []);
 
   return (
@@ -186,7 +218,12 @@ export function ProjectSelector({
                 aria-selected={value === project.name}
                 selected={value === project.name}
                 onClick={() => {
-                  onChange(project.name, project.hasApiKey);
+                  onChange(
+                    project.name,
+                    project.hasApiKey,
+                    project.projectId,
+                    project.serviceUrl,
+                  );
                   setOpen(false);
                 }}
               >
@@ -219,21 +256,24 @@ export function ProjectSelector({
           onClose={() => setIsCreateOpen(false)}
           onCreate={(name) => {
             if (projects.some((project) => project.name === name)) return false;
-            if (!addStoredProject(name)) return false;
-            setProjects((current) =>
-              current.some((project) => project.name === name)
-                ? current
-                : [
-                    ...current,
-                    {
-                      name,
-                      description: "키 없음 · 분야 신청 필요",
-                      hasApiKey: false,
-                    },
-                  ],
-            );
-            onChange(name, false);
-            return true;
+            return createProject({ name }).then((created) => {
+              addStoredProject(name);
+              setProjects((current) =>
+                current.some((project) => project.name === name)
+                  ? current
+                  : [
+                      ...current,
+                      {
+                        name,
+                        description: "키 없음 · 분야 신청 필요",
+                        hasApiKey: false,
+                        projectId: created.projectId,
+                        serviceUrl: created.serviceUrl,
+                      },
+                    ],
+              );
+              onChange(name, false, created.projectId, created.serviceUrl);
+            });
           }}
         />
       )}

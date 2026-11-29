@@ -85,7 +85,7 @@ export function ProjectDeleteModal({
   apiKey: string;
   areas: string[];
   onClose: () => void;
-  onDelete: () => void | boolean;
+  onDelete: () => void | boolean | Promise<void | boolean>;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
@@ -111,12 +111,17 @@ export function ProjectDeleteModal({
       <DeleteModalButtons>
         <DeleteConfirmButton
           type="button"
-          onClick={() => {
-            if (onDelete() === false) {
+          onClick={async () => {
+            try {
+              const result = await onDelete();
+              if (result === false) {
+                setError("프로젝트를 삭제하지 못했습니다.");
+                return;
+              }
+              dialogRef.current?.close();
+            } catch {
               setError("프로젝트를 삭제하지 못했습니다.");
-              return;
             }
-            dialogRef.current?.close();
           }}
         >
           삭제
