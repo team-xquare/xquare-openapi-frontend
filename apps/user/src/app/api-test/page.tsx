@@ -5,7 +5,7 @@ import {
   DEFAULT_REQUEST,
   readPrefilledRequest,
   HTTP_METHODS,
-  QUERY_FIELDS,
+  queryFieldsFor,
   type ApiResponse,
   type CallHistoryItem,
   type HttpMethod,
@@ -200,6 +200,7 @@ export default function ApiTestPage() {
   const hasBody = method !== "GET";
   const requestBody = hasBody ? body : undefined;
   const parsedUrl = parseUrl(url);
+  const queryFields = parsedUrl ? queryFieldsFor(parsedUrl) : [];
   const requestLine = parsedUrl
     ? `${method} ${parsedUrl.pathname}${parsedUrl.search}`
     : `${method} ${url}`;
@@ -423,7 +424,7 @@ export default function ApiTestPage() {
               />
               {requestTab === "Params" && (
                 <>
-                  {QUERY_FIELDS.map((field) => (
+                  {queryFields.map((field) => (
                     <Field key={field.key}>
                       <FieldLabel>{field.key}</FieldLabel>
                       <TextInput
@@ -439,6 +440,9 @@ export default function ApiTestPage() {
                   ))}
                   {!parsedUrl && (
                     <FieldHint>올바른 URL을 입력해주세요.</FieldHint>
+                  )}
+                  {parsedUrl && queryFields.length === 0 && (
+                    <FieldHint>이 요청에는 쿼리 파라미터가 없습니다.</FieldHint>
                   )}
                   <CodePanel>{[requestLine, ...headers].join("\n")}</CodePanel>
                 </>

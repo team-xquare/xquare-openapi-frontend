@@ -10,11 +10,72 @@ export const DEFAULT_REQUEST: { method: HttpMethod; url: string } = {
   url: `${API_BASE_URL.replace(/\/+$/, "")}/meals`,
 };
 
-// 기본 예시(GET /meals)에서 입력받는 쿼리 파라미터 (Swagger MealSearchRequest 기준, 둘 다 비우면 이번 달)
-export const QUERY_FIELDS = [
-  { key: "startDate", placeholder: "시작일 (예: 2026-11-01)" },
-  { key: "finishDate", placeholder: "종료일 (예: 2026-11-30)" },
-];
+export interface QueryField {
+  key: string;
+  placeholder: string;
+}
+
+// API마다 받는 쿼리 파라미터 (Swagger 기준). 경로가 같아야 입력칸을 보여 줌
+const QUERY_FIELDS_BY_PATH: Record<string, QueryField[]> = {
+  "/meals": [
+    {
+      key: "startDate",
+      placeholder: "시작일 (예: 2026-11-01, 비우면 이번 달)",
+    },
+    { key: "finishDate", placeholder: "종료일 (예: 2026-11-30, 최대 92일)" },
+  ],
+  "/timetables": [
+    { key: "grade", placeholder: "학년 (필수, 예: 2)" },
+    { key: "classNum", placeholder: "반 (필수, 예: 3)" },
+    { key: "date", placeholder: "날짜 (예: 2026-11-30, 비우면 이번 주)" },
+  ],
+  "/schedules": [
+    { key: "startDate", placeholder: "시작일 (필수, 예: 2026-11-01)" },
+    { key: "finishDate", placeholder: "종료일 (필수, 최대 92일)" },
+  ],
+  "/clubs": [
+    { key: "name", placeholder: "동아리명 (부분 일치)" },
+    { key: "member", placeholder: "구성원 이름" },
+    { key: "room", placeholder: "교실 (예: ROOM_2_1)" },
+    { key: "teacher", placeholder: "담당 선생님 이름" },
+    { key: "page", placeholder: "페이지 (0부터)" },
+    { key: "size", placeholder: "페이지 크기" },
+  ],
+  "/teachers": [
+    { key: "name", placeholder: "이름" },
+    { key: "grade", placeholder: "담당 학년" },
+    { key: "classNum", placeholder: "담당 반" },
+    { key: "subject", placeholder: "과목 (예: MATH)" },
+    { key: "office", placeholder: "교무실 (부분 일치)" },
+    { key: "page", placeholder: "페이지 (0부터)" },
+    { key: "size", placeholder: "페이지 크기" },
+  ],
+  "/study-supervisors": [
+    { key: "startDate", placeholder: "시작일 (필수, 예: 2026-11-01)" },
+    { key: "finishDate", placeholder: "종료일 (필수, 최대 92일)" },
+  ],
+  "/study-supervisors/day": [
+    { key: "date", placeholder: "날짜 (필수, 예: 2026-11-30)" },
+  ],
+  "/students": [
+    { key: "name", placeholder: "이름 (부분 일치)" },
+    { key: "grade", placeholder: "학년" },
+    { key: "classNum", placeholder: "반" },
+    { key: "page", placeholder: "페이지 (0부터)" },
+    { key: "size", placeholder: "페이지 크기" },
+  ],
+};
+
+// 모르는 경로면 주소에 이미 있는 쿼리만 입력칸으로 보여 줌
+export const queryFieldsFor = (url: URL): QueryField[] => {
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+  const known = QUERY_FIELDS_BY_PATH[path];
+  if (known) return known;
+  return [...new Set(url.searchParams.keys())].map((key) => ({
+    key,
+    placeholder: "",
+  }));
+};
 
 export interface CallHistoryItem {
   id: string;
