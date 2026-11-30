@@ -36,3 +36,27 @@ export interface ApiResponse {
   // 응답 칩에 보여줄 오류 이름 (없으면 "연결 실패")
   errorLabel?: string;
 }
+
+// 상세 화면의 [API 테스트에서 열기]가 이 API로 요청 칸을 채워 둠
+export const apiTestHref = (method: HttpMethod, path: string) =>
+  `/api-test?${new URLSearchParams({
+    method,
+    url: `${API_BASE_URL.replace(/\/+$/, "")}${path}`,
+  }).toString()}`;
+
+// 링크로 받은 요청은 우리 API 서버 주소일 때만 채움
+// (다른 주소를 채우면 입력한 API 키가 그쪽으로 전송될 수 있음)
+export const readPrefilledRequest = (
+  search: string,
+): { method: HttpMethod; url: string } | null => {
+  const params = new URLSearchParams(search);
+  const method = params.get("method") as HttpMethod | null;
+  const url = params.get("url");
+  if (!method || !url || !HTTP_METHODS.includes(method)) return null;
+  try {
+    const allowed = new URL(API_BASE_URL).origin;
+    return new URL(url).origin === allowed ? { method, url } : null;
+  } catch {
+    return null;
+  }
+};

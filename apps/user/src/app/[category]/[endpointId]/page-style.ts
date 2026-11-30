@@ -4,7 +4,6 @@ import { Xquare_colors } from "../../../index";
 
 const CONTENT_WIDTH = "1180px";
 const CONTENT_SIDE_PADDING = "24px";
-const PLACEHOLDER_COLOR = "#8C9199";
 const BACK_LINK_BORDER_COLOR = "#58616A";
 
 export const ApiDetailContainer = styled.main`
@@ -58,6 +57,21 @@ export const ApiDetailTitleRow = styled.div`
   display: flex;
   gap: 16px;
   justify-content: space-between;
+`;
+
+// API 테스트 칸 대신 설명 한 줄과 [API 테스트에서 열기]
+export const ApiTestLinkRow = styled.div`
+  align-items: center;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+
+  p {
+    color: ${Xquare_colors.slate[600]};
+    font-size: 16px;
+    line-height: 24px;
+    margin: 0;
+  }
 `;
 
 export const ApplyFieldLink = styled(Link)`
@@ -130,51 +144,6 @@ export const CodeBox = styled.pre`
   overflow-wrap: anywhere;
   padding: 20px;
   white-space: pre-wrap;
-`;
-
-export const ResponseCodeBox = styled(CodeBox)`
-  line-height: 20px;
-`;
-
-export const TestInput = styled.input`
-  background-color: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.slate[400]};
-  border-radius: 6px;
-  color: ${Xquare_colors.slate[900]};
-  font: inherit;
-  font-size: 16px;
-  line-height: 20px;
-  padding: 12px 16px;
-  width: 100%;
-
-  &::placeholder {
-    color: ${PLACEHOLDER_COLOR};
-  }
-
-  &:focus {
-    border-color: ${Xquare_colors.blue[500]};
-    outline: none;
-  }
-`;
-
-export const TestEndpoint = styled.span`
-  column-gap: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  font-weight: 700;
-  line-height: 20px;
-  overflow-wrap: anywhere;
-`;
-
-export const TestStatus = styled.strong`
-  font-weight: 700;
-  line-height: 20px;
-`;
-
-export const TestHeaders = styled.span`
-  display: block;
-  line-height: 20px;
-  white-space: pre-line;
 `;
 
 export const SendButton = styled.button`
