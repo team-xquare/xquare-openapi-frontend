@@ -30,11 +30,12 @@ export const SidebarContent = styled.div`
   overflow-y: auto;
 `;
 
+// 위쪽 메뉴도 ENDPOINT 메뉴처럼 기본은 연보라, 지금 페이지만 흰색
 export const SidebarOverview = styled.button`
   appearance: none;
   background: transparent;
   border: 0;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_colors.purple[400]};
   cursor: pointer;
   font-family: inherit;
   font-size: 16px;
@@ -58,7 +59,7 @@ export const SidebarUtilityLink = styled.button`
   appearance: none;
   background: transparent;
   border: 0;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_colors.purple[400]};
   cursor: pointer;
   font-family: inherit;
   font-size: 16px;
