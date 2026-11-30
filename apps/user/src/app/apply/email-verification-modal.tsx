@@ -19,7 +19,7 @@ import {
 
 interface EmailVerificationModalProps {
   category: "club" | "schedule" | "restricted";
-  mode?: "apply" | "reissue";
+  mode?: "apply" | "reissue" | "renew";
   projectName?: string;
   onClose: () => void;
   onVerify: () => void;
@@ -83,7 +83,9 @@ export function EmailVerificationModal({
         <br />
         {mode === "reissue"
           ? `확인하면 ${projectName ?? "프로젝트"}의 새 키가 발급되고 지금 키는 바로 중지됩니다.`
-          : category === "restricted"
+          : mode === "renew"
+            ? `확인하면 ${projectName ?? "프로젝트"} 키의 만료일이 오늘부터 60일로 늘어나고, 키 값은 그대로입니다.`
+            : category === "restricted"
             ? "코드를 확인하면 신청이 접수되고, 관리자 승인 후 이 프로젝트의 키로 쓸 수 있습니다."
             : `코드를 확인하면 ${categoryLabel} 분야가 바로 승인되어 이 프로젝트의 키로 쓸 수 있습니다.`}
       </ModalDescription>
@@ -116,7 +118,11 @@ export function EmailVerificationModal({
           disabled={code.length !== 6 || secondsLeft === 0}
           onClick={() => close("confirm")}
         >
-          {mode === "reissue" ? "인증하고 재발급" : "인증하고 바로 사용"}
+          {mode === "reissue"
+            ? "인증하고 재발급"
+            : mode === "renew"
+              ? "인증하고 갱신"
+              : "인증하고 바로 사용"}
         </PrimaryButton>
         <SecondaryButton
           type="button"

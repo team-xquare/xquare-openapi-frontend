@@ -49,7 +49,10 @@ import {
   ProjectNameEditModal,
   ApiKeySuccessModal,
   ReissueConfirmModal,
+  RenewConfirmModal,
+  RenewSuccessModal,
 } from "./mypage-modal";
+import { formatExpiry, renewedExpiry } from "./api-key-renew";
 
 type Status = "approved" | "pending" | "rejected";
 
@@ -114,6 +117,23 @@ export default function MyPage() {
   const [reissueVerificationProject, setReissueVerificationProject] =
     useState<Project | null>(null);
   const [reissuedProject, setReissuedProject] = useState<Project | null>(null);
+  const [renewProject, setRenewProject] = useState<Project | null>(null);
+  const [renewVerificationProject, setRenewVerificationProject] =
+    useState<Project | null>(null);
+  const [renewedProject, setRenewedProject] = useState<Project | null>(null);
+
+  // 이메일 인증을 마치면 그 프로젝트 키의 만료일만 오늘부터 60일로 바꿈 (키 값 · 발급일은 그대로).
+  // 지금 프로젝트는 목업이라 서버 id와 인증 토큰이 없어 화면에서만 바꾸고,
+  // 마이페이지 연동(OPN-126) 때 renewProjectApiKey 응답의 expiresAt으로 바꿈
+  const renewKey = (target: Project) => {
+    const renewed = { ...target, expiresAt: formatExpiry(renewedExpiry()) };
+    setProjects((current) =>
+      current.map((project) =>
+        project.name === target.name ? renewed : project,
+      ),
+    );
+    setRenewedProject(renewed);
+  };
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -171,9 +191,6 @@ export default function MyPage() {
                 내 프로젝트 {projects.length}개
               </SectionTitle>
               <CardActions>
-                {projects.length > 0 && (
-                  <ActionButton type="button">키 갱신</ActionButton>
-                )}
                 <AddProjectButton
                   type="button"
                   onClick={() => setIsCreateOpen(true)}
@@ -210,12 +227,20 @@ export default function MyPage() {
                     <CardActions>
                       <ActionButton type="button">분야 추가</ActionButton>
                       {project.apiKey && (
-                        <ActionButton
-                          type="button"
-                          onClick={() => setReissueProject(project)}
-                        >
-                          키 재발급
-                        </ActionButton>
+                        <>
+                          <ActionButton
+                            type="button"
+                            onClick={() => setRenewProject(project)}
+                          >
+                            키 갱신
+                          </ActionButton>
+                          <ActionButton
+                            type="button"
+                            onClick={() => setReissueProject(project)}
+                          >
+                            키 재발급
+                          </ActionButton>
+                        </>
                       )}
                       <DangerButton
                         type="button"
@@ -402,14 +427,45 @@ export default function MyPage() {
           />
         )}
 
+        {renewProject && (
+          <RenewConfirmModal
+            projectName={renewProject.name}
+            expiresAt={renewProject.expiresAt}
+            onClose={() => setRenewProject(null)}
+            onConfirm={() => {
+              setRenewVerificationProject(renewProject);
+              setRenewProject(null);
+            }}
+          />
+        )}
+
+        {renewVerificationProject && (
+          <EmailVerificationModal
+            category="restricted"
+            mode="renew"
+            projectName={renewVerificationProject.name}
+            onClose={() => setRenewVerificationProject(null)}
+            onVerify={() => renewKey(renewVerificationProject)}
+          />
+        )}
+
+        {renewedProject && (
+          <RenewSuccessModal
+            projectName={renewedProject.name}
+            apiKey={renewedProject.apiKey}
+            expiresAt={renewedProject.expiresAt}
+            onClose={() => setRenewedProject(null)}
+          />
+        )}
+
         {projects.length > 0 && (
           <PageNotes>
             <InfoText $noMargin>
               API 키는 프로젝트마다 하나이며, 발급할 때 한 번만 전체가
-              표시됩니다. 유효기간은 60일입니다. [키 갱신]을 누르고 학교 이메일
-              인증을 한 번 하면 모든 키의 만료일이 오늘부터 60일로 늘어나고, 키
-              값은 그대로입니다. 재발급하면 프로젝트의 키 값이 바뀌며, 새로
-              신청한 그 프로젝트의 키만 재발급됩니다.
+              표시됩니다. 유효기간은 60일입니다. 프로젝트의 [키 갱신]을 누르고
+              학교 이메일 인증을 하면 그 프로젝트 키의 만료일이 오늘부터 60일로
+              늘어나고, 키 값은 그대로입니다. 이미 만료된 키도 갱신할 수
+              있습니다. 재발급하면 그 프로젝트의 키 값만 바뀝니다.
             </InfoText>
             <InfoText $noMargin>
               프로젝트마다 [분야 추가]로 다른 분야를 신청할 수 있습니다. 중간
