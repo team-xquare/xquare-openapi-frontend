@@ -68,7 +68,8 @@ interface Project {
   name: string;
   apiKey: string;
   issuedAt: string;
-  expiresAt: string;
+  // 키가 없으면 null. 남은 일수는 그릴 때 오늘 날짜로 계산함
+  expiresAt: Date | null;
   areas: Area[];
 }
 
@@ -76,7 +77,7 @@ const DEFAULT_PROJECT: Project = {
   name: "team-xquare",
   apiKey: "xq_test_8f3a••••a0c9",
   issuedAt: "2026-10-21 14:32",
-  expiresAt: "2026-12-20 (30일 남음)",
+  expiresAt: new Date(2026, 11, 20),
   areas: [
     {
       name: "동아리",
@@ -121,12 +122,24 @@ export default function MyPage() {
   const [renewVerificationProject, setRenewVerificationProject] =
     useState<Project | null>(null);
   const [renewedProject, setRenewedProject] = useState<Project | null>(null);
+  // 남은 일수 계산 기준. 화면을 열어 둔 채 날짜가 바뀌면 자정에 다시 계산함
+  const [today, setToday] = useState(() => new Date());
+
+  useEffect(() => {
+    const nextMidnight = new Date(today);
+    nextMidnight.setHours(24, 0, 0, 0);
+    const timer = window.setTimeout(
+      () => setToday(new Date()),
+      nextMidnight.getTime() - Date.now(),
+    );
+    return () => window.clearTimeout(timer);
+  }, [today]);
 
   // 이메일 인증을 마치면 그 프로젝트 키의 만료일만 오늘부터 60일로 바꿈 (키 값 · 발급일은 그대로).
   // 지금 프로젝트는 목업이라 서버 id와 인증 토큰이 없어 화면에서만 바꾸고,
   // 마이페이지 연동(OPN-126) 때 renewProjectApiKey 응답의 expiresAt으로 바꿈
   const renewKey = (target: Project) => {
-    const renewed = { ...target, expiresAt: formatExpiry(renewedExpiry()) };
+    const renewed = { ...target, expiresAt: renewedExpiry() };
     setProjects((current) =>
       current.map((project) =>
         project.name === target.name ? renewed : project,
@@ -147,7 +160,7 @@ export default function MyPage() {
         projectNames.map((name) =>
           name === DEFAULT_PROJECT.name
             ? { ...DEFAULT_PROJECT }
-            : { name, apiKey: "", issuedAt: "", expiresAt: "", areas: [] },
+            : { name, apiKey: "", issuedAt: "", expiresAt: null, areas: [] },
         ),
       );
     }, 0);
@@ -270,7 +283,10 @@ export default function MyPage() {
                         </FieldMeta>
                         <FieldMeta>
                           <dt>만료일</dt>
-                          <dd>{project.expiresAt}</dd>
+                          <dd>
+                            {project.expiresAt &&
+                              formatExpiry(project.expiresAt, today)}
+                          </dd>
                         </FieldMeta>
                       </>
                     )}
@@ -348,7 +364,7 @@ export default function MyPage() {
               }
               if (!addStoredProject(name)) return false;
               setProjects((current) => [
-                { name, apiKey: "", issuedAt: "", expiresAt: "", areas: [] },
+                { name, apiKey: "", issuedAt: "", expiresAt: null, areas: [] },
                 ...current,
               ]);
               return true;
@@ -430,7 +446,11 @@ export default function MyPage() {
         {renewProject && (
           <RenewConfirmModal
             projectName={renewProject.name}
-            expiresAt={renewProject.expiresAt}
+            expiresAt={
+              renewProject.expiresAt
+                ? formatExpiry(renewProject.expiresAt, today)
+                : ""
+            }
             onClose={() => setRenewProject(null)}
             onConfirm={() => {
               setRenewVerificationProject(renewProject);
@@ -453,7 +473,11 @@ export default function MyPage() {
           <RenewSuccessModal
             projectName={renewedProject.name}
             apiKey={renewedProject.apiKey}
-            expiresAt={renewedProject.expiresAt}
+            expiresAt={
+              renewedProject.expiresAt
+                ? formatExpiry(renewedProject.expiresAt, today)
+                : ""
+            }
             onClose={() => setRenewedProject(null)}
           />
         )}
