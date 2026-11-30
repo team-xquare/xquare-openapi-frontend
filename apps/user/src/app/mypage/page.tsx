@@ -77,14 +77,14 @@ const DEFAULT_PROJECT: Project = {
   areas: [
     {
       name: "동아리",
-      description: "중간 · 조회 API 2개",
+      description: "제한 · 조회 API 2개",
       status: "approved",
       api: "GET /clubs · GET /clubs/{clubId}",
       appliedAt: "2026-10-21 14:32",
     },
     {
       name: "일정",
-      description: "중간 · 일정 조회 1개",
+      description: "교내 · 일정 조회 1개",
       status: "approved",
       api: "학교 통합 일정 조회",
       appliedAt: "2026-11-03 09:12",
@@ -412,8 +412,8 @@ export default function MyPage() {
               신청한 그 프로젝트의 키만 재발급됩니다.
             </InfoText>
             <InfoText $noMargin>
-              프로젝트마다 [분야 추가]로 다른 분야를 신청할 수 있습니다. 중간
-              분야는 바로 쓸 수 있고, 제한 분야는 관리자가 승인한 뒤에 쓸 수
+              프로젝트마다 [분야 추가]로 다른 분야를 신청할 수 있습니다. 교내
+              분야는 바로 쓸 수 있고, 제한 분야는 선생님이 승인한 뒤에 쓸 수
               있습니다. 반려되면 사유를 확인하고 다시 신청하세요.
             </InfoText>
           </PageNotes>
