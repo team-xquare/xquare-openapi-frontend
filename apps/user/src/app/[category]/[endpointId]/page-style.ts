@@ -52,6 +52,27 @@ export const ApiDetailTitle = styled.h1`
   margin: 0;
 `;
 
+// 제목 오른쪽에 분야 활용신청 버튼
+export const ApiDetailTitleRow = styled.div`
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+`;
+
+export const ApplyFieldLink = styled(Link)`
+  background-color: ${Xquare_colors.blue[500]};
+  border-radius: 8px;
+  color: ${Xquare_colors.white};
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+  padding: 14px 28px;
+  text-decoration: none;
+  white-space: nowrap;
+`;
+
 export const ApiDetailBody = styled.div`
   display: flex;
   flex-direction: column;

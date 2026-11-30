@@ -10,6 +10,7 @@ import {
   ApiDetailContainer,
   ApiDetailHeader,
   ApiDetailTitle,
+  ApiDetailTitleRow,
   BackLink,
   BackLinkGroup,
   CodeBox,
@@ -26,6 +27,7 @@ import {
   TestInput,
   TestStatus,
 } from "./page-style";
+import { ApplyFieldButton } from "./apply-field-link";
 
 const LABEL_WIDTH = 160;
 
@@ -131,7 +133,10 @@ export function ApiDetailView({ detail }: { detail: ApiDetail }) {
             <ApiBadge key={badge}>{badge}</ApiBadge>
           ))}
         </ApiBadgeList>
-        <ApiDetailTitle>{detail.title}</ApiDetailTitle>
+        <ApiDetailTitleRow>
+          <ApiDetailTitle>{detail.title}</ApiDetailTitle>
+          <ApplyFieldButton category={detail.category} />
+        </ApiDetailTitleRow>
       </ApiDetailHeader>
 
       <ApiDetailBody>
