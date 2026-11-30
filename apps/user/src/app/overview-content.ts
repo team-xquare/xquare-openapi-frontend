@@ -11,7 +11,7 @@ export const OVERVIEW_BADGES = ["REST", "JSON"];
 export const OVERVIEW_TITLE = "XQUARE DSM Open API";
 
 export const OVERVIEW_LEAD =
-  "대덕소프트웨어마이스터고등학교의 급식, 일정, 동아리, 교직원, 학생, 공지 정보를 다루는 REST API입니다. 활용 신청으로 발급받은 API 키로 인증하며 조회뿐 아니라 등록, 수정, 삭제를 지원합니다.";
+  "대덕소프트웨어마이스터고등학교의 학생, 동아리, 교직원, 학사 일정, 자습 감독, 급식, 시간표 정보를 조회하는 REST API입니다. 공개 API(급식 · 시간표)는 키 없이, 나머지는 활용 신청으로 발급받은 API 키로 호출합니다.";
 
 export const QUICK_START_CODES = [
   {
@@ -29,7 +29,7 @@ export const AUTH_INFO: InfoListItem[] = [
   {
     label: "키 발급",
     value:
-      "API 활용 신청 시 발급됩니다. 개발계정은 자동승인되어 바로 발급됩니다.",
+      "프로젝트의 첫 활용 신청이 승인될 때 발급됩니다. 교내 분야는 신청하면 바로, 제한 분야는 선생님 승인 후 발급됩니다.",
   },
   { label: "요청 헤더", value: "X-API-KEY: {apiKey}", isCode: true },
   { label: "유효기간", value: "발급일부터 60일" },
@@ -123,7 +123,7 @@ export const ACCESS_LEVELS: InfoListItem[] = [
   {
     label: "USER",
     value:
-      "활용신청해 승인된 분야의 조회 API를 프로젝트의 API 키로 호출합니다. 교내 분야는 신청하면 바로, 제한 분야(학생 · 교직원 · 자습 감독처럼 개인정보가 들어간 데이터)는 관리자 승인 후 쓸 수 있습니다.",
+      "활용신청해 승인된 분야의 조회 API를 프로젝트의 API 키로 호출합니다. 교내 분야(일정 · 자습 감독)는 신청하면 바로, 제한 분야(학생 · 동아리 · 교직원 — 개인정보가 들어가거나 민감한 데이터)는 선생님 승인 후 쓸 수 있습니다.",
   },
   {
     label: "ADMIN",
@@ -133,7 +133,7 @@ export const ACCESS_LEVELS: InfoListItem[] = [
   {
     label: "ALL",
     value:
-      "키 없이 호출할 수 있는 공개 API입니다. 급식 조회 등이 여기에 속합니다.",
+      "신청이나 API 키 없이 호출할 수 있는 공개 API입니다. 급식 · 시간표 조회가 여기에 속합니다.",
   },
 ];
 
@@ -146,7 +146,7 @@ export const GETTING_STARTED_STEPS: StepCard[] = [
   {
     title: "API 활용 신청",
     description:
-      "사용할 API를 활용 신청하면 개발계정은 자동승인되어 API 키가 바로 발급됩니다. 키는 이때만 전체가 표시되니 복사해 보관합니다.",
+      "사용할 분야를 활용 신청합니다. 교내 분야는 바로 승인되고, 제한 분야는 사용 용도를 자세히 적으면 선생님이 보고 승인합니다. 첫 승인 때 API 키가 발급되며, 키는 이때만 전체가 표시되니 복사해 보관합니다.",
   },
   {
     title: "헤더에 API 키 실어 호출",

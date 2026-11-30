@@ -18,7 +18,7 @@ import {
 } from "./email-verification-modal-style";
 
 interface EmailVerificationModalProps {
-  category: "club" | "schedule" | "restricted";
+  category: "supervisor" | "schedule" | "restricted";
   mode?: "apply" | "reissue";
   projectName?: string;
   onClose: () => void;
@@ -37,7 +37,11 @@ export function EmailVerificationModal({
   const [code, setCode] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(300);
   const categoryLabel =
-    category === "club" ? "동아리" : category === "schedule" ? "일정" : "제한";
+    category === "supervisor"
+      ? "자습감독"
+      : category === "schedule"
+        ? "일정"
+        : "제한";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -84,7 +88,7 @@ export function EmailVerificationModal({
         {mode === "reissue"
           ? `확인하면 ${projectName ?? "프로젝트"}의 새 키가 발급되고 지금 키는 바로 중지됩니다.`
           : category === "restricted"
-            ? "코드를 확인하면 신청이 접수되고, 관리자 승인 후 이 프로젝트의 키로 쓸 수 있습니다."
+            ? "코드를 확인하면 신청이 접수되고, 선생님 승인 후 이 프로젝트의 키로 쓸 수 있습니다."
             : `코드를 확인하면 ${categoryLabel} 분야가 바로 승인되어 이 프로젝트의 키로 쓸 수 있습니다.`}
       </ModalDescription>
 

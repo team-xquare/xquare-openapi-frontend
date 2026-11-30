@@ -44,7 +44,7 @@ export function ApplySuccessContent() {
     }
   };
 
-  if (["student", "teacher", "supervisor"].includes(category ?? "")) {
+  if (["student", "teacher", "club"].includes(category ?? "")) {
     const restrictedConfig = {
       student: {
         label: "학생",
@@ -56,19 +56,19 @@ export function ApplySuccessContent() {
         api: "교직원 조회 API",
         document: "/teacher",
       },
-      supervisor: {
-        label: "자습감독",
-        api: "자습감독 조회 API",
-        document: "/supervisor",
+      club: {
+        label: "동아리",
+        api: "동아리 (GET /clubs, GET /clubs/{clubId})",
+        document: "/club",
       },
-    }[category as "student" | "teacher" | "supervisor"];
+    }[category as "student" | "teacher" | "club"];
 
     return (
       <SuccessPage>
         <header>
           <SuccessTitle>활용신청이 접수되었습니다</SuccessTitle>
           <SuccessLead>
-            {restrictedConfig.label} 분야 · 제한 API · 관리자 승인 대기
+            {restrictedConfig.label} 분야 · 제한 API · 선생님 승인 대기
           </SuccessLead>
         </header>
 
@@ -89,7 +89,7 @@ export function ApplySuccessContent() {
             <dt>상태</dt>
             <dd>
               <PendingStatus>
-                승인 대기 — 관리자가 승인하면 호출 가능
+                승인 대기 — 선생님이 승인하면 호출 가능
               </PendingStatus>
             </dd>
           </DetailRow>
@@ -126,13 +126,13 @@ export function ApplySuccessContent() {
     );
   }
 
-  if (category === "club" || category === "schedule") {
-    const isClub = category === "club";
-    const apiLabel = isClub
-      ? "동아리 (GET /clubs, GET /clubs/{clubId})"
+  if (category === "supervisor" || category === "schedule") {
+    const isSupervisor = category === "supervisor";
+    const apiLabel = isSupervisor
+      ? "자습감독 (GET /study-supervisors, GET /study-supervisors/day)"
       : "일정 (학교 통합 일정 조회)";
-    const availableAreas = isClub ? "동아리" : "동아리, 일정";
-    const lead = `${isClub ? "동아리" : "일정"} 분야 · 중간 · 자동 승인 · ${hasApiKey ? "기존 키에 추가" : "프로젝트 첫 승인 · API 키 발급"}`;
+    const availableAreas = isSupervisor ? "자습감독" : "자습감독, 일정";
+    const lead = `${isSupervisor ? "자습감독" : "일정"} 분야 · 교내 · 자동 승인 · ${hasApiKey ? "기존 키에 추가" : "프로젝트 첫 승인 · API 키 발급"}`;
 
     return (
       <SuccessPage>
@@ -167,8 +167,7 @@ export function ApplySuccessContent() {
           <DetailRow>
             <dt>만료일</dt>
             <dd>
-              2026-12-20 (
-              {hasApiKey ? "키 만료일 그대로" : "발급일부터 60일"})
+              2026-12-20 ({hasApiKey ? "키 만료일 그대로" : "발급일부터 60일"})
             </dd>
           </DetailRow>
         </ApplicationDetails>
@@ -187,7 +186,7 @@ export function ApplySuccessContent() {
           <KeyNotice>
             {!hasApiKey
               ? "이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관하고, 서버에서만 쓰세요(프론트엔드 코드에 넣지 마세요). 이 프로젝트에서 다른 분야를 신청해도 이 키로 호출합니다."
-              : `새 키는 발급되지 않습니다. 이 프로젝트의 키로 ${isClub ? "동아리" : "일정"} API를 바로 호출할 수 있습니다. 키를 잃어버렸다면 마이페이지에서 재발급하세요.`}
+              : `새 키는 발급되지 않습니다. 이 프로젝트의 키로 ${isSupervisor ? "자습감독" : "일정"} API를 바로 호출할 수 있습니다. 키를 잃어버렸다면 마이페이지에서 재발급하세요.`}
           </KeyNotice>
         </section>
 
@@ -200,7 +199,7 @@ export function ApplySuccessContent() {
           >
             내 신청 내역
           </HistoryButton>
-          <SecondaryLink href={isClub ? "/club" : "/schedule"}>
+          <SecondaryLink href={isSupervisor ? "/supervisor" : "/schedule"}>
             문서로 돌아가기
           </SecondaryLink>
         </SuccessActions>
