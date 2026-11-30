@@ -3,6 +3,7 @@ import type {
   InfoListItem,
   StepCard,
 } from "../components";
+import { API_BASE_URL } from "../lib/api";
 
 // 문서 Overview 페이지 내용 (명세 확정 시 이 파일만 수정)
 
@@ -24,7 +25,8 @@ export const QUICK_START_CODES = [
 ];
 
 export const AUTH_INFO: InfoListItem[] = [
-  { label: "Base URL", value: "[확정 필요]" },
+  // 앱이 실제로 부르는 서버 (NEXT_PUBLIC_API_BASE_URL, 없으면 스테이징)
+  { label: "Base URL", value: API_BASE_URL, isCode: true },
   { label: "인증 방식", value: "API 키" },
   {
     label: "키 발급",
@@ -160,9 +162,3 @@ export const META_INFO: InfoListItem[] = [
   { label: "담당자", value: "XQUARE" },
   { label: "기준일", value: "2026-08-26" },
 ];
-
-export const OVERVIEW_NOTICE = {
-  title: "참고",
-  description:
-    "Base URL이 아직 명세서에 없습니다. 응답 형식도 /auth/login은 success/data/error 래퍼, /students는 배열+totalCount로 갈려 있어 통일이 필요합니다.",
-};
