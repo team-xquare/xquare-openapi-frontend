@@ -4,7 +4,6 @@ import {
   CodeBlock,
   DocBadge,
   DocSection,
-  DocSectionNote,
   DocTable,
   InfoList,
   NoticeCallout,
@@ -79,13 +78,9 @@ export default function Home() {
       <DocSection
         id="endpoints"
         title="엔드포인트"
-        description="리소스는 7개 구분으로 나뉘며 대부분 조회, 등록, 수정, 삭제를 지원합니다. 아래는 명세서에 경로가 확정된 항목입니다."
+        description="분야별 데이터 조회 API입니다. 공개 API(급식 · 시간표)는 키 없이, 나머지는 활용신청이 승인된 프로젝트의 API 키를 X-API-KEY 헤더에 담아 호출합니다."
       >
         <DocTable columns={ENDPOINT_COLUMNS} rows={ENDPOINT_ROWS} />
-        <DocSectionNote>
-          급식, 일정, 동아리, 교직원, 공지는 기능 명세는 있으나 경로가 아직
-          확정되지 않았습니다.
-        </DocSectionNote>
       </DocSection>
 
       <DocSection

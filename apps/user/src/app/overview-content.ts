@@ -59,18 +59,89 @@ export const ENDPOINT_COLUMNS: DocTableColumn[] = [
   { key: "description", label: "기능", variant: "muted" },
 ];
 
+// 백엔드 Swagger 기준 데이터 조회 API. 공개(급식 · 시간표)는 키 없이, 나머지는 X-API-KEY로 호출
 export const ENDPOINT_ROWS = [
   {
-    category: "인증/인가",
-    method: "POST",
-    path: "/auth/login",
-    description: "로그인하고 액세스 토큰을 발급받습니다.",
+    category: "급식",
+    method: "GET",
+    path: "/meals",
+    description:
+      "기간(startDate~finishDate, 최대 92일)의 급식을 조회합니다. 생략하면 이번 달입니다.",
+  },
+  {
+    category: "급식",
+    method: "GET",
+    path: "/meals/{mealId}",
+    description: "급식 1건을 id로 조회합니다.",
+  },
+  {
+    category: "시간표",
+    method: "GET",
+    path: "/timetables",
+    description:
+      "학급(grade, classNum)의 한 주 시간표를 조회합니다. date를 생략하면 이번 주입니다.",
+  },
+  {
+    category: "일정",
+    method: "GET",
+    path: "/schedules",
+    description:
+      "기간(startDate~finishDate, 최대 92일)의 학사 일정을 조회합니다.",
+  },
+  {
+    category: "일정",
+    method: "GET",
+    path: "/schedules/{scheduleId}",
+    description: "일정 1건을 id로 조회합니다.",
+  },
+  {
+    category: "동아리",
+    method: "GET",
+    path: "/clubs",
+    description: "동아리명, 구성원, 교실, 담당 선생님으로 동아리를 검색합니다.",
+  },
+  {
+    category: "동아리",
+    method: "GET",
+    path: "/clubs/{clubId}",
+    description: "동아리 1건을 id로 조회합니다.",
+  },
+  {
+    category: "교직원",
+    method: "GET",
+    path: "/teachers",
+    description: "이름, 담당 학급, 과목, 교무실로 교직원 목록을 조회합니다.",
+  },
+  {
+    category: "교직원",
+    method: "GET",
+    path: "/teachers/{teacherId}",
+    description: "교직원 1명을 id로 조회합니다.",
+  },
+  {
+    category: "자습 감독",
+    method: "GET",
+    path: "/study-supervisors",
+    description:
+      "기간(startDate~finishDate, 최대 92일)의 날짜별 자습 감독 배정을 조회합니다.",
+  },
+  {
+    category: "자습 감독",
+    method: "GET",
+    path: "/study-supervisors/day",
+    description: "하루(date)의 층별 자습 감독 배정을 조회합니다.",
   },
   {
     category: "학생",
     method: "GET",
     path: "/students",
-    description: "학생 전체를 조회합니다. name, grade, class로 검색합니다.",
+    description: "이름, 학년, 반으로 학생 목록을 조회합니다.",
+  },
+  {
+    category: "학생",
+    method: "GET",
+    path: "/students/{studentId}",
+    description: "학생 1명을 id로 조회합니다.",
   },
 ];
 
