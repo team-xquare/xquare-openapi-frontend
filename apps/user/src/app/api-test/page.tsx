@@ -5,6 +5,8 @@ import {
   DEFAULT_REQUEST,
   readPrefilledRequest,
   HTTP_METHODS,
+  displayPath,
+  pathPlaceholders,
   queryFieldsFor,
   type ApiResponse,
   type CallHistoryItem,
@@ -201,8 +203,9 @@ export default function ApiTestPage() {
   const requestBody = hasBody ? body : undefined;
   const parsedUrl = parseUrl(url);
   const queryFields = parsedUrl ? queryFieldsFor(parsedUrl) : [];
+  const placeholders = parsedUrl ? pathPlaceholders(parsedUrl) : [];
   const requestLine = parsedUrl
-    ? `${method} ${parsedUrl.pathname}${parsedUrl.search}`
+    ? `${method} ${displayPath(parsedUrl)}${parsedUrl.search}`
     : `${method} ${url}`;
 
   // 화면에는 API 키를 가리고, 복사할 때만 실제 값을 사용
@@ -317,7 +320,7 @@ export default function ApiTestPage() {
         {
           id: `${Date.now()}`,
           method,
-          path: `${target.pathname}${target.search}`,
+          path: `${displayPath(target)}${target.search}`,
           status: result.status,
           calledAt: new Date().toLocaleTimeString("ko-KR", { hour12: false }),
         },
@@ -441,9 +444,19 @@ export default function ApiTestPage() {
                   {!parsedUrl && (
                     <FieldHint>올바른 URL을 입력해주세요.</FieldHint>
                   )}
-                  {parsedUrl && queryFields.length === 0 && (
-                    <FieldHint>이 요청에는 쿼리 파라미터가 없습니다.</FieldHint>
+                  {placeholders.length > 0 && (
+                    <FieldHint>
+                      주소의 {placeholders.join(", ")} 자리에 조회할 값을 넣어
+                      주세요. (예: /students/1)
+                    </FieldHint>
                   )}
+                  {parsedUrl &&
+                    queryFields.length === 0 &&
+                    placeholders.length === 0 && (
+                      <FieldHint>
+                        이 요청에는 쿼리 파라미터가 없습니다.
+                      </FieldHint>
+                    )}
                   <CodePanel>{[requestLine, ...headers].join("\n")}</CodePanel>
                 </>
               )}

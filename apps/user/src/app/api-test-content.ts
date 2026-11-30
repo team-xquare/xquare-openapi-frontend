@@ -77,6 +77,19 @@ export const queryFieldsFor = (url: URL): QueryField[] => {
   }));
 };
 
+// {studentId} 같은 경로 자리표시자는 인코딩하지 않고 보여 줌
+export const displayPath = (url: URL) => {
+  try {
+    return decodeURI(url.pathname);
+  } catch {
+    return url.pathname;
+  }
+};
+
+// 주소에 아직 채우지 않은 경로 자리표시자 (예: {studentId})
+export const pathPlaceholders = (url: URL) =>
+  displayPath(url).match(/\{[^}]+\}/g) ?? [];
+
 export interface CallHistoryItem {
   id: string;
   method: HttpMethod;
