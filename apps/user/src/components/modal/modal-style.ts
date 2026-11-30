@@ -138,15 +138,6 @@ export const ErrorInfoRow = styled.div`
   }
 `;
 
-export const ContactInfo = styled.dl`
-  ${INFO_ROW}
-  margin-top: 16px;
-
-  dd {
-    color: ${Xquare_colors.gray[600]};
-  }
-`;
-
 export const ContactActions = styled(ModalActions)`
   justify-content: flex-start;
   margin-top: 24px;
