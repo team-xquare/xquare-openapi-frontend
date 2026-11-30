@@ -90,7 +90,7 @@ export function EmailVerificationModal({
           : mode === "renew"
             ? `확인하면 ${projectName ?? "프로젝트"} 키의 만료일이 오늘부터 60일로 늘어나고, 키 값은 그대로입니다.`
             : category === "restricted"
-              ? "코드를 확인하면 신청이 접수되고, 선생님 승인 후 이 프로젝트의 키로 쓸 수 있습니다."
+              ? "코드를 확인하면 신청이 접수되고, 관리자 승인 후 이 프로젝트의 키로 쓸 수 있습니다."
               : `코드를 확인하면 ${categoryLabel} 분야가 바로 승인되어 이 프로젝트의 키로 쓸 수 있습니다.`}
       </ModalDescription>
 
