@@ -28,37 +28,37 @@ const CATEGORY_CONFIG = {
   club: {
     title: "동아리 분야 활용신청",
     description:
-      "동아리 분야는 학교 구성원이 쓸 수 있는 중간 단계 API입니다. 간단한 사용 내용을 적고 이메일 인증을 하면 바로 승인되어, 동아리 조회 API 2개 (GET /clubs, GET /clubs/{clubId})를 이 프로젝트의 API 키로 호출할 수 있습니다.",
+      "동아리 분야는 부원 학번 · 실명이 들어간 제한 API입니다. 사용 목적을 자세히 적어 신청하면 선생님이 승인한 뒤, 동아리 조회 API 2개 (GET /clubs, GET /clubs/{clubId})를 이 프로젝트의 API 키로 호출할 수 있습니다.",
     example: "동아리 소개 앱",
-    restricted: false,
+    restricted: true,
   },
   schedule: {
     title: "일정 분야 활용신청",
     description:
-      "일정 분야는 학교 구성원이 쓸 수 있는 중간 단계 API입니다. 간단한 사용 내용을 적고 이메일 인증을 하면 바로 승인되어, 일정 조회 API 2개 (GET /schedules, GET /schedules/{scheduleId})를 이 프로젝트의 API 키로 호출할 수 있습니다.",
+      "일정 분야는 학교 구성원이 쓸 수 있는 교내 단계 API입니다. 간단한 사용 내용을 적고 이메일 인증을 하면 바로 승인되어, 일정 조회 API 2개 (GET /schedules, GET /schedules/{scheduleId})를 이 프로젝트의 API 키로 호출할 수 있습니다.",
     example: "학교 일정 안내 앱",
     restricted: false,
   },
   student: {
     title: "학생 분야 활용신청",
     description:
-      "학생 분야는 개인정보가 들어간 제한 API입니다. 사용 목적을 적어 신청하면 관리자가 승인한 뒤, 학생 조회 API 2개 (GET /students, GET /students/{studentId})를 이 프로젝트의 API 키로 호출할 수 있습니다.",
+      "학생 분야는 개인정보가 들어간 제한 API입니다. 사용 목적을 자세히 적어 신청하면 선생님이 승인한 뒤, 학생 조회 API 2개 (GET /students, GET /students/{studentId})를 이 프로젝트의 API 키로 호출할 수 있습니다.",
     example: "학생 데이터 분석 서비스",
     restricted: true,
   },
   teacher: {
     title: "교직원 분야 활용신청",
     description:
-      "교직원 분야는 개인정보가 들어간 제한 API입니다. 사용 목적을 적어 신청하면 관리자가 승인한 뒤, 교직원 조회 API를 이 프로젝트의 API 키로 호출할 수 있습니다.",
+      "교직원 분야는 개인정보가 들어간 제한 API입니다. 사용 목적을 자세히 적어 신청하면 선생님이 승인한 뒤, 교직원 조회 API를 이 프로젝트의 API 키로 호출할 수 있습니다.",
     example: "교직원 연락처 안내 서비스",
     restricted: true,
   },
   supervisor: {
     title: "자습감독 분야 활용신청",
     description:
-      "자습감독 분야는 개인정보가 들어간 제한 API입니다. 사용 목적을 적어 신청하면 관리자가 승인한 뒤, 자습감독 조회 API를 이 프로젝트의 API 키로 호출할 수 있습니다.",
+      "자습감독 분야는 학교 구성원이 쓸 수 있는 교내 단계 API입니다. 간단한 사용 내용을 적고 이메일 인증을 하면 바로 승인되어, 자습감독 조회 API 2개 (GET /study-supervisors, GET /study-supervisors/day)를 이 프로젝트의 API 키로 호출할 수 있습니다.",
     example: "자습감독 일정 안내 서비스",
-    restricted: true,
+    restricted: false,
   },
 } as const;
 
@@ -96,10 +96,10 @@ export default function IntermediateApplyPage() {
         <ApplyTitle>{config.title}</ApplyTitle>
         {config.restricted ? (
           <ApplyRestrictedBadge>
-            제한 API · 관리자 승인 필요
+            제한 API · 선생님 승인 필요
           </ApplyRestrictedBadge>
         ) : (
-          <ApplyBadge>중간 API · 자동 승인</ApplyBadge>
+          <ApplyBadge>교내 API · 자동 승인</ApplyBadge>
         )}
         <ApplyDescription>{config.description}</ApplyDescription>
       </ApplyHeader>
@@ -131,7 +131,7 @@ export default function IntermediateApplyPage() {
                 rows={2}
                 value={purpose}
                 onChange={(event) => setPurpose(event.target.value)}
-                placeholder={`누가, 무슨 목적으로 ${category === "student" ? "학생" : category === "teacher" ? "교직원" : "자습감독"} 데이터를 쓰는지 적어 주세요.`}
+                placeholder={`누가, 무슨 목적으로 ${category === "student" ? "학생" : category === "teacher" ? "교직원" : "동아리"} 데이터를 쓰는지 적어 주세요.`}
                 required
               />
             </TextareaFieldRow>
@@ -178,7 +178,7 @@ export default function IntermediateApplyPage() {
               <br />
               신청하기를 누르면 학교 이메일로 인증 코드를 보냅니다.
               <br />
-              인증하면 신청이 접수되고, 관리자가 승인하면 이 프로젝트 키로 쓸 수
+              인증하면 신청이 접수되고, 선생님이 승인하면 이 프로젝트 키로 쓸 수
               있습니다.
             </>
           }
@@ -198,7 +198,7 @@ export default function IntermediateApplyPage() {
               ? "restricted"
               : category === "schedule"
                 ? "schedule"
-                : "club"
+                : "supervisor"
           }
           onClose={() => setIsVerificationOpen(false)}
           onVerify={() =>

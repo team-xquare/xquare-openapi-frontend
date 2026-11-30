@@ -5,13 +5,13 @@ export interface EndpointItem {
   detailId?: string;
 }
 
-// 분야의 접근 단계: 공개(키 없이) · 교내(신청하면 자동 승인) · 제한(관리자 승인)
+// 분야의 접근 단계: 공개(신청 · 키 없이) · 교내(신청하면 자동 승인) · 제한(선생님 승인)
 export type EndpointAccess = "public" | "school" | "restricted";
 
 export const ENDPOINT_ACCESS_LABELS: Record<EndpointAccess, string> = {
-  public: "공개 · 키 없이 호출",
+  public: "공개 · 신청이나 키 없이 호출",
   school: "교내 · 신청하면 자동 승인",
-  restricted: "제한 · 관리자 승인 필요",
+  restricted: "제한 · 선생님 승인 필요",
 };
 
 export interface EndpointGroup {
@@ -30,6 +30,12 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     endpoints: [{ method: "GET", description: "월간 급식 정보 조회" }],
   },
   {
+    id: "timetable",
+    title: "시간표",
+    access: "public",
+    endpoints: [{ method: "GET", description: "학급 주간 시간표 조회" }],
+  },
+  {
     id: "schedule",
     title: "일정",
     access: "school",
@@ -38,7 +44,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
   {
     id: "club",
     title: "동아리",
-    access: "school",
+    access: "restricted",
     endpoints: [{ method: "GET", description: "동아리 정보 조회" }],
   },
   {
@@ -53,7 +59,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
   {
     id: "supervisor",
     title: "자습감독",
-    access: "restricted",
+    access: "school",
     endpoints: [
       { method: "GET", description: "자습 감독 정보 전체 조회" },
       { method: "GET", description: "자습 감독 정보 일별로 조회" },

@@ -186,7 +186,7 @@ export const ApplicationTable = styled.table`
   }
 `;
 
-// 단계: 제한은 주황, 공개 · 중간은 회색
+// 단계: 제한은 주황, 공개 · 교내는 회색
 export const TierText = styled.span<{ $tier: AccessTier }>`
   color: ${({ $tier }) =>
     $tier === "제한"
