@@ -228,6 +228,73 @@ export function ApiKeySuccessModal({
   );
 }
 
+export function RenewConfirmModal({
+  projectName,
+  expiresAt,
+  onClose,
+  onConfirm,
+}: {
+  projectName: string;
+  expiresAt: string;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Modal
+      title={`${projectName} 키를 갱신할까요?`}
+      description={
+        <>
+          갱신하면 {projectName} 키의 만료일(지금 {expiresAt})이 오늘부터
+          60일로 늘어납니다. 키 값과 신청 분야는 그대로라 서비스 설정을 바꾸지
+          않아도 되고, 다른 프로젝트의 키는 바뀌지 않습니다.
+          <br />
+          갱신을 누르면 학교 이메일로 인증 코드를 보냅니다.
+        </>
+      }
+      confirmLabel="갱신"
+      cancelLabel="취소"
+      descriptionAlign="left"
+      onClose={onClose}
+      onConfirm={onConfirm}
+    />
+  );
+}
+
+export function RenewSuccessModal({
+  projectName,
+  apiKey,
+  expiresAt,
+  onClose,
+}: {
+  projectName: string;
+  apiKey: string;
+  expiresAt: string;
+  onClose: () => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    dialogRef.current?.showModal();
+  }, []);
+
+  return (
+    <SuccessDialog
+      ref={dialogRef}
+      onClose={onClose}
+      aria-labelledby="api-key-renew-title"
+    >
+      <h2 id="api-key-renew-title">키를 갱신했습니다</h2>
+      <p>
+        {projectName} 키({apiKey})의 만료일이 {expiresAt}로 늘어났습니다. 키
+        값은 그대로라 지금 쓰는 서비스에서 계속 쓸 수 있습니다.
+      </p>
+      <ConfirmButton type="button" onClick={() => dialogRef.current?.close()}>
+        확인
+      </ConfirmButton>
+    </SuccessDialog>
+  );
+}
+
 const SuccessDialog = styled.dialog`
   border: 0;
   border-radius: 14px;
