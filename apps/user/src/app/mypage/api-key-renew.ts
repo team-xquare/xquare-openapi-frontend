@@ -1,9 +1,6 @@
 import { ApiError } from "@xquare/api";
 import { api } from "../../lib/api";
 
-// API 키 유효기간 (서버와 같음)
-export const API_KEY_VALID_DAYS = 60;
-
 export interface ApiKeyRenewResult {
   issuedAt: string;
   expiresAt: string;
@@ -58,11 +55,4 @@ export const formatExpiry = (expiresAt: Date, now = new Date()) => {
         ? "오늘 만료"
         : `${daysLeft}일 남음`;
   return `${toDateText(expiresAt)} (${left})`;
-};
-
-// 갱신하면 만료일이 이렇게 바뀜 (오늘부터 60일)
-export const renewedExpiry = (now = new Date()) => {
-  const expiresAt = new Date(now);
-  expiresAt.setDate(expiresAt.getDate() + API_KEY_VALID_DAYS);
-  return expiresAt;
 };

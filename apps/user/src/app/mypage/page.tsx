@@ -50,7 +50,11 @@ import {
   RenewSuccessModal,
   AddFieldModal,
 } from "./mypage-modal";
-import { formatExpiry, renewedExpiry } from "./api-key-renew";
+import {
+  formatExpiry,
+  renewErrorMessage,
+  renewProjectApiKey,
+} from "./api-key-renew";
 import {
   cancelProjectField,
   createProject,
@@ -122,18 +126,6 @@ export default function MyPage() {
     return () => window.clearTimeout(timer);
   }, [today]);
 
-  // 이메일 인증을 마치면 그 프로젝트 키의 만료일만 오늘부터 60일로 바꿈 (키 값 · 발급일은 그대로).
-  // 지금 프로젝트는 목업이라 서버 id와 인증 토큰이 없어 화면에서만 바꾸고,
-  // 마이페이지 연동(OPN-126) 때 renewProjectApiKey 응답의 expiresAt으로 바꿈
-  const renewKey = (target: Project) => {
-    const renewed = { ...target, expiresAt: renewedExpiry().toISOString() };
-    setProjects((current) =>
-      current.map((project) =>
-        project.name === target.name ? renewed : project,
-      ),
-    );
-    setRenewedProject(renewed);
-  };
   const [addFieldProject, setAddFieldProject] = useState<Project | null>(null);
   const router = useRouter();
 
@@ -160,6 +152,27 @@ export default function MyPage() {
     const timer = window.setTimeout(() => void loadProjects(), 0);
     return () => window.clearTimeout(timer);
   }, [loadProjects]);
+
+  // 이메일 인증을 마치면 서버가 그 프로젝트 키의 만료일만 새로 정함 (키 값 · 발급일은 그대로)
+  const renewKey = async (target: Project, emailVerifiedToken: string) => {
+    if (target.projectId === undefined) {
+      throw new Error(
+        "프로젝트 정보를 찾지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.",
+      );
+    }
+    try {
+      const result = await renewProjectApiKey(
+        target.projectId,
+        emailVerifiedToken,
+      );
+      setRenewedProject({ ...target, expiresAt: result.expiresAt });
+      void loadProjects();
+    } catch (error) {
+      throw error instanceof ApiError
+        ? new ApiError(error.status, error.code, renewErrorMessage(error))
+        : new Error(renewErrorMessage(error));
+    }
+  };
 
   return (
     <MyPageContainer>
@@ -533,7 +546,9 @@ export default function MyPage() {
             projectName={renewVerificationProject.name}
             email={myInfo.kind === "loaded" ? myInfo.info.email : ""}
             onClose={() => setRenewVerificationProject(null)}
-            onVerify={() => renewKey(renewVerificationProject)}
+            onVerify={(emailVerifiedToken) =>
+              renewKey(renewVerificationProject, emailVerifiedToken)
+            }
           />
         )}
 
