@@ -27,6 +27,7 @@ import {
   ProjectTable,
   ProjectTableWrap,
   EmptyProjectNote,
+  ExpiredText,
   SectionTitle,
   StatusBadge,
   TableCell,
@@ -77,10 +78,19 @@ const FIELD_CATEGORIES: Record<string, string> = {
   SUPERVISOR: "supervisor",
 };
 
+const reapplyHref = (project: Project, area: Area) =>
+  `/apply/${FIELD_CATEGORIES[area.field] ?? area.field.toLowerCase()}?reapply=true&project=${encodeURIComponent(project.name)}&projectId=${String(project.projectId ?? "")}&serviceUrl=${encodeURIComponent(project.serviceUrl ?? "")}&purpose=${encodeURIComponent(area.purpose)}&rejectReason=${encodeURIComponent(area.rejectReason ?? "")}&rejectedAt=${encodeURIComponent(area.appliedAt)}`;
+
 const toExpiryDate = (value: string) => {
   const dateText = value.split(" (")[0].replace(" ", "T");
   const date = new Date(dateText);
   return Number.isNaN(date.getTime()) ? null : date;
+};
+
+// today는 자정에만 바뀌는 상태값. 만료 시각이 지나도 표시는 다음 자정(또는 새로고침) 뒤에 바뀜
+const isExpired = (value: string, today: Date) => {
+  const date = toExpiryDate(value);
+  return date !== null && date.getTime() < today.getTime();
 };
 
 const formatProjectExpiry = (value: string, today: Date) => {
@@ -279,8 +289,20 @@ export default function MyPage() {
                         <FieldMeta>
                           <dt>만료일</dt>
                           <dd>
-                            {project.expiresAt &&
-                              formatProjectExpiry(project.expiresAt, today)}
+                            {isExpired(project.expiresAt, today) ? (
+                              <>
+                                <ExpiredText>
+                                  {formatProjectExpiry(project.expiresAt, today)}
+                                </ExpiredText>
+                                <InfoText $rejected>
+                                  키가 만료됐어요. 키 갱신을 눌러 다시 쓸 수
+                                  있어요
+                                </InfoText>
+                              </>
+                            ) : (
+                              project.expiresAt &&
+                              formatProjectExpiry(project.expiresAt, today)
+                            )}
                           </dd>
                         </FieldMeta>
                       </>
@@ -344,7 +366,7 @@ export default function MyPage() {
                                   </TextButton>
                                 ) : (
                                   <TextLink
-                                    href={`/apply/${FIELD_CATEGORIES[area.field] ?? area.field.toLowerCase()}?reapply=true&project=${encodeURIComponent(project.name)}&projectId=${String(project.projectId ?? "")}&serviceUrl=${encodeURIComponent(project.serviceUrl ?? "")}&purpose=${encodeURIComponent(area.purpose)}&rejectReason=${encodeURIComponent(area.rejectReason ?? "")}&rejectedAt=${encodeURIComponent(area.appliedAt)}`}
+                                    href={reapplyHref(project, area)}
                                   >
                                     다시 신청
                                   </TextLink>
@@ -396,12 +418,21 @@ export default function MyPage() {
           <AddFieldModal
             projectName={addFieldProject.name}
             areas={addFieldProject.areas.map((area) => ({
-              name: area.name,
+              field: area.field,
               status: area.status,
             }))}
             onClose={() => setAddFieldProject(null)}
-            onApply={(category) => {
+            onApply={(field) => {
               setAddFieldProject(null);
+              const category = FIELD_CATEGORIES[field];
+              if (!category) return;
+              const rejected = addFieldProject.areas.find(
+                (area) => area.field === field && area.status === "rejected",
+              );
+              if (rejected) {
+                router.push(reapplyHref(addFieldProject, rejected));
+                return;
+              }
               router.push(
                 `/apply/${category}?project=${encodeURIComponent(addFieldProject.name)}&projectId=${String(addFieldProject.projectId ?? "")}&serviceUrl=${encodeURIComponent(addFieldProject.serviceUrl ?? "")}&hasApiKey=${String(Boolean(addFieldProject.apiKey))}`,
               );
