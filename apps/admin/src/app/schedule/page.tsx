@@ -275,7 +275,10 @@ export default function ScheduleListPage() {
                   </td>
                 </tr>
               ))}
-              {(scheduleRows === null || scheduleRows.length === 0) && (
+              {/* 이미 보이는 행이 있어도 다시 불러오다 실패하면 알리고 다시 시도할 수 있게 함 */}
+              {(scheduleLoadError ||
+                scheduleRows === null ||
+                scheduleRows.length === 0) && (
                 <tr>
                   <EmptyCell colSpan={4}>
                     {scheduleLoadError ? (
@@ -334,7 +337,9 @@ export default function ScheduleListPage() {
                   )}
                 </tr>
               ))}
-              {(supervisionRows === null || supervisionRows.length === 0) && (
+              {(supervisionLoadError ||
+                supervisionRows === null ||
+                supervisionRows.length === 0) && (
                 <tr>
                   <EmptyCell colSpan={4}>
                     {supervisionLoadError ? (
