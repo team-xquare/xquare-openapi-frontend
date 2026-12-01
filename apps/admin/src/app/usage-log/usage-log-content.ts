@@ -12,6 +12,18 @@ export interface UsageLog {
   durationMs: number;
 }
 
+// 상세 조회 결과. 값이 없으면 null
+export interface UsageLogDetail extends UsageLog {
+  projectId: string | null;
+  projectName: string | null;
+  applicantName: string | null;
+  applicantUsername: string | null;
+  keyPrefix: string | null;
+  errorCode: string | null;
+  // PUBLIC · SCHOOL · RESTRICTED
+  accessLevel: string | null;
+}
+
 export interface UsageLogPage {
   logs: UsageLog[];
   // 서버 페이지 번호 (0부터)
@@ -47,6 +59,18 @@ interface UsageLogResponse {
   durationMs: number;
 }
 
+// 서버 상세 API 응답 (GET /admin/api-usage-logs/{logId})
+interface UsageLogDetailResponse extends UsageLogResponse {
+  projectId: number | null;
+  projectName: string | null;
+  userId: number | null;
+  applicantName: string | null;
+  applicantUsername: string | null;
+  keyPrefix: string | null;
+  errorCode: string | null;
+  accessLevel: string | null;
+}
+
 interface UsageLogListResponse {
   content: UsageLogResponse[];
   page: number;
@@ -66,6 +90,12 @@ export const USAGE_FIELD_LABELS: Record<string, string> = {
   CLUB: "동아리",
   SCHEDULE: "일정",
   STUDY_SUPERVISOR: "자습 감독",
+};
+// 접근 단계 표기
+export const ACCESS_LEVEL_LABELS: Record<string, string> = {
+  PUBLIC: "공개",
+  SCHOOL: "교내",
+  RESTRICTED: "제한",
 };
 // 서버가 받는 가장 큰 page 값
 export const MAX_PAGE_INDEX = 1000;
@@ -114,29 +144,24 @@ function toUsageLog(response: UsageLogResponse): UsageLog {
   };
 }
 
-const STORAGE_KEY = "usage-log-rows";
-
-// 상세 화면이 서버 상세 API 없이 행을 찾을 수 있게 지금 페이지의 행을 id로 저장
-export function saveUsageLogs(logs: UsageLog[]) {
-  try {
-    sessionStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(Object.fromEntries(logs.map((log) => [log.id, log]))),
-    );
-  } catch {
-    // 저장소를 쓸 수 없으면 상세에서 목록으로 안내함
-  }
-}
-
-// 목록에서 저장해 둔 행을 id로 찾음. 상세 API(GET /admin/api-usage-logs/{id})가 생기면 이 함수만 바꿈
-export function getUsageLog(id: string): UsageLog | null {
-  try {
-    const saved = sessionStorage.getItem(STORAGE_KEY);
-    const logs: Record<string, UsageLog> = saved ? JSON.parse(saved) : {};
-    return logs[id] ?? null;
-  } catch {
-    return null;
-  }
+export async function fetchUsageLog(
+  id: string,
+  signal?: AbortSignal,
+): Promise<UsageLogDetail> {
+  const response = await api.get<UsageLogDetailResponse>(
+    `/admin/api-usage-logs/${encodeURIComponent(id)}`,
+    { signal },
+  );
+  return {
+    ...toUsageLog(response),
+    projectId: response.projectId === null ? null : String(response.projectId),
+    projectName: response.projectName,
+    applicantName: response.applicantName,
+    applicantUsername: response.applicantUsername,
+    keyPrefix: response.keyPrefix,
+    errorCode: response.errorCode,
+    accessLevel: response.accessLevel,
+  };
 }
 
 // 최근 N일을 지금 기준 from ~ to로 만듦. 검색할 때마다 새로 만들어 새 기록도 포함되게 함

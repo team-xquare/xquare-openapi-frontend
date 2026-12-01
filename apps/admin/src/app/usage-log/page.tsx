@@ -10,7 +10,6 @@ import {
   USAGE_FIELD_LABELS,
   createUsageLogRange,
   fetchUsageLogs,
-  saveUsageLogs,
   usageLogErrorMessage,
   type UsageLogPage,
   type UsageLogQuery,
@@ -79,8 +78,6 @@ export default function UsageLogPage() {
     fetchUsageLogs(query, request.signal)
       .then((data) => {
         setLoaded({ query, data });
-        // 상세 화면에서 읽을 수 있게 지금 페이지의 행을 저장
-        saveUsageLogs(data.logs);
         setLoadError(null);
       })
       .catch((error: unknown) => {

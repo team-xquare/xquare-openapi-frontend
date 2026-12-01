@@ -1,8 +1,16 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { getUsageLog } from "../usage-log-content";
-import { Status } from "../page-style";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "@/lib/api";
+import { isAbortError, isNotFoundError } from "../../notice-content";
+import {
+  ACCESS_LEVEL_LABELS,
+  fetchUsageLog,
+  usageLogErrorMessage,
+  type UsageLogDetail,
+} from "../usage-log-content";
+import { SearchButton, Status } from "../page-style";
 import {
   ActionBar,
   BackLink,
@@ -10,41 +18,102 @@ import {
   DetailPage,
   DetailRow,
   EmptyValue,
-  Note,
   PageDescription,
   PageHead,
   PageTitle,
 } from "./page-style";
 
-// 서버가 아직 주지 않는 값
-const NOT_PROVIDED = <EmptyValue>—</EmptyValue>;
+// 서버가 주지 않거나 값이 없는 항목
+const EMPTY_VALUE = <EmptyValue>—</EmptyValue>;
 
-const subscribe = () => () => {};
+// 값이 있으면 그대로, null이면 "—"
+const orEmpty = (value: string | null) => value ?? EMPTY_VALUE;
+
+type State =
+  | { id: string; kind: "loaded"; log: UsageLogDetail }
+  | { id: string; kind: "notFound" }
+  | { id: string; kind: "error"; message: string };
 
 export function UsageLogDetailContent({ id }: { id: string }) {
-  // sessionStorage는 브라우저에서만 읽을 수 있어, 서버 렌더에서는 비어 있는 것으로 둠
-  const raw = useSyncExternalStore(
-    subscribe,
-    () => JSON.stringify(getUsageLog(id)),
-    () => "null",
-  );
-  const log = JSON.parse(raw) as ReturnType<typeof getUsageLog>;
+  // 숫자가 아닌 id는 서버에 묻지 않고 없는 기록으로 봄
+  const validId = /^\d+$/.test(id);
+  const router = useRouter();
+  // 어느 id의 결과인지 함께 둠. id가 바뀌면 새로 받을 때까지 불러오는 중
+  const [state, setState] = useState<State | null>(null);
+  // 바뀌면 다시 불러옴 (다시 시도)
+  const [reloadKey, setReloadKey] = useState(0);
 
-  if (!log) {
+  useEffect(() => {
+    // 로그인 여부는 저장소를 읽어야 해서 렌더 중이 아니라 effect에서 확인
+    if (!api.auth.isLoggedIn()) {
+      router.replace("/login");
+      return;
+    }
+    if (!validId) return;
+    const request = new AbortController();
+    fetchUsageLog(id, request.signal)
+      .then((log) => setState({ id, kind: "loaded", log }))
+      .catch((error: unknown) => {
+        if (isAbortError(error) || request.signal.aborted) return;
+        setState(
+          isNotFoundError(error)
+            ? { id, kind: "notFound" }
+            : {
+                id,
+                kind: "error",
+                message: usageLogErrorMessage(
+                  error,
+                  "사용 기록을 불러오지 못했습니다.",
+                ),
+              },
+        );
+      });
+    return () => request.abort();
+  }, [router, id, validId, reloadKey]);
+
+  const current: State | null = !validId
+    ? { id, kind: "notFound" }
+    : state?.id === id
+      ? state
+      : null;
+
+  if (!current || current.kind !== "loaded") {
     return (
       <DetailPage>
         <PageHead>
           <PageTitle>사용 기록 상세</PageTitle>
-          <PageDescription role="status">
-            목록에서 사용 기록을 다시 열어 주세요.
+          <PageDescription role={current ? "alert" : "status"}>
+            {!current
+              ? "사용 기록을 불러오는 중입니다."
+              : current.kind === "notFound"
+                ? "사용 기록을 찾을 수 없습니다."
+                : current.message}
           </PageDescription>
         </PageHead>
         <ActionBar>
           <BackLink href="/usage-log">목록으로</BackLink>
+          {current?.kind === "error" && (
+            <SearchButton
+              type="button"
+              onClick={() => {
+                setState(null);
+                setReloadKey((key) => key + 1);
+              }}
+            >
+              다시 시도
+            </SearchButton>
+          )}
         </ActionBar>
       </DetailPage>
     );
   }
+
+  const { log } = current;
+  const applicant = log.applicantName
+    ? log.applicantUsername
+      ? `${log.applicantName} (${log.applicantUsername})`
+      : log.applicantName
+    : (log.applicantUsername ?? (log.userId ? `#${log.userId}` : null));
 
   return (
     <DetailPage>
@@ -62,7 +131,7 @@ export function UsageLogDetailContent({ id }: { id: string }) {
         </DetailRow>
         <DetailRow>
           <dt>요청</dt>
-          <dd>{NOT_PROVIDED}</dd>
+          <dd>{EMPTY_VALUE}</dd>
         </DetailRow>
         <DetailRow>
           <dt>API</dt>
@@ -72,7 +141,12 @@ export function UsageLogDetailContent({ id }: { id: string }) {
         </DetailRow>
         <DetailRow>
           <dt>분야 · 단계</dt>
-          <dd>{NOT_PROVIDED}</dd>
+          <dd>
+            {EMPTY_VALUE} ·{" "}
+            {log.accessLevel
+              ? (ACCESS_LEVEL_LABELS[log.accessLevel] ?? log.accessLevel)
+              : EMPTY_VALUE}
+          </dd>
         </DetailRow>
         <DetailRow>
           <dt>응답 코드</dt>
@@ -81,8 +155,8 @@ export function UsageLogDetailContent({ id }: { id: string }) {
           </dd>
         </DetailRow>
         <DetailRow>
-          <dt>오류 메시지</dt>
-          <dd>{NOT_PROVIDED}</dd>
+          <dt>오류 코드</dt>
+          <dd>{orEmpty(log.errorCode)}</dd>
         </DetailRow>
         <DetailRow>
           <dt>응답 시간</dt>
@@ -90,18 +164,21 @@ export function UsageLogDetailContent({ id }: { id: string }) {
         </DetailRow>
         <DetailRow>
           <dt>프로젝트</dt>
-          <dd>{NOT_PROVIDED}</dd>
+          <dd>
+            {orEmpty(
+              log.projectName ?? (log.projectId ? `#${log.projectId}` : null),
+            )}
+          </dd>
         </DetailRow>
         <DetailRow>
           <dt>API 키</dt>
-          <dd>{NOT_PROVIDED}</dd>
+          <dd>{log.keyPrefix ? `${log.keyPrefix}•••` : EMPTY_VALUE}</dd>
         </DetailRow>
         <DetailRow>
           <dt>신청자</dt>
-          <dd>{NOT_PROVIDED}</dd>
+          <dd>{orEmpty(applicant)}</dd>
         </DetailRow>
       </DetailCard>
-      <Note>실제 요청 경로 · 분야 · 오류 · 프로젝트 · 키 · 신청자는 서버에서 제공하면 표시됩니다.</Note>
 
       <ActionBar>
         <BackLink href="/usage-log">목록으로</BackLink>

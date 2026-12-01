@@ -69,13 +69,6 @@ export const EmptyValue = styled.span`
   color: ${Xquare_colors.slate[600]};
 `;
 
-export const Note = styled.p`
-  color: ${Xquare_colors.slate[600]};
-  font-size: 13px;
-  margin: 12px 0 0;
-  max-width: 1080px;
-`;
-
 export const BackLink = styled(Link)`
   align-items: center;
   border: ${STRONG_BORDER};
