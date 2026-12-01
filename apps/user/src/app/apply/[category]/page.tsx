@@ -19,10 +19,13 @@ import {
   FieldLabel,
   FieldRow,
   FieldTextarea,
+  ReadonlyFieldValue,
+  ReapplyRejectCard,
   StepTitle,
   TextareaFieldRow,
 } from "../page-style";
 import { ProjectSelector } from "../project-selector";
+import { applyProjectFields } from "../../mypage/project-api";
 
 const CATEGORY_CONFIG = {
   club: {
@@ -68,27 +71,50 @@ export default function IntermediateApplyPage() {
   const category = params.category as keyof typeof CATEGORY_CONFIG;
   const config = CATEGORY_CONFIG[category] ?? CATEGORY_CONFIG.student;
   const [project, setProject] = useState("team-xquare");
+  const [projectId, setProjectId] = useState<number | undefined>();
   const [purpose, setPurpose] = useState("");
   const [serviceUrl, setServiceUrl] = useState("TEST.TEST.COM");
   const [hasApiKey, setHasApiKey] = useState(true);
+  const [isReapply, setIsReapply] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
+  const [rejectedAt, setRejectedAt] = useState("");
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isVerificationOpen, setIsVerificationOpen] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const searchParams = new URLSearchParams(window.location.search);
       const selectedProject = searchParams.get("project")?.trim();
       const selectedProjectHasApiKey = searchParams.get("hasApiKey");
+      const selectedProjectId = searchParams.get("projectId");
+      const selectedProjectServiceUrl = searchParams.get("serviceUrl");
+      const reapply = searchParams.get("reapply") === "true";
+      const selectedPurpose = searchParams.get("purpose");
+      const selectedRejectReason = searchParams.get("rejectReason");
+      const selectedRejectedAt = searchParams.get("rejectedAt");
+      setIsReapply(reapply);
       if (selectedProject) setProject(selectedProject);
       if (selectedProjectHasApiKey !== null) {
         setHasApiKey(selectedProjectHasApiKey === "true");
       }
+      if (selectedProjectId) {
+        const parsedProjectId = Number(selectedProjectId);
+        if (Number.isInteger(parsedProjectId)) setProjectId(parsedProjectId);
+      }
+      if (selectedProjectServiceUrl) {
+        setServiceUrl(selectedProjectServiceUrl);
+      }
+      if (selectedPurpose !== null) setPurpose(selectedPurpose);
+      if (selectedRejectReason) setRejectReason(selectedRejectReason);
+      if (selectedRejectedAt) setRejectedAt(selectedRejectedAt);
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
 
   const canSubmit =
     project.trim().length > 0 &&
+    projectId !== undefined &&
     purpose.trim().length > 0 &&
     serviceUrl.trim().length > 0;
 
@@ -107,35 +133,78 @@ export default function IntermediateApplyPage() {
     <ApplyContainer>
       <ApplyHeader>
         <ApplyTitle>{config.title}</ApplyTitle>
-        {config.restricted ? (
+        {isReapply ? (
+          <ApplyRestrictedBadge>
+            {config.restricted ? "제한 API" : "분야"} · 반려 후 다시 신청
+          </ApplyRestrictedBadge>
+        ) : config.restricted ? (
           <ApplyRestrictedBadge>
             제한 API · 관리자 승인 필요
           </ApplyRestrictedBadge>
         ) : (
           <ApplyBadge>교내 API · 자동 승인</ApplyBadge>
         )}
-        <ApplyDescription>{config.description}</ApplyDescription>
+        <ApplyDescription>
+          {isReapply
+            ? "반려 사유를 확인하고 사용 목적을 고쳐 다시 신청하세요. 이메일 인증 후 관리자가 다시 검토합니다."
+            : config.description}
+        </ApplyDescription>
       </ApplyHeader>
+
+      {isReapply && (
+        <ReapplyRejectCard>
+          <strong>
+            반려됨{rejectedAt ? ` · ${rejectedAt}` : ""}
+          </strong>
+          <span>
+            반려 사유: {rejectReason || "사용 목적을 보완해 주세요."}
+          </span>
+        </ReapplyRejectCard>
+      )}
 
       <ApplyForm onSubmit={handleSubmit}>
         <ApplySection aria-labelledby="project-purpose-step">
           <StepTitle id="project-purpose-step">
             1단계 · 프로젝트와 사용 목적
           </StepTitle>
-          <FieldRow>
-            <FieldLabel htmlFor="project">프로젝트</FieldLabel>
-            <ProjectSelector
-              value={project}
-              onChange={(value, projectHasApiKey) => {
-                setProject(value);
-                setHasApiKey(projectHasApiKey);
-              }}
-            />
-          </FieldRow>
-          <ApplyLead>
-            목록에서 이 분야를 쓸 프로젝트를 고르거나, ‘새 프로젝트 만들기’로
-            이름을 정하세요. API 키는 프로젝트마다 따로 발급됩니다.
-          </ApplyLead>
+          {isReapply ? (
+            <>
+              <FieldRow>
+                <FieldLabel>프로젝트</FieldLabel>
+                <ReadonlyFieldValue>
+                  {project} (다시 신청하는 프로젝트라 바꿀 수 없음)
+                </ReadonlyFieldValue>
+              </FieldRow>
+              <ApplyLead>
+                반려된 분야는 같은 프로젝트에서만 다시 신청할 수 있습니다. 프로젝트의
+                키는 그대로 쓰며, 승인되면 바로 호출할 수 있습니다.
+              </ApplyLead>
+            </>
+          ) : (
+            <>
+              <FieldRow>
+                <FieldLabel htmlFor="project">프로젝트</FieldLabel>
+                <ProjectSelector
+                  value={project}
+                  onChange={(
+                    value,
+                    projectHasApiKey,
+                    selectedProjectId,
+                    selectedServiceUrl,
+                  ) => {
+                    setProject(value);
+                    setHasApiKey(projectHasApiKey);
+                    setProjectId(selectedProjectId);
+                    if (selectedServiceUrl) setServiceUrl(selectedServiceUrl);
+                  }}
+                />
+              </FieldRow>
+              <ApplyLead>
+                목록에서 이 분야를 쓸 프로젝트를 고르거나, ‘새 프로젝트 만들기’로
+                이름을 정하세요. API 키는 프로젝트마다 따로 발급됩니다.
+              </ApplyLead>
+            </>
+          )}
           {config.restricted ? (
             <TextareaFieldRow>
               <FieldLabel htmlFor="usage-purpose">사용 목적 (필수)</FieldLabel>
@@ -166,14 +235,18 @@ export default function IntermediateApplyPage() {
           <StepTitle id="service-url-step">2단계 · 서비스 URL 입력</StepTitle>
           <FieldRow>
             <FieldLabel htmlFor="service-url">서비스 URL</FieldLabel>
-            <FieldInput
-              autoComplete="url"
-              id="service-url"
-              value={serviceUrl}
-              onChange={(event) => setServiceUrl(event.target.value)}
-              placeholder="서비스 URL을 입력해주세요."
-              required
-            />
+            {isReapply ? (
+              <ReadonlyFieldValue>{serviceUrl}</ReadonlyFieldValue>
+            ) : (
+              <FieldInput
+                autoComplete="url"
+                id="service-url"
+                value={serviceUrl}
+                onChange={(event) => setServiceUrl(event.target.value)}
+                placeholder="서비스 URL을 입력해주세요."
+                required
+              />
+            )}
           </FieldRow>
         </ApplySection>
 
@@ -214,13 +287,35 @@ export default function IntermediateApplyPage() {
                 : "supervisor"
           }
           onClose={() => setIsVerificationOpen(false)}
-          onVerify={() =>
-            router.push(
-              `/apply/success?serviceName=${encodeURIComponent(project.trim())}&category=${category}&purpose=${encodeURIComponent(purpose.trim())}&hasApiKey=${String(hasApiKey)}`,
-            )
-          }
+          onVerify={async (emailVerifiedToken) => {
+            try {
+              setSubmitError("");
+              if (projectId === undefined) {
+                throw new Error("프로젝트 ID가 없습니다.");
+              }
+              await applyProjectFields(projectId, {
+                fields: [
+                  {
+                    field: category.toUpperCase(),
+                    purpose: purpose.trim(),
+                  },
+                ],
+                serviceUrl: serviceUrl.trim(),
+                emailVerifiedToken,
+              });
+              router.push(
+                `/apply/success?serviceName=${encodeURIComponent(project.trim())}&category=${category}&purpose=${encodeURIComponent(purpose.trim())}&hasApiKey=${String(hasApiKey)}`,
+              );
+            } catch {
+              setSubmitError(
+                "프로젝트와 분야 신청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.",
+              );
+              throw new Error("프로젝트 분야 신청에 실패했습니다.");
+            }
+          }}
         />
       )}
+      {submitError && <p role="alert">{submitError}</p>}
     </ApplyContainer>
   );
 }

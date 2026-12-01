@@ -42,7 +42,11 @@ interface ProjectOptionData {
 }
 
 const PROJECTS: ProjectOptionData[] = [
-  { name: "team-xquare", description: "키 있음 · 동아리, 일정", hasApiKey: true },
+  {
+    name: "team-xquare",
+    description: "키 있음 · 동아리, 일정",
+    hasApiKey: true,
+  },
   { name: "dsm-timetable", description: "키 있음 · 일정", hasApiKey: true },
 ] as const;
 
@@ -90,15 +94,29 @@ export function CreateProjectModal({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleCreate = async () => {
     const trimmedName = name.trim();
-    if (!trimmedName) return;
-    if ((await onCreate(trimmedName)) === false) {
-      setError("프로젝트를 저장하지 못했습니다. 이미 있는 이름인지 확인해주세요.");
-      return;
+    if (!trimmedName || isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      const result = await onCreate(trimmedName);
+      if (result === false) {
+        setError(
+          "프로젝트를 만들지 못했습니다. 이미 있는 이름인지 확인해주세요.",
+        );
+        return;
+      }
+      dialogRef.current?.close("create");
+    } catch {
+      setError(
+        "프로젝트를 만들지 못했습니다. 입력값을 확인하고 다시 시도해주세요.",
+      );
+    } finally {
+      setIsSubmitting(false);
     }
-    dialogRef.current?.close("create");
   };
 
   useEffect(() => {
@@ -123,7 +141,11 @@ export function CreateProjectModal({
           setError("");
         }}
       />
-      {error && <CreateProjectDescription role="alert">{error}</CreateProjectDescription>}
+      {error && (
+        <CreateProjectDescription role="alert">
+          {error}
+        </CreateProjectDescription>
+      )}
       <CreateProjectDescription>
         이름을 정하면 빈 프로젝트가 만들어집니다. 만든 뒤 [분야 추가]로 쓸
         분야를 신청하면 이 프로젝트의 API 키가 바로 발급됩니다.
@@ -131,10 +153,10 @@ export function CreateProjectModal({
       <CreateProjectActions>
         <PrimaryButton
           type="button"
-          disabled={!name.trim()}
+          disabled={!name.trim() || isSubmitting}
           onClick={handleCreate}
         >
-          만들기
+          {isSubmitting ? "만드는 중..." : "만들기"}
         </PrimaryButton>
         <SecondaryButton
           type="button"
@@ -147,12 +169,11 @@ export function CreateProjectModal({
   );
 }
 
-export function ProjectSelector({
-  value,
-  onChange,
-}: ProjectSelectorProps) {
+export function ProjectSelector({ value, onChange }: ProjectSelectorProps) {
   const [open, setOpen] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const valueRef = useRef(value);
+  const onChangeRef = useRef(onChange);
   const [projects, setProjects] = useState<ProjectOptionData[]>(() => [
     ...PROJECTS,
     ...getStoredProjects()
@@ -163,6 +184,11 @@ export function ProjectSelector({
         hasApiKey: false,
       })),
   ]);
+
+  useEffect(() => {
+    valueRef.current = value;
+    onChangeRef.current = onChange;
+  }, [onChange, value]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -188,6 +214,17 @@ export function ProjectSelector({
             };
           }),
         );
+        const selectedProject = remoteProjects.find(
+          (project) => project.name === valueRef.current,
+        );
+        if (selectedProject) {
+          onChangeRef.current(
+            selectedProject.name,
+            Boolean(selectedProject.apiKey),
+            selectedProject.projectId,
+            selectedProject.serviceUrl,
+          );
+        }
       })
       .catch(() => {
         // Keep the local fallback list when the project API is unavailable.

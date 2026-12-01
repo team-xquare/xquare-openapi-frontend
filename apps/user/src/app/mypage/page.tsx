@@ -327,7 +327,7 @@ export default function MyPage() {
         {isCreateOpen && (
           <CreateProjectModal
             onClose={() => setIsCreateOpen(false)}
-              onCreate={async (name) => {
+            onCreate={async (name) => {
               const created = await createProject({ name });
               addStoredProject(name);
               setProjects((current) => [
