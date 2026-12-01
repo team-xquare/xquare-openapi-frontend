@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   ApplyBadge,
   ApplyContainer,
@@ -18,21 +19,53 @@ import {
   StepTitle,
 } from "../page-style";
 import { ProjectSelector } from "../project-selector";
+import { applyProjectFields } from "../../mypage/project-api";
+import { setApplySuccessResult } from "../success/result";
 
 export default function MealApplyPage() {
   const router = useRouter();
-  const [project, setProject] = useState("team-xquare");
-  const [hasApiKey, setHasApiKey] = useState(true);
-  const [serviceUrl, setServiceUrl] = useState("TEST.TEST.COM");
+  const searchParams = useSearchParams();
+  const [project, setProject] = useState(
+    () => searchParams.get("project")?.trim() || "team-xquare",
+  );
+  const [projectId, setProjectId] = useState<number | undefined>(() => {
+    const value = Number(searchParams.get("projectId"));
+    return Number.isInteger(value) ? value : undefined;
+  });
+  const [purpose, setPurpose] = useState(
+    () => searchParams.get("purpose") ?? "",
+  );
+  const [serviceUrl, setServiceUrl] = useState(
+    () => searchParams.get("serviceUrl") ?? "",
+  );
+  const [submitError, setSubmitError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const canSubmit = project.trim().length > 0 && serviceUrl.trim().length > 0;
+  const canSubmit =
+    project.trim().length > 0 &&
+    projectId !== undefined &&
+    purpose.trim().length > 0;
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (canSubmit) {
-      router.push(
-        `/apply/meal/success?project=${encodeURIComponent(project.trim())}&hasApiKey=${String(hasApiKey)}&serviceUrl=${encodeURIComponent(serviceUrl.trim())}`,
-      );
+    if (canSubmit && projectId !== undefined && !isSubmitting) {
+      try {
+        setSubmitError("");
+        setIsSubmitting(true);
+        const result = await applyProjectFields(projectId, {
+          fields: [{ field: "MEAL", purpose: purpose.trim() }],
+          ...(serviceUrl.trim() ? { serviceUrl: serviceUrl.trim() } : {}),
+        });
+        setApplySuccessResult({
+          apiKey: result.apiKey,
+          appliedAt: result.fields[0]?.appliedAt,
+        });
+        router.push(`/apply/meal/success?project=${encodeURIComponent(project.trim())}`);
+      } catch {
+        setSubmitError("급식 분야 신청에 실패했습니다. 잠시 후 다시 시도해주세요.");
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -56,9 +89,10 @@ export default function MealApplyPage() {
             <FieldLabel htmlFor="project">프로젝트</FieldLabel>
             <ProjectSelector
               value={project}
-              onChange={(value, projectHasApiKey) => {
+              onChange={(value, _hasApiKey, selectedProjectId, selectedServiceUrl) => {
                 setProject(value);
-                setHasApiKey(projectHasApiKey);
+                setProjectId(selectedProjectId);
+                if (selectedServiceUrl) setServiceUrl(selectedServiceUrl);
               }}
             />
           </FieldRow>
@@ -66,6 +100,16 @@ export default function MealApplyPage() {
             목록에서 이 분야를 쓸 프로젝트를 고르거나, ‘새 프로젝트 만들기’로
             이름을 정하세요. API 키는 프로젝트마다 따로 발급됩니다.
           </ApplyLead>
+          <FieldRow>
+            <FieldLabel htmlFor="usage-purpose">사용 목적</FieldLabel>
+            <FieldInput
+              id="usage-purpose"
+              value={purpose}
+              onChange={(event) => setPurpose(event.target.value)}
+              placeholder="어디에 쓰는지 간단히 적어 주세요."
+              required
+            />
+          </FieldRow>
         </ApplySection>
 
         <ApplySection aria-labelledby="service-url-step">
@@ -78,15 +122,15 @@ export default function MealApplyPage() {
               value={serviceUrl}
               onChange={(event) => setServiceUrl(event.target.value)}
               placeholder="서비스 URL을 입력해주세요."
-              required
             />
           </FieldRow>
         </ApplySection>
 
-        <CompleteButton type="submit" disabled={!canSubmit}>
-          완료 <span aria-hidden="true">→</span>
+        <CompleteButton type="submit" disabled={!canSubmit || isSubmitting}>
+          {isSubmitting ? "신청 중..." : "완료"} <span aria-hidden="true">→</span>
         </CompleteButton>
       </ApplyForm>
+      {submitError && <p role="alert">{submitError}</p>}
     </ApplyContainer>
   );
 }

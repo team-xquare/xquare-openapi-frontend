@@ -1,0 +1,172 @@
+import { api } from "@/lib/api";
+
+export type Status = "approved" | "pending" | "rejected";
+
+export interface Area {
+  field: string;
+  name: string;
+  description: string;
+  status: Status;
+  api: string;
+  appliedAt: string;
+  purpose: string;
+  rejectReason: string | null;
+}
+
+export interface Project {
+  projectId?: number;
+  name: string;
+  serviceUrl?: string;
+  purpose: string;
+  apiKey: string;
+  issuedAt: string;
+  expiresAt: string;
+  areas: Area[];
+}
+
+interface ProjectFieldResponse {
+  field: string;
+  level: string;
+  status: string;
+  purpose?: string;
+  rejectReason: string | null;
+  appliedAt?: string;
+}
+
+interface ProjectSummaryResponse {
+  projectId: number;
+  name: string;
+  keyIssued: boolean;
+  issuedAt: string | null;
+  expiresAt: string | null;
+  fields: ProjectFieldResponse[];
+}
+
+interface ProjectDetailResponse extends ProjectSummaryResponse {
+  purpose: string;
+  serviceUrl: string;
+  createdAt: string;
+}
+
+export interface CreateProjectResponse extends ProjectSummaryResponse {
+  serviceUrl?: string;
+  createdAt: string;
+}
+
+const FIELD_LABELS: Record<string, string> = {
+  CLUB: "동아리",
+  SCHEDULE: "일정",
+  STUDENT: "학생",
+  TEACHER: "교직원",
+  MEAL: "급식",
+  STUDY_SUPERVISOR: "자습감독",
+};
+
+const FIELD_API_LABELS: Record<string, string> = {
+  CLUB: "GET /clubs · GET /clubs/{clubId}",
+  SCHEDULE: "학교 통합 일정 조회",
+  STUDENT: "GET /students · GET /students/{studentId}",
+  TEACHER: "교직원 정보 조회 · 자습감독 선생님 조회",
+  MEAL: "GET /meals · GET /meals/{mealId}",
+  STUDY_SUPERVISOR: "GET /study-supervisors · GET /study-supervisors/day",
+};
+
+const FIELD_API_COUNT: Record<string, number> = {
+  CLUB: 2,
+  SCHEDULE: 1,
+  STUDENT: 2,
+  TEACHER: 2,
+  MEAL: 2,
+  STUDY_SUPERVISOR: 2,
+};
+
+const formatDateTime = (value: string | null) =>
+  value ? value.slice(0, 16).replace("T", " ") : "-";
+
+const formatExpiresAt = (value: string | null) => {
+  if (!value) return "-";
+  const date = new Date(value);
+  const remainingDays = Math.max(
+    0,
+    Math.ceil((date.getTime() - Date.now()) / (1000 * 60 * 60 * 24)),
+  );
+  return `${formatDateTime(value)} (${remainingDays}일 남음)`;
+};
+
+const toStatus = (status: string): Status => {
+  if (status === "APPROVED") return "approved";
+  if (status === "REJECTED") return "rejected";
+  return "pending";
+};
+
+const toProject = (response: ProjectDetailResponse): Project => ({
+  projectId: response.projectId,
+  name: response.name,
+  serviceUrl: response.serviceUrl,
+  purpose: response.purpose,
+  apiKey: response.keyIssued ? "발급된 API 키" : "",
+  issuedAt: formatDateTime(response.issuedAt),
+  expiresAt: formatExpiresAt(response.expiresAt),
+  areas: response.fields.map((field) => ({
+    field: field.field,
+    name: FIELD_LABELS[field.field] ?? field.field,
+    description: `${LEVEL_LABELS[field.level] ?? "교내"} · 조회 API ${FIELD_API_COUNT[field.field] ?? 1}개`,
+    status: toStatus(field.status),
+    api: FIELD_API_LABELS[field.field] ?? "API 정보",
+    appliedAt: formatDateTime(field.appliedAt ?? null),
+    purpose: field.purpose ?? "",
+    rejectReason: field.rejectReason,
+  })),
+});
+
+const LEVEL_LABELS: Record<string, string> = {
+  PUBLIC: "공개",
+  SCHOOL: "교내",
+  RESTRICTED: "제한",
+};
+
+export async function fetchProjects(signal?: AbortSignal): Promise<Project[]> {
+  const summaries = await api.get<ProjectSummaryResponse[]>("/projects", {
+    signal,
+  });
+
+  return Promise.all(
+    summaries.map(async (summary) => {
+      const detail = await api.get<ProjectDetailResponse>(
+        `/projects/${summary.projectId}`,
+        { signal },
+      );
+      return toProject({ ...summary, ...detail });
+    }),
+  );
+}
+
+export async function deleteProject(projectId: number): Promise<void> {
+  await api.delete(`/projects/${projectId}`);
+}
+
+export async function createProject(body: { name: string }) {
+  return api.post<CreateProjectResponse>("/projects", body);
+}
+
+export interface ApplyProjectFieldBody {
+  fields: Array<{ field: string; purpose: string }>;
+  serviceUrl?: string;
+  emailVerifiedToken?: string;
+}
+
+export interface ApplyProjectFieldResponse {
+  projectId: number;
+  apiKey: string | null;
+  fields: ProjectFieldResponse[];
+}
+
+export async function applyProjectFields(
+  projectId: number,
+  body: ApplyProjectFieldBody,
+) {
+  return api.post<ApplyProjectFieldResponse>(
+    `/projects/${projectId}/fields`,
+    body,
+  );
+}

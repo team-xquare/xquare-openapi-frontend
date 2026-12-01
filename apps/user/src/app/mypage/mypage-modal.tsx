@@ -12,6 +12,141 @@ import {
 } from "../../components/modal/modal-style";
 import { Xquare_colors } from "../../index";
 
+type AddFieldCategory =
+  | "meal"
+  | "teacher"
+  | "supervisor"
+  | "club"
+  | "schedule"
+  | "student";
+
+interface AddFieldArea {
+  name: string;
+  status: "approved" | "pending" | "rejected";
+}
+
+const ADD_FIELD_OPTIONS: Array<{
+  category: AddFieldCategory;
+  label: string;
+  description: string;
+}> = [
+  { category: "meal", label: "급식", description: "공개 · 신청하면 바로 사용" },
+  {
+    category: "teacher",
+    label: "교직원",
+    description: "제한 · 이메일 인증 후 관리자 승인",
+  },
+  {
+    category: "supervisor",
+    label: "자습감독",
+    description: "교내 · 이메일 인증 후 자동 승인",
+  },
+  {
+    category: "club",
+    label: "동아리",
+    description: "교내 · 이메일 인증 후 자동 승인",
+  },
+  {
+    category: "schedule",
+    label: "일정",
+    description: "교내 · 이메일 인증 후 자동 승인",
+  },
+  {
+    category: "student",
+    label: "학생",
+    description: "제한 · 이메일 인증 후 관리자 승인",
+  },
+];
+
+export function AddFieldModal({
+  projectName,
+  areas,
+  onClose,
+  onApply,
+}: {
+  projectName: string;
+  areas: AddFieldArea[];
+  onClose: () => void;
+  onApply: (category: AddFieldCategory) => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const existingAreas = new Map(areas.map((area) => [area.name, area.status]));
+  const firstAvailableCategory = ADD_FIELD_OPTIONS.find((option) => {
+    const status = existingAreas.get(option.label);
+    return status !== "approved" && status !== "pending";
+  })?.category;
+  const [selectedCategory, setSelectedCategory] =
+    useState<AddFieldCategory | undefined>(firstAvailableCategory);
+
+  useEffect(() => {
+    dialogRef.current?.showModal();
+  }, []);
+
+  return (
+    <ModalDialog
+      ref={dialogRef}
+      onClose={onClose}
+      aria-labelledby="add-field-title"
+    >
+      <ModalTitle id="add-field-title">{projectName}에 분야 추가</ModalTitle>
+      <ModalDescription align="left">
+        추가할 분야를 하나 고르면 그 분야의 신청서로 이동합니다. 새 키는
+        발급되지 않고, 승인되면 지금 키로 바로 호출할 수 있습니다.
+      </ModalDescription>
+      <AddFieldOptions>
+        {ADD_FIELD_OPTIONS.map((option) => {
+          const status = existingAreas.get(option.label);
+          const disabled = status === "approved" || status === "pending";
+          const statusText = status
+            ? status === "approved"
+              ? "이미 신청함 · 승인 완료"
+              : status === "pending"
+                ? "이미 신청함 · 승인 대기"
+                : "반려 · 다시 신청"
+            : option.description;
+
+          return (
+            <AddFieldOption
+              key={option.category}
+              htmlFor={`add-field-${option.category}`}
+              $disabled={disabled}
+              selected={selectedCategory === option.category}
+            >
+              <AddFieldRadio
+                id={`add-field-${option.category}`}
+                type="radio"
+                name="add-field"
+                checked={selectedCategory === option.category}
+                disabled={disabled}
+                aria-label={option.label}
+                onChange={() => setSelectedCategory(option.category)}
+              />
+              <span>
+                <strong>{option.label}</strong>
+                <small>{statusText}</small>
+              </span>
+            </AddFieldOption>
+          );
+        })}
+      </AddFieldOptions>
+      <ModalButtons>
+        <PrimaryButton
+          type="button"
+          disabled={!selectedCategory}
+          onClick={() => {
+            if (selectedCategory) onApply(selectedCategory);
+          }}
+        >
+          신청서 작성
+        </PrimaryButton>
+        <SecondaryButton type="button" onClick={onClose}>
+          취소
+        </SecondaryButton>
+      </ModalButtons>
+    </ModalDialog>
+  );
+}
+
 export function ProjectNameEditModal({
   projectName,
   onClose,
@@ -85,10 +220,11 @@ export function ProjectDeleteModal({
   apiKey: string;
   areas: string[];
   onClose: () => void;
-  onDelete: () => void | boolean;
+  onDelete: () => void | boolean | Promise<void | boolean>;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -111,15 +247,25 @@ export function ProjectDeleteModal({
       <DeleteModalButtons>
         <DeleteConfirmButton
           type="button"
-          onClick={() => {
-            if (onDelete() === false) {
+          disabled={isDeleting}
+          onClick={async () => {
+            if (isDeleting) return;
+            setIsDeleting(true);
+            try {
+              const result = await onDelete();
+              if (result === false) {
+                setError("프로젝트를 삭제하지 못했습니다.");
+                return;
+              }
+              dialogRef.current?.close();
+            } catch {
               setError("프로젝트를 삭제하지 못했습니다.");
-              return;
+            } finally {
+              setIsDeleting(false);
             }
-            dialogRef.current?.close();
           }}
         >
-          삭제
+          {isDeleting ? "삭제 중..." : "삭제"}
         </DeleteConfirmButton>
         <SecondaryButton
           type="button"
@@ -153,8 +299,8 @@ export function ReissueConfirmModal({
       title={`${projectName} 키를 재발급할까요?`}
       description={
         <>
-          재발급하면 {projectName}의 키 값만 바뀌고, 이 프로젝트의 신청 분야
-          ({areas.length > 0 ? areas.join(", ") : "없음"})는 그대로 유지됩니다.
+          재발급하면 {projectName}의 키 값만 바뀌고, 이 프로젝트의 신청 분야 (
+          {areas.length > 0 ? areas.join(", ") : "없음"})는 그대로 유지됩니다.
           <br />
           지금 쓰는 키({apiKey})는 바로 쓸 수 없게 되고, 이 키를 쓰는 서비스의
           설정도 바꿔 주세요. 새 키는 재발급일부터 60일 동안 쓸 수 있고, 다른
@@ -395,6 +541,52 @@ const ModalError = styled.p`
   color: ${Xquare_colors.red[600]};
   font-size: 14px;
   margin: 12px 0 0;
+`;
+
+const AddFieldOptions = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+`;
+
+const AddFieldOption = styled.label<{ selected: boolean; $disabled: boolean }>`
+  align-items: center;
+  background: ${Xquare_colors.white};
+  border: 1px solid
+    ${(props) =>
+      props.selected ? Xquare_colors.blue[500] : Xquare_colors.slate[400]};
+  border-radius: 8px;
+  color: ${Xquare_colors.slate[900]};
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 12px;
+  text-align: left;
+
+  ${(props) => props.$disabled && `
+    background: ${Xquare_colors.slate[50]};
+    color: ${Xquare_colors.gray[500]};
+    cursor: not-allowed;
+    opacity: 0.72;
+  `}
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  small {
+    color: ${Xquare_colors.gray[600]};
+    font-size: 12px;
+  }
+`;
+
+const AddFieldRadio = styled.input`
+  accent-color: ${Xquare_colors.blue[500]};
+  flex: 0 0 auto;
 `;
 
 const ConfirmButton = styled.button`

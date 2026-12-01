@@ -110,7 +110,7 @@ export const LEVEL_LABELS: Record<ApplicationLevel, string> = {
   RESTRICTED: "제한",
 };
 
-// 단계는 서버가 분야로 정해 내려줌: 급식 · 시간표는 공개, 일정 · 자습 감독은 교내, 나머지는 제한
+// 단계는 서버가 분야로 정해 내려줌: 급식 · 시간표는 공개, 일정 · 자습 감독 · 동아리는 교내, 나머지는 제한
 const tierOf = (level: ApplicationLevel): AccessTier =>
   level === "RESTRICTED" ? "제한" : level === "PUBLIC" ? "공개" : "교내";
 

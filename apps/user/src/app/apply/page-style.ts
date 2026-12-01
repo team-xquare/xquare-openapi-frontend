@@ -4,13 +4,13 @@ import { Xquare_colors } from "../../index";
 export const ApplyContainer = styled.main`
   display: flex;
   flex-direction: column;
-  gap: 80px;
+  gap: 40px;
   min-height: 100%;
   padding: 40px 40px 80px;
   word-break: keep-all;
 
   @media (max-width: 720px) {
-    gap: 56px;
+    gap: 40px;
     padding: 24px 18px 40px;
   }
 `;
@@ -87,7 +87,7 @@ export const RejectNoticeReason = styled.p`
   overflow-wrap: anywhere;
 `;
 
-export const FixedProjectValue = styled.input`
+export const FixedFieldValue = styled.input`
   background: transparent;
   border: 0;
   min-width: 0;
@@ -97,6 +97,10 @@ export const FixedProjectValue = styled.input`
   font-weight: 700;
   text-align: right;
   width: 100%;
+
+  @media (max-width: 560px) {
+    text-align: left;
+  }
 `;
 
 export const ApplyForm = styled.form`
