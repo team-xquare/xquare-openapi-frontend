@@ -29,9 +29,16 @@ interface SidebarProps {
 function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
   const pathname = usePathname();
   const [activeAnchor, setActiveAnchor] = useState("");
+  const [applyCategory, setApplyCategory] = useState("");
 
   useEffect(() => {
-    const syncAnchor = () => setActiveAnchor(window.location.hash.slice(1));
+    // 활용신청 완료 화면은 어떤 분야를 신청했는지 쿼리로 받는다
+    const syncAnchor = () => {
+      setActiveAnchor(window.location.hash.slice(1));
+      setApplyCategory(
+        new URLSearchParams(window.location.search).get("category") ?? "",
+      );
+    };
     syncAnchor();
     window.addEventListener("hashchange", syncAnchor);
     window.addEventListener("popstate", syncAnchor);
@@ -46,15 +53,30 @@ function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
     basePath != null &&
     (pathname === basePath || pathname.startsWith(`${basePath}/`));
 
+  // 활용신청 화면은 지금 신청하는 분야를 활성 항목으로 표시
+  const applyItemId = (() => {
+    if (pathname === "/apply") return "student";
+    if (pathname === "/apply/meal" || pathname === "/apply/meal/success")
+      return "meal";
+    // 쿼리를 읽기 전(첫 프레임)에는 잘못된 항목이 켜지지 않게 비워 둠
+    if (pathname === "/apply/success") return applyCategory || null;
+    if (pathname.startsWith("/apply/")) {
+      // 신청 화면은 모르는 분야면 학생 설정으로 보여 주므로 사이드바도 맞춤
+      const slug = pathname.split("/")[2];
+      return APPLY_CATEGORY_IDS.includes(slug) ? slug : "student";
+    }
+    return null;
+  })();
+
   const activeItemId =
-    pathname === "/all"
+    applyItemId ??
+    (pathname === "/all"
       ? activeAnchor || "all"
       : (navItems.find(
           (i) =>
             isMatch(i.path?.split("#")[0]) ||
             i.subItems?.some((s) => isMatch(s.path)),
-        )?.id ??
-        "");
+        )?.id ?? ""));
   const overviewItem = navItems.find((item) => item.id === "overview");
   const noticeItem = navItems.find((item) => item.id === "notice");
   const apiTestItem = navItems.find((item) => item.id === "api-test");
@@ -128,5 +150,7 @@ function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
     </SidebarContainer>
   );
 }
+
+const APPLY_CATEGORY_IDS = ["club", "schedule", "student", "teacher", "supervisor"];
 
 export { Sidebar };
