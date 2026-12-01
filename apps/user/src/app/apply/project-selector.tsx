@@ -20,23 +20,26 @@ import {
 } from "./project-selector-style";
 import styled from "@emotion/styled";
 import { Xquare_colors } from "../../styles/colors";
-import { addStoredProject, getStoredProjects } from "./project-storage";
+import { addStoredProject } from "./project-storage";
+import { createProject, fetchProjects } from "../mypage/project-api";
 
 interface ProjectSelectorProps {
   value: string;
-  onChange: (value: string, hasApiKey: boolean) => void;
+  onChange: (
+    value: string,
+    hasApiKey: boolean,
+    projectId?: number,
+    serviceUrl?: string,
+  ) => void;
 }
 
 interface ProjectOptionData {
   name: string;
   description: string;
   hasApiKey: boolean;
+  projectId?: number;
+  serviceUrl?: string;
 }
-
-const PROJECTS: ProjectOptionData[] = [
-  { name: "team-xquare", description: "키 있음 · 동아리, 일정", hasApiKey: true },
-  { name: "dsm-timetable", description: "키 있음 · 일정", hasApiKey: true },
-] as const;
 
 const CreateProjectInput = styled.input`
   border: 1px solid ${Xquare_colors.slate[400]};
@@ -77,20 +80,34 @@ export function CreateProjectModal({
   onCreate,
 }: {
   onClose: () => void;
-  onCreate: (name: string) => void | boolean;
+  onCreate: (name: string) => void | boolean | Promise<void | boolean>;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
     const trimmedName = name.trim();
-    if (!trimmedName) return;
-    if (onCreate(trimmedName) === false) {
-      setError("프로젝트를 저장하지 못했습니다. 다시 시도해주세요.");
-      return;
+    if (!trimmedName || isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      const result = await onCreate(trimmedName);
+      if (result === false) {
+        setError(
+          "프로젝트를 만들지 못했습니다. 이미 있는 이름인지 확인해주세요.",
+        );
+        return;
+      }
+      dialogRef.current?.close("create");
+    } catch {
+      setError(
+        "프로젝트를 만들지 못했습니다. 입력값을 확인하고 다시 시도해주세요.",
+      );
+    } finally {
+      setIsSubmitting(false);
     }
-    dialogRef.current?.close("create");
   };
 
   useEffect(() => {
@@ -115,7 +132,11 @@ export function CreateProjectModal({
           setError("");
         }}
       />
-      {error && <CreateProjectDescription role="alert">{error}</CreateProjectDescription>}
+      {error && (
+        <CreateProjectDescription role="alert">
+          {error}
+        </CreateProjectDescription>
+      )}
       <CreateProjectDescription>
         이름을 정하면 빈 프로젝트가 만들어집니다. 만든 뒤 [분야 추가]로 쓸
         분야를 신청하면 이 프로젝트의 API 키가 바로 발급됩니다.
@@ -123,10 +144,10 @@ export function CreateProjectModal({
       <CreateProjectActions>
         <PrimaryButton
           type="button"
-          disabled={!name.trim()}
+          disabled={!name.trim() || isSubmitting}
           onClick={handleCreate}
         >
-          만들기
+          {isSubmitting ? "만드는 중..." : "만들기"}
         </PrimaryButton>
         <SecondaryButton
           type="button"
@@ -139,30 +160,56 @@ export function CreateProjectModal({
   );
 }
 
-export function ProjectSelector({
-  value,
-  onChange,
-}: ProjectSelectorProps) {
+export function ProjectSelector({ value, onChange }: ProjectSelectorProps) {
   const [open, setOpen] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [projects, setProjects] = useState([...PROJECTS]);
+  const valueRef = useRef(value);
+  const onChangeRef = useRef(onChange);
+  const [projects, setProjects] = useState<ProjectOptionData[]>([]);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const storedProjects = getStoredProjects();
-      setProjects((current) => [
-        ...current,
-        ...storedProjects
-          .filter((name) => !current.some((project) => project.name === name))
-          .map((name) => ({
-            name,
-            description: "키 없음 · 분야 신청 필요",
-            hasApiKey: false,
+    valueRef.current = value;
+    onChangeRef.current = onChange;
+  }, [onChange, value]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchProjects(controller.signal)
+      .then((remoteProjects) => {
+        setLoadError(false);
+        setProjects(
+          remoteProjects.map((project) => ({
+            name: project.name,
+            description: project.apiKey
+              ? "키 있음 · 신청 분야 사용 가능"
+              : "키 없음 · 분야 신청 필요",
+            hasApiKey: Boolean(project.apiKey),
+            projectId: project.projectId,
+            serviceUrl: project.serviceUrl,
           })),
-      ]);
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
+        );
+        const selectedProject = remoteProjects.find(
+          (project) => project.name === valueRef.current,
+        );
+        if (selectedProject) {
+          onChangeRef.current(
+            selectedProject.name,
+            Boolean(selectedProject.apiKey),
+            selectedProject.projectId,
+            selectedProject.serviceUrl,
+          );
+        }
+      })
+      .catch(() => {
+        setLoadError(true);
+        setProjects([]);
+      });
+
+    return () => controller.abort();
+  }, [reloadKey]);
 
   return (
     <>
@@ -178,6 +225,20 @@ export function ProjectSelector({
         </ProjectTrigger>
         {open && (
           <ProjectMenu role="listbox" aria-label="프로젝트 목록">
+            {loadError && (
+              <ProjectOption
+                type="button"
+                onClick={() => {
+                  setLoadError(false);
+                  setReloadKey((key) => key + 1);
+                }}
+              >
+                <ProjectOptionName>프로젝트를 불러오지 못했습니다.</ProjectOptionName>
+                <ProjectOptionDescription>
+                  다시 시도하려면 여기를 눌러주세요.
+                </ProjectOptionDescription>
+              </ProjectOption>
+            )}
             {projects.map((project) => (
               <ProjectOption
                 key={project.name}
@@ -186,7 +247,12 @@ export function ProjectSelector({
                 aria-selected={value === project.name}
                 selected={value === project.name}
                 onClick={() => {
-                  onChange(project.name, project.hasApiKey);
+                  onChange(
+                    project.name,
+                    project.hasApiKey,
+                    project.projectId,
+                    project.serviceUrl,
+                  );
                   setOpen(false);
                 }}
               >
@@ -219,21 +285,24 @@ export function ProjectSelector({
           onClose={() => setIsCreateOpen(false)}
           onCreate={(name) => {
             if (projects.some((project) => project.name === name)) return false;
-            if (!addStoredProject(name)) return false;
-            setProjects((current) =>
-              current.some((project) => project.name === name)
-                ? current
-                : [
-                    ...current,
-                    {
-                      name,
-                      description: "키 없음 · 분야 신청 필요",
-                      hasApiKey: false,
-                    },
-                  ],
-            );
-            onChange(name, false);
-            return true;
+            return createProject({ name }).then((created) => {
+              addStoredProject(name);
+              setProjects((current) =>
+                current.some((project) => project.name === name)
+                  ? current
+                  : [
+                      ...current,
+                      {
+                        name,
+                        description: "키 없음 · 분야 신청 필요",
+                        hasApiKey: false,
+                        projectId: created.projectId,
+                        serviceUrl: created.serviceUrl,
+                      },
+                    ],
+              );
+              onChange(name, false, created.projectId, created.serviceUrl);
+            });
           }}
         />
       )}

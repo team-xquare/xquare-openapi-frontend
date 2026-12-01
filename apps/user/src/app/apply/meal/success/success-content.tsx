@@ -1,6 +1,8 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { consumeApplySuccessResult } from "../../success/result";
 import {
   ApiKeyPanel,
   ApiKeyValue,
@@ -18,7 +20,11 @@ import {
 
 export function MealApplySuccessContent() {
   const searchParams = useSearchParams();
+  const [applicationResult] = useState(() => consumeApplySuccessResult());
   const project = searchParams.get("project")?.trim() || "team-xquare";
+  const appliedAt = applicationResult?.appliedAt
+    ? applicationResult.appliedAt.slice(0, 16).replace("T", " ")
+    : "-";
 
   return (
     <MealSuccessPage>
@@ -46,7 +52,7 @@ export function MealApplySuccessContent() {
         </DetailRow>
         <DetailRow>
           <dt>신청일시</dt>
-          <dd>2026-11-24 10:20</dd>
+          <dd>{appliedAt}</dd>
         </DetailRow>
         <DetailRow>
           <dt>만료일</dt>
@@ -55,11 +61,14 @@ export function MealApplySuccessContent() {
       </DetailList>
 
       <ApiKeyPanel>
-        <ApiKeyValue>xq_test_8f3a••••a0c9</ApiKeyValue>
+        <ApiKeyValue>
+          {applicationResult?.apiKey ?? "기존 프로젝트의 API 키를 사용합니다."}
+        </ApiKeyValue>
       </ApiKeyPanel>
       <KeyNotice>
-        새 키는 발급되지 않습니다. 이메일 인증이나 승인 없이 이 프로젝트의 키로 급식
-        API를 바로 호출할 수 있습니다.
+        {applicationResult?.apiKey
+          ? "이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관하고, 서버에서만 쓰세요."
+          : "새 키는 발급되지 않습니다. 이메일 인증이나 승인 없이 이 프로젝트의 기존 키로 급식 API를 바로 호출할 수 있습니다."}
       </KeyNotice>
 
       <SuccessActions>

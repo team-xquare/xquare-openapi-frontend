@@ -44,7 +44,6 @@ export function renameStoredProject(currentName: string, nextName: string) {
   const projects = getStoredProjects();
   if (currentName === nextName) return true;
   if (projects.includes(nextName)) return false;
-
   try {
     window.localStorage.setItem(
       PROJECT_STORAGE_KEY,

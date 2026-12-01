@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { consumeApplySuccessResult } from "./result";
 import {
   SuccessPage,
   SuccessTitle,
@@ -19,25 +20,25 @@ import {
   PendingStatus,
 } from "./page-style";
 
-// API 연동 전 퍼블리싱용 신청 결과
-const SAMPLE_APPLICATION = {
-  apiKey: "xq_live_8f3a91c2d7e04b65a0c9",
-  appliedAt: "2026-10-01 14:32",
-};
-
 export function ApplySuccessContent() {
   const searchParams = useSearchParams();
+  const [applicationResult] = useState(() => consumeApplySuccessResult());
   const serviceName = searchParams.get("serviceName")?.trim() || "team-xquare";
   const category = searchParams.get("category");
   const purpose = searchParams.get("purpose")?.trim() || "-";
   const hasApiKey = searchParams.get("hasApiKey") === "true";
+  const apiKey = applicationResult?.apiKey ?? null;
+  const appliedAt = applicationResult?.appliedAt
+    ? applicationResult.appliedAt.slice(0, 16).replace("T", " ")
+    : "-";
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
     "idle",
   );
 
   const copyKey = async () => {
+    if (!apiKey) return;
     try {
-      await navigator.clipboard.writeText(SAMPLE_APPLICATION.apiKey);
+      await navigator.clipboard.writeText(apiKey);
       setCopyStatus("copied");
     } catch {
       setCopyStatus("error");
@@ -90,7 +91,7 @@ export function ApplySuccessContent() {
           </DetailRow>
           <DetailRow>
             <dt>신청일시</dt>
-            <dd>2026-11-19 16:40</dd>
+            <dd>{appliedAt}</dd>
           </DetailRow>
           <DetailRow>
             <dt>승인 결과</dt>
@@ -104,18 +105,18 @@ export function ApplySuccessContent() {
         <section aria-label="API 키">
           <KeyPanel>
             <ApiKey>
-              {hasApiKey ? "xq_test_8f3a••••a0c9" : SAMPLE_APPLICATION.apiKey}
+              {apiKey ?? "기존 프로젝트의 API 키를 사용합니다."}
             </ApiKey>
-            {!hasApiKey && (
+            {apiKey && (
               <CopyButton type="button" onClick={copyKey}>
                 {copyStatus === "copied" ? "복사 완료" : "키 복사"}
               </CopyButton>
             )}
           </KeyPanel>
           <KeyNotice>
-            {!hasApiKey
+            {apiKey
               ? "프로젝트의 첫 신청이라 키가 발급되었습니다. 이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관하고, 서버에서만 쓰세요(프론트엔드 코드에 넣지 마세요). "
-              : "새 키는 발급되지 않습니다. 이 프로젝트의 키를 계속 사용하세요. "}
+              : "새 키는 발급되지 않습니다. 이 프로젝트의 기존 키를 계속 사용합니다. "}
             하지만 {restrictedConfig.label} 분야는 관리자가 승인한 뒤에 호출할
             수 있습니다. 승인되기 전에 호출하면 403 API_KEY_FIELD_FORBIDDEN
             오류가 납니다. 승인되면 새 키 없이 이 프로젝트의 키로 바로 호출할 수
@@ -178,7 +179,7 @@ export function ApplySuccessContent() {
           </DetailRow>
           <DetailRow>
             <dt>신청일시</dt>
-            <dd>2026-10-21 14:32</dd>
+            <dd>{appliedAt}</dd>
           </DetailRow>
           <DetailRow>
             <dt>만료일</dt>
@@ -191,16 +192,16 @@ export function ApplySuccessContent() {
         <section aria-label="발급된 API 키">
           <KeyPanel>
             <ApiKey>
-              {hasApiKey ? "xq_test_8f3a••••a0c9" : SAMPLE_APPLICATION.apiKey}
+              {apiKey ?? "기존 프로젝트의 API 키를 사용합니다."}
             </ApiKey>
-            {!hasApiKey && (
+            {apiKey && (
               <CopyButton type="button" onClick={copyKey}>
                 {copyStatus === "copied" ? "복사 완료" : "키 복사"}
               </CopyButton>
             )}
           </KeyPanel>
           <KeyNotice>
-            {!hasApiKey
+            {apiKey
               ? "이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관하고, 서버에서만 쓰세요(프론트엔드 코드에 넣지 마세요). 이 프로젝트에서 다른 분야를 신청해도 이 키로 호출합니다."
               : `새 키는 발급되지 않습니다. 이 프로젝트의 키로 ${label} API를 바로 호출할 수 있습니다. 키를 잃어버렸다면 마이페이지에서 재발급하세요.`}
           </KeyNotice>
@@ -247,20 +248,23 @@ export function ApplySuccessContent() {
         </DetailRow>
         <DetailRow>
           <dt>신청일시</dt>
-          <dd>{SAMPLE_APPLICATION.appliedAt}</dd>
+          <dd>{appliedAt}</dd>
         </DetailRow>
       </ApplicationDetails>
 
       <section aria-label="발급된 API 키">
         <KeyPanel>
-          <ApiKey>{SAMPLE_APPLICATION.apiKey}</ApiKey>
-          <CopyButton type="button" onClick={copyKey}>
-            {copyStatus === "copied" ? "복사 완료" : "키 복사"}
-          </CopyButton>
+          <ApiKey>{apiKey ?? "기존 프로젝트의 API 키를 사용합니다."}</ApiKey>
+          {apiKey && (
+            <CopyButton type="button" onClick={copyKey}>
+              {copyStatus === "copied" ? "복사 완료" : "키 복사"}
+            </CopyButton>
+          )}
         </KeyPanel>
         <KeyNotice>
-          이 키는 지금만 전체가 표시됩니다. 복사 후 안전한 곳에 보관해 주세요.
-          분실 시 재발급이 필요합니다.
+          {apiKey
+            ? "이 키는 지금만 전체가 표시됩니다. 복사 후 안전한 곳에 보관해 주세요. 분실 시 재발급이 필요합니다."
+            : "새 키는 발급되지 않았습니다. 기존 프로젝트의 키를 사용합니다."}
         </KeyNotice>
         <KeyNotice role="status">
           {copyStatus === "error"
