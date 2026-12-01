@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { api } from "@/lib/api";
+import { api, TOKEN_STORAGE_KEY } from "@/lib/api";
+import type { MyInfo } from "../../../app/mypage/my-info";
 import {
   SidebarFooterContainer,
   SidebarFooterName,
@@ -11,10 +13,54 @@ import {
 export function SidebarFooter() {
   const pathname = usePathname();
   const router = useRouter();
+  // 로그인 여부는 저장소를 읽어야 해서 렌더 중이 아니라 effect에서 확인 (null = 아직 모름)
+  const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
+  const [name, setName] = useState("");
+
+  useEffect(() => {
+    const sync = () => setLoggedIn(api.auth.isLoggedIn());
+    sync();
+    // 다른 탭에서 로그인 · 로그아웃하면 토큰 저장 값이 바뀐다
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === TOKEN_STORAGE_KEY) sync();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+    // 화면을 옮길 때도 다시 확인 (로그인 직후 홈으로 올 때)
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!loggedIn) return;
+    const request = new AbortController();
+    api
+      .get<MyInfo>("/users/me", { signal: request.signal })
+      .then((info) => setName(info.name))
+      .catch(() => {
+        if (!request.signal.aborted) setName("사용자");
+      });
+    return () => request.abort();
+  }, [loggedIn]);
+
+  if (loggedIn === null) return <SidebarFooterContainer />;
+
+  if (!loggedIn) {
+    return (
+      <SidebarFooterContainer>
+        <SidebarFooterActions aria-label="계정 메뉴">
+          <SidebarFooterLink
+            href="/login"
+            aria-current={pathname === "/login" ? "page" : undefined}
+          >
+            로그인
+          </SidebarFooterLink>
+        </SidebarFooterActions>
+      </SidebarFooterContainer>
+    );
+  }
 
   return (
     <SidebarFooterContainer>
-      <SidebarFooterName>사용자</SidebarFooterName>
+      <SidebarFooterName>{name}</SidebarFooterName>
       <SidebarFooterActions aria-label="계정 메뉴">
         <SidebarFooterLink
           href="/mypage"
@@ -27,6 +73,8 @@ export function SidebarFooter() {
           onClick={() => {
             // 서버에 로그아웃 API가 없어서 저장한 토큰을 지우고 로그인 화면으로 이동
             api.auth.logout();
+            setLoggedIn(false);
+            setName("");
             router.replace("/login");
           }}
         >
