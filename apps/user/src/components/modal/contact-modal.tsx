@@ -5,16 +5,12 @@ import {
   ContactActions,
   ContactDescription,
   ContactDialog,
-  ContactInfo,
   ContactPrimaryButton,
   ContactSecondaryButton,
   ContactTitle,
   ErrorInfoList,
   ErrorInfoRow,
 } from "./modal-style";
-
-// 문의처가 아직 정해지지 않아 Figma 문구를 그대로 둠
-const CONTACT_CHANNEL = "[확정 필요] 예: 디스코드 채널 또는 이메일";
 
 const COPY_LABELS = {
   idle: "오류 정보 복사",
@@ -92,10 +88,7 @@ export function ContactModal({ report, onClose }: ContactModalProps) {
           </ErrorInfoRow>
         ))}
       </ErrorInfoList>
-      <ContactInfo>
-        <dt>문의처</dt>
-        <dd>{CONTACT_CHANNEL}</dd>
-      </ContactInfo>
+      {/* 문의처는 정해지면 오류 정보 아래에 다시 넣음 */}
       <ContactActions method="dialog">
         <ContactPrimaryButton
           type="button"

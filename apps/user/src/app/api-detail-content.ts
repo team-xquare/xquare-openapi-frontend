@@ -1,5 +1,6 @@
 import type { InfoListItem } from "../components";
 import type { ApiField } from "@/lib/projects-api";
+import type { HttpMethod } from "./api-test-content";
 
 export interface ApiResponseExample {
   code: string;
@@ -21,13 +22,10 @@ export interface ApiDetail {
   field?: ApiField;
   parameters: InfoListItem[];
   responses: ApiResponseExample[];
+  // [API 테스트에서 열기]로 API 테스트 화면에 채워 둘 요청
   test: {
-    method: string;
-    url: string;
-    // 요청에 채워 넣을 파라미터 입력칸
-    fields: { name: string; placeholder: string }[];
-    // 실제 호출 연동 전까지 보여줄 예시 응답
-    response: { status: string; headers: string[]; body: string[] };
+    method: HttpMethod;
+    path: string;
   };
 }
 
@@ -135,22 +133,7 @@ export const API_DETAILS: ApiDetail[] = [
     ],
     test: {
       method: "GET",
-      url: "https://open.xquare.app/students/{studentId}",
-      fields: [{ name: "studentId", placeholder: "조회할 학생 id (예: 1)" }],
-      response: {
-        status: "200 OK · 128 ms",
-        headers: ["Content-Type: application/json"],
-        body: [
-          "{",
-          '  "id": 1,',
-          '  "studentNumber": 2315,',
-          '  "name": "장윤호",',
-          '  "birthDate": "2009-07-28",',
-          '  "email": "example@dsm.hs.kr",',
-          '  "club": { "id": 1, "name": "DMS", "logo": "image.png" }',
-          "}",
-        ],
-      },
+      path: "/students/{studentId}",
     },
   },
 ];
