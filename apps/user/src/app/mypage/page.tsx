@@ -19,6 +19,7 @@ import {
   ProjectCardHeader,
   ProjectMeta,
   ProjectName,
+  ProjectNameEdit,
   ProjectArea,
   ProjectList,
   ProjectSectionHeader,
@@ -39,6 +40,7 @@ import { addStoredProject } from "../apply/project-storage";
 import { EmailVerificationModal } from "../apply/email-verification-modal";
 import {
   ProjectDeleteModal,
+  ProjectNameEditModal,
   ApiKeySuccessModal,
   ReissueConfirmModal,
   RenewConfirmModal,
@@ -88,6 +90,7 @@ export default function MyPage() {
   const [loadError, setLoadError] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
+  const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [reissueProject, setReissueProject] = useState<Project | null>(null);
   const [reissueVerificationProject, setReissueVerificationProject] =
     useState<Project | null>(null);
@@ -205,6 +208,14 @@ export default function MyPage() {
                   <ProjectCardHeader>
                     <ProjectName>
                       {project.name}
+                      {project.projectId !== undefined && (
+                        <ProjectNameEdit
+                          type="button"
+                          onClick={() => setEditingProject(project)}
+                        >
+                          수정
+                        </ProjectNameEdit>
+                      )}
                     </ProjectName>
                     <CardActions>
                       <ActionButton
@@ -371,6 +382,16 @@ export default function MyPage() {
                 `/apply/${category}?project=${encodeURIComponent(addFieldProject.name)}&projectId=${String(addFieldProject.projectId ?? "")}&serviceUrl=${encodeURIComponent(addFieldProject.serviceUrl ?? "")}&hasApiKey=${String(Boolean(addFieldProject.apiKey))}`,
               );
             }}
+          />
+        )}
+
+        {editingProject?.projectId !== undefined && (
+          <ProjectNameEditModal
+            projectId={editingProject.projectId}
+            projectName={editingProject.name}
+            serviceUrl={editingProject.serviceUrl}
+            onClose={() => setEditingProject(null)}
+            onSaved={() => void loadProjects()}
           />
         )}
 

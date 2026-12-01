@@ -161,11 +161,12 @@ export const ProjectName = styled.h3`
   margin: 0;
 `;
 
-export const ProjectNameEdit = styled(Link)`
+export const ProjectNameEdit = styled.button`
   background: transparent;
   border: 0;
   color: ${Xquare_colors.blue[500]};
   cursor: pointer;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   margin-left: 8px;
