@@ -61,6 +61,44 @@ export const ApplyRestrictedBadge = styled(ApplyBadge)`
   color: #c46700;
 `;
 
+export const RejectNotice = styled.div`
+  background: #fff2f2;
+  border: 1px solid #f5bfbf;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 24px;
+  padding: 18px 24px;
+`;
+
+export const RejectNoticeTitle = styled.p`
+  color: #cc2929;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+`;
+
+export const RejectNoticeReason = styled.p`
+  color: #33333d;
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: anywhere;
+`;
+
+export const FixedProjectValue = styled.input`
+  background: transparent;
+  border: 0;
+  min-width: 0;
+  outline: none;
+  color: ${Xquare_colors.slate[900]};
+  font-size: 16px;
+  font-weight: 700;
+  text-align: right;
+  width: 100%;
+`;
+
 export const ApplyForm = styled.form`
   display: flex;
   flex: 1;
