@@ -12,12 +12,14 @@ COPY packages/api/package.json packages/api/
 RUN npm ci
 
 # 2) 빌드: NEXT_PUBLIC_* 값은 빌드할 때 번들에 박힘
+#    STRICT_BUILD=1: NEXT_PUBLIC_API_BASE_URL이 비면 스테이징 기본값 대신 빌드를 멈춤
 FROM base AS build
 ARG APP
 ARG NEXT_PUBLIC_API_BASE_URL
 ARG NEXT_PUBLIC_OPEN_API_DOCS_URL
 ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL \
     NEXT_PUBLIC_OPEN_API_DOCS_URL=$NEXT_PUBLIC_OPEN_API_DOCS_URL \
+    STRICT_BUILD=1 \
     NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /repo/node_modules ./node_modules
 COPY . .
