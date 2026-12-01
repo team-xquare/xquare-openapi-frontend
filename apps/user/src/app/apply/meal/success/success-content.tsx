@@ -29,6 +29,16 @@ export function MealApplySuccessContent() {
   const appliedAt = applicationResult?.appliedAt
     ? applicationResult.appliedAt.slice(0, 16).replace("T", " ")
     : "-";
+  // 새 키는 발급일부터 60일. 발급일을 모르면 날짜는 비워 둔다
+  const expiresAt = (() => {
+    const issued = applicationResult?.appliedAt
+      ? new Date(applicationResult.appliedAt)
+      : null;
+    if (!issued || Number.isNaN(issued.getTime())) return null;
+    issued.setDate(issued.getDate() + 60);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${issued.getFullYear()}-${pad(issued.getMonth() + 1)}-${pad(issued.getDate())}`;
+  })();
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
     "idle",
   );
@@ -63,7 +73,7 @@ export function MealApplySuccessContent() {
         </DetailRow>
         <DetailRow>
           <dt>사용 가능 분야</dt>
-          <dd>{isFirstKey ? "급식" : "동아리, 일정, 급식"}</dd>
+          <dd>급식</dd>
         </DetailRow>
         <DetailRow>
           <dt>상태</dt>
@@ -76,9 +86,11 @@ export function MealApplySuccessContent() {
         <DetailRow>
           <dt>만료일</dt>
           <dd>
-            {isFirstKey
-              ? "2027-01-23 (발급일부터 60일)"
-              : "2026-12-20 (키 만료일 그대로)"}
+            {!isFirstKey
+              ? "키 만료일 그대로"
+              : expiresAt
+                ? `${expiresAt} (발급일부터 60일)`
+                : "발급일부터 60일"}
           </dd>
         </DetailRow>
       </DetailList>
