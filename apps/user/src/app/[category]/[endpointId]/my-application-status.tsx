@@ -115,10 +115,11 @@ export function MyApplicationStatus({ field }: { field: ApiField }) {
   }
 
   if (state.applications.length === 0) {
+    const applyPath = applyPathForField(field);
     return (
       <StatusLine>
-        아직 {API_FIELD_LABELS[field]} 분야를 신청한 프로젝트가 없습니다.{" "}
-        <StatusLink href={applyPathForField(field)}>활용신청</StatusLink>
+        아직 {API_FIELD_LABELS[field] ?? field} 분야를 신청한 프로젝트가 없습니다.{" "}
+        {applyPath && <StatusLink href={applyPath}>활용신청</StatusLink>}
       </StatusLine>
     );
   }
@@ -127,7 +128,7 @@ export function MyApplicationStatus({ field }: { field: ApiField }) {
     <StatusList>
       {state.applications.map((application) => (
         <li key={application.projectId}>
-          {application.projectName} · {API_FIELD_LABELS[field]} 분야{" "}
+          {application.projectName} · {API_FIELD_LABELS[field] ?? field} 분야{" "}
           {statusText(application.field)}
         </li>
       ))}

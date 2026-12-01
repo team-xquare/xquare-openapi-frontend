@@ -7,7 +7,9 @@ export type ApiField =
   | "TEACHER"
   | "CLUB"
   | "SCHEDULE"
-  | "STUDY_SUPERVISOR";
+  | "STUDY_SUPERVISOR"
+  | "MEAL"
+  | "TIMETABLE";
 
 // 승인 대기 · 승인 · 반려
 export type ApiFieldStatus = "PENDING" | "APPROVED" | "REJECTED";
@@ -18,12 +20,14 @@ export const API_FIELD_LABELS: Record<ApiField, string> = {
   CLUB: "동아리",
   SCHEDULE: "일정",
   STUDY_SUPERVISOR: "자습감독",
+  MEAL: "급식",
+  TIMETABLE: "시간표",
 };
 
 export interface ProjectFieldResponse {
   field: ApiField;
-  // 교내: 신청하면 바로 승인, 제한: 관리자 승인 필요
-  level: "SCHOOL" | "RESTRICTED";
+  // 공개: 신청하면 바로 승인, 교내: 이메일 인증 후 자동 승인, 제한: 관리자 승인 필요
+  level: "PUBLIC" | "SCHOOL" | "RESTRICTED";
   status: ApiFieldStatus;
   // 반려됐을 때만 있음
   rejectReason: string | null;
