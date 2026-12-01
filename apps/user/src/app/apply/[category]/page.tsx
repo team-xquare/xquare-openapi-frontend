@@ -28,7 +28,7 @@ const CATEGORY_CONFIG = {
   club: {
     title: "동아리 분야 활용신청",
     description:
-      "동아리 분야는 학교 구성원이 쓸 수 있는 교내 단계 API입니다. 간단한 사용 내용을 적고 이메일 인증을 하면 바로 승인되어, 동아리 조회 API 2개 (GET /clubs, GET /clubs/{clubId})를 이 프로젝트의 API 키로 호출할 수 있습니다.",
+      "동아리 분야는 학교 구성원이 쓸 수 있는 교내 단계 API입니다. 사용 목적을 적고 이메일 인증을 하면 바로 승인되어, 동아리 조회 API 2개 (GET /clubs, GET /clubs/{clubId})를 이 프로젝트의 API 키로 호출할 수 있습니다.",
     example: "동아리 소개 앱",
     restricted: false,
   },
