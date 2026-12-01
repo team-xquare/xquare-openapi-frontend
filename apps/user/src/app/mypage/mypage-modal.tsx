@@ -39,17 +39,17 @@ const ADD_FIELD_OPTIONS: Array<{
   {
     category: "supervisor",
     label: "자습감독",
-    description: "제한 · 이메일 인증 후 관리자 승인",
+    description: "교내 · 이메일 인증 후 자동 승인",
   },
   {
     category: "club",
     label: "동아리",
-    description: "중간 · 이메일 인증 · 승인 완료",
+    description: "교내 · 이메일 인증 후 자동 승인",
   },
   {
     category: "schedule",
     label: "일정",
-    description: "중간 · 이메일 인증 · 승인 완료",
+    description: "교내 · 이메일 인증 후 자동 승인",
   },
   {
     category: "student",

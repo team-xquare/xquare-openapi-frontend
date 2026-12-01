@@ -52,7 +52,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
   {
     id: "club",
     title: "동아리",
-    access: "restricted",
+    access: "school",
     endpoints: [
       { method: "GET", description: "동아리 검색" },
       { method: "GET", description: "동아리 조회" },

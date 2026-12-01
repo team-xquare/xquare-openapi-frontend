@@ -110,7 +110,7 @@ const toProject = (response: ProjectDetailResponse): Project => ({
   areas: response.fields.map((field) => ({
     field: field.field,
     name: FIELD_LABELS[field.field] ?? field.field,
-    description: `${field.level === "RESTRICTED" ? "제한" : "중간"} · 조회 API ${FIELD_API_COUNT[field.field] ?? 1}개`,
+    description: `${LEVEL_LABELS[field.level] ?? "교내"} · 조회 API ${FIELD_API_COUNT[field.field] ?? 1}개`,
     status: toStatus(field.status),
     api: FIELD_API_LABELS[field.field] ?? "API 정보",
     appliedAt: formatDateTime(field.appliedAt ?? null),
@@ -118,6 +118,12 @@ const toProject = (response: ProjectDetailResponse): Project => ({
     rejectReason: field.rejectReason,
   })),
 });
+
+const LEVEL_LABELS: Record<string, string> = {
+  PUBLIC: "공개",
+  SCHOOL: "교내",
+  RESTRICTED: "제한",
+};
 
 export async function fetchProjects(signal?: AbortSignal): Promise<Project[]> {
   const summaries = await api.get<ProjectSummaryResponse[]>("/projects", {

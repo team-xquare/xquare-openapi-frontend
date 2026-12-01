@@ -20,7 +20,7 @@ import {
 } from "./email-verification-modal-style";
 
 interface EmailVerificationModalProps {
-  category: "supervisor" | "schedule" | "restricted";
+  category: "supervisor" | "schedule" | "club" | "restricted";
   mode?: "apply" | "reissue" | "renew";
   projectName?: string;
   email?: string;
@@ -52,7 +52,9 @@ export function EmailVerificationModal({
       ? "자습감독"
       : category === "schedule"
         ? "일정"
-        : "제한";
+        : category === "club"
+          ? "동아리"
+          : "제한";
 
   useEffect(() => {
     const dialog = dialogRef.current;
