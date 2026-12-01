@@ -50,7 +50,7 @@ export const AUTH_INFO: InfoListItem[] = [
 export const AUTH_ERROR_RESPONSE_LINES = [
   "{",
   '  "code": "INVALID_API_KEY",',
-  '  "message": "API 키가 유효하지 않습니다."',
+  '  "message": "API 키가 없거나 유효하지 않습니다."',
   "}",
 ];
 
@@ -149,18 +149,54 @@ export const ENDPOINT_ROWS = [
 
 export const RESPONSE_FORMAT_CODES = [
   {
-    label: "A. 래퍼 방식 — /auth/login",
-    lines: ['{ "success": true, "data": { ... }, "error": null }'],
-  },
-  {
-    label: "B. 목록 방식 — /students",
+    label: "목록 — GET /students (학생 · 교직원 · 동아리)",
     lines: [
       "{",
-      '  [ { "id": 1, "grade": "SECOND", "class": "THREE", "number": 15,',
-      '      "name": "장윤호", "birthDate": "2009-07-28",',
-      '      "email": "example@dsm.hs.kr",',
-      '      "club": { "id": 1, "name": "", "logo": "image.png" } } ]',
-      '  "totalCount": 3',
+      '  "content": [',
+      "    {",
+      '      "id": 1,',
+      '      "studentNumber": 2315,',
+      '      "grade": 2,',
+      '      "classNum": 3,',
+      '      "number": 15,',
+      '      "name": "홍길동",',
+      '      "birthDate": "2009-07-28",',
+      '      "email": "hong@dsm.hs.kr",',
+      '      "club": { "id": 1, "name": "DMS", "logo": "image.png" }',
+      "    }",
+      "  ],",
+      '  "page": 0,',
+      '  "size": 20,',
+      '  "totalCount": 1,',
+      '  "totalPage": 1',
+      "}",
+    ],
+  },
+  {
+    label: "급식 — GET /meals",
+    lines: [
+      "{",
+      '  "startDate": "2026-09-01",',
+      '  "finishDate": "2026-09-03",',
+      '  "meals": [',
+      "    {",
+      '      "id": 1,',
+      '      "date": "2026-09-01",',
+      '      "breakfast": ["볶음밥", "미역국"],',
+      '      "lunch": ["백미밥", "된장찌개"],',
+      '      "dinner": ["카레라이스"]',
+      "    }",
+      "  ],",
+      '  "totalCount": 1',
+      "}",
+    ],
+  },
+  {
+    label: "오류 — 모든 API 공통",
+    lines: [
+      "{",
+      '  "code": "INVALID_INPUT",',
+      '  "message": "요청 값이 올바르지 않습니다."',
       "}",
     ],
   },
@@ -173,6 +209,18 @@ export const ERROR_CODE_COLUMNS: DocTableColumn[] = [
 ];
 
 export const ERROR_CODE_ROWS = [
+  {
+    code: "INVALID_INPUT",
+    status: "400",
+    description:
+      "요청 값이 올바르지 않습니다. 날짜 형식이 틀렸거나 학년 · 반 같은 값이 범위를 벗어난 경우입니다. message에 어떤 값이 문제인지 함께 담깁니다.",
+  },
+  {
+    code: "INVALID_DATE_RANGE",
+    status: "400",
+    description:
+      "조회 기간이 올바르지 않습니다. finishDate가 startDate보다 이르거나 기간이 92일을 넘는 경우입니다.",
+  },
   {
     code: "INVALID_API_KEY",
     status: "401",
