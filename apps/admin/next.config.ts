@@ -20,6 +20,18 @@ const nextConfig: NextConfig = {
 };
 
 export default function config(phase: string): NextConfig {
+  // 배포용 이미지(Dockerfile이 STRICT_BUILD=1을 켬)에서 서버 주소가 빠지면 스테이징 주소가
+  // 조용히 번들에 들어가 운영 데이터가 스테이징 DB로 가므로 빌드를 멈춤
+  if (
+    phase === PHASE_PRODUCTION_BUILD &&
+    process.env.STRICT_BUILD === "1" &&
+    !process.env.NEXT_PUBLIC_API_BASE_URL?.trim()
+  ) {
+    throw new Error(
+      "NEXT_PUBLIC_API_BASE_URL이 없습니다. 배포용 빌드에는 백엔드 서버 주소가 꼭 필요해요. --build-arg NEXT_PUBLIC_API_BASE_URL=<백엔드 주소>를 넣고 다시 빌드해 주세요.",
+    );
+  }
+
   // 403 화면의 "Open API 문서로" 주소는 빌드할 때 들어가므로,
   // 값 없이 빌드해서 배포 화면이 로컬 주소를 가리키지 않도록 빌드를 멈춤
   if (
