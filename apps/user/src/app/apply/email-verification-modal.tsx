@@ -95,13 +95,18 @@ export function EmailVerificationModal({
       return;
     }
 
+    // 발송 응답을 기다리는 동안 코드 확인이 끝나 토큰을 받았다면 그 토큰과 코드는 지우지 않음
+    const tokenAtStart = verifiedTokenRef.current;
+
     try {
       await api.auth.sendEmailOtp({ email }, { signal: attempt.signal });
       if (attempt.signal.aborted) return;
       setIsCodeSent(true);
-      verifiedTokenRef.current = null;
-      setHasVerifiedToken(false);
-      setCode("");
+      if (verifiedTokenRef.current === tokenAtStart) {
+        verifiedTokenRef.current = null;
+        setHasVerifiedToken(false);
+        setCode("");
+      }
       setSecondsLeft(300);
       setCooldown(RESEND_COOLDOWN_SECONDS);
     } catch (error) {
