@@ -92,6 +92,22 @@ export function TimetableCard() {
   const periods = getTimetablePeriods(timetable);
   const rows = timetable && week ? toWeekTimetable(timetable, week, periods) : null;
 
+  // 시간표가 이미 보여도 다시 불러오다 실패하면 알리고 다시 시도할 수 있게 함
+  const errorStatus = errorText ? (
+    <CellStatus role="alert">
+      {errorText}
+      <SecondaryButton
+        type="button"
+        onClick={() => {
+          setLoadError(null);
+          setReloadKey((value) => value + 1);
+        }}
+      >
+        다시 시도
+      </SecondaryButton>
+    </CellStatus>
+  ) : null;
+
   return (
     <Card aria-labelledby={`${id}-title`}>
       <CardHead>
@@ -199,22 +215,14 @@ export function TimetableCard() {
           ) : (
             <tr>
               <EmptyCell colSpan={TIMETABLE_DAYS.length + 1}>
-                {errorText ? (
-                  <CellStatus role="alert">
-                    {errorText}
-                    <SecondaryButton
-                      type="button"
-                      onClick={() => {
-                        setLoadError(null);
-                        setReloadKey((value) => value + 1);
-                      }}
-                    >
-                      다시 시도
-                    </SecondaryButton>
-                  </CellStatus>
-                ) : (
-                  "시간표를 불러오는 중입니다."
-                )}
+                {errorStatus ?? "시간표를 불러오는 중입니다."}
+              </EmptyCell>
+            </tr>
+          )}
+          {rows && errorStatus && (
+            <tr>
+              <EmptyCell colSpan={TIMETABLE_DAYS.length + 1}>
+                {errorStatus}
               </EmptyCell>
             </tr>
           )}
