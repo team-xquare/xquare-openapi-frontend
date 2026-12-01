@@ -101,7 +101,8 @@ export const API_DETAILS: ApiDetail[] = [
       },
       {
         code: "401",
-        description: "INVALID_API_KEY — API 키가 없거나 유효하지 않습니다.",
+        description:
+          "INVALID_API_KEY — API 키가 없거나 유효하지 않습니다. API_KEY_EXPIRED — API 키의 유효기간이 지났습니다. 마이페이지에서 키를 갱신해 주세요.",
         example: [
           "{",
           '  "code": "INVALID_API_KEY",',
@@ -112,11 +113,11 @@ export const API_DETAILS: ApiDetail[] = [
       {
         code: "403",
         description:
-          "FORBIDDEN — 이 프로젝트에서 학생 분야를 활용신청하지 않았거나 아직 승인되지 않았습니다.",
+          "API_KEY_FIELD_FORBIDDEN — 학생 분야가 아직 승인되지 않았습니다. 신청하지 않았거나, 관리자 승인 대기 중이거나, 반려된 경우입니다.",
         example: [
           "{",
-          '  "code": "FORBIDDEN",',
-          '  "message": "활용신청하지 않았거나 승인되지 않은 분야의 API입니다."',
+          '  "code": "API_KEY_FIELD_FORBIDDEN",',
+          '  "message": "승인되지 않은 분야의 API입니다."',
           "}",
         ],
       },

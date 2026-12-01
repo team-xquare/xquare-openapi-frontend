@@ -106,15 +106,27 @@ export function ApplySuccessContent() {
           </DetailRow>
         </ApplicationDetails>
 
-        <KeyPanel>
-          <ApiKey>xq_test_8f3a••••a0c9</ApiKey>
-        </KeyPanel>
-        <KeyNotice>
-          승인되기 전에 이 키로 {restrictedConfig.label} API를 부르면 403이
-          납니다. 승인되면 새 키 없이 이 프로젝트의 키로 바로 호출할 수
-          있습니다. 개인정보가 들어간 데이터라 학교 검토가 끝나야 승인될 수
-          있습니다.
-        </KeyNotice>
+        <section aria-label="API 키">
+          <KeyPanel>
+            <ApiKey>
+              {hasApiKey ? "xq_test_8f3a••••a0c9" : SAMPLE_APPLICATION.apiKey}
+            </ApiKey>
+            {!hasApiKey && (
+              <CopyButton type="button" onClick={copyKey}>
+                {copyStatus === "copied" ? "복사 완료" : "키 복사"}
+              </CopyButton>
+            )}
+          </KeyPanel>
+          <KeyNotice>
+            {!hasApiKey
+              ? "프로젝트의 첫 신청이라 키가 발급되었습니다. 이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관하고, 서버에서만 쓰세요(프론트엔드 코드에 넣지 마세요). "
+              : "새 키는 발급되지 않습니다. 이 프로젝트의 키를 계속 사용하세요. "}
+            하지만 {restrictedConfig.label} 분야는 관리자가 승인한 뒤에 호출할
+            수 있습니다. 승인되기 전에 호출하면 403 API_KEY_FIELD_FORBIDDEN
+            오류가 납니다. 승인되면 새 키 없이 이 프로젝트의 키로 바로 호출할 수
+            있습니다.
+          </KeyNotice>
+        </section>
 
         <SuccessActions>
           <PrimaryLink href="/mypage">내 신청 내역</PrimaryLink>
@@ -132,7 +144,7 @@ export function ApplySuccessContent() {
       ? "자습감독 (GET /study-supervisors, GET /study-supervisors/day)"
       : "일정 (학교 통합 일정 조회)";
     const availableAreas = isSupervisor ? "자습감독" : "자습감독, 일정";
-    const lead = `${isSupervisor ? "자습감독" : "일정"} 분야 · 교내 · 자동 승인 · ${hasApiKey ? "기존 키에 추가" : "프로젝트 첫 승인 · API 키 발급"}`;
+    const lead = `${isSupervisor ? "자습감독" : "일정"} 분야 · 교내 · 자동 승인 · ${hasApiKey ? "기존 키에 추가" : "프로젝트 첫 신청 · API 키 발급"}`;
 
     return (
       <SuccessPage>

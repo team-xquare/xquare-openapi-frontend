@@ -200,7 +200,7 @@ export default function MyPage() {
               <EmptyProjectNote>
                 아직 프로젝트가 없습니다. 위의 [+ 프로젝트 만들기]로 프로젝트를
                 먼저 만들고, 프로젝트에서 [분야 추가]로 쓸 분야를 신청하세요.
-                분야가 처음 승인되면 그 프로젝트의 API 키가 발급됩니다.
+                분야를 처음 신청하면 그 프로젝트의 API 키가 바로 발급됩니다.
               </EmptyProjectNote>
             )}
 
@@ -254,7 +254,7 @@ export default function MyPage() {
                         {project.apiKey ? (
                           <ApiKeyCell>{project.apiKey}</ApiKeyCell>
                         ) : (
-                          "아직 없음 — 분야가 처음 승인되면 발급됩니다"
+                          "아직 없음 — 분야를 처음 신청하면 발급됩니다"
                         )}
                       </dd>
                     </FieldMeta>
