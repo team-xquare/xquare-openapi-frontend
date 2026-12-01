@@ -1,4 +1,5 @@
 import type { InfoListItem } from "../components";
+import type { HttpMethod } from "./api-test-content";
 
 export interface ApiResponseExample {
   code: string;
@@ -18,13 +19,10 @@ export interface ApiDetail {
   accessInfo: InfoListItem[];
   parameters: InfoListItem[];
   responses: ApiResponseExample[];
+  // [API 테스트에서 열기]로 API 테스트 화면에 채워 둘 요청
   test: {
-    method: string;
-    url: string;
-    // 요청에 채워 넣을 파라미터 입력칸
-    fields: { name: string; placeholder: string }[];
-    // 실제 호출 연동 전까지 보여줄 예시 응답
-    response: { status: string; headers: string[]; body: string[] };
+    method: HttpMethod;
+    path: string;
   };
 }
 
@@ -59,12 +57,12 @@ export const API_DETAILS: ApiDetail[] = [
       {
         label: "접근 단계",
         value:
-          "제한 API — 개인정보가 들어간 데이터라 선생님 승인이 있어야 호출할 수 있습니다.",
+          "제한 API — 개인정보가 들어간 데이터라 관리자 승인이 있어야 호출할 수 있습니다.",
       },
       {
         label: "승인 방식",
         value:
-          "선생님 승인 (제한 API · 이메일 인증 후 선생님이 사용 목적을 보고 승인)",
+          "관리자 승인 (제한 API · 이메일 인증 후 관리자가 사용 목적을 보고 승인)",
       },
       {
         label: "활용신청 단위",
@@ -131,22 +129,7 @@ export const API_DETAILS: ApiDetail[] = [
     ],
     test: {
       method: "GET",
-      url: "https://open.xquare.app/students/{studentId}",
-      fields: [{ name: "studentId", placeholder: "조회할 학생 id (예: 1)" }],
-      response: {
-        status: "200 OK · 128 ms",
-        headers: ["Content-Type: application/json"],
-        body: [
-          "{",
-          '  "id": 1,',
-          '  "studentNumber": 2315,',
-          '  "name": "장윤호",',
-          '  "birthDate": "2009-07-28",',
-          '  "email": "example@dsm.hs.kr",',
-          '  "club": { "id": 1, "name": "DMS", "logo": "image.png" }',
-          "}",
-        ],
-      },
+      path: "/students/{studentId}",
     },
   },
 ];

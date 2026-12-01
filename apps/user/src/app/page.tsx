@@ -4,7 +4,6 @@ import {
   CodeBlock,
   DocBadge,
   DocSection,
-  DocSectionNote,
   DocTable,
   InfoList,
   StepCards,
@@ -65,7 +64,7 @@ export default function Home() {
       <DocSection
         id="auth"
         title="인증"
-        description="교내 · 제한 분야 API는 활용 신청으로 발급받은 API 키를 요구합니다. 공개 API(급식 · 시간표)는 신청이나 키 없이 호출합니다."
+        description="모든 데이터 조회 API는 활용 신청으로 발급받은 프로젝트의 API 키로 호출합니다. 공개 API(급식 · 시간표)는 신청하면 바로 쓸 수 있습니다."
       >
         <InfoList items={AUTH_INFO} />
         <CodeBlock
@@ -77,13 +76,9 @@ export default function Home() {
       <DocSection
         id="endpoints"
         title="엔드포인트"
-        description="리소스는 7개 구분으로 나뉘며 대부분 조회, 등록, 수정, 삭제를 지원합니다. 아래는 명세서에 경로가 확정된 항목입니다."
+        description="분야별 데이터 조회 API입니다. 활용신청한 프로젝트의 API 키를 X-API-KEY 헤더에 담아 호출합니다. 공개 API(급식 · 시간표)는 신청하면 바로, 교내는 자동 승인 후, 제한은 관리자 승인 후 호출할 수 있습니다."
       >
         <DocTable columns={ENDPOINT_COLUMNS} rows={ENDPOINT_ROWS} />
-        <DocSectionNote>
-          급식, 일정, 동아리, 교직원, 공지는 기능 명세는 있으나 경로가 아직
-          확정되지 않았습니다.
-        </DocSectionNote>
       </DocSection>
 
       <DocSection
