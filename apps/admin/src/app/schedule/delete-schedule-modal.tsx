@@ -20,7 +20,7 @@ export function DeleteScheduleModal({
   onClose,
   onDeleted,
 }: {
-  schedule: Pick<Schedule, "id" | "title">;
+  schedule: Pick<Schedule, "id" | "title" | "date">;
   onClose: () => void;
   onDeleted: () => void;
 }) {
@@ -80,7 +80,7 @@ export function DeleteScheduleModal({
       aria-describedby={`${id}-description`}
     >
       <ModalTitle id={`${id}-title`}>
-        &apos;{schedule.title}&apos; 일정을 삭제할까요?
+        {schedule.date} &apos;{schedule.title}&apos; 일정을 삭제할까요?
       </ModalTitle>
       <ModalDescription id={`${id}-description`}>
         삭제하면 되돌릴 수 없습니다.

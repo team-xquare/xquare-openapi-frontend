@@ -10,9 +10,11 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   FormError,
+  FormSuccess,
   LoadStatus,
 } from "@/components/request-status/request-status-style";
 import { api } from "@/lib/api";
@@ -43,6 +45,7 @@ import {
   searchStudents,
   toClubRoom,
 } from "../club-content";
+import { formatTeacherChoice } from "../teacher/teacher-content";
 import {
   ActionGroup,
   DangerOutlineButton,
@@ -148,12 +151,23 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // `저장하고 계속 등록`으로 방금 등록한 동아리 안내
+  const [saved, setSaved] = useState("");
+  const [nameError, setNameError] = useState("");
+  const [roomError, setRoomError] = useState("");
+  const [membersError, setMembersError] = useState("");
   // 다른 동아리가 쓰는 교실 · 선생님을 목록에서 빼는 데 씀. 불러오기 전에는 null
   const [clubs, setClubs] = useState<ClubResponse[] | null>(null);
   const [clubsError, setClubsError] = useState("");
   const [teachers, setTeachers] = useState<TeacherResponse[] | null>(null);
   const [teachersError, setTeachersError] = useState("");
+  // 바뀌면 동아리 · 교직원 목록을 다시 받음 (계속 등록한 뒤 방금 쓴 교실 · 선생님을 빼려고)
+  const [reloadKey, setReloadKey] = useState(0);
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const roomRef = useRef<HTMLSelectElement>(null);
+  const memberSearchRef = useRef<HTMLInputElement>(null);
+  const firstLeaderRef = useRef<HTMLInputElement>(null);
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
   const requestRef = useRef<AbortController | null>(null);
   // 진행 중인 학생 검색. 다시 검색하거나 화면을 떠나면 취소함
@@ -189,7 +203,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
         setTeachersError(errorMessage(loadError, "교직원 목록을 불러오지 못했습니다."));
       });
     return () => request.abort();
-  }, [router]);
+  }, [router, reloadKey]);
 
   // 다른 페이지로 이동해도 화면이 숨겨진 채 상태가 남으므로,
   // 다시 들어오면 처음 값으로 보이도록 숨겨질 때 초기화
@@ -214,6 +228,10 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
       setIsDeleteOpen(false);
       setSubmitting(false);
       setError("");
+      setNameError("");
+      setRoomError("");
+      setMembersError("");
+      setSaved("");
     };
   }, [club]);
 
@@ -228,11 +246,17 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
     (!!teacher.club && teacher.club.id !== club?.id) ||
     otherClubs.some((item) => item.teacher?.id === teacher.id);
   // 교직원 목록을 못 받았으면 지금 담당 선생님만 남겨 그대로 저장하거나 지정을 풀 수 있게 함
-  const teacherOptions: ClubTeacherResponse[] = teachers
-    ? teachers.filter(
-        (teacher) =>
-          String(teacher.id) === teacherId || !isTakenTeacher(teacher),
-      )
+  const teacherOptions: (ClubTeacherResponse & { label?: string })[] = teachers
+    ? teachers
+        .filter(
+          (teacher) =>
+            String(teacher.id) === teacherId || !isTakenTeacher(teacher),
+        )
+        .map((teacher) => ({
+          id: teacher.id,
+          name: teacher.name,
+          label: formatTeacherChoice(teacher),
+        }))
     : club?.teacher
       ? [club.teacher]
       : [];
@@ -247,25 +271,41 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
     logo?.fileName !== initial.logo?.fileName ||
     leaderId !== initial.leaderId ||
     !sameMembers(members, initial.members);
-  const canSave =
-    name.trim() !== "" &&
-    room !== "" &&
-    members.length > 0 &&
-    members.length <= CLUB_MEMBER_MAX_COUNT &&
-    members.some((member) => member.id === leaderId) &&
-    isChanged &&
-    !submitting;
+  // 비어 있는 칸은 버튼을 막지 않고 누를 때 문구로 알림. 수정 화면의 `바뀐 것 없음`만 버튼을 막음
+  const canSave = (!club || isChanged) && !submitting;
+  const hasLeader = members.some((member) => member.id === leaderId);
 
   const goToList = () => router.push("/club");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!canSave || leaderId === null) return;
+    if (!canSave) return;
+    // 어느 버튼으로 제출했는지로 `저장하고 계속 등록`을 알아봄. 수정 화면에는 그 버튼이 없음
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const keepGoing = !club && submitter?.dataset.continue === "true";
+    const nextMembersError =
+      members.length === 0
+        ? "구성원을 한 명 이상 추가하세요."
+        : !hasLeader
+          ? "팀장을 지정하세요."
+          : "";
+    if (name.trim() === "" || room === "" || nextMembersError) {
+      setNameError(name.trim() === "" ? "동아리명을 입력하세요." : "");
+      setRoomError(room === "" ? "사용 교실을 선택하세요." : "");
+      setMembersError(nextMembersError);
+      if (name.trim() === "") nameRef.current?.focus();
+      else if (room === "") roomRef.current?.focus();
+      else if (members.length === 0) memberSearchRef.current?.focus();
+      else firstLeaderRef.current?.focus();
+      return;
+    }
+    if (leaderId === null) return;
 
     const request = new AbortController();
     requestRef.current = request;
     setSubmitting(true);
     setError("");
+    setSaved("");
     const body: ClubRequest = {
       // 앞뒤 공백은 바뀐 내용으로 보지 않으므로 빼고 보냄
       name: name.trim(),
@@ -283,9 +323,53 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
         await createClub(body, request.signal);
       }
       if (!request.signal.aborted) {
-        // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
         requestRef.current = null;
-        goToList();
+        if (keepGoing) {
+          // 폼을 비우고 이어서 등록. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          searchRef.current?.abort();
+          searchRef.current = null;
+          // 목록을 다시 받기 전에도 방금 쓴 교실 · 선생님을 선택지에서 빼도록 저장한 동아리를 넣음
+          const savedTeacher = teacherOptions.find(
+            (option) => String(option.id) === teacherId,
+          );
+          flushSync(() => {
+            setClubs((prev) =>
+              prev && [
+                ...prev,
+                {
+                  // 다시 받으면 서버가 정한 값으로 바뀜. 등록 화면에는 비교할 동아리가 없어 값은 상관없음
+                  id: -1,
+                  name: body.name,
+                  logo: body.logo,
+                  room: body.room,
+                  manager: members.find((m) => m.id === leaderId) ?? null,
+                  member: members,
+                  teacher: savedTeacher
+                    ? { id: savedTeacher.id, name: savedTeacher.name }
+                    : null,
+                },
+              ],
+            );
+            setName("");
+            setRoom("");
+            setTeacherId("");
+            setLogo(null);
+            setLogoError("");
+            setMembers([]);
+            setLeaderId(null);
+            setMemberQuery("");
+            setSearchedQuery("");
+            setResults(null);
+            setSearchError("");
+            setSubmitting(false);
+            setSaved(`${body.name} 동아리 등록됨`);
+          });
+          setReloadKey((key) => key + 1);
+          nameRef.current?.focus();
+        } else {
+          // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
+          goToList();
+        }
       }
     } catch (saveError) {
       if (isAbortError(saveError) || request.signal.aborted) return;
@@ -365,6 +449,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
     ]);
     // 처음 추가한 학생은 바로 팀장으로 지정
     if (members.length === 0) setLeaderId(student.id);
+    setMembersError("");
   };
 
   const removeMember = (member: ClubStudentResponse) => {
@@ -430,21 +515,32 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
         </PageHeading>
       </PageHead>
 
-      <ClubFormBox onSubmit={handleSubmit}>
+      <ClubFormBox onSubmit={handleSubmit} noValidate>
         <FormCard>
           <FormField>
             <FieldLabel htmlFor={`${id}-name`}>
               동아리명<RequiredMark aria-hidden="true">*</RequiredMark>
             </FieldLabel>
             <TitleInput
+              ref={nameRef}
               id={`${id}-name`}
               value={name}
               placeholder="동아리명을 입력하세요"
               maxLength={CLUB_NAME_MAX_LENGTH}
-              required
+              aria-required="true"
+              aria-invalid={nameError ? true : undefined}
+              aria-describedby={nameError ? `${id}-name-error` : undefined}
               disabled={submitting}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => {
+                setName(event.target.value);
+                setNameError("");
+              }}
             />
+            {nameError && (
+              <ErrorText id={`${id}-name-error`} role="alert">
+                {nameError}
+              </ErrorText>
+            )}
           </FormField>
 
           <FormField role="group" aria-labelledby={`${id}-logo-label`}>
@@ -485,6 +581,9 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
                   onChange={handleLogoChange}
                 />
                 <Hint>PNG·JPG</Hint>
+                <Hint>
+                  로고 업로드는 준비 중이에요. 지금은 파일 이름만 저장돼요.
+                </Hint>
                 {logo && <FileName>{logo.fileName}</FileName>}
                 {logoError && <ErrorText role="alert">{logoError}</ErrorText>}
               </LogoSide>
@@ -497,15 +596,22 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
             </FieldLabel>
             <SelectBox>
               <Select
+                ref={roomRef}
                 id={`${id}-room`}
                 value={room}
-                required
+                aria-required="true"
                 disabled={submitting}
-                aria-describedby={`${id}-room-hint`}
-                data-empty={room === "" ? "" : undefined}
-                onChange={(event) =>
-                  setRoom(toClubRoom(event.target.value) ?? "")
+                aria-invalid={roomError ? true : undefined}
+                aria-describedby={
+                  roomError
+                    ? `${id}-room-hint ${id}-room-error`
+                    : `${id}-room-hint`
                 }
+                data-empty={room === "" ? "" : undefined}
+                onChange={(event) => {
+                  setRoom(toClubRoom(event.target.value) ?? "");
+                  setRoomError("");
+                }}
               >
                 <option value="" disabled>
                   비어 있는 교실을 선택하세요
@@ -520,6 +626,11 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
             <Hint id={`${id}-room-hint`}>
               다른 동아리가 쓰고 있는 교실은 목록에 나오지 않습니다.
             </Hint>
+            {roomError && (
+              <ErrorText id={`${id}-room-error`} role="alert">
+                {roomError}
+              </ErrorText>
+            )}
             {clubsError && <ErrorText role="alert">{clubsError}</ErrorText>}
           </FormField>
 
@@ -535,10 +646,10 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
                 onChange={(event) => setTeacherId(event.target.value)}
               >
                 {/* 선택하지 않아도 되므로 안내 문구를 골라 지정을 풀 수 있게 둠 */}
-                <option value="">교직원을 검색해 선택하세요</option>
+                <option value="">교직원을 선택하세요</option>
                 {teacherOptions.map((option) => (
                   <option key={option.id} value={String(option.id)}>
-                    {option.name}
+                    {option.label ?? option.name}
                   </option>
                 ))}
               </Select>
@@ -557,10 +668,17 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
             <MemberPicker>
               <MemberSearch>
                 <MemberSearchInput
+                  ref={memberSearchRef}
                   type="search"
                   value={memberQuery}
-                  placeholder="이름 또는 학번으로 학생 검색 (예: 장윤호, 2315)"
+                  placeholder="이름 또는 학번으로 학생 검색 (예: 홍길동, 2101)"
                   aria-label="구성원으로 추가할 학생 검색"
+                  aria-invalid={
+                    membersError && members.length === 0 ? true : undefined
+                  }
+                  aria-describedby={
+                    membersError ? `${id}-members-error` : undefined
+                  }
                   disabled={submitting}
                   onChange={(event) => setMemberQuery(event.target.value)}
                   onKeyDown={handleMemberQueryKeyDown}
@@ -618,12 +736,23 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
                         >
                           <td>
                             <LeaderRadio
+                              ref={
+                                member.id === members[0]?.id
+                                  ? firstLeaderRef
+                                  : undefined
+                              }
                               type="radio"
                               name={`${id}-leader`}
                               checked={isLeader}
                               disabled={submitting}
                               aria-label={`${member.name} 팀장으로 지정`}
-                              onChange={() => setLeaderId(member.id)}
+                              aria-describedby={
+                                membersError ? `${id}-members-error` : undefined
+                              }
+                              onChange={() => {
+                                setLeaderId(member.id);
+                                setMembersError("");
+                              }}
                             />
                           </td>
                           <td>{member.name}</td>
@@ -653,15 +782,25 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
                 </MemberTable>
               </MemberTableBox>
             </MemberPicker>
+            {membersError && (
+              <ErrorText id={`${id}-members-error`} role="alert">
+                {membersError}
+              </ErrorText>
+            )}
             <Hint>
               학생을 검색해 추가한 뒤 그중 한 명을 팀장으로 지정합니다. 한
               학생은 한 동아리에만 들어갈 수 있어 다른 동아리 소속 학생은 추가할
               수 없습니다.
             </Hint>
           </FormField>
+
+          {club && !isChanged && !submitting && (
+            <Hint id={`${id}-unchanged`}>바꾼 내용이 없어 저장할 수 없습니다.</Hint>
+          )}
         </FormCard>
 
         {error && <FormError role="alert">{error}</FormError>}
+        {saved && <FormSuccess role="status">{saved}</FormSuccess>}
 
         <ClubFormActions>
           {club && (
@@ -681,9 +820,24 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
             >
               취소
             </SecondaryButton>
-            <PrimaryButton type="submit" disabled={!canSave}>
+            <PrimaryButton
+              type="submit"
+              disabled={!canSave}
+              aria-describedby={
+                club && !isChanged && !submitting ? `${id}-unchanged` : undefined
+              }
+            >
               {submitting ? "저장 중…" : "저장"}
             </PrimaryButton>
+            {!club && (
+              <SecondaryButton
+                type="submit"
+                data-continue="true"
+                disabled={submitting}
+              >
+                저장하고 계속 등록
+              </SecondaryButton>
+            )}
           </ActionGroup>
         </ClubFormActions>
       </ClubFormBox>

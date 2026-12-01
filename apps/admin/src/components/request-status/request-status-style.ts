@@ -41,3 +41,11 @@ export const LoadStatus = styled.div`
     margin: 0;
   }
 `;
+
+// 저장하고 계속 등록한 뒤의 성공 문구. 저장 실패 문구와 같은 자리에 둠
+export const FormSuccess = styled.p`
+  color: ${Xquare_colors.green[700]};
+  font-size: 13px;
+  line-height: normal;
+  margin: 16px 0 0;
+`;

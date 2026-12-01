@@ -32,7 +32,7 @@ import {
   Total,
 } from "./page-style";
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 20;
 // 학생이 수백 명이라 페이지 번호는 10개씩 끊어 보여 줌
 const PAGE_GROUP_SIZE = 10;
 

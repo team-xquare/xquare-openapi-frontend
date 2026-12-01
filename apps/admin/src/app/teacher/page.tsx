@@ -52,7 +52,7 @@ import {
   Unassigned,
 } from "./page-style";
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 20;
 
 // 과목 필터 선택지 (Figma 순서)
 const FILTER_SUBJECTS: TeacherSubject[] = [

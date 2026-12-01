@@ -12,6 +12,7 @@ import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   FormError,
+  FormSuccess,
   LoadStatus,
 } from "@/components/request-status/request-status-style";
 import { api } from "@/lib/api";
@@ -25,7 +26,12 @@ import {
   type MealRequest,
   type MealResponse,
 } from "@/lib/meals-api";
-import { MEAL_TIMES, getWeekday, type MealTime } from "../meal-content";
+import {
+  MEAL_TIMES,
+  getNextDate,
+  getWeekday,
+  type MealTime,
+} from "../meal-content";
 import {
   ActionGroup,
   FieldLabel,
@@ -104,9 +110,16 @@ export function MealForm({
   const [date, setDate] = useState(startDate);
   const [menu, setMenu] = useState(initialMenu);
   const [dateError, setDateError] = useState("");
+  // 세 끼니를 모두 비웠을 때의 문구. 조식 칸 아래에 보임
+  const [emptyMenuError, setEmptyMenuError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // `저장하고 계속 등록`으로 방금 등록한 급식 안내
+  const [saved, setSaved] = useState("");
   const dateInputRef = useRef<HTMLInputElement>(null);
+  const menuRefs = useRef<Partial<Record<MealTime, HTMLTextAreaElement | null>>>(
+    {},
+  );
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
   const requestRef = useRef<AbortController | null>(null);
 
@@ -119,8 +132,10 @@ export function MealForm({
       setDate(meal?.date ?? initialDate);
       setMenu(toMenuText(meal));
       setDateError("");
+      setEmptyMenuError("");
       setSubmitting(false);
       setError("");
+      setSaved("");
     };
   }, [meal, initialDate]);
 
@@ -131,23 +146,33 @@ export function MealForm({
   const isChanged =
     date !== startDate ||
     MEAL_TIMES.some(({ key }) => !sameMenu(menu[key], initialMenu[key]));
-  const canSave =
-    date !== "" &&
-    hasMenu &&
-    isChanged &&
-    !MEAL_TIMES.some(({ key }) => menuErrors[key]) &&
-    !submitting;
+  // 비어 있는 칸은 버튼을 막지 않고 누를 때 문구로 알림. 수정 화면의 `바뀐 것 없음`만 버튼을 막음
+  const canSave = (!meal || isChanged) && !submitting;
 
   const goToList = () => router.push("/meal");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSave) return;
+    // 어느 버튼으로 제출했는지로 `저장하고 계속 등록`을 알아봄. 수정 화면에는 그 버튼이 없음
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const keepGoing = !meal && submitter?.dataset.continue === "true";
+    const invalidMenu = MEAL_TIMES.find(({ key }) => menuErrors[key]);
+    if (date === "" || !hasMenu || invalidMenu) {
+      setDateError(date === "" ? "날짜를 선택하세요." : "");
+      setEmptyMenuError(
+        hasMenu ? "" : "조식·중식·석식 중 한 곳 이상 메뉴를 입력하세요.",
+      );
+      if (date === "") dateInputRef.current?.focus();
+      else menuRefs.current[invalidMenu?.key ?? "breakfast"]?.focus();
+      return;
+    }
 
     const request = new AbortController();
     requestRef.current = request;
     setSubmitting(true);
     setError("");
+    setSaved("");
     setDateError("");
     try {
       // 하루에 급식은 한 건이라 고른 날짜에 이미 급식이 있으면 막음.
@@ -180,9 +205,21 @@ export function MealForm({
         await createMeal(body, request.signal);
       }
       if (!request.signal.aborted) {
-        // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
         requestRef.current = null;
-        goToList();
+        if (keepGoing) {
+          // 메뉴를 비우고 다음 날로 넘김. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          flushSync(() => {
+            setDate(getNextDate(date));
+            setMenu(toMenuText());
+            setEmptyMenuError("");
+            setSubmitting(false);
+            setSaved(`${date} 급식 등록됨`);
+          });
+          dateInputRef.current?.focus();
+        } else {
+          // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
+          goToList();
+        }
       }
     } catch (saveError) {
       if (isAbortError(saveError) || request.signal.aborted) return;
@@ -208,7 +245,7 @@ export function MealForm({
         </PageHeading>
       </PageHead>
 
-      <MealFormBox onSubmit={handleSubmit}>
+      <MealFormBox onSubmit={handleSubmit} noValidate>
         <FormCard>
           <FormField>
             <FieldLabel htmlFor={`${id}-date`}>
@@ -244,20 +281,30 @@ export function MealForm({
             <FormField key={key}>
               <FieldLabel htmlFor={`${id}-${key}`}>{label}</FieldLabel>
               <MenuTextarea
+                ref={(element) => {
+                  menuRefs.current[key] = element;
+                }}
                 id={`${id}-${key}`}
                 rows={7}
                 value={menu[key]}
                 placeholder="한 줄에 메뉴 하나씩 입력하세요"
                 disabled={submitting}
-                aria-invalid={menuErrors[key] ? true : undefined}
+                aria-invalid={
+                  menuErrors[key] || (index === 0 && emptyMenuError)
+                    ? true
+                    : undefined
+                }
                 aria-describedby={
                   menuErrors[key]
                     ? `${id}-menu-hint ${id}-${key}-error`
-                    : `${id}-menu-hint`
+                    : index === 0 && emptyMenuError
+                      ? `${id}-menu-hint ${id}-menu-empty-error`
+                      : `${id}-menu-hint`
                 }
-                onChange={(event) =>
-                  setMenu((prev) => ({ ...prev, [key]: event.target.value }))
-                }
+                onChange={(event) => {
+                  setMenu((prev) => ({ ...prev, [key]: event.target.value }));
+                  setEmptyMenuError("");
+                }}
               />
               {/* Figma처럼 안내는 첫 칸(조식) 아래에만 두고 세 칸이 같이 가리킴 */}
               {index === 0 && (
@@ -267,6 +314,11 @@ export function MealForm({
                   없는 끼니는 비워 두세요.
                 </Hint>
               )}
+              {index === 0 && emptyMenuError && (
+                <ErrorText id={`${id}-menu-empty-error`} role="alert">
+                  {emptyMenuError}
+                </ErrorText>
+              )}
               {menuErrors[key] && (
                 <ErrorText id={`${id}-${key}-error`} role="alert">
                   {menuErrors[key]}
@@ -274,9 +326,14 @@ export function MealForm({
               )}
             </FormField>
           ))}
+
+          {meal && !isChanged && !submitting && (
+            <Hint id={`${id}-unchanged`}>바꾼 내용이 없어 저장할 수 없습니다.</Hint>
+          )}
         </FormCard>
 
         {error && <FormError role="alert">{error}</FormError>}
+        {saved && <FormSuccess role="status">{saved}</FormSuccess>}
 
         {/* 급식 삭제 API가 아직 없어 수정 화면에도 삭제 버튼을 두지 않음 */}
         <MealFormActions>
@@ -288,9 +345,24 @@ export function MealForm({
             >
               취소
             </SecondaryButton>
-            <PrimaryButton type="submit" disabled={!canSave}>
+            <PrimaryButton
+              type="submit"
+              disabled={!canSave}
+              aria-describedby={
+                meal && !isChanged && !submitting ? `${id}-unchanged` : undefined
+              }
+            >
               {submitting ? "저장 중…" : "저장"}
             </PrimaryButton>
+            {!meal && (
+              <SecondaryButton
+                type="submit"
+                data-continue="true"
+                disabled={submitting}
+              >
+                저장하고 계속 등록
+              </SecondaryButton>
+            )}
           </ActionGroup>
         </MealFormActions>
       </MealFormBox>

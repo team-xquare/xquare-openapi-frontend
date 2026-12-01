@@ -8,9 +8,11 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   FormError,
+  FormSuccess,
   LoadStatus,
 } from "@/components/request-status/request-status-style";
 import { api } from "@/lib/api";
@@ -20,6 +22,7 @@ import {
   fetchSupervisionDay,
   updateSupervision,
 } from "@/lib/study-supervisors-api";
+import { getNextDate } from "../meal-content";
 import {
   FLOORS,
   fetchSupervision,
@@ -85,10 +88,14 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
   const [date, setDate] = useState(initialDate);
   const [teachers, setTeachers] = useState(initialTeachers);
   const [dateError, setDateError] = useState("");
+  const [floorsError, setFloorsError] = useState("");
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // `저장하고 계속 등록`으로 방금 등록한 배정 안내
+  const [saved, setSaved] = useState("");
   const dateInputRef = useRef<HTMLInputElement>(null);
+  const firstFloorRef = useRef<HTMLSelectElement>(null);
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
   const requestRef = useRef<AbortController | null>(null);
   const {
@@ -106,9 +113,11 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
       setDate(supervision?.date ?? "");
       setTeachers(toFloorTeachers(supervision));
       setDateError("");
+      setFloorsError("");
       setIsDeleteOpen(false);
       setSubmitting(false);
       setError("");
+      setSaved("");
     };
   }, [supervision]);
 
@@ -128,19 +137,44 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
   const isChanged =
     date !== initialDate ||
     FLOORS.some((floor) => teachers[floor] !== initialTeachers[floor]);
+  // 서버는 한 선생님이 같은 날 두 층을 맡아도 받으므로 막지 않고 안내만 함
+  const duplicateNames = [
+    ...new Set(
+      FLOORS.flatMap((floor) =>
+        teachers[floor] !== "" &&
+        FLOORS.some(
+          (other) => other !== floor && teachers[other] === teachers[floor],
+        )
+          ? [choices.find((teacher) => String(teacher.id) === teachers[floor])?.name]
+          : [],
+      ).filter((name) => name !== undefined),
+    ),
+  ];
   const hasTeacher = FLOORS.some((floor) => teachers[floor] !== "");
-  const canSave = date !== "" && hasTeacher && isChanged && !submitting;
+  // 비어 있는 칸은 버튼을 막지 않고 누를 때 문구로 알림. 수정 화면의 `바뀐 것 없음`만 버튼을 막음
+  const canSave = (!supervision || isChanged) && !submitting;
 
   const goToList = () => router.push("/supervisor");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSave) return;
+    // 어느 버튼으로 제출했는지로 `저장하고 계속 등록`을 알아봄. 수정 화면에는 그 버튼이 없음
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const keepGoing = !supervision && submitter?.dataset.continue === "true";
+    if (date === "" || !hasTeacher) {
+      setDateError(date === "" ? "날짜를 선택하세요." : "");
+      setFloorsError(hasTeacher ? "" : "한 층 이상 감독 교직원을 선택하세요.");
+      if (date === "") dateInputRef.current?.focus();
+      else firstFloorRef.current?.focus();
+      return;
+    }
 
     const request = new AbortController();
     requestRef.current = request;
     setSubmitting(true);
     setError("");
+    setSaved("");
     setDateError("");
     const body = {
       date,
@@ -167,9 +201,21 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
         await createSupervision(body, request.signal);
       }
       if (!request.signal.aborted) {
-        // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
         requestRef.current = null;
-        goToList();
+        if (keepGoing) {
+          // 배정을 비우고 다음 날로 넘김. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          flushSync(() => {
+            setDate(getNextDate(date));
+            setTeachers(toFloorTeachers());
+            setFloorsError("");
+            setSubmitting(false);
+            setSaved(`${date} 자습감독 등록됨`);
+          });
+          dateInputRef.current?.focus();
+        } else {
+          // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
+          goToList();
+        }
       }
     } catch (saveError) {
       if (isAbortError(saveError) || request.signal.aborted) return;
@@ -195,7 +241,7 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
         </PageHeading>
       </PageHead>
 
-      <SupervisionFormBox onSubmit={handleSubmit}>
+      <SupervisionFormBox onSubmit={handleSubmit} noValidate>
         <FormCard>
           <FormField>
             <FieldLabel htmlFor={`${id}-date`}>
@@ -233,15 +279,6 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
             </FieldLabel>
             <FloorList>
               {FLOORS.map((floor) => {
-                // 한 사람이 같은 날 두 층을 맡지 않도록 다른 층에서 고른 교직원은 뺌
-                const options = choices.filter(
-                  (teacher) =>
-                    !FLOORS.some(
-                      (other) =>
-                        other !== floor && teachers[other] === String(teacher.id),
-                    ),
-                );
-
                 return (
                   <FloorRow key={floor}>
                     <FloorLabel htmlFor={`${id}-floor-${floor}`}>
@@ -249,23 +286,30 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
                     </FloorLabel>
                     <SelectBox>
                       <Select
+                        ref={floor === FLOORS[0] ? firstFloorRef : undefined}
                         id={`${id}-floor-${floor}`}
                         value={teachers[floor]}
                         disabled={submitting}
-                        aria-describedby={`${id}-floors-hint`}
+                        aria-invalid={floorsError ? true : undefined}
+                        aria-describedby={
+                          floorsError
+                            ? `${id}-floors-hint ${id}-floors-error`
+                            : `${id}-floors-hint`
+                        }
                         data-empty={teachers[floor] === "" ? "" : undefined}
-                        onChange={(event) =>
+                        onChange={(event) => {
                           setTeachers((prev) => ({
                             ...prev,
                             [floor]: event.target.value,
-                          }))
-                        }
+                          }));
+                          setFloorsError("");
+                        }}
                       >
                         {/* 안내 문구를 고르면 다시 미배정으로 돌아감 */}
-                        <option value="">교직원을 검색해 선택하세요</option>
-                        {options.map((teacher) => (
+                        <option value="">교직원을 선택하세요</option>
+                        {choices.map((teacher) => (
                           <option key={teacher.id} value={String(teacher.id)}>
-                            {teacher.name}
+                            {teacher.label ?? teacher.name}
                           </option>
                         ))}
                       </Select>
@@ -278,6 +322,17 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
               비워두면 해당 층은 미배정으로 저장됩니다. 한 층 이상은 배정해야
               하며, 모두 비우려면 배정을 삭제하세요.
             </Hint>
+            {duplicateNames.length > 0 && (
+              <Hint id={`${id}-duplicate-hint`} role="status">
+                {duplicateNames.join(", ")} 선생님이 같은 날 여러 층에 배정돼
+                있습니다. 저장은 할 수 있으니 의도한 배정인지 확인하세요.
+              </Hint>
+            )}
+            {floorsError && (
+              <ErrorText id={`${id}-floors-error`} role="alert">
+                {floorsError}
+              </ErrorText>
+            )}
             {/* 교직원 목록을 못 불러와도 날짜와 이미 배정된 교직원은 그대로 저장할 수 있음 */}
             {teacherError ? (
               <ChoiceError role="alert">
@@ -292,9 +347,14 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
               )
             )}
           </FormField>
+
+          {supervision && !isChanged && !submitting && (
+            <Hint id={`${id}-unchanged`}>바꾼 내용이 없어 저장할 수 없습니다.</Hint>
+          )}
         </FormCard>
 
         {error && <FormError role="alert">{error}</FormError>}
+        {saved && <FormSuccess role="status">{saved}</FormSuccess>}
 
         <SupervisionFormActions>
           {supervision && (
@@ -314,9 +374,26 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
             >
               취소
             </SecondaryButton>
-            <PrimaryButton type="submit" disabled={!canSave}>
+            <PrimaryButton
+              type="submit"
+              disabled={!canSave}
+              aria-describedby={
+                supervision && !isChanged && !submitting
+                  ? `${id}-unchanged`
+                  : undefined
+              }
+            >
               {submitting ? "저장 중…" : "저장"}
             </PrimaryButton>
+            {!supervision && (
+              <SecondaryButton
+                type="submit"
+                data-continue="true"
+                disabled={submitting}
+              >
+                저장하고 계속 등록
+              </SecondaryButton>
+            )}
           </ActionGroup>
         </SupervisionFormActions>
       </SupervisionFormBox>

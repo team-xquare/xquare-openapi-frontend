@@ -8,9 +8,11 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   FormError,
+  FormSuccess,
   LoadStatus,
 } from "@/components/request-status/request-status-style";
 import { api } from "@/lib/api";
@@ -44,6 +46,7 @@ import {
   SecondaryButton,
   TitleInput,
 } from "../notice/page-style";
+import { ErrorText } from "../meal/page-style";
 import { DeleteScheduleModal } from "./delete-schedule-modal";
 import { DateInput, FieldHint, ScheduleFormBox } from "./page-style";
 
@@ -60,6 +63,12 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // `저장하고 계속 등록`으로 방금 등록한 일정 안내
+  const [saved, setSaved] = useState("");
+  const [dateError, setDateError] = useState("");
+  const [titleError, setTitleError] = useState("");
+  const dateRef = useRef<HTMLInputElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
   const requestRef = useRef<AbortController | null>(null);
 
@@ -68,7 +77,8 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
     date !== initialDate ||
     title.trim() !== initialTitle.trim() ||
     description.trim() !== initialDescription.trim();
-  const canSave = date !== "" && title.trim() !== "" && isChanged && !submitting;
+  // 비어 있는 칸은 버튼을 막지 않고 누를 때 문구로 알림. 수정 화면의 `바뀐 것 없음`만 버튼을 막음
+  const canSave = (!schedule || isChanged) && !submitting;
 
   // 다른 페이지로 이동해도 화면이 숨겨진 채 상태가 남으므로,
   // 다시 들어오면 처음 값으로 보이도록 숨겨질 때 초기화
@@ -82,19 +92,35 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
       setIsDeleteOpen(false);
       setSubmitting(false);
       setError("");
+      setSaved("");
+      setDateError("");
+      setTitleError("");
     };
   }, [initialDate, initialTitle, initialDescription]);
 
   const goToList = () => router.push("/schedule");
+  // 저장하면 그 일정이 있는 달의 목록을 열어 바로 확인할 수 있게 함
+  const goToSavedMonth = () =>
+    router.push(`/schedule?month=${date.slice(0, 7)}`);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSave) return;
+    // 어느 버튼으로 제출했는지로 `저장하고 계속 등록`을 알아봄. 수정 화면에는 그 버튼이 없음
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const keepGoing = !schedule && submitter?.dataset.continue === "true";
+    if (date === "" || title.trim() === "") {
+      setDateError(date === "" ? "날짜를 선택하세요." : "");
+      setTitleError(title.trim() === "" ? "제목을 입력하세요." : "");
+      (date === "" ? dateRef : titleRef).current?.focus();
+      return;
+    }
 
     const request = new AbortController();
     requestRef.current = request;
     setSubmitting(true);
     setError("");
+    setSaved("");
     // 앞뒤 공백은 바뀐 내용으로 보지 않으므로 빼고 보냄. 설명이 비면 null
     const body = {
       date,
@@ -108,9 +134,20 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
         await createSchedule(body, request.signal);
       }
       if (!request.signal.aborted) {
-        // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
         requestRef.current = null;
-        goToList();
+        if (keepGoing) {
+          // 날짜는 그대로 두고 제목 · 설명만 비움. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          flushSync(() => {
+            setTitle("");
+            setDescription("");
+            setSubmitting(false);
+            setSaved(`${body.title} 일정 등록됨`);
+          });
+          titleRef.current?.focus();
+        } else {
+          // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
+          goToSavedMonth();
+        }
       }
     } catch (saveError) {
       if (isAbortError(saveError) || request.signal.aborted) return;
@@ -136,21 +173,32 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
         </PageHeading>
       </PageHead>
 
-      <ScheduleFormBox onSubmit={handleSubmit}>
+      <ScheduleFormBox onSubmit={handleSubmit} noValidate>
         <FormCard>
           <FormField>
             <FieldLabel htmlFor={`${id}-date`}>
               날짜<RequiredMark aria-hidden="true">*</RequiredMark>
             </FieldLabel>
             <DateInput
+              ref={dateRef}
               id={`${id}-date`}
               type="date"
               value={date}
               data-empty={date === "" || undefined}
-              required
+              aria-required="true"
+              aria-invalid={dateError ? true : undefined}
+              aria-describedby={dateError ? `${id}-date-error` : undefined}
               disabled={submitting}
-              onChange={(event) => setDate(event.target.value)}
+              onChange={(event) => {
+                setDate(event.target.value);
+                setDateError("");
+              }}
             />
+            {dateError && (
+              <ErrorText id={`${id}-date-error`} role="alert">
+                {dateError}
+              </ErrorText>
+            )}
           </FormField>
 
           <FormField>
@@ -158,18 +206,32 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
               제목<RequiredMark aria-hidden="true">*</RequiredMark>
             </FieldLabel>
             <TitleInput
+              ref={titleRef}
               id={`${id}-title`}
-              aria-describedby={`${id}-title-hint`}
+              aria-required="true"
+              aria-invalid={titleError ? true : undefined}
+              aria-describedby={
+                titleError
+                  ? `${id}-title-hint ${id}-title-error`
+                  : `${id}-title-hint`
+              }
               value={title}
               placeholder="제목을 입력하세요"
               maxLength={SCHEDULE_TITLE_MAX_LENGTH}
-              required
               disabled={submitting}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) => {
+                setTitle(event.target.value);
+                setTitleError("");
+              }}
             />
             <FieldHint id={`${id}-title-hint`}>
               1~{SCHEDULE_TITLE_MAX_LENGTH}자입니다.
             </FieldHint>
+            {titleError && (
+              <ErrorText id={`${id}-title-error`} role="alert">
+                {titleError}
+              </ErrorText>
+            )}
           </FormField>
 
           <FormField>
@@ -183,9 +245,16 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
               onChange={(event) => setDescription(event.target.value)}
             />
           </FormField>
+
+          {schedule && !isChanged && !submitting && (
+            <FieldHint id={`${id}-unchanged`}>
+              바꾼 내용이 없어 저장할 수 없습니다.
+            </FieldHint>
+          )}
         </FormCard>
 
         {error && <FormError role="alert">{error}</FormError>}
+        {saved && <FormSuccess role="status">{saved}</FormSuccess>}
 
         <FormActions>
           {schedule && (
@@ -205,9 +274,26 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
             >
               취소
             </SecondaryButton>
-            <PrimaryButton type="submit" disabled={!canSave}>
+            <PrimaryButton
+              type="submit"
+              disabled={!canSave}
+              aria-describedby={
+                schedule && !isChanged && !submitting
+                  ? `${id}-unchanged`
+                  : undefined
+              }
+            >
               {submitting ? "저장 중…" : "저장"}
             </PrimaryButton>
+            {!schedule && (
+              <SecondaryButton
+                type="submit"
+                data-continue="true"
+                disabled={submitting}
+              >
+                저장하고 계속 등록
+              </SecondaryButton>
+            )}
           </ActionGroup>
         </FormActions>
       </ScheduleFormBox>

@@ -19,6 +19,7 @@ import {
   isNotFoundError,
   type Notice,
 } from "../notice-content";
+import { ErrorText } from "../meal/page-style";
 import { DeleteNoticeModal } from "./delete-notice-modal";
 import {
   ActionGroup,
@@ -63,6 +64,10 @@ export function NoticeForm({
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [titleError, setTitleError] = useState("");
+  const [contentError, setContentError] = useState("");
+  const titleRef = useRef<HTMLInputElement>(null);
+  const contentRef = useRef<HTMLTextAreaElement>(null);
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
   const requestRef = useRef<AbortController | null>(null);
 
@@ -70,8 +75,8 @@ export function NoticeForm({
   const isChanged =
     title.trim() !== initialTitle.trim() ||
     content.trim() !== initialContent.trim();
-  const canSave =
-    title.trim() !== "" && content.trim() !== "" && isChanged && !submitting;
+  // 비어 있는 칸은 버튼을 막지 않고 누를 때 문구로 알림. 수정 화면의 `바뀐 것 없음`만 버튼을 막음
+  const canSave = (!notice || isChanged) && !submitting;
 
   // 다른 페이지로 이동해도 화면이 숨겨진 채 상태가 남으므로,
   // 다시 들어오면 처음 값으로 보이도록 숨겨질 때 초기화
@@ -84,6 +89,8 @@ export function NoticeForm({
       setIsDeleteOpen(false);
       setSubmitting(false);
       setError("");
+      setTitleError("");
+      setContentError("");
     };
   }, [initialTitle, initialContent]);
 
@@ -92,6 +99,12 @@ export function NoticeForm({
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSave) return;
+    if (title.trim() === "" || content.trim() === "") {
+      setTitleError(title.trim() === "" ? "제목을 입력하세요." : "");
+      setContentError(content.trim() === "" ? "본문을 입력하세요." : "");
+      (title.trim() === "" ? titleRef : contentRef).current?.focus();
+      return;
+    }
 
     const request = new AbortController();
     requestRef.current = request;
@@ -135,7 +148,7 @@ export function NoticeForm({
         </PageHeading>
       </PageHead>
 
-      <NoticeFormBox onSubmit={handleSubmit}>
+      <NoticeFormBox onSubmit={handleSubmit} noValidate>
         <FormCard>
           <FormField>
             <FieldLabelRow>
@@ -147,15 +160,29 @@ export function NoticeForm({
               </FieldCount>
             </FieldLabelRow>
             <TitleInput
+              ref={titleRef}
               id={`${id}-title`}
-              aria-describedby={`${id}-title-count`}
+              aria-required="true"
+              aria-invalid={titleError ? true : undefined}
+              aria-describedby={
+                titleError
+                  ? `${id}-title-count ${id}-title-error`
+                  : `${id}-title-count`
+              }
               value={title}
               placeholder="제목을 입력하세요"
               maxLength={NOTICE_TITLE_MAX_LENGTH}
-              required
               disabled={submitting}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) => {
+                setTitle(event.target.value);
+                setTitleError("");
+              }}
             />
+            {titleError && (
+              <ErrorText id={`${id}-title-error`} role="alert">
+                {titleError}
+              </ErrorText>
+            )}
           </FormField>
 
           <FormField>
@@ -168,15 +195,29 @@ export function NoticeForm({
               </FieldCount>
             </FieldLabelRow>
             <ContentTextarea
+              ref={contentRef}
               id={`${id}-content`}
-              aria-describedby={`${id}-content-count ${id}-note`}
+              aria-required="true"
+              aria-invalid={contentError ? true : undefined}
+              aria-describedby={
+                contentError
+                  ? `${id}-content-count ${id}-content-error ${id}-note`
+                  : `${id}-content-count ${id}-note`
+              }
               value={content}
               placeholder="공지 본문을 입력하세요"
               maxLength={NOTICE_CONTENT_MAX_LENGTH}
-              required
               disabled={submitting}
-              onChange={(event) => setContent(event.target.value)}
+              onChange={(event) => {
+                setContent(event.target.value);
+                setContentError("");
+              }}
             />
+            {contentError && (
+              <ErrorText id={`${id}-content-error`} role="alert">
+                {contentError}
+              </ErrorText>
+            )}
           </FormField>
 
           <FormNote id={`${id}-note`}>
@@ -211,7 +252,11 @@ export function NoticeForm({
             >
               취소
             </SecondaryButton>
-            <PrimaryButton type="submit" disabled={!canSave}>
+            <PrimaryButton
+              type="submit"
+              disabled={!canSave}
+              aria-describedby={notice ? `${id}-note` : undefined}
+            >
               {submitting ? "저장 중…" : "저장"}
             </PrimaryButton>
           </ActionGroup>

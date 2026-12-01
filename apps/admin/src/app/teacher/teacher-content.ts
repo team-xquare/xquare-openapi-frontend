@@ -39,3 +39,17 @@ export const formatHomeroom = ({
   classNum,
 }: Pick<TeacherResponse, "grade" | "classNum">) =>
   grade !== null && classNum !== null ? `${grade}학년 ${classNum}반` : null;
+
+// 동명이인을 구분하도록 이름 뒤에 교무실, 없으면 과목을 붙인 선택지 이름
+export const formatTeacherChoice = ({
+  name,
+  office,
+  subject,
+}: {
+  name: string;
+  office?: string;
+  subject?: TeacherSubject | null;
+}) => {
+  const detail = office || (subject ? TEACHER_SUBJECT_LABELS[subject] : "");
+  return detail ? `${name} (${detail})` : name;
+};

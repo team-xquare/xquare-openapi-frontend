@@ -1,8 +1,18 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { useRouter } from "next/navigation";
-import { FormError } from "@/components/request-status/request-status-style";
+import { flushSync } from "react-dom";
+import {
+  FormError,
+  FormSuccess,
+} from "@/components/request-status/request-status-style";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import {
   TEACHER_NAME_MAX_LENGTH,
@@ -30,8 +40,6 @@ import {
   CancelLink,
   ClubRow,
   DeleteButton,
-  Field,
-  FieldLabel,
   Note,
   PageDescription,
   PageHead,
@@ -50,13 +58,17 @@ import {
   CheckboxLabel,
   EditActionGroup,
   EditBottomActions,
+  SaveAndContinueButton,
   SelectionNote,
+  TeacherField as Field,
+  TeacherFieldLabel as FieldLabel,
   TwoFields,
 } from "./new/page-style";
 
 // 등록과 수정이 같은 폼을 씀. teacher가 있으면 수정 화면
 export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
   const router = useRouter();
+  const id = useId();
   const initialName = teacher?.name ?? "";
   const initialSubject: TeacherSubject | "" = teacher?.subject ?? "";
   const initialOffice = teacher?.office ?? "";
@@ -76,6 +88,9 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // `저장하고 계속 등록`으로 방금 등록한 교직원 안내
+  const [saved, setSaved] = useState("");
+  const nameInputRef = useRef<HTMLInputElement>(null);
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
   const requestRef = useRef<AbortController | null>(null);
 
@@ -104,6 +119,7 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
       setIsDeleteOpen(false);
       setSubmitting(false);
       setError("");
+      setSaved("");
     };
   }, [
     initialName,
@@ -121,6 +137,9 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitting) return;
+    // 어느 버튼으로 제출했는지로 `저장하고 계속 등록`을 알아봄. 수정 화면에는 그 버튼이 없음
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const keepGoing = !teacher && submitter?.dataset.continue === "true";
     if (!name.trim() || !subject || !office.trim() || !position) return;
     // 서버는 학년 · 반이 둘 다 있거나 둘 다 없어야 받음
     if (isHomeroom && (!grade || !classNumber)) return;
@@ -129,6 +148,7 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
     requestRef.current = request;
     setSubmitting(true);
     setError("");
+    setSaved("");
     // 담임이 아니면 학년 · 반을 비워 보내고, 앞뒤 공백은 빼고 보냄
     const body: TeacherRequest = {
       name: name.trim(),
@@ -146,9 +166,26 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
         await createTeacher(body, request.signal);
       }
       if (!request.signal.aborted) {
-        // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
         requestRef.current = null;
-        goToList();
+        if (keepGoing) {
+          // 폼을 비우고 이어서 등록. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          flushSync(() => {
+            setName("");
+            setSubject("");
+            setOffice("");
+            setPosition("");
+            setIsLeader(false);
+            setIsHomeroom(false);
+            setGrade("");
+            setClassNumber("");
+            setSubmitting(false);
+            setSaved(`${body.name} 교직원 등록됨`);
+          });
+          nameInputRef.current?.focus();
+        } else {
+          // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
+          goToList();
+        }
       }
     } catch (saveError) {
       if (isAbortError(saveError) || request.signal.aborted) return;
@@ -184,6 +221,16 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
       <SaveButton type="submit" form={formId} disabled={submitting}>
         {submitting ? "저장 중…" : "저장"}
       </SaveButton>
+      {!teacher && (
+        <SaveAndContinueButton
+          type="submit"
+          form={formId}
+          data-continue="true"
+          disabled={submitting}
+        >
+          저장하고 계속 등록
+        </SaveAndContinueButton>
+      )}
     </>
   );
 
@@ -207,10 +254,12 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
 
       <RegisterForm id={formId} onSubmit={handleSubmit}>
         <Field>
-          <FieldLabel>
+          <FieldLabel htmlFor={`${id}-name`}>
             이름<Required>*</Required>
           </FieldLabel>
           <input
+            ref={nameInputRef}
+            id={`${id}-name`}
             required
             placeholder={teacher ? undefined : "홍길동"}
             maxLength={TEACHER_NAME_MAX_LENGTH}
@@ -221,10 +270,12 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
         </Field>
 
         <Field>
-          <FieldLabel>
+          <FieldLabel htmlFor={`${id}-subject`}>
             담당 과목<Required>*</Required>
           </FieldLabel>
           <select
+            id={`${id}-subject`}
+            aria-describedby={`${id}-subject-note`}
             required
             disabled={submitting}
             value={subject}
@@ -239,14 +290,18 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
               </option>
             ))}
           </select>
-          <SelectionNote>{TEACHER_SUBJECT_NOTE}</SelectionNote>
+          <SelectionNote id={`${id}-subject-note`}>
+            {TEACHER_SUBJECT_NOTE}
+          </SelectionNote>
         </Field>
 
         <Field>
-          <FieldLabel>
+          <FieldLabel htmlFor={`${id}-office`}>
             교무실<Required>*</Required>
           </FieldLabel>
           <input
+            id={`${id}-office`}
+            aria-describedby={`${id}-office-note`}
             required
             placeholder={teacher ? undefined : "3층 교무실"}
             maxLength={TEACHER_OFFICE_MAX_LENGTH}
@@ -254,16 +309,18 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
             value={office}
             onChange={(event) => setOffice(event.target.value)}
           />
-          <SelectionNote>
+          <SelectionNote id={`${id}-office-note`}>
             교직원 검색에서 교무실로도 찾을 수 있습니다.
           </SelectionNote>
         </Field>
 
         <Field>
-          <FieldLabel>
+          <FieldLabel htmlFor={`${id}-position`}>
             직책<Required>*</Required>
           </FieldLabel>
           <select
+            id={`${id}-position`}
+            aria-describedby={`${id}-position-note`}
             required
             disabled={submitting}
             value={position}
@@ -278,7 +335,9 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
               </option>
             ))}
           </select>
-          <SelectionNote>{TEACHER_POSITION_NOTE}</SelectionNote>
+          <SelectionNote id={`${id}-position-note`}>
+            {TEACHER_POSITION_NOTE}
+          </SelectionNote>
         </Field>
 
         <CheckboxGroup>
@@ -304,9 +363,10 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
 
         <TwoFields>
           <Field>
-            <FieldLabel>담당 학년</FieldLabel>
+            <FieldLabel htmlFor={`${id}-grade`}>담당 학년</FieldLabel>
             {/* 담임이면 학년 · 반을 둘 다 골라야 저장됨 */}
             <select
+              id={`${id}-grade`}
               required={isHomeroom}
               disabled={!isHomeroom || submitting}
               value={grade}
@@ -321,8 +381,9 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
             </select>
           </Field>
           <Field>
-            <FieldLabel>담당 반</FieldLabel>
+            <FieldLabel htmlFor={`${id}-class`}>담당 반</FieldLabel>
             <select
+              id={`${id}-class`}
               required={isHomeroom}
               disabled={!isHomeroom || submitting}
               value={classNumber}
@@ -340,10 +401,11 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
         <Note>담임 체크를 끄면 두 칸이 빈 값으로 저장됩니다.</Note>
 
         <Field>
-          <FieldLabel>담당 동아리</FieldLabel>
+          <FieldLabel htmlFor={`${id}-club`}>담당 동아리</FieldLabel>
           <ClubRow>
             {/* 담당 동아리는 동아리 관리에서만 바꿀 수 있어 이름만 보여 줌 */}
             <ReadonlyInput
+              id={`${id}-club`}
               readOnly
               value={teacher?.club?.name ?? "담당 동아리 없음"}
             />
@@ -357,6 +419,7 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
       </RegisterForm>
 
       {error && <FormError role="alert">{error}</FormError>}
+      {saved && <FormSuccess role="status">{saved}</FormSuccess>}
 
       {teacher ? (
         <EditBottomActions>

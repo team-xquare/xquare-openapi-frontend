@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { DeleteModal } from "@/components/delete-modal";
 import { errorMessage, isAbortError, isNotFoundError } from "@/lib/api-error";
 import { deleteTeacher, type TeacherResponse } from "@/lib/teachers-api";
-import { formatHomeroom } from "./teacher-content";
+import { formatHomeroom, formatTeacherChoice } from "./teacher-content";
 
 // 목록과 수정 화면이 같이 쓰는 교직원 삭제 확인 모달
 export function DeleteTeacherModal({
@@ -12,7 +12,10 @@ export function DeleteTeacherModal({
   onClose,
   onDeleted,
 }: {
-  teacher: Pick<TeacherResponse, "id" | "name" | "grade" | "classNum" | "club">;
+  teacher: Pick<
+    TeacherResponse,
+    "id" | "name" | "office" | "subject" | "grade" | "classNum" | "club"
+  >;
   onClose: () => void;
   onDeleted: () => void;
 }) {
@@ -54,7 +57,8 @@ export function DeleteTeacherModal({
 
   return (
     <DeleteModal
-      title={`${teacher.name} 교직원을 삭제할까요?`}
+      // 동명이인을 구분하도록 이름 뒤에 교무실(없으면 과목)을 붙임
+      title={`${formatTeacherChoice(teacher)} 교직원을 삭제할까요?`}
       relations={[
         // 담당 동아리가 없으면 정리될 연결이 없으므로 뺌
         ...(teacher.club

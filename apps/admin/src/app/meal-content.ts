@@ -15,6 +15,13 @@ const toDate = (date: string) => {
 
 export const getWeekday = (date: string) => WEEKDAYS[toDate(date).getDay()];
 
+// 다음 날. `저장하고 계속 등록`에서 이어서 쓸 날짜
+export const getNextDate = (date: string) => {
+  const next = toDate(date);
+  next.setDate(next.getDate() + 1);
+  return formatDate(next.getFullYear(), next.getMonth() + 1, next.getDate());
+};
+
 export const isWeekend = (date: string) => {
   const day = toDate(date).getDay();
   return day === 0 || day === 6;
