@@ -146,18 +146,6 @@ export const CodeBox = styled.pre`
   white-space: pre-wrap;
 `;
 
-export const SendButton = styled.button`
-  background-color: ${Xquare_colors.blue[500]};
-  border: 0;
-  border-radius: 8px;
-  color: ${Xquare_colors.white};
-  cursor: pointer;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 20px;
-  padding: 14px 28px;
-`;
-
 export const BackLinkGroup = styled.div`
   display: flex;
   justify-content: flex-end;
