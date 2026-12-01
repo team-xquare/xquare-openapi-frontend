@@ -35,7 +35,7 @@ const CATEGORY_CONFIG = {
   schedule: {
     title: "일정 분야 활용신청",
     description:
-      "일정 분야는 학교 구성원이 쓸 수 있는 교내 단계 API입니다. 간단한 사용 내용을 적고 이메일 인증을 하면 바로 승인되어, 일정 조회 API 2개 (GET /schedules, GET /schedules/{scheduleId})를 이 프로젝트의 API 키로 호출할 수 있습니다.",
+      "일정 분야는 학교 구성원이 쓸 수 있는 교내 단계 API입니다. 사용 목적을 적고 이메일 인증을 하면 바로 승인되어, 일정 조회 API 2개 (GET /schedules, GET /schedules/{scheduleId})를 이 프로젝트의 API 키로 호출할 수 있습니다.",
     example: "학교 일정 안내 앱",
     restricted: false,
   },
@@ -56,7 +56,7 @@ const CATEGORY_CONFIG = {
   supervisor: {
     title: "자습감독 분야 활용신청",
     description:
-      "자습감독 분야는 학교 구성원이 쓸 수 있는 교내 단계 API입니다. 간단한 사용 내용을 적고 이메일 인증을 하면 바로 승인되어, 자습감독 조회 API 2개 (GET /study-supervisors, GET /study-supervisors/day)를 이 프로젝트의 API 키로 호출할 수 있습니다.",
+      "자습감독 분야는 학교 구성원이 쓸 수 있는 교내 단계 API입니다. 사용 목적을 적고 이메일 인증을 하면 바로 승인되어, 자습감독 조회 API 2개 (GET /study-supervisors, GET /study-supervisors/day)를 이 프로젝트의 API 키로 호출할 수 있습니다.",
     example: "자습감독 일정 안내 서비스",
     restricted: false,
   },
