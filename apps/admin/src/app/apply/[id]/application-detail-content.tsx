@@ -19,6 +19,7 @@ import {
   type ApplicationDetail,
 } from "../apply-content";
 import { StatusText } from "../page-style";
+import { ApproveApplicationModal } from "./approve-application-modal";
 import {
   ActionBar,
   ActionGroup,
@@ -74,6 +75,8 @@ export function ApplicationDetailContent({ id }: { id: string }) {
   } | null>(null);
   // 반려를 눌렀는데 사유가 비어 있으면 입력칸에 오류 표시
   const [reasonMissing, setReasonMissing] = useState(false);
+  // 승인 전 확인 모달
+  const [confirmingApprove, setConfirmingApprove] = useState(false);
   // 진행 중인 상세 조회. 승인 · 반려를 시작하면 취소해 늦게 온 조회 응답이 결과를 덮어쓰지 않게 함
   const loadRequest = useRef<AbortController | null>(null);
 
@@ -323,13 +326,22 @@ export function ApplicationDetailContent({ id }: { id: string }) {
             <ApproveButton
               type="button"
               disabled={deciding !== null}
-              onClick={() => decide("approve")}
+              onClick={() => setConfirmingApprove(true)}
             >
               {deciding === "approve" ? "승인 중…" : "승인"}
             </ApproveButton>
           </ActionGroup>
         )}
       </ActionBar>
+      {confirmingApprove && (
+        <ApproveApplicationModal
+          projectName={shown.projectName}
+          fieldName={fieldLabel(shown.field)}
+          tier={tier}
+          onClose={() => setConfirmingApprove(false)}
+          onConfirm={() => decide("approve")}
+        />
+      )}
       {/* 승인 · 반려 결과는 화면 아래에 글로도 보여 주고 스크린 리더에도 읽힘 */}
       <ActionMessage
         role={messageHere?.isError ? "alert" : "status"}
