@@ -10,6 +10,20 @@ export interface UsageLog {
   route: string;
   status: number;
   durationMs: number;
+  // 아래 값은 없으면 null
+  projectId: string | null;
+  userId: string | null;
+  keyPrefix: string | null;
+  errorCode: string | null;
+  // PUBLIC · SCHOOL · RESTRICTED
+  accessLevel: string | null;
+}
+
+// 상세 조회 결과. 목록에 없는 프로젝트 · 신청자 이름이 더해짐
+export interface UsageLogDetail extends UsageLog {
+  projectName: string | null;
+  applicantName: string | null;
+  applicantUsername: string | null;
 }
 
 export interface UsageLogPage {
@@ -32,6 +46,8 @@ export interface UsageLogQuery {
   api: string;
   // "all" 또는 분야 (STUDENT 등)
   field: string;
+  // "all" 또는 단계 (PUBLIC · SCHOOL · RESTRICTED)
+  level: string;
   // 서버 페이지 번호 (0부터)
   page: number;
 }
@@ -45,6 +61,18 @@ interface UsageLogResponse {
   route: string;
   status: number;
   durationMs: number;
+  projectId: number | null;
+  userId: number | null;
+  keyPrefix: string | null;
+  errorCode: string | null;
+  accessLevel: string | null;
+}
+
+// 서버 상세 API 응답 (GET /admin/api-usage-logs/{logId})
+interface UsageLogDetailResponse extends UsageLogResponse {
+  projectName: string | null;
+  applicantName: string | null;
+  applicantUsername: string | null;
 }
 
 interface UsageLogListResponse {
@@ -59,13 +87,21 @@ export const PAGE_SIZE = 20;
 // 서버가 받는 API 경로 검색어 최대 길이
 export const API_SEARCH_MAX_LENGTH = 160;
 
-// 서버 field 조건에 넣을 수 있는 분야. 공개 급식처럼 분야가 없는 기록은 분야를 고르면 빠짐
+// 서버 field 조건에 넣을 수 있는 분야. 급식(MEAL)은 공개 급식 경로의 분야이고,
+// 시간표 · 매핑되지 않은 경로(UNMAPPED)는 분야가 없어 분야를 고르면 빠짐
 export const USAGE_FIELD_LABELS: Record<string, string> = {
+  MEAL: "급식",
   STUDENT: "학생",
   TEACHER: "교직원",
   CLUB: "동아리",
   SCHEDULE: "일정",
   STUDY_SUPERVISOR: "자습 감독",
+};
+// 접근 단계 표기
+export const ACCESS_LEVEL_LABELS: Record<string, string> = {
+  PUBLIC: "공개",
+  SCHOOL: "교내",
+  RESTRICTED: "제한",
 };
 // 서버가 받는 가장 큰 page 값
 export const MAX_PAGE_INDEX = 1000;
@@ -103,6 +139,8 @@ export function formatCalledAt(value: string) {
   return value.slice(0, 19).replace("T", " ");
 }
 
+const toIdText = (id: number | null) => (id === null ? null : String(id));
+
 function toUsageLog(response: UsageLogResponse): UsageLog {
   return {
     id: String(response.id),
@@ -111,6 +149,27 @@ function toUsageLog(response: UsageLogResponse): UsageLog {
     route: response.route,
     status: response.status,
     durationMs: response.durationMs,
+    projectId: toIdText(response.projectId),
+    userId: toIdText(response.userId),
+    keyPrefix: response.keyPrefix,
+    errorCode: response.errorCode,
+    accessLevel: response.accessLevel,
+  };
+}
+
+export async function fetchUsageLog(
+  id: string,
+  signal?: AbortSignal,
+): Promise<UsageLogDetail> {
+  const response = await api.get<UsageLogDetailResponse>(
+    `/admin/api-usage-logs/${encodeURIComponent(id)}`,
+    { signal },
+  );
+  return {
+    ...toUsageLog(response),
+    projectName: response.projectName,
+    applicantName: response.applicantName,
+    applicantUsername: response.applicantUsername,
   };
 }
 
@@ -137,6 +196,7 @@ export async function fetchUsageLogs(
   const apiSearch = query.api.trim();
   if (apiSearch) params.set("api", apiSearch);
   if (query.field !== "all") params.set("field", query.field);
+  if (query.level !== "all") params.set("level", query.level);
   const response = await api.get<UsageLogListResponse>(
     `/admin/api-usage-logs?${params}`,
     { signal },
