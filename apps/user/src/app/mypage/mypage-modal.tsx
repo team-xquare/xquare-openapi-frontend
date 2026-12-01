@@ -20,49 +20,69 @@ import {
   updateProject,
 } from "./project-api";
 
-type AddFieldCategory =
-  | "meal"
-  | "teacher"
-  | "supervisor"
-  | "club"
-  | "schedule"
-  | "student";
-
 interface AddFieldArea {
-  name: string;
+  field: string;
   status: "approved" | "pending" | "rejected";
 }
 
+type AddFieldLevel = "공개" | "교내" | "제한";
+
+// 분야와 단계는 서버 ApiKeyField 기준. 신청서 화면이 없는 분야(시간표)는 고를 수 없게 둠
 const ADD_FIELD_OPTIONS: Array<{
-  category: AddFieldCategory;
+  field: string;
   label: string;
+  level: AddFieldLevel;
   description: string;
+  hasApplyPage: boolean;
 }> = [
-  { category: "meal", label: "급식", description: "공개 · 신청하면 바로 사용" },
   {
-    category: "teacher",
-    label: "교직원",
-    description: "제한 · 이메일 인증 후 관리자 승인",
+    field: "MEAL",
+    label: "급식",
+    level: "공개",
+    description: "키 없이도 호출 가능 · 신청하면 바로 승인",
+    hasApplyPage: true,
   },
   {
-    category: "supervisor",
-    label: "자습감독",
-    description: "교내 · 이메일 인증 후 자동 승인",
+    field: "TIMETABLE",
+    label: "시간표",
+    level: "공개",
+    description: "신청서 화면 준비 중",
+    hasApplyPage: false,
   },
   {
-    category: "club",
+    field: "CLUB",
     label: "동아리",
-    description: "교내 · 이메일 인증 후 자동 승인",
+    level: "교내",
+    description: "이메일 인증 후 자동 승인",
+    hasApplyPage: true,
   },
   {
-    category: "schedule",
+    field: "SCHEDULE",
     label: "일정",
-    description: "교내 · 이메일 인증 후 자동 승인",
+    level: "교내",
+    description: "이메일 인증 후 자동 승인",
+    hasApplyPage: true,
   },
   {
-    category: "student",
+    field: "STUDY_SUPERVISOR",
+    label: "자습감독",
+    level: "교내",
+    description: "이메일 인증 후 자동 승인",
+    hasApplyPage: true,
+  },
+  {
+    field: "TEACHER",
+    label: "교직원",
+    level: "제한",
+    description: "이메일 인증 후 관리자 승인",
+    hasApplyPage: true,
+  },
+  {
+    field: "STUDENT",
     label: "학생",
-    description: "제한 · 이메일 인증 후 관리자 승인",
+    level: "제한",
+    description: "이메일 인증 후 관리자 승인",
+    hasApplyPage: true,
   },
 ];
 
@@ -75,16 +95,19 @@ export function AddFieldModal({
   projectName: string;
   areas: AddFieldArea[];
   onClose: () => void;
-  onApply: (category: AddFieldCategory) => void;
+  onApply: (field: string) => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const existingAreas = new Map(areas.map((area) => [area.name, area.status]));
-  const firstAvailableCategory = ADD_FIELD_OPTIONS.find((option) => {
-    const status = existingAreas.get(option.label);
-    return status !== "approved" && status !== "pending";
-  })?.category;
-  const [selectedCategory, setSelectedCategory] =
-    useState<AddFieldCategory | undefined>(firstAvailableCategory);
+  const existingAreas = new Map(areas.map((area) => [area.field, area.status]));
+  const isSelectable = (option: (typeof ADD_FIELD_OPTIONS)[number]) => {
+    const status = existingAreas.get(option.field);
+    return (
+      option.hasApplyPage && status !== "approved" && status !== "pending"
+    );
+  };
+  const [selectedField, setSelectedField] = useState<string | undefined>(
+    ADD_FIELD_OPTIONS.find(isSelectable)?.field,
+  );
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -103,36 +126,40 @@ export function AddFieldModal({
       </ModalDescription>
       <AddFieldOptions>
         {ADD_FIELD_OPTIONS.map((option) => {
-          const status = existingAreas.get(option.label);
-          const disabled = status === "approved" || status === "pending";
-          const statusText = status
-            ? status === "approved"
+          const status = existingAreas.get(option.field);
+          const disabled = !isSelectable(option);
+          const statusText =
+            status === "approved"
               ? "이미 신청함 · 승인 완료"
               : status === "pending"
                 ? "이미 신청함 · 승인 대기"
-                : "반려 · 다시 신청"
-            : option.description;
+                : status === "rejected"
+                  ? "반려 · 다시 신청"
+                  : option.description;
 
           return (
             <AddFieldOption
-              key={option.category}
-              htmlFor={`add-field-${option.category}`}
+              key={option.field}
+              htmlFor={`add-field-${option.field}`}
               $disabled={disabled}
-              selected={selectedCategory === option.category}
+              selected={selectedField === option.field}
             >
               <AddFieldRadio
-                id={`add-field-${option.category}`}
+                id={`add-field-${option.field}`}
                 type="radio"
                 name="add-field"
-                checked={selectedCategory === option.category}
+                checked={selectedField === option.field}
                 disabled={disabled}
                 aria-label={option.label}
-                onChange={() => setSelectedCategory(option.category)}
+                onChange={() => setSelectedField(option.field)}
               />
               <span>
                 <strong>{option.label}</strong>
                 <small>{statusText}</small>
               </span>
+              <AddFieldLevelBadge $level={option.level}>
+                {option.level}
+              </AddFieldLevelBadge>
             </AddFieldOption>
           );
         })}
@@ -140,9 +167,9 @@ export function AddFieldModal({
       <ModalButtons>
         <PrimaryButton
           type="button"
-          disabled={!selectedCategory}
+          disabled={!selectedField}
           onClick={() => {
-            if (selectedCategory) onApply(selectedCategory);
+            if (selectedField) onApply(selectedField);
           }}
         >
           신청서 작성
@@ -761,6 +788,28 @@ const AddFieldOption = styled.label<{ selected: boolean; $disabled: boolean }>`
     color: ${Xquare_colors.gray[600]};
     font-size: 12px;
   }
+`;
+
+const AddFieldLevelBadge = styled.span<{ $level: AddFieldLevel }>`
+  background: ${(props) =>
+    props.$level === "제한"
+      ? "#fff0db"
+      : props.$level === "교내"
+        ? Xquare_colors.blue[100]
+        : Xquare_colors.green[100]};
+  border-radius: 999px;
+  color: ${(props) =>
+    props.$level === "제한"
+      ? "#c46700"
+      : props.$level === "교내"
+        ? Xquare_colors.blue[400]
+        : Xquare_colors.green[500]};
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 700;
+  margin-left: auto;
+  padding: 4px 10px;
+  white-space: nowrap;
 `;
 
 const AddFieldRadio = styled.input`
