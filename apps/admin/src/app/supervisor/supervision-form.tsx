@@ -131,6 +131,19 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
   const isChanged =
     date !== initialDate ||
     FLOORS.some((floor) => teachers[floor] !== initialTeachers[floor]);
+  // 서버는 한 선생님이 같은 날 두 층을 맡아도 받으므로 막지 않고 안내만 함
+  const duplicateNames = [
+    ...new Set(
+      FLOORS.flatMap((floor) =>
+        teachers[floor] !== "" &&
+        FLOORS.some(
+          (other) => other !== floor && teachers[other] === teachers[floor],
+        )
+          ? [choices.find((teacher) => String(teacher.id) === teachers[floor])?.name]
+          : [],
+      ).filter((name) => name !== undefined),
+    ),
+  ];
   const hasTeacher = FLOORS.some((floor) => teachers[floor] !== "");
   // 비어 있는 칸은 버튼을 막지 않고 누를 때 문구로 알림. 수정 화면의 `바뀐 것 없음`만 버튼을 막음
   const canSave = (!supervision || isChanged) && !submitting;
@@ -244,15 +257,6 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
             </FieldLabel>
             <FloorList>
               {FLOORS.map((floor) => {
-                // 한 사람이 같은 날 두 층을 맡지 않도록 다른 층에서 고른 교직원은 뺌
-                const options = choices.filter(
-                  (teacher) =>
-                    !FLOORS.some(
-                      (other) =>
-                        other !== floor && teachers[other] === String(teacher.id),
-                    ),
-                );
-
                 return (
                   <FloorRow key={floor}>
                     <FloorLabel htmlFor={`${id}-floor-${floor}`}>
@@ -281,7 +285,7 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
                       >
                         {/* 안내 문구를 고르면 다시 미배정으로 돌아감 */}
                         <option value="">교직원을 선택하세요</option>
-                        {options.map((teacher) => (
+                        {choices.map((teacher) => (
                           <option key={teacher.id} value={String(teacher.id)}>
                             {teacher.label ?? teacher.name}
                           </option>
@@ -296,6 +300,12 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
               비워두면 해당 층은 미배정으로 저장됩니다. 한 층 이상은 배정해야
               하며, 모두 비우려면 배정을 삭제하세요.
             </Hint>
+            {duplicateNames.length > 0 && (
+              <Hint id={`${id}-duplicate-hint`} role="status">
+                {duplicateNames.join(", ")} 선생님이 같은 날 여러 층에 배정돼
+                있습니다. 저장은 할 수 있으니 의도한 배정인지 확인하세요.
+              </Hint>
+            )}
             {floorsError && (
               <ErrorText id={`${id}-floors-error`} role="alert">
                 {floorsError}
