@@ -114,6 +114,8 @@ export function EmailVerificationModal({
       if (error instanceof ApiError && error.status === 429) {
         // 이미 보낸 코드가 있다는 뜻이므로 그 코드를 입력할 수 있게 함
         setIsCodeSent(true);
+        // 로컬 타이머가 끝났어도 앞서 보낸 코드를 입력할 수 있게 함 (유효 여부는 서버가 확인)
+        setSecondsLeft((seconds) => (seconds === 0 ? 300 : seconds));
         setCooldown(error.retryAfter ?? RESEND_COOLDOWN_SECONDS);
         setSendError("앞서 보낸 인증 코드를 입력해 주세요.");
       } else {
