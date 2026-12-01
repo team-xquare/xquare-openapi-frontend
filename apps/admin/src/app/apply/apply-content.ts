@@ -167,13 +167,16 @@ interface ApplicationDetailResponse {
   field: ApplicationField;
   level: ApplicationLevel;
   status: ApplicationStatus;
+  // 이 분야를 쓰려는 목적. 프로젝트가 아니라 응답 최상위에 있음
+  purpose: string;
   rejectReason: string | null;
   appliedAt: string;
   decidedAt: string | null;
   project: {
     projectId: number;
     name: string;
-    purpose: string;
+    // 프로젝트 서비스 주소. 없으면 null
+    serviceUrl: string | null;
     keyIssued: boolean;
     createdAt: string;
     // 이 프로젝트가 신청한 분야 전체
@@ -198,6 +201,7 @@ export interface ApplicationDetail extends ApplicationSummary {
   rejectReason: string | null;
   decidedAt: string | null;
   purpose: string;
+  serviceUrl: string | null;
   keyIssued: boolean;
   applicant: ApplicationDetailResponse["applicant"];
   projectFields: { field: ApplicationField; status: ApplicationStatus }[];
@@ -212,7 +216,8 @@ const toDetail = (response: ApplicationDetailResponse): ApplicationDetail => ({
   appliedAt: formatDateTime(response.appliedAt),
   rejectReason: response.rejectReason,
   decidedAt: response.decidedAt ? formatDateTime(response.decidedAt) : null,
-  purpose: response.project.purpose,
+  purpose: response.purpose,
+  serviceUrl: response.project.serviceUrl,
   keyIssued: response.project.keyIssued,
   applicant: response.applicant,
   projectFields: response.project.fields.map((item) => ({
