@@ -302,13 +302,13 @@ export function createApiClient(options: ApiClientOptions) {
     } catch {
       // 본문이 JSON이 아니면 상태 코드만 씀
     }
-    const retryAfter = Number(response.headers.get("Retry-After"));
-    return new ApiError(
-      response.status,
-      code,
-      message,
-      Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined,
-    );
+    const retryAfterHeader = response.headers.get("Retry-After")?.trim();
+    // 0초도 서버가 정한 값이므로 그대로 둠. 헤더가 없거나 정수가 아니면 undefined
+    const retryAfter =
+      retryAfterHeader && /^\d+$/.test(retryAfterHeader)
+        ? Number(retryAfterHeader)
+        : undefined;
+    return new ApiError(response.status, code, message, retryAfter);
   }
 
   // 본문이 없으면 undefined, JSON이 아니면 글자 그대로 돌려줌
