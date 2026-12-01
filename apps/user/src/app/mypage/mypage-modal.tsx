@@ -509,15 +509,35 @@ export function ApiKeySuccessModal({
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const keyRef = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState("");
 
   useEffect(() => {
     dialogRef.current?.showModal();
   }, []);
 
   const handleCopy = async () => {
-    await navigator.clipboard?.writeText(apiKey);
-    setCopied(true);
+    try {
+      if (!navigator.clipboard) throw new Error("clipboard unavailable");
+      await navigator.clipboard.writeText(apiKey);
+      setCopied(true);
+      setCopyError("");
+    } catch {
+      // 복사에 실패하면 키 전체를 선택해 두어 직접 복사할 수 있게 함
+      setCopied(false);
+      setCopyError(
+        "자동 복사에 실패했습니다. 선택된 키를 직접 복사해 주세요.",
+      );
+      const key = keyRef.current;
+      if (key) {
+        const range = document.createRange();
+        range.selectNodeContents(key);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    }
   };
 
   return (
@@ -533,11 +553,12 @@ export function ApiKeySuccessModal({
         {expiresAt}
       </p>
       <KeyRow>
-        <code>{apiKey}</code>
+        <code ref={keyRef}>{apiKey}</code>
         <CopyButton type="button" onClick={handleCopy}>
           {copied ? "복사됨" : "키 복사"}
         </CopyButton>
       </KeyRow>
+      {copyError && <ModalError role="alert">{copyError}</ModalError>}
       <small>
         이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관해 주세요.
       </small>
@@ -660,6 +681,7 @@ const KeyRow = styled.div`
     font-size: 12px;
     overflow: hidden;
     text-overflow: ellipsis;
+    user-select: all;
   }
 `;
 
