@@ -54,6 +54,7 @@ import {
   formatExpiry,
   renewErrorMessage,
   renewProjectApiKey,
+  reissueProjectApiKey,
 } from "./api-key-renew";
 import {
   cancelProjectField,
@@ -108,7 +109,6 @@ export default function MyPage() {
   const [reissueProject, setReissueProject] = useState<Project | null>(null);
   const [reissueVerificationProject, setReissueVerificationProject] =
     useState<Project | null>(null);
-  const [reissuedProject, setReissuedProject] = useState<Project | null>(null);
   const [renewProject, setRenewProject] = useState<Project | null>(null);
   const [renewVerificationProject, setRenewVerificationProject] =
     useState<Project | null>(null);
@@ -126,6 +126,11 @@ export default function MyPage() {
     return () => window.clearTimeout(timer);
   }, [today]);
 
+  const [reissuedKey, setReissuedKey] = useState<{
+    project: Project;
+    apiKey: string;
+    expiresAt: string;
+  } | null>(null);
   const [addFieldProject, setAddFieldProject] = useState<Project | null>(null);
   const router = useRouter();
 
@@ -171,6 +176,35 @@ export default function MyPage() {
       throw error instanceof ApiError
         ? new ApiError(error.status, error.code, renewErrorMessage(error))
         : new Error(renewErrorMessage(error));
+    }
+  };
+
+  // 재발급 응답의 키 원문은 이 state에만 두고, 확인 모달을 닫으면 지움
+  const reissueKey = async (target: Project, emailVerifiedToken: string) => {
+    if (target.projectId === undefined) {
+      throw new Error(
+        "프로젝트 정보를 찾지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.",
+      );
+    }
+    try {
+      const result = await reissueProjectApiKey(
+        target.projectId,
+        emailVerifiedToken,
+      );
+      setReissuedKey({
+        project: target,
+        apiKey: result.apiKey,
+        expiresAt: result.expiresAt,
+      });
+      void loadProjects();
+    } catch (error) {
+      throw error instanceof ApiError
+        ? new ApiError(
+            error.status,
+            error.code,
+            renewErrorMessage(error, "재발급"),
+          )
+        : new Error(renewErrorMessage(error, "재발급"));
     }
   };
 
@@ -508,18 +542,19 @@ export default function MyPage() {
             projectName={reissueVerificationProject.name}
             email={myInfo.kind === "loaded" ? myInfo.info.email : ""}
             onClose={() => setReissueVerificationProject(null)}
-            onVerify={() => {
-              setReissuedProject(reissueVerificationProject);
-              setReissueVerificationProject(null);
-            }}
+            onVerify={(emailVerifiedToken) =>
+              reissueKey(reissueVerificationProject, emailVerifiedToken)
+            }
           />
         )}
 
-        {reissuedProject && (
+        {reissuedKey && (
           <ApiKeySuccessModal
-            projectName={reissuedProject.name}
-            areas={reissuedProject.areas.map((area) => area.name)}
-            onClose={() => setReissuedProject(null)}
+            projectName={reissuedKey.project.name}
+            areas={reissuedKey.project.areas.map((area) => area.name)}
+            apiKey={reissuedKey.apiKey}
+            expiresAt={formatProjectExpiry(reissuedKey.expiresAt, today)}
+            onClose={() => setReissuedKey(null)}
           />
         )}
 

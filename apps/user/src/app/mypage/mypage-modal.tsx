@@ -458,8 +458,6 @@ export function FieldCancelModal({
   );
 }
 
-const API_KEY = "xq_test_d41e07b9c3a2f5168e2b";
-
 export function ReissueConfirmModal({
   projectName,
   apiKey,
@@ -500,28 +498,25 @@ export function ReissueConfirmModal({
 export function ApiKeySuccessModal({
   projectName,
   areas,
+  apiKey,
+  expiresAt,
   onClose,
 }: {
   projectName: string;
   areas: string[];
+  apiKey: string;
+  expiresAt: string;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);
-  const expiryDate = new Date();
-  expiryDate.setDate(expiryDate.getDate() + 60);
-  const formattedExpiryDate = [
-    expiryDate.getFullYear(),
-    String(expiryDate.getMonth() + 1).padStart(2, "0"),
-    String(expiryDate.getDate()).padStart(2, "0"),
-  ].join("-");
 
   useEffect(() => {
     dialogRef.current?.showModal();
   }, []);
 
   const handleCopy = async () => {
-    await navigator.clipboard?.writeText(API_KEY);
+    await navigator.clipboard?.writeText(apiKey);
     setCopied(true);
   };
 
@@ -534,11 +529,11 @@ export function ApiKeySuccessModal({
       <h2 id="api-key-success-title">새 API 키가 발급되었습니다</h2>
       <p>
         {projectName} · 신청 분야:{" "}
-        {areas.length > 0 ? areas.join(", ") : "없음"} (그대로) · 만료일
-        {formattedExpiryDate} (오늘부터 60일)
+        {areas.length > 0 ? areas.join(", ") : "없음"} (그대로) · 만료일{" "}
+        {expiresAt}
       </p>
       <KeyRow>
-        <code>{API_KEY}</code>
+        <code>{apiKey}</code>
         <CopyButton type="button" onClick={handleCopy}>
           {copied ? "복사됨" : "키 복사"}
         </CopyButton>
