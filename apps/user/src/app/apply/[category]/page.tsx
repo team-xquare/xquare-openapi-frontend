@@ -107,9 +107,13 @@ function IntermediateApplyContent() {
     config.restricted &&
     searchParams.get("reapply") === "true" &&
     !!queryProject;
-  const rejectedAt = isReapply
+  // API가 반려 일시를 주지 않아 "-" 같은 값이 올 수 있으니 날짜로 읽히는 값만 쓴다
+  const rawRejectedAt = isReapply
     ? (searchParams.get("rejectedAt")?.trim() ?? "")
     : "";
+  const rejectedAt = Number.isNaN(Date.parse(rawRejectedAt))
+    ? ""
+    : rawRejectedAt;
   // 서버 API가 신청 id로 반려 사유를 내려줄 때까지 임시로 URL에서 받는다.
   const rejectReason = isReapply
     ? (searchParams.get("rejectReason")?.trim().slice(0, 300) ?? "")
