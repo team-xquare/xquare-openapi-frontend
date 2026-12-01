@@ -41,7 +41,8 @@ import {
 
 export default function ApplyListPage() {
   const router = useRouter();
-  const [statusFilter, setStatusFilter] = useState("");
+  // 처리할 신청을 먼저 보도록 승인 대기부터 보여 줌
+  const [statusFilter, setStatusFilter] = useState("PENDING");
   const [fieldFilter, setFieldFilter] = useState("");
   const [levelFilter, setLevelFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
@@ -137,6 +138,13 @@ export default function ApplyListPage() {
   const hasFilter = Boolean(
     statusFilter || fieldFilter || levelFilter || typeFilter || keyword,
   );
+  // 기본 조건(승인 대기만)에서 비어 있으면 검색 결과가 아니라 처리할 신청이 없는 것
+  const onlyPending =
+    statusFilter === "PENDING" &&
+    !fieldFilter &&
+    !levelFilter &&
+    !typeFilter &&
+    !keyword;
 
   return (
     <ApplyPage>
@@ -287,6 +295,8 @@ export default function ApplyListPage() {
                   </CellStatus>
                 ) : current === null ? (
                   "활용신청 목록을 불러오는 중입니다."
+                ) : onlyPending ? (
+                  "승인 대기 중인 신청이 없습니다."
                 ) : hasFilter ? (
                   "검색 결과가 없습니다."
                 ) : (
