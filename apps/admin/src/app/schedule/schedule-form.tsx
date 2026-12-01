@@ -94,6 +94,9 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
   }, [initialDate, initialTitle, initialDescription]);
 
   const goToList = () => router.push("/schedule");
+  // 저장하면 그 일정이 있는 달의 목록을 열어 바로 확인할 수 있게 함
+  const goToSavedMonth = () =>
+    router.push(`/schedule?month=${date.slice(0, 7)}`);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -124,7 +127,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
       if (!request.signal.aborted) {
         // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
         requestRef.current = null;
-        goToList();
+        goToSavedMonth();
       }
     } catch (saveError) {
       if (isAbortError(saveError) || request.signal.aborted) return;

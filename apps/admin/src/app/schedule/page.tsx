@@ -6,9 +6,10 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  Suspense,
   type FormEvent,
 } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CellStatus } from "@/components/request-status/request-status-style";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
@@ -72,7 +73,31 @@ interface LoadError {
   message: string;
 }
 
+// 일정을 저장한 뒤에는 /schedule?month=YYYY-MM으로 와서 그 달 목록을 보여 줌
+const MONTH_PARAM = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+// useSearchParams는 미리 그릴 때 Suspense 안에 있어야 하므로, 제목과 안내는 밖에 두어 첫 화면에도 보이게 함
 export default function ScheduleListPage() {
+  return (
+    <SchedulePage>
+      <PageHead>
+        <PageHeading>
+          <PageTitle>일정 관리</PageTitle>
+          <PageDescription>
+            학사 일정을 관리하고, 자습 감독과 시간표는 여기서 함께 확인합니다.
+          </PageDescription>
+        </PageHeading>
+        <PrimaryLink href="/schedule/new">학사 일정 등록</PrimaryLink>
+      </PageHead>
+
+      <Suspense fallback={<FilterHint>일정을 불러오는 중입니다.</FilterHint>}>
+        <ScheduleList />
+      </Suspense>
+    </SchedulePage>
+  );
+}
+
+function ScheduleList() {
   const id = useId();
   const router = useRouter();
   const today = useToday();
@@ -80,6 +105,16 @@ export default function ScheduleListPage() {
   const [picked, setPicked] = useState<Month | null>(null);
   // 고르는 중인 값. 조회 버튼을 눌러야 적용됨
   const [draft, setDraft] = useState<Month | null>(null);
+  // 이 화면은 다른 곳에 갔다 와도 상태가 남으므로, 주소의 달이 바뀔 때마다 그 달로 맞춤
+  const monthParam = useSearchParams().get("month");
+  const [appliedParam, setAppliedParam] = useState(monthParam);
+  if (monthParam !== appliedParam) {
+    setAppliedParam(monthParam);
+    if (monthParam && MONTH_PARAM.test(monthParam)) {
+      setPicked(monthOf(monthParam));
+      setDraft(null);
+    }
+  }
   const [schedules, setSchedules] = useState<Loaded<Schedule[]> | null>(null);
   const [scheduleError, setScheduleError] = useState<LoadError | null>(null);
   const [supervisions, setSupervisions] = useState<Loaded<
@@ -95,7 +130,9 @@ export default function ScheduleListPage() {
   const yearSelectRef = useRef<HTMLSelectElement>(null);
 
   // 오늘은 브라우저에서만 알 수 있어서 미리 그릴 때는 조회할 달이 없음
-  const filter = picked ?? (today ? monthOf(today) : null);
+  const paramMonth =
+    appliedParam && MONTH_PARAM.test(appliedParam) ? monthOf(appliedParam) : null;
+  const filter = picked ?? paramMonth ?? (today ? monthOf(today) : null);
   const shown = draft ?? filter;
   const monthKey = filter ? toMonthKey(filter) : null;
   const years = filter ? [filter.year - 1, filter.year, filter.year + 1] : [];
@@ -170,21 +207,14 @@ export default function ScheduleListPage() {
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (shown) setPicked(shown);
+    if (!shown) return;
+    setPicked(shown);
+    // 주소에도 남겨, 같은 달에서 다시 저장해 돌아왔을 때도 그 달로 맞춰지게 함
+    router.replace(`/schedule?month=${toMonthKey(shown)}`);
   };
 
   return (
-    <SchedulePage>
-      <PageHead>
-        <PageHeading>
-          <PageTitle>일정 관리</PageTitle>
-          <PageDescription>
-            학사 일정을 관리하고, 자습 감독과 시간표는 여기서 함께 확인합니다.
-          </PageDescription>
-        </PageHeading>
-        <PrimaryLink href="/schedule/new">학사 일정 등록</PrimaryLink>
-      </PageHead>
-
+    <>
       <FilterBar
         role="search"
         aria-label="일정 조회 조건"
@@ -391,6 +421,6 @@ export default function ScheduleListPage() {
           }}
         />
       )}
-    </SchedulePage>
+    </>
   );
 }
