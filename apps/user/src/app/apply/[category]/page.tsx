@@ -120,7 +120,9 @@ function IntermediateApplyContent() {
     : "";
   const [project, setProject] = useState(queryProject || "team-xquare");
   const [projectId, setProjectId] = useState<number | undefined>(
-    Number.isInteger(queryProjectId) ? queryProjectId : undefined,
+    Number.isInteger(queryProjectId) && queryProjectId > 0
+      ? queryProjectId
+      : undefined,
   );
   const [purpose, setPurpose] = useState(
     (searchParams.get("purpose") ?? "").slice(0, 300),
