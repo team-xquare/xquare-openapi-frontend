@@ -205,3 +205,94 @@ export const LoadButton = styled.button`
     outline: none;
   }
 `;
+
+// 승인 확인 모달. 공지 · 일정 삭제 확인 모달과 같은 모양
+export const ModalDialog = styled.dialog`
+  background: ${Xquare_colors.white};
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px ${Xquare_colors.black}1F;
+  color: ${Xquare_colors.slate[900]};
+  margin: auto;
+  max-width: calc(100vw - 40px);
+  padding: 32px;
+  width: 480px;
+  word-break: keep-all;
+
+  &::backdrop {
+    background: ${Xquare_colors.black}80;
+  }
+`;
+
+export const ModalTitle = styled.h2`
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 30px;
+  margin: 0;
+`;
+
+export const ModalDescription = styled.p`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 14px;
+  line-height: 20px;
+  margin: 8px 0 0;
+`;
+
+export const ModalSummary = styled.dl`
+  display: grid;
+  gap: 8px 16px;
+  grid-template-columns: auto 1fr;
+  margin: 20px 0 0;
+
+  dt {
+    color: ${Xquare_colors.slate[600]};
+    font-size: 14px;
+  }
+
+  dd {
+    font-size: 14px;
+    margin: 0;
+  }
+`;
+
+export const ModalActions = styled.form`
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 24px;
+`;
+
+const MODAL_BUTTON = `
+  align-items: center;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  height: 44px;
+  justify-content: center;
+  line-height: normal;
+  padding: 0 20px;
+  white-space: nowrap;
+
+  &:focus-visible {
+    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline-offset: 2px;
+  }
+`;
+
+export const ModalCancelButton = styled.button`
+  ${MODAL_BUTTON}
+  background: ${Xquare_colors.white};
+  border: ${STRONG_BORDER};
+  color: ${Xquare_colors.slate[900]};
+`;
+
+export const ModalApproveButton = styled.button`
+  ${MODAL_BUTTON}
+  background: ${Xquare_colors.purple[400]};
+  border: 0;
+  color: ${Xquare_colors.white};
+`;
