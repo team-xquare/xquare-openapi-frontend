@@ -340,6 +340,7 @@ export default function MyPage() {
 
         {isCreateOpen && (
           <CreateProjectModal
+            context="mypage"
             onClose={() => setIsCreateOpen(false)}
             onCreate={(name) => {
               if (projects.some((project) => project.name === name)) {

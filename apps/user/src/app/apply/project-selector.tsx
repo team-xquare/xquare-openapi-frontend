@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  ContactDialog,
+  ContactTitle,
   ModalDialog,
   ModalTitle,
   PrimaryButton,
@@ -38,14 +40,14 @@ const PROJECTS: ProjectOptionData[] = [
   { name: "dsm-timetable", description: "키 있음 · 일정", hasApiKey: true },
 ] as const;
 
-const CreateProjectInput = styled.input`
+const CreateProjectInput = styled.input<{ mypage?: boolean }>`
   border: 1px solid ${Xquare_colors.slate[400]};
   border-radius: 8px;
   color: ${Xquare_colors.slate[900]};
   font: inherit;
-  font-size: 16px;
+  font-size: ${({ mypage }) => (mypage ? "16px" : "15px")};
   outline: none;
-  padding: 12px 14px;
+  padding: ${({ mypage }) => (mypage ? "12px 14px" : "12px 16px")};
   width: 100%;
 
   &:focus {
@@ -57,11 +59,11 @@ const CreateProjectInput = styled.input`
   }
 `;
 
-const CreateProjectDescription = styled.p`
+const CreateProjectDescription = styled.p<{ mypage?: boolean }>`
   color: ${Xquare_colors.gray[600]};
-  font-size: 14px;
-  line-height: 1.45;
-  margin: 12px 0 0;
+  font-size: ${({ mypage }) => (mypage ? "14px" : "16px")};
+  line-height: ${({ mypage }) => (mypage ? "1.45" : "1.5")};
+  margin: ${({ mypage }) => (mypage ? "12px 0 0" : "16px 0 0")};
   text-align: left;
 `;
 
@@ -75,10 +77,15 @@ const CreateProjectActions = styled.div`
 export function CreateProjectModal({
   onClose,
   onCreate,
+  context = "apply",
 }: {
   onClose: () => void;
   onCreate: (name: string) => void | boolean;
+  context?: "apply" | "mypage";
 }) {
+  const mypage = context === "mypage";
+  const Dialog = mypage ? ModalDialog : ContactDialog;
+  const Title = mypage ? ModalTitle : ContactTitle;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
@@ -99,13 +106,14 @@ export function CreateProjectModal({
   }, []);
 
   return (
-    <ModalDialog
+    <Dialog
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby="create-project-title"
     >
-      <ModalTitle id="create-project-title">새 프로젝트 만들기</ModalTitle>
+      <Title id="create-project-title">새 프로젝트 만들기</Title>
       <CreateProjectInput
+        mypage={mypage}
         autoFocus
         aria-label="프로젝트 이름"
         placeholder="프로젝트 이름 (예: dsm-dorm)"
@@ -114,11 +122,23 @@ export function CreateProjectModal({
           setName(event.target.value);
           setError("");
         }}
+        onKeyDown={(event) => {
+          // 신청서 form 안에 렌더되므로 Enter가 신청 제출로 번지지 않게 막는다.
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            handleCreate();
+          }
+        }}
       />
-      {error && <CreateProjectDescription role="alert">{error}</CreateProjectDescription>}
-      <CreateProjectDescription>
-        이름을 정하면 빈 프로젝트가 만들어집니다. 만든 뒤 [분야 추가]로 쓸
-        분야를 신청하면 이 프로젝트의 API 키가 바로 발급됩니다.
+      {error && (
+        <CreateProjectDescription role="alert" mypage={mypage}>
+          {error}
+        </CreateProjectDescription>
+      )}
+      <CreateProjectDescription mypage={mypage}>
+        {mypage
+          ? "이름을 정하면 빈 프로젝트가 만들어집니다. 만든 뒤 [분야 추가]로 쓸 분야를 신청하면 이 프로젝트의 API 키가 바로 발급됩니다."
+          : "이름을 정하면 빈 프로젝트가 만들어지고, 이 신청서의 프로젝트로 바로 선택됩니다. 이 분야를 신청하면 이 프로젝트의 첫 API 키가 발급됩니다."}
       </CreateProjectDescription>
       <CreateProjectActions>
         <PrimaryButton
@@ -135,7 +155,7 @@ export function CreateProjectModal({
           취소
         </SecondaryButton>
       </CreateProjectActions>
-    </ModalDialog>
+    </Dialog>
   );
 }
 
