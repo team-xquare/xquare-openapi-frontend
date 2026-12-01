@@ -4,13 +4,13 @@ import { Xquare_colors } from "../../index";
 export const ApplyContainer = styled.main`
   display: flex;
   flex-direction: column;
-  gap: 80px;
+  gap: 40px;
   min-height: 100%;
   padding: 40px 40px 80px;
   word-break: keep-all;
 
   @media (max-width: 720px) {
-    gap: 56px;
+    gap: 40px;
     padding: 24px 18px 40px;
   }
 `;
@@ -59,6 +59,38 @@ export const ApplyBadge = styled.span`
 export const ApplyRestrictedBadge = styled(ApplyBadge)`
   background: #fff0db;
   color: #c46700;
+`;
+
+export const ReapplyRejectCard = styled.div`
+  background: #fff2f2;
+  border: 1px solid #ffb8b8;
+  border-radius: 8px;
+  color: ${Xquare_colors.slate[700]};
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 22px;
+
+  strong {
+    color: #ef4444;
+    font-size: 15px;
+  }
+
+  span {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+`;
+
+export const ReadonlyFieldValue = styled.span`
+  color: ${Xquare_colors.slate[900]};
+  font-size: 16px;
+  font-weight: 700;
+  text-align: right;
+
+  @media (max-width: 560px) {
+    text-align: left;
+  }
 `;
 
 export const ApplyForm = styled.form`

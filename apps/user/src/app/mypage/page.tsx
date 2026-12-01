@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   ActionButton,
   AddProjectButton,
@@ -18,7 +19,6 @@ import {
   ProjectCardHeader,
   ProjectMeta,
   ProjectName,
-  ProjectNameEdit,
   ProjectArea,
   ProjectList,
   ProjectSectionHeader,
@@ -35,72 +35,24 @@ import {
 } from "./page-style";
 import { MyInfoDetails, myInfoLead, useMyInfo } from "./my-info";
 import { CreateProjectModal } from "../apply/project-selector";
-import {
-  addStoredProject,
-  getStoredProjects,
-  hasStoredProjectList,
-  removeStoredProject,
-  renameStoredProject,
-} from "../apply/project-storage";
+import { addStoredProject } from "../apply/project-storage";
 import { EmailVerificationModal } from "../apply/email-verification-modal";
 import {
   ProjectDeleteModal,
-  ProjectNameEditModal,
   ApiKeySuccessModal,
   ReissueConfirmModal,
   RenewConfirmModal,
   RenewSuccessModal,
+  AddFieldModal,
 } from "./mypage-modal";
 import { formatExpiry, renewedExpiry } from "./api-key-renew";
-
-type Status = "approved" | "pending" | "rejected";
-
-interface Area {
-  name: string;
-  description: string;
-  status: Status;
-  api: string;
-  appliedAt: string;
-}
-
-interface Project {
-  name: string;
-  apiKey: string;
-  issuedAt: string;
-  // 키가 없으면 null. 남은 일수는 그릴 때 오늘 날짜로 계산함
-  expiresAt: Date | null;
-  areas: Area[];
-}
-
-const DEFAULT_PROJECT: Project = {
-  name: "team-xquare",
-  apiKey: "xq_test_8f3a••••a0c9",
-  issuedAt: "2026-10-21 14:32",
-  expiresAt: new Date(2026, 11, 20),
-  areas: [
-    {
-      name: "동아리",
-      description: "제한 · 조회 API 2개",
-      status: "approved",
-      api: "GET /clubs · GET /clubs/{clubId}",
-      appliedAt: "2026-10-21 14:32",
-    },
-    {
-      name: "일정",
-      description: "교내 · 일정 조회 1개",
-      status: "approved",
-      api: "학교 통합 일정 조회",
-      appliedAt: "2026-11-03 09:12",
-    },
-    {
-      name: "학생",
-      description: "제한 · 조회 API 2개",
-      status: "pending",
-      api: "GET /students · GET /students/{studentId}",
-      appliedAt: "2026-11-19 16:40",
-    },
-  ],
-};
+import {
+  createProject,
+  deleteProject,
+  fetchProjects,
+  type Project,
+  type Status,
+} from "./project-api";
 
 const STATUS_LABELS: Record<Status, string> = {
   approved: "승인 완료",
@@ -108,11 +60,33 @@ const STATUS_LABELS: Record<Status, string> = {
   rejected: "반려",
 };
 
+const FIELD_CATEGORIES: Record<string, string> = {
+  CLUB: "club",
+  MEAL: "meal",
+  SCHEDULE: "schedule",
+  STUDENT: "student",
+  TEACHER: "teacher",
+  STUDY_SUPERVISOR: "supervisor",
+  SUPERVISOR: "supervisor",
+};
+
+const toExpiryDate = (value: string) => {
+  const dateText = value.split(" (")[0].replace(" ", "T");
+  const date = new Date(dateText);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+const formatProjectExpiry = (value: string, today: Date) => {
+  const date = toExpiryDate(value);
+  return date ? formatExpiry(date, today) : value;
+};
+
 export default function MyPage() {
   const myInfo = useMyInfo();
   const [projects, setProjects] = useState<Project[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [editingProject, setEditingProject] = useState<string | null>(null);
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
   const [reissueProject, setReissueProject] = useState<Project | null>(null);
   const [reissueVerificationProject, setReissueVerificationProject] =
@@ -139,7 +113,7 @@ export default function MyPage() {
   // 지금 프로젝트는 목업이라 서버 id와 인증 토큰이 없어 화면에서만 바꾸고,
   // 마이페이지 연동(OPN-126) 때 renewProjectApiKey 응답의 expiresAt으로 바꿈
   const renewKey = (target: Project) => {
-    const renewed = { ...target, expiresAt: renewedExpiry() };
+    const renewed = { ...target, expiresAt: renewedExpiry().toISOString() };
     setProjects((current) =>
       current.map((project) =>
         project.name === target.name ? renewed : project,
@@ -147,25 +121,32 @@ export default function MyPage() {
     );
     setRenewedProject(renewed);
   };
+  const [addFieldProject, setAddFieldProject] = useState<Project | null>(null);
+  const router = useRouter();
+
+  const loadProjects = useCallback(() => {
+    const controller = new AbortController();
+    setIsLoading(true);
+    setLoadError(false);
+
+    fetchProjects(controller.signal)
+      .then((projects) => {
+        setProjects(projects);
+        setLoadError(false);
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name === "AbortError") return;
+        setLoadError(true);
+      })
+      .finally(() => setIsLoading(false));
+
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const storedProjects = getStoredProjects();
-      const hasStoredProjects = hasStoredProjectList();
-      const projectNames = hasStoredProjects
-        ? storedProjects
-        : [DEFAULT_PROJECT.name];
-      if (!hasStoredProjects) addStoredProject(DEFAULT_PROJECT.name);
-      setProjects(
-        projectNames.map((name) =>
-          name === DEFAULT_PROJECT.name
-            ? { ...DEFAULT_PROJECT }
-            : { name, apiKey: "", issuedAt: "", expiresAt: null, areas: [] },
-        ),
-      );
-    }, 0);
+    const timer = window.setTimeout(() => void loadProjects(), 0);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [loadProjects]);
 
   return (
     <MyPageContainer>
@@ -184,11 +165,12 @@ export default function MyPage() {
           <ProjectStack>
             <ProjectSectionHeader>
               <SectionTitle id="projects-title">
-                내 프로젝트 {projects.length}개
+                내 프로젝트 {isLoading ? "" : `${projects.length}개`}
               </SectionTitle>
               <CardActions>
                 <AddProjectButton
                   type="button"
+                  disabled={isLoading || loadError}
                   onClick={() => setIsCreateOpen(true)}
                 >
                   + 프로젝트 만들기
@@ -196,7 +178,20 @@ export default function MyPage() {
               </CardActions>
             </ProjectSectionHeader>
 
-            {projects.length === 0 && (
+            {isLoading && (
+              <EmptyProjectNote>프로젝트를 불러오는 중입니다.</EmptyProjectNote>
+            )}
+
+            {!isLoading && loadError && (
+              <EmptyProjectNote>
+                프로젝트를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.
+                <ActionButton type="button" onClick={() => void loadProjects()}>
+                  다시 불러오기
+                </ActionButton>
+              </EmptyProjectNote>
+            )}
+
+            {!isLoading && !loadError && projects.length === 0 && (
               <EmptyProjectNote>
                 아직 프로젝트가 없습니다. 위의 [+ 프로젝트 만들기]로 프로젝트를
                 먼저 만들고, 프로젝트에서 [분야 추가]로 쓸 분야를 신청하세요.
@@ -209,19 +204,15 @@ export default function MyPage() {
                 <ProjectCard key={project.name}>
                   <ProjectCardHeader>
                     <ProjectName>
-                      {project.name}{" "}
-                      <ProjectNameEdit
-                        href="#"
-                        onClick={(event) => {
-                          event.preventDefault();
-                          setEditingProject(project.name);
-                        }}
-                      >
-                        이름 수정
-                      </ProjectNameEdit>
+                      {project.name}
                     </ProjectName>
                     <CardActions>
-                      <ActionButton type="button">분야 추가</ActionButton>
+                      <ActionButton
+                        type="button"
+                        onClick={() => setAddFieldProject(project)}
+                      >
+                        분야 추가
+                      </ActionButton>
                       {project.apiKey && (
                         <>
                           <ActionButton
@@ -268,7 +259,7 @@ export default function MyPage() {
                           <dt>만료일</dt>
                           <dd>
                             {project.expiresAt &&
-                              formatExpiry(project.expiresAt, today)}
+                              formatProjectExpiry(project.expiresAt, today)}
                           </dd>
                         </FieldMeta>
                       </>
@@ -317,7 +308,11 @@ export default function MyPage() {
                                 ) : area.status === "pending" ? (
                                   <TextLink href="#">신청 취소</TextLink>
                                 ) : (
-                                  <TextLink href="#">다시 신청</TextLink>
+                                  <TextLink
+                                    href={`/apply/${FIELD_CATEGORIES[area.field] ?? area.field.toLowerCase()}?reapply=true&project=${encodeURIComponent(project.name)}&projectId=${String(project.projectId ?? "")}&serviceUrl=${encodeURIComponent(project.serviceUrl ?? "")}&purpose=${encodeURIComponent(area.purpose)}&rejectReason=${encodeURIComponent(area.rejectReason ?? "")}&rejectedAt=${encodeURIComponent(area.appliedAt)}`}
+                                  >
+                                    다시 신청
+                                  </TextLink>
                                 )}
                               </TableCell>
                             </TableRow>
@@ -341,34 +336,39 @@ export default function MyPage() {
         {isCreateOpen && (
           <CreateProjectModal
             onClose={() => setIsCreateOpen(false)}
-            onCreate={(name) => {
-              if (projects.some((project) => project.name === name)) {
-                return false;
-              }
-              if (!addStoredProject(name)) return false;
+            onCreate={async (name) => {
+              const created = await createProject({ name });
+              addStoredProject(name);
               setProjects((current) => [
-                { name, apiKey: "", issuedAt: "", expiresAt: null, areas: [] },
+                {
+                  projectId: created.projectId,
+                  name: created.name,
+                  serviceUrl: created.serviceUrl,
+                  purpose: "",
+                  apiKey: "",
+                  issuedAt: created.issuedAt ?? "",
+                  expiresAt: created.expiresAt ?? "",
+                  areas: [],
+                },
                 ...current,
               ]);
-              return true;
             }}
           />
         )}
 
-        {editingProject && (
-          <ProjectNameEditModal
-            projectName={editingProject}
-            onClose={() => setEditingProject(null)}
-            onSave={(name) => {
-              if (!renameStoredProject(editingProject, name)) return false;
-              setProjects((current) =>
-                current.map((project) =>
-                  project.name === editingProject
-                    ? { ...project, name }
-                    : project,
-                ),
+        {addFieldProject && (
+          <AddFieldModal
+            projectName={addFieldProject.name}
+            areas={addFieldProject.areas.map((area) => ({
+              name: area.name,
+              status: area.status,
+            }))}
+            onClose={() => setAddFieldProject(null)}
+            onApply={(category) => {
+              setAddFieldProject(null);
+              router.push(
+                `/apply/${category}?project=${encodeURIComponent(addFieldProject.name)}&projectId=${String(addFieldProject.projectId ?? "")}&serviceUrl=${encodeURIComponent(addFieldProject.serviceUrl ?? "")}&hasApiKey=${String(Boolean(addFieldProject.apiKey))}`,
               );
-              return true;
             }}
           />
         )}
@@ -379,15 +379,24 @@ export default function MyPage() {
             apiKey={deletingProject.apiKey}
             areas={deletingProject.areas.map((area) => area.name)}
             onClose={() => setDeletingProject(null)}
-            onDelete={() => {
-              if (!removeStoredProject(deletingProject.name)) return false;
+            onDelete={async () => {
+              if (deletingProject.projectId === undefined) {
+                setProjects((current) =>
+                  current.filter(
+                    (project) => project.name !== deletingProject.name,
+                  ),
+                );
+                setDeletingProject(null);
+                return;
+              }
+
+              await deleteProject(deletingProject.projectId);
               setProjects((current) =>
                 current.filter(
-                  (project) => project.name !== deletingProject.name,
+                  (project) => project.projectId !== deletingProject.projectId,
                 ),
               );
               setDeletingProject(null);
-              return true;
             }}
           />
         )}
@@ -396,8 +405,8 @@ export default function MyPage() {
           <ReissueConfirmModal
             projectName={reissueProject.name}
             apiKey={reissueProject.apiKey}
-            areas={reissueProject.areas.map((area) => area.name)}
             onClose={() => setReissueProject(null)}
+            areas={reissueProject.areas.map((area) => area.name)}
             onConfirm={() => {
               setReissueVerificationProject(reissueProject);
               setReissueProject(null);
@@ -410,6 +419,7 @@ export default function MyPage() {
             category="restricted"
             mode="reissue"
             projectName={reissueVerificationProject.name}
+            email={myInfo.kind === "loaded" ? myInfo.info.email : ""}
             onClose={() => setReissueVerificationProject(null)}
             onVerify={() => {
               setReissuedProject(reissueVerificationProject);
@@ -431,7 +441,7 @@ export default function MyPage() {
             projectName={renewProject.name}
             expiresAt={
               renewProject.expiresAt
-                ? formatExpiry(renewProject.expiresAt, today)
+                ? formatProjectExpiry(renewProject.expiresAt, today)
                 : ""
             }
             onClose={() => setRenewProject(null)}
@@ -447,6 +457,7 @@ export default function MyPage() {
             category="restricted"
             mode="renew"
             projectName={renewVerificationProject.name}
+            email={myInfo.kind === "loaded" ? myInfo.info.email : ""}
             onClose={() => setRenewVerificationProject(null)}
             onVerify={() => renewKey(renewVerificationProject)}
           />
@@ -458,7 +469,7 @@ export default function MyPage() {
             apiKey={renewedProject.apiKey}
             expiresAt={
               renewedProject.expiresAt
-                ? formatExpiry(renewedProject.expiresAt, today)
+                ? formatProjectExpiry(renewedProject.expiresAt, today)
                 : ""
             }
             onClose={() => setRenewedProject(null)}
