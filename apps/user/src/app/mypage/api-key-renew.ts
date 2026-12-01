@@ -28,7 +28,7 @@ export const renewErrorMessage = (error: unknown) => {
     case "PROJECT_NOT_FOUND":
       return "프로젝트를 찾을 수 없습니다. 이미 삭제된 프로젝트일 수 있습니다.";
     case "API_KEY_NOT_ISSUED":
-      return "아직 API 키가 발급되지 않은 프로젝트입니다. 분야가 처음 승인되면 키가 발급됩니다.";
+      return "아직 API 키가 발급되지 않은 프로젝트입니다. 분야를 처음 신청하면 키가 발급됩니다.";
     default:
       return (
         error.message || "키를 갱신하지 못했습니다. 잠시 후 다시 시도해주세요."

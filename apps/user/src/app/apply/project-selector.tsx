@@ -118,7 +118,7 @@ export function CreateProjectModal({
       {error && <CreateProjectDescription role="alert">{error}</CreateProjectDescription>}
       <CreateProjectDescription>
         이름을 정하면 빈 프로젝트가 만들어집니다. 만든 뒤 [분야 추가]로 쓸
-        분야를 신청하고, 처음 승인될 때 이 프로젝트의 API 키가 발급됩니다.
+        분야를 신청하면 이 프로젝트의 API 키가 바로 발급됩니다.
       </CreateProjectDescription>
       <CreateProjectActions>
         <PrimaryButton
@@ -208,7 +208,7 @@ export function ProjectSelector({
             >
               <ProjectOptionName>+ 새 프로젝트 만들기</ProjectOptionName>
               <ProjectOptionDescription>
-                이름을 정하면 승인될 때 새 키가 발급됩니다
+                이름을 정하면 신청할 때 새 키가 발급됩니다
               </ProjectOptionDescription>
             </ProjectOption>
           </ProjectMenu>

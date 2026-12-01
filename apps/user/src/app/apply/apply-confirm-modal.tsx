@@ -18,7 +18,10 @@ export function ApplyConfirmModal({
         <>
           학생 정보 조회 API · 개발계정
           <br />
-          신청하면 바로 API 키가 발급됩니다.
+          프로젝트에 키가 없으면 신청할 때 바로 발급됩니다.
+          <br />
+          관리자가 승인하기 전에 호출하면 403 API_KEY_FIELD_FORBIDDEN 오류가
+          납니다.
         </>
       }
       confirmLabel="신청하기"
