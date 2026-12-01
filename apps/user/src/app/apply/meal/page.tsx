@@ -22,6 +22,7 @@ import { ProjectSelector } from "../project-selector";
 export default function MealApplyPage() {
   const router = useRouter();
   const [project, setProject] = useState("team-xquare");
+  const [hasApiKey, setHasApiKey] = useState(true);
   const [serviceUrl, setServiceUrl] = useState("TEST.TEST.COM");
 
   const canSubmit = project.trim().length > 0 && serviceUrl.trim().length > 0;
@@ -30,7 +31,7 @@ export default function MealApplyPage() {
     event.preventDefault();
     if (canSubmit) {
       router.push(
-        `/apply/meal/success?project=${encodeURIComponent(project.trim())}&serviceUrl=${encodeURIComponent(serviceUrl.trim())}`,
+        `/apply/meal/success?project=${encodeURIComponent(project.trim())}&hasApiKey=${String(hasApiKey)}&serviceUrl=${encodeURIComponent(serviceUrl.trim())}`,
       );
     }
   };
@@ -53,7 +54,13 @@ export default function MealApplyPage() {
           <StepTitle id="project-step">1단계 · 프로젝트 고르기</StepTitle>
           <FieldRow>
             <FieldLabel htmlFor="project">프로젝트</FieldLabel>
-            <ProjectSelector value={project} onChange={setProject} />
+            <ProjectSelector
+              value={project}
+              onChange={(value, projectHasApiKey) => {
+                setProject(value);
+                setHasApiKey(projectHasApiKey);
+              }}
+            />
           </FieldRow>
           <ApplyLead>
             목록에서 이 분야를 쓸 프로젝트를 고르거나, ‘새 프로젝트 만들기’로

@@ -53,9 +53,34 @@ export const DetailRow = styled.div`
 `;
 
 export const ApiKeyPanel = styled.div`
+  align-items: center;
   background: ${Xquare_colors.gray[700]};
   border-radius: 12px;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
   padding: 20px 28px;
+
+  @media (max-width: 640px) {
+    align-items: stretch;
+    flex-direction: column;
+  }
+`;
+
+export const CopyButton = styled.button`
+  align-items: center;
+  background: ${Xquare_colors.blue[500]};
+  border: 1px solid ${Xquare_colors.blue[500]};
+  border-radius: 8px;
+  color: ${Xquare_colors.white};
+  cursor: pointer;
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 600;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 28px;
 `;
 
 export const ApiKeyValue = styled.span`
@@ -71,6 +96,10 @@ export const KeyNotice = styled.p`
   font-size: 14px;
   line-height: 1.5;
   margin: 20px 0 0;
+
+  &:empty {
+    display: none;
+  }
 `;
 
 export const SuccessActions = styled.nav`

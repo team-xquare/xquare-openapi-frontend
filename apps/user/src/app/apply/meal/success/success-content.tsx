@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   ApiKeyPanel,
   ApiKeyValue,
+  CopyButton,
   DetailList,
   DetailRow,
   MealSuccessPage,
@@ -16,15 +18,34 @@ import {
   KeyNotice,
 } from "./page-style";
 
+// API 연동 전 퍼블리싱용 새로 발급된 키
+const SAMPLE_NEW_API_KEY = "xq_test_7c19e2a4b8d0f356c1d2";
+
 export function MealApplySuccessContent() {
   const searchParams = useSearchParams();
   const project = searchParams.get("project")?.trim() || "team-xquare";
+  // 신청서가 넘겨 주는 값. 키가 없는 프로젝트(첫 신청)면 false, 없으면 기존 키에 추가로 봄
+  const isFirstKey = searchParams.get("hasApiKey") === "false";
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
+    "idle",
+  );
+
+  const copyKey = async () => {
+    try {
+      await navigator.clipboard.writeText(SAMPLE_NEW_API_KEY);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("error");
+    }
+  };
 
   return (
     <MealSuccessPage>
       <header>
         <SuccessTitle>활용신청이 접수되었습니다</SuccessTitle>
-        <SuccessLead>급식 분야 · 공개 · 바로 사용 · 기존 키에 추가</SuccessLead>
+        <SuccessLead>급식 분야 · 공개 · 바로 사용 ·{" "}
+          {isFirstKey ? "프로젝트 첫 신청 · API 키 발급" : "기존 키에 추가"}
+        </SuccessLead>
       </header>
 
       <DetailList aria-label="급식 활용신청 결과">
@@ -38,7 +59,7 @@ export function MealApplySuccessContent() {
         </DetailRow>
         <DetailRow>
           <dt>사용 가능 분야</dt>
-          <dd>동아리, 일정, 급식</dd>
+          <dd>{isFirstKey ? "급식" : "동아리, 일정, 급식"}</dd>
         </DetailRow>
         <DetailRow>
           <dt>상태</dt>
@@ -50,16 +71,35 @@ export function MealApplySuccessContent() {
         </DetailRow>
         <DetailRow>
           <dt>만료일</dt>
-          <dd>2026-12-20 (키 만료일 그대로)</dd>
+          <dd>
+            {isFirstKey
+              ? "2027-01-23 (발급일부터 60일)"
+              : "2026-12-20 (키 만료일 그대로)"}
+          </dd>
         </DetailRow>
       </DetailList>
 
       <ApiKeyPanel>
-        <ApiKeyValue>xq_test_8f3a••••a0c9</ApiKeyValue>
+        <ApiKeyValue>
+          {isFirstKey ? SAMPLE_NEW_API_KEY : "xq_test_8f3a••••a0c9"}
+        </ApiKeyValue>
+        {isFirstKey && (
+          <CopyButton type="button" onClick={copyKey}>
+            {copyStatus === "copied" ? "복사 완료" : "키 복사"}
+          </CopyButton>
+        )}
       </ApiKeyPanel>
       <KeyNotice>
-        새 키는 발급되지 않습니다. 이메일 인증이나 승인 없이 이 프로젝트의 키로 급식
-        API를 바로 호출할 수 있습니다.
+        {isFirstKey
+          ? "이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관하고, 서버에서만 쓰세요(프론트엔드 코드에 넣지 마세요). 이 프로젝트에서 다른 분야를 신청해도 이 키로 호출합니다."
+          : "새 키는 발급되지 않습니다. 이메일 인증이나 승인 없이 이 프로젝트의 키로 급식 API를 바로 호출할 수 있습니다."}
+      </KeyNotice>
+      <KeyNotice role="status">
+        {copyStatus === "error"
+          ? "키를 복사하지 못했습니다. 키를 직접 선택해 복사해 주세요."
+          : copyStatus === "copied"
+            ? "API 키를 복사했습니다."
+            : ""}
       </KeyNotice>
 
       <SuccessActions>
