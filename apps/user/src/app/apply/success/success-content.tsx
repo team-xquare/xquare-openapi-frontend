@@ -208,13 +208,7 @@ export function ApplySuccessContent() {
 
         <SuccessActions>
           <PrimaryLink href="/api-test">API 테스트 하러가기</PrimaryLink>
-          <HistoryButton
-            type="button"
-            disabled
-            title="신청 내역 페이지 준비 중"
-          >
-            내 신청 내역
-          </HistoryButton>
+          <SecondaryLink href="/mypage">내 신청 내역</SecondaryLink>
           <SecondaryLink
             href={isSupervisor ? "/supervisor" : isClub ? "/club" : "/schedule"}
           >
