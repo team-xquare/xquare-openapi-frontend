@@ -125,7 +125,7 @@ function IntermediateApplyContent() {
       : undefined,
   );
   const [purpose, setPurpose] = useState(
-    (searchParams.get("purpose") ?? "").slice(0, 300),
+    (searchParams.get("purpose") ?? "").slice(0, 200),
   );
   const [serviceUrl, setServiceUrl] = useState(
     searchParams.get("serviceUrl") ?? "",
@@ -229,6 +229,7 @@ function IntermediateApplyContent() {
                 id="usage-purpose"
                 rows={2}
                 value={purpose}
+                maxLength={200}
                 onChange={(event) => setPurpose(event.target.value)}
                 placeholder={`누가, 무슨 목적으로 ${category === "student" ? "학생" : "교직원"} 데이터를 쓰는지 적어 주세요.`}
                 required
@@ -239,6 +240,7 @@ function IntermediateApplyContent() {
               <FieldLabel htmlFor="usage-purpose">사용 목적 (필수)</FieldLabel>
               <FieldInput
                 id="usage-purpose"
+                maxLength={200}
                 value={purpose}
                 onChange={(event) => setPurpose(event.target.value)}
                 placeholder={`어디에 쓰는지 간단히 적어 주세요. (예: ${config.example})`}
