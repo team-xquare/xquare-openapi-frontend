@@ -526,6 +526,9 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
                   onChange={handleLogoChange}
                 />
                 <Hint>PNG·JPG</Hint>
+                <Hint>
+                  로고 업로드는 준비 중이에요. 지금은 파일 이름만 저장돼요.
+                </Hint>
                 {logo && <FileName>{logo.fileName}</FileName>}
                 {logoError && <ErrorText role="alert">{logoError}</ErrorText>}
               </LogoSide>
