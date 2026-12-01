@@ -485,8 +485,6 @@ export function FieldCancelModal({
   );
 }
 
-const API_KEY = "xq_test_d41e07b9c3a2f5168e2b";
-
 export function ReissueConfirmModal({
   projectName,
   apiKey,
@@ -527,29 +525,46 @@ export function ReissueConfirmModal({
 export function ApiKeySuccessModal({
   projectName,
   areas,
+  apiKey,
+  expiresAt,
   onClose,
 }: {
   projectName: string;
   areas: string[];
+  apiKey: string;
+  expiresAt: string;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const keyRef = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState(false);
-  const expiryDate = new Date();
-  expiryDate.setDate(expiryDate.getDate() + 60);
-  const formattedExpiryDate = [
-    expiryDate.getFullYear(),
-    String(expiryDate.getMonth() + 1).padStart(2, "0"),
-    String(expiryDate.getDate()).padStart(2, "0"),
-  ].join("-");
+  const [copyError, setCopyError] = useState("");
 
   useEffect(() => {
     dialogRef.current?.showModal();
   }, []);
 
   const handleCopy = async () => {
-    await navigator.clipboard?.writeText(API_KEY);
-    setCopied(true);
+    try {
+      if (!navigator.clipboard) throw new Error("clipboard unavailable");
+      await navigator.clipboard.writeText(apiKey);
+      setCopied(true);
+      setCopyError("");
+    } catch {
+      // 복사에 실패하면 키 전체를 선택해 두어 직접 복사할 수 있게 함
+      setCopied(false);
+      setCopyError(
+        "자동 복사에 실패했습니다. 선택된 키를 직접 복사해 주세요.",
+      );
+      const key = keyRef.current;
+      if (key) {
+        const range = document.createRange();
+        range.selectNodeContents(key);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    }
   };
 
   return (
@@ -561,15 +576,16 @@ export function ApiKeySuccessModal({
       <h2 id="api-key-success-title">새 API 키가 발급되었습니다</h2>
       <p>
         {projectName} · 신청 분야:{" "}
-        {areas.length > 0 ? areas.join(", ") : "없음"} (그대로) · 만료일
-        {formattedExpiryDate} (오늘부터 60일)
+        {areas.length > 0 ? areas.join(", ") : "없음"} (그대로) · 만료일{" "}
+        {expiresAt}
       </p>
       <KeyRow>
-        <code>{API_KEY}</code>
+        <code ref={keyRef}>{apiKey}</code>
         <CopyButton type="button" onClick={handleCopy}>
           {copied ? "복사됨" : "키 복사"}
         </CopyButton>
       </KeyRow>
+      {copyError && <ModalError role="alert">{copyError}</ModalError>}
       <small>
         이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관해 주세요.
       </small>
@@ -692,6 +708,7 @@ const KeyRow = styled.div`
     font-size: 12px;
     overflow: hidden;
     text-overflow: ellipsis;
+    user-select: all;
   }
 `;
 

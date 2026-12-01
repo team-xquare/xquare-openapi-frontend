@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ActionButton,
@@ -51,7 +51,12 @@ import {
   RenewSuccessModal,
   AddFieldModal,
 } from "./mypage-modal";
-import { formatExpiry, renewedExpiry } from "./api-key-renew";
+import {
+  formatExpiry,
+  renewErrorMessage,
+  renewProjectApiKey,
+  reissueProjectApiKey,
+} from "./api-key-renew";
 import {
   cancelProjectField,
   createProject,
@@ -114,7 +119,6 @@ export default function MyPage() {
   const [reissueProject, setReissueProject] = useState<Project | null>(null);
   const [reissueVerificationProject, setReissueVerificationProject] =
     useState<Project | null>(null);
-  const [reissuedProject, setReissuedProject] = useState<Project | null>(null);
   const [renewProject, setRenewProject] = useState<Project | null>(null);
   const [renewVerificationProject, setRenewVerificationProject] =
     useState<Project | null>(null);
@@ -132,20 +136,16 @@ export default function MyPage() {
     return () => window.clearTimeout(timer);
   }, [today]);
 
-  // 이메일 인증을 마치면 그 프로젝트 키의 만료일만 오늘부터 60일로 바꿈 (키 값 · 발급일은 그대로).
-  // 지금 프로젝트는 목업이라 서버 id와 인증 토큰이 없어 화면에서만 바꾸고,
-  // 마이페이지 연동(OPN-126) 때 renewProjectApiKey 응답의 expiresAt으로 바꿈
-  const renewKey = (target: Project) => {
-    const renewed = { ...target, expiresAt: renewedExpiry().toISOString() };
-    setProjects((current) =>
-      current.map((project) =>
-        project.name === target.name ? renewed : project,
-      ),
-    );
-    setRenewedProject(renewed);
-  };
+  const [reissuedKey, setReissuedKey] = useState<{
+    project: Project;
+    apiKey: string;
+    expiresAt: string;
+  } | null>(null);
   const [addFieldProject, setAddFieldProject] = useState<Project | null>(null);
   const router = useRouter();
+  // 재발급 요청 순번. 더 나중에 시작한 재발급이 먼저 반영됐다면 늦게 온 이전 응답(폐기된 키)은 무시함
+  const reissueSeqRef = useRef(0);
+  const appliedReissueSeqRef = useRef(0);
 
   const loadProjects = useCallback(() => {
     const controller = new AbortController();
@@ -170,6 +170,59 @@ export default function MyPage() {
     const timer = window.setTimeout(() => void loadProjects(), 0);
     return () => window.clearTimeout(timer);
   }, [loadProjects]);
+
+  // 이메일 인증을 마치면 서버가 그 프로젝트 키의 만료일만 새로 정함 (키 값 · 발급일은 그대로)
+  const renewKey = async (target: Project, emailVerifiedToken: string) => {
+    if (target.projectId === undefined) {
+      throw new Error(
+        "프로젝트 정보를 찾지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.",
+      );
+    }
+    try {
+      const result = await renewProjectApiKey(
+        target.projectId,
+        emailVerifiedToken,
+      );
+      setRenewedProject({ ...target, expiresAt: result.expiresAt });
+      void loadProjects();
+    } catch (error) {
+      throw error instanceof ApiError
+        ? new ApiError(error.status, error.code, renewErrorMessage(error))
+        : new Error(renewErrorMessage(error));
+    }
+  };
+
+  // 재발급 응답의 키 원문은 이 state에만 두고, 확인 모달을 닫으면 지움
+  const reissueKey = async (target: Project, emailVerifiedToken: string) => {
+    if (target.projectId === undefined) {
+      throw new Error(
+        "프로젝트 정보를 찾지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.",
+      );
+    }
+    const requestSeq = ++reissueSeqRef.current;
+    try {
+      const result = await reissueProjectApiKey(
+        target.projectId,
+        emailVerifiedToken,
+      );
+      if (requestSeq < appliedReissueSeqRef.current) return;
+      appliedReissueSeqRef.current = requestSeq;
+      setReissuedKey({
+        project: target,
+        apiKey: result.apiKey,
+        expiresAt: result.expiresAt,
+      });
+      void loadProjects();
+    } catch (error) {
+      throw error instanceof ApiError
+        ? new ApiError(
+            error.status,
+            error.code,
+            renewErrorMessage(error, "재발급"),
+          )
+        : new Error(renewErrorMessage(error, "재발급"));
+    }
+  };
 
   return (
     <MyPageContainer>
@@ -526,18 +579,19 @@ export default function MyPage() {
             projectName={reissueVerificationProject.name}
             email={myInfo.kind === "loaded" ? myInfo.info.email : ""}
             onClose={() => setReissueVerificationProject(null)}
-            onVerify={() => {
-              setReissuedProject(reissueVerificationProject);
-              setReissueVerificationProject(null);
-            }}
+            onVerify={(emailVerifiedToken) =>
+              reissueKey(reissueVerificationProject, emailVerifiedToken)
+            }
           />
         )}
 
-        {reissuedProject && (
+        {reissuedKey && (
           <ApiKeySuccessModal
-            projectName={reissuedProject.name}
-            areas={reissuedProject.areas.map((area) => area.name)}
-            onClose={() => setReissuedProject(null)}
+            projectName={reissuedKey.project.name}
+            areas={reissuedKey.project.areas.map((area) => area.name)}
+            apiKey={reissuedKey.apiKey}
+            expiresAt={formatProjectExpiry(reissuedKey.expiresAt, today)}
+            onClose={() => setReissuedKey(null)}
           />
         )}
 
@@ -564,7 +618,9 @@ export default function MyPage() {
             projectName={renewVerificationProject.name}
             email={myInfo.kind === "loaded" ? myInfo.info.email : ""}
             onClose={() => setRenewVerificationProject(null)}
-            onVerify={() => renewKey(renewVerificationProject)}
+            onVerify={(emailVerifiedToken) =>
+              renewKey(renewVerificationProject, emailVerifiedToken)
+            }
           />
         )}
 

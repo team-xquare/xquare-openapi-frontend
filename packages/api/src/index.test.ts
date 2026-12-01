@@ -106,6 +106,56 @@ test("로그인 실패는 서버 코드와 메시지를 그대로 ApiError로 �
   assert.equal(current(), null);
 });
 
+test("429 응답의 Retry-After 헤더를 ApiError.retryAfter(초)로 담음", async () => {
+  const { storage } = memoryStorage();
+  const { fetchFn } = fakeFetch(
+    () =>
+      new Response(
+        JSON.stringify({
+          code: "OTP_RESEND_TOO_SOON",
+          message: "인증코드를 너무 자주 요청했습니다.",
+        }),
+        { status: 429, headers: { "Retry-After": "42" } },
+      ),
+  );
+  const api = createApiClient({ baseUrl: BASE, storage, fetch: fetchFn });
+
+  await assert.rejects(
+    api.auth.sendEmailOtp({ email: "tester@dsm.hs.kr" }),
+    (error: unknown) =>
+      error instanceof ApiError &&
+      error.code === "OTP_RESEND_TOO_SOON" &&
+      error.retryAfter === 42,
+  );
+});
+
+for (const [header, expected] of [
+  ["0", 0],
+  ["42", 42],
+  [null, undefined],
+] as const) {
+  test(`Retry-After ${header === null ? "헤더 없음" : `"${header}"`}은 retryAfter ${expected}로 담음`, async () => {
+    const { storage } = memoryStorage();
+    const { fetchFn } = fakeFetch(
+      () =>
+        new Response(
+          JSON.stringify({ code: "OTP_RESEND_TOO_SOON", message: "느림" }),
+          {
+            status: 429,
+            headers: header === null ? {} : { "Retry-After": header },
+          },
+        ),
+    );
+    const api = createApiClient({ baseUrl: BASE, storage, fetch: fetchFn });
+
+    await assert.rejects(
+      api.auth.sendEmailOtp({ email: "tester@dsm.hs.kr" }),
+      (error: unknown) =>
+        error instanceof ApiError && error.retryAfter === expected,
+    );
+  });
+}
+
 test("로그인한 뒤 요청에는 Bearer 토큰을 붙임", async () => {
   const { storage } = memoryStorage(OLD);
   const { fetchFn, calls } = fakeFetch(() => json(200, { ok: true }));

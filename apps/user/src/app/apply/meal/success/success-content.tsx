@@ -22,7 +22,7 @@ import {
 export function MealApplySuccessContent() {
   const searchParams = useSearchParams();
   const [applicationResult] = useState(() => consumeApplySuccessResult());
-  const project = searchParams.get("project")?.trim() || "team-xquare";
+  const project = searchParams.get("project")?.trim() || "-";
   // 프로젝트 첫 신청이면 서버가 새 키를 한 번만 내려 준다. 없으면 기존 키에 추가된 것
   const apiKey = applicationResult?.apiKey ?? null;
   const isFirstKey = apiKey !== null;

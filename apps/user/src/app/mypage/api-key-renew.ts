@@ -1,9 +1,6 @@
 import { ApiError } from "@xquare/api";
 import { api } from "../../lib/api";
 
-// API 키 유효기간 (서버와 같음)
-export const API_KEY_VALID_DAYS = 60;
-
 export interface ApiKeyRenewResult {
   issuedAt: string;
   expiresAt: string;
@@ -18,9 +15,26 @@ export const renewProjectApiKey = (
     emailVerifiedToken,
   });
 
-export const renewErrorMessage = (error: unknown) => {
+export interface ApiKeyReissueResult extends ApiKeyRenewResult {
+  // 키 원문. 이 응답에서만 볼 수 있음
+  apiKey: string;
+}
+
+// 키 값을 새로 발급하고 기존 키는 바로 폐기됨
+export const reissueProjectApiKey = (
+  projectId: number,
+  emailVerifiedToken: string,
+) =>
+  api.post<ApiKeyReissueResult>(`/projects/${projectId}/api-key/reissue`, {
+    emailVerifiedToken,
+  });
+
+export const renewErrorMessage = (
+  error: unknown,
+  action: "갱신" | "재발급" = "갱신",
+) => {
   if (!(error instanceof ApiError)) {
-    return "키를 갱신하지 못했습니다. 잠시 후 다시 시도해주세요.";
+    return `키를 ${action}하지 못했습니다. 잠시 후 다시 시도해주세요.`;
   }
   switch (error.code) {
     case "EMAIL_NOT_VERIFIED":
@@ -31,7 +45,8 @@ export const renewErrorMessage = (error: unknown) => {
       return "아직 API 키가 발급되지 않은 프로젝트입니다. 분야를 처음 신청하면 키가 발급됩니다.";
     default:
       return (
-        error.message || "키를 갱신하지 못했습니다. 잠시 후 다시 시도해주세요."
+        error.message ||
+        `키를 ${action}하지 못했습니다. 잠시 후 다시 시도해주세요.`
       );
   }
 };
@@ -58,11 +73,4 @@ export const formatExpiry = (expiresAt: Date, now = new Date()) => {
         ? "오늘 만료"
         : `${daysLeft}일 남음`;
   return `${toDateText(expiresAt)} (${left})`;
-};
-
-// 갱신하면 만료일이 이렇게 바뀜 (오늘부터 60일)
-export const renewedExpiry = (now = new Date()) => {
-  const expiresAt = new Date(now);
-  expiresAt.setDate(expiresAt.getDate() + API_KEY_VALID_DAYS);
-  return expiresAt;
 };

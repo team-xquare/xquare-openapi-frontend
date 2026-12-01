@@ -236,7 +236,7 @@ export function ProjectSelector({ value, onChange }: ProjectSelectorProps) {
           aria-expanded={open}
           onClick={() => setOpen((current) => !current)}
         >
-          <ProjectTriggerName>{value}</ProjectTriggerName>
+          <ProjectTriggerName>{value || "프로젝트를 선택해 주세요"}</ProjectTriggerName>
           <ProjectChevron open={open}>▾</ProjectChevron>
         </ProjectTrigger>
         {open && (
