@@ -10,9 +10,11 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   FormError,
+  FormSuccess,
   LoadStatus,
 } from "@/components/request-status/request-status-style";
 import { api } from "@/lib/api";
@@ -149,6 +151,8 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // `저장하고 계속 등록`으로 방금 등록한 동아리 안내
+  const [saved, setSaved] = useState("");
   const [nameError, setNameError] = useState("");
   const [roomError, setRoomError] = useState("");
   const [membersError, setMembersError] = useState("");
@@ -157,6 +161,8 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
   const [clubsError, setClubsError] = useState("");
   const [teachers, setTeachers] = useState<TeacherResponse[] | null>(null);
   const [teachersError, setTeachersError] = useState("");
+  // 바뀌면 동아리 · 교직원 목록을 다시 받음 (계속 등록한 뒤 방금 쓴 교실 · 선생님을 빼려고)
+  const [reloadKey, setReloadKey] = useState(0);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const roomRef = useRef<HTMLSelectElement>(null);
@@ -197,7 +203,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
         setTeachersError(errorMessage(loadError, "교직원 목록을 불러오지 못했습니다."));
       });
     return () => request.abort();
-  }, [router]);
+  }, [router, reloadKey]);
 
   // 다른 페이지로 이동해도 화면이 숨겨진 채 상태가 남으므로,
   // 다시 들어오면 처음 값으로 보이도록 숨겨질 때 초기화
@@ -225,6 +231,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
       setNameError("");
       setRoomError("");
       setMembersError("");
+      setSaved("");
     };
   }, [club]);
 
@@ -273,6 +280,9 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSave) return;
+    // 어느 버튼으로 제출했는지로 `저장하고 계속 등록`을 알아봄. 수정 화면에는 그 버튼이 없음
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const keepGoing = !club && submitter?.dataset.continue === "true";
     const nextMembersError =
       members.length === 0
         ? "구성원을 한 명 이상 추가하세요."
@@ -295,6 +305,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
     requestRef.current = request;
     setSubmitting(true);
     setError("");
+    setSaved("");
     const body: ClubRequest = {
       // 앞뒤 공백은 바뀐 내용으로 보지 않으므로 빼고 보냄
       name: name.trim(),
@@ -312,9 +323,53 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
         await createClub(body, request.signal);
       }
       if (!request.signal.aborted) {
-        // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
         requestRef.current = null;
-        goToList();
+        if (keepGoing) {
+          // 폼을 비우고 이어서 등록. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          searchRef.current?.abort();
+          searchRef.current = null;
+          // 목록을 다시 받기 전에도 방금 쓴 교실 · 선생님을 선택지에서 빼도록 저장한 동아리를 넣음
+          const savedTeacher = teacherOptions.find(
+            (option) => String(option.id) === teacherId,
+          );
+          flushSync(() => {
+            setClubs((prev) =>
+              prev && [
+                ...prev,
+                {
+                  // 다시 받으면 서버가 정한 값으로 바뀜. 등록 화면에는 비교할 동아리가 없어 값은 상관없음
+                  id: -1,
+                  name: body.name,
+                  logo: body.logo,
+                  room: body.room,
+                  manager: members.find((m) => m.id === leaderId) ?? null,
+                  member: members,
+                  teacher: savedTeacher
+                    ? { id: savedTeacher.id, name: savedTeacher.name }
+                    : null,
+                },
+              ],
+            );
+            setName("");
+            setRoom("");
+            setTeacherId("");
+            setLogo(null);
+            setLogoError("");
+            setMembers([]);
+            setLeaderId(null);
+            setMemberQuery("");
+            setSearchedQuery("");
+            setResults(null);
+            setSearchError("");
+            setSubmitting(false);
+            setSaved(`${body.name} 동아리 등록됨`);
+          });
+          setReloadKey((key) => key + 1);
+          nameRef.current?.focus();
+        } else {
+          // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
+          goToList();
+        }
       }
     } catch (saveError) {
       if (isAbortError(saveError) || request.signal.aborted) return;
@@ -745,6 +800,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
         </FormCard>
 
         {error && <FormError role="alert">{error}</FormError>}
+        {saved && <FormSuccess role="status">{saved}</FormSuccess>}
 
         <ClubFormActions>
           {club && (
@@ -773,6 +829,15 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
             >
               {submitting ? "저장 중…" : "저장"}
             </PrimaryButton>
+            {!club && (
+              <SecondaryButton
+                type="submit"
+                data-continue="true"
+                disabled={submitting}
+              >
+                저장하고 계속 등록
+              </SecondaryButton>
+            )}
           </ActionGroup>
         </ClubFormActions>
       </ClubFormBox>

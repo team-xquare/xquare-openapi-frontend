@@ -8,9 +8,11 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   FormError,
+  FormSuccess,
   LoadStatus,
 } from "@/components/request-status/request-status-style";
 import { api } from "@/lib/api";
@@ -61,6 +63,8 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // `저장하고 계속 등록`으로 방금 등록한 일정 안내
+  const [saved, setSaved] = useState("");
   const [dateError, setDateError] = useState("");
   const [titleError, setTitleError] = useState("");
   const dateRef = useRef<HTMLInputElement>(null);
@@ -88,6 +92,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
       setIsDeleteOpen(false);
       setSubmitting(false);
       setError("");
+      setSaved("");
       setDateError("");
       setTitleError("");
     };
@@ -101,6 +106,9 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSave) return;
+    // 어느 버튼으로 제출했는지로 `저장하고 계속 등록`을 알아봄. 수정 화면에는 그 버튼이 없음
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const keepGoing = !schedule && submitter?.dataset.continue === "true";
     if (date === "" || title.trim() === "") {
       setDateError(date === "" ? "날짜를 선택하세요." : "");
       setTitleError(title.trim() === "" ? "제목을 입력하세요." : "");
@@ -112,6 +120,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
     requestRef.current = request;
     setSubmitting(true);
     setError("");
+    setSaved("");
     // 앞뒤 공백은 바뀐 내용으로 보지 않으므로 빼고 보냄. 설명이 비면 null
     const body = {
       date,
@@ -125,9 +134,20 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
         await createSchedule(body, request.signal);
       }
       if (!request.signal.aborted) {
-        // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
         requestRef.current = null;
-        goToSavedMonth();
+        if (keepGoing) {
+          // 날짜는 그대로 두고 제목 · 설명만 비움. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          flushSync(() => {
+            setTitle("");
+            setDescription("");
+            setSubmitting(false);
+            setSaved(`${body.title} 일정 등록됨`);
+          });
+          titleRef.current?.focus();
+        } else {
+          // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
+          goToSavedMonth();
+        }
       }
     } catch (saveError) {
       if (isAbortError(saveError) || request.signal.aborted) return;
@@ -234,6 +254,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
         </FormCard>
 
         {error && <FormError role="alert">{error}</FormError>}
+        {saved && <FormSuccess role="status">{saved}</FormSuccess>}
 
         <FormActions>
           {schedule && (
@@ -264,6 +285,15 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
             >
               {submitting ? "저장 중…" : "저장"}
             </PrimaryButton>
+            {!schedule && (
+              <SecondaryButton
+                type="submit"
+                data-continue="true"
+                disabled={submitting}
+              >
+                저장하고 계속 등록
+              </SecondaryButton>
+            )}
           </ActionGroup>
         </FormActions>
       </ScheduleFormBox>

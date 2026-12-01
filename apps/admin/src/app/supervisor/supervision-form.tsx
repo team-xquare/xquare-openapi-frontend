@@ -8,9 +8,11 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   FormError,
+  FormSuccess,
   LoadStatus,
 } from "@/components/request-status/request-status-style";
 import { api } from "@/lib/api";
@@ -20,6 +22,7 @@ import {
   fetchSupervisionDay,
   updateSupervision,
 } from "@/lib/study-supervisors-api";
+import { getNextDate } from "../meal-content";
 import {
   FLOORS,
   fetchSupervision,
@@ -89,6 +92,8 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // `저장하고 계속 등록`으로 방금 등록한 배정 안내
+  const [saved, setSaved] = useState("");
   const dateInputRef = useRef<HTMLInputElement>(null);
   const firstFloorRef = useRef<HTMLSelectElement>(null);
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
@@ -112,6 +117,7 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
       setIsDeleteOpen(false);
       setSubmitting(false);
       setError("");
+      setSaved("");
     };
   }, [supervision]);
 
@@ -153,6 +159,9 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSave) return;
+    // 어느 버튼으로 제출했는지로 `저장하고 계속 등록`을 알아봄. 수정 화면에는 그 버튼이 없음
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const keepGoing = !supervision && submitter?.dataset.continue === "true";
     if (date === "" || !hasTeacher) {
       setDateError(date === "" ? "날짜를 선택하세요." : "");
       setFloorsError(hasTeacher ? "" : "한 층 이상 감독 교직원을 선택하세요.");
@@ -165,6 +174,7 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
     requestRef.current = request;
     setSubmitting(true);
     setError("");
+    setSaved("");
     setDateError("");
     const body = {
       date,
@@ -191,9 +201,21 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
         await createSupervision(body, request.signal);
       }
       if (!request.signal.aborted) {
-        // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
         requestRef.current = null;
-        goToList();
+        if (keepGoing) {
+          // 배정을 비우고 다음 날로 넘김. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          flushSync(() => {
+            setDate(getNextDate(date));
+            setTeachers(toFloorTeachers());
+            setFloorsError("");
+            setSubmitting(false);
+            setSaved(`${date} 자습감독 등록됨`);
+          });
+          dateInputRef.current?.focus();
+        } else {
+          // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
+          goToList();
+        }
       }
     } catch (saveError) {
       if (isAbortError(saveError) || request.signal.aborted) return;
@@ -332,6 +354,7 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
         </FormCard>
 
         {error && <FormError role="alert">{error}</FormError>}
+        {saved && <FormSuccess role="status">{saved}</FormSuccess>}
 
         <SupervisionFormActions>
           {supervision && (
@@ -362,6 +385,15 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
             >
               {submitting ? "저장 중…" : "저장"}
             </PrimaryButton>
+            {!supervision && (
+              <SecondaryButton
+                type="submit"
+                data-continue="true"
+                disabled={submitting}
+              >
+                저장하고 계속 등록
+              </SecondaryButton>
+            )}
           </ActionGroup>
         </SupervisionFormActions>
       </SupervisionFormBox>

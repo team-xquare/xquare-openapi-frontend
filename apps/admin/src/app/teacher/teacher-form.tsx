@@ -8,7 +8,11 @@ import {
   type FormEvent,
 } from "react";
 import { useRouter } from "next/navigation";
-import { FormError } from "@/components/request-status/request-status-style";
+import { flushSync } from "react-dom";
+import {
+  FormError,
+  FormSuccess,
+} from "@/components/request-status/request-status-style";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import {
   TEACHER_NAME_MAX_LENGTH,
@@ -54,6 +58,7 @@ import {
   CheckboxLabel,
   EditActionGroup,
   EditBottomActions,
+  SaveAndContinueButton,
   SelectionNote,
   TeacherField as Field,
   TeacherFieldLabel as FieldLabel,
@@ -83,6 +88,9 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // `저장하고 계속 등록`으로 방금 등록한 교직원 안내
+  const [saved, setSaved] = useState("");
+  const nameInputRef = useRef<HTMLInputElement>(null);
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
   const requestRef = useRef<AbortController | null>(null);
 
@@ -111,6 +119,7 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
       setIsDeleteOpen(false);
       setSubmitting(false);
       setError("");
+      setSaved("");
     };
   }, [
     initialName,
@@ -128,6 +137,9 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitting) return;
+    // 어느 버튼으로 제출했는지로 `저장하고 계속 등록`을 알아봄. 수정 화면에는 그 버튼이 없음
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const keepGoing = !teacher && submitter?.dataset.continue === "true";
     if (!name.trim() || !subject || !office.trim() || !position) return;
     // 서버는 학년 · 반이 둘 다 있거나 둘 다 없어야 받음
     if (isHomeroom && (!grade || !classNumber)) return;
@@ -136,6 +148,7 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
     requestRef.current = request;
     setSubmitting(true);
     setError("");
+    setSaved("");
     // 담임이 아니면 학년 · 반을 비워 보내고, 앞뒤 공백은 빼고 보냄
     const body: TeacherRequest = {
       name: name.trim(),
@@ -153,9 +166,26 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
         await createTeacher(body, request.signal);
       }
       if (!request.signal.aborted) {
-        // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
         requestRef.current = null;
-        goToList();
+        if (keepGoing) {
+          // 폼을 비우고 이어서 등록. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          flushSync(() => {
+            setName("");
+            setSubject("");
+            setOffice("");
+            setPosition("");
+            setIsLeader(false);
+            setIsHomeroom(false);
+            setGrade("");
+            setClassNumber("");
+            setSubmitting(false);
+            setSaved(`${body.name} 교직원 등록됨`);
+          });
+          nameInputRef.current?.focus();
+        } else {
+          // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
+          goToList();
+        }
       }
     } catch (saveError) {
       if (isAbortError(saveError) || request.signal.aborted) return;
@@ -191,6 +221,16 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
       <SaveButton type="submit" form={formId} disabled={submitting}>
         {submitting ? "저장 중…" : "저장"}
       </SaveButton>
+      {!teacher && (
+        <SaveAndContinueButton
+          type="submit"
+          form={formId}
+          data-continue="true"
+          disabled={submitting}
+        >
+          저장하고 계속 등록
+        </SaveAndContinueButton>
+      )}
     </>
   );
 
@@ -218,6 +258,7 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
             이름<Required>*</Required>
           </FieldLabel>
           <input
+            ref={nameInputRef}
             id={`${id}-name`}
             required
             placeholder={teacher ? undefined : "홍길동"}
@@ -378,6 +419,7 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
       </RegisterForm>
 
       {error && <FormError role="alert">{error}</FormError>}
+      {saved && <FormSuccess role="status">{saved}</FormSuccess>}
 
       {teacher ? (
         <EditBottomActions>
