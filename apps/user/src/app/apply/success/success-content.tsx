@@ -23,7 +23,7 @@ import {
 export function ApplySuccessContent() {
   const searchParams = useSearchParams();
   const [applicationResult] = useState(() => consumeApplySuccessResult());
-  const serviceName = searchParams.get("serviceName")?.trim() || "team-xquare";
+  const serviceName = searchParams.get("serviceName")?.trim() || "-";
   const category = searchParams.get("category");
   const purpose = searchParams.get("purpose")?.trim() || "-";
   const hasApiKey = searchParams.get("hasApiKey") === "true";
@@ -183,9 +183,7 @@ export function ApplySuccessContent() {
           </DetailRow>
           <DetailRow>
             <dt>만료일</dt>
-            <dd>
-              2026-12-20 ({hasApiKey ? "키 만료일 그대로" : "발급일부터 60일"})
-            </dd>
+            <dd>{hasApiKey ? "키 만료일 그대로" : "발급일부터 60일"}</dd>
           </DetailRow>
         </ApplicationDetails>
 
