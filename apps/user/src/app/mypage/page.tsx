@@ -32,13 +32,16 @@ import {
   TableCell,
   TableHeader,
   TableRow,
+  TextButton,
   TextLink,
 } from "./page-style";
 import { MyInfoDetails, myInfoLead, useMyInfo } from "./my-info";
 import { CreateProjectModal } from "../apply/project-selector";
 import { addStoredProject } from "../apply/project-storage";
+import { ApiError } from "@xquare/api";
 import { EmailVerificationModal } from "../apply/email-verification-modal";
 import {
+  FieldCancelModal,
   ProjectDeleteModal,
   ProjectNameEditModal,
   ApiKeySuccessModal,
@@ -49,9 +52,11 @@ import {
 } from "./mypage-modal";
 import { formatExpiry, renewedExpiry } from "./api-key-renew";
 import {
+  cancelProjectField,
   createProject,
   deleteProject,
   fetchProjects,
+  type Area,
   type Project,
   type Status,
 } from "./project-api";
@@ -91,6 +96,11 @@ export default function MyPage() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<{
+    projectId: number;
+    projectName: string;
+    area: Area;
+  } | null>(null);
   const [reissueProject, setReissueProject] = useState<Project | null>(null);
   const [reissueVerificationProject, setReissueVerificationProject] =
     useState<Project | null>(null);
@@ -317,7 +327,21 @@ export default function MyPage() {
                                     API 테스트
                                   </TextLink>
                                 ) : area.status === "pending" ? (
-                                  <TextLink href="#">신청 취소</TextLink>
+                                  <TextButton
+                                    type="button"
+                                    disabled={project.projectId === undefined}
+                                    onClick={() => {
+                                      if (project.projectId === undefined)
+                                        return;
+                                      setCancelTarget({
+                                        projectId: project.projectId,
+                                        projectName: project.name,
+                                        area,
+                                      });
+                                    }}
+                                  >
+                                    신청 취소
+                                  </TextButton>
                                 ) : (
                                   <TextLink
                                     href={`/apply/${FIELD_CATEGORIES[area.field] ?? area.field.toLowerCase()}?reapply=true&project=${encodeURIComponent(project.name)}&projectId=${String(project.projectId ?? "")}&serviceUrl=${encodeURIComponent(project.serviceUrl ?? "")}&purpose=${encodeURIComponent(area.purpose)}&rejectReason=${encodeURIComponent(area.rejectReason ?? "")}&rejectedAt=${encodeURIComponent(area.appliedAt)}`}
@@ -392,6 +416,34 @@ export default function MyPage() {
             serviceUrl={editingProject.serviceUrl}
             onClose={() => setEditingProject(null)}
             onSaved={() => void loadProjects()}
+          />
+        )}
+
+        {cancelTarget && (
+          <FieldCancelModal
+            projectName={cancelTarget.projectName}
+            fieldName={cancelTarget.area.name}
+            onClose={() => setCancelTarget(null)}
+            onConfirm={async () => {
+              try {
+                await cancelProjectField(
+                  cancelTarget.projectId,
+                  cancelTarget.area.field,
+                );
+              } catch (caught: unknown) {
+                // 이미 대기 상태가 아니거나 없는 분야면 목록이 오래된 것이니 새로 불러오고 닫음
+                if (
+                  caught instanceof ApiError &&
+                  (caught.status === 409 || caught.status === 404)
+                ) {
+                  void loadProjects();
+                  setCancelTarget(null);
+                  return;
+                }
+                throw caught;
+              }
+              void loadProjects();
+            }}
           />
         )}
 

@@ -292,3 +292,14 @@ export const TextLink = styled(Link)`
   font-weight: 600;
   white-space: nowrap;
 `;
+
+export const TextButton = styled.button`
+  background: none;
+  border: 0;
+  color: ${Xquare_colors.blue[500]};
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: 0;
+  white-space: nowrap;
+`;

@@ -385,6 +385,79 @@ export function ProjectDeleteModal({
   );
 }
 
+export function FieldCancelModal({
+  projectName,
+  fieldName,
+  onClose,
+  onConfirm,
+}: {
+  projectName: string;
+  fieldName: string;
+  onClose: () => void;
+  onConfirm: () => Promise<void>;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    dialogRef.current?.showModal();
+  }, []);
+
+  const handleConfirm = async () => {
+    if (pending) return;
+    setPending(true);
+    setError("");
+    try {
+      await onConfirm();
+      dialogRef.current?.close();
+    } catch (caught: unknown) {
+      setError(
+        caught instanceof ApiError
+          ? caught.message
+          : "신청을 취소하지 못했습니다.",
+      );
+      setPending(false);
+    }
+  };
+
+  return (
+    <ModalDialog
+      ref={dialogRef}
+      onClose={onClose}
+      onCancel={(event) => {
+        if (pending) event.preventDefault();
+      }}
+      aria-labelledby="field-cancel-title"
+    >
+      <ModalTitle id="field-cancel-title">
+        이 분야 신청을 취소할까요?
+      </ModalTitle>
+      <ModalDescription align="left">
+        {projectName} · {fieldName} 신청이 취소됩니다. 다시 쓰려면 새로 신청해야
+        합니다.
+      </ModalDescription>
+      <DeleteModalButtons>
+        <DeleteConfirmButton
+          type="button"
+          disabled={pending}
+          onClick={handleConfirm}
+        >
+          신청 취소
+        </DeleteConfirmButton>
+        <SecondaryButton
+          type="button"
+          disabled={pending}
+          onClick={() => dialogRef.current?.close()}
+        >
+          닫기
+        </SecondaryButton>
+      </DeleteModalButtons>
+      {error && <ModalError role="alert">{error}</ModalError>}
+    </ModalDialog>
+  );
+}
+
 const API_KEY = "xq_test_d41e07b9c3a2f5168e2b";
 
 export function ReissueConfirmModal({

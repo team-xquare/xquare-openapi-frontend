@@ -165,6 +165,13 @@ export async function updateProject(
   return api.patch<ProjectDetailResponse>(`/projects/${projectId}`, body);
 }
 
+// 승인 대기(PENDING) 분야의 신청 취소. 이미 대기가 아니면 409
+export async function cancelProjectField(projectId: number, field: string) {
+  return api.delete<{ message: string }>(
+    `/projects/${projectId}/fields/${field}`,
+  );
+}
+
 export async function createProject(body: { name: string }) {
   return api.post<CreateProjectResponse>("/projects", body);
 }
