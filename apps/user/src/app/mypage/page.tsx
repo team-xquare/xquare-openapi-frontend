@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ActionButton,
@@ -133,6 +133,9 @@ export default function MyPage() {
   } | null>(null);
   const [addFieldProject, setAddFieldProject] = useState<Project | null>(null);
   const router = useRouter();
+  // 재발급 요청 순번. 더 나중에 시작한 재발급이 먼저 반영됐다면 늦게 온 이전 응답(폐기된 키)은 무시함
+  const reissueSeqRef = useRef(0);
+  const appliedReissueSeqRef = useRef(0);
 
   const loadProjects = useCallback(() => {
     const controller = new AbortController();
@@ -186,11 +189,14 @@ export default function MyPage() {
         "프로젝트 정보를 찾지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.",
       );
     }
+    const requestSeq = ++reissueSeqRef.current;
     try {
       const result = await reissueProjectApiKey(
         target.projectId,
         emailVerifiedToken,
       );
+      if (requestSeq < appliedReissueSeqRef.current) return;
+      appliedReissueSeqRef.current = requestSeq;
       setReissuedKey({
         project: target,
         apiKey: result.apiKey,
