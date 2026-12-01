@@ -30,7 +30,8 @@ export default function MealApplyPage() {
   );
   const [projectId, setProjectId] = useState<number | undefined>(() => {
     const value = Number(searchParams.get("projectId"));
-    return Number.isInteger(value) ? value : undefined;
+    // 값이 없으면 Number(null)이 0이 되므로 양의 정수만 받음
+    return Number.isInteger(value) && value > 0 ? value : undefined;
   });
   const [purpose, setPurpose] = useState(
     () => searchParams.get("purpose") ?? "",
