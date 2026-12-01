@@ -12,14 +12,13 @@ export const OVERVIEW_BADGES = ["REST", "JSON"];
 export const OVERVIEW_TITLE = "XQUARE DSM Open API";
 
 export const OVERVIEW_LEAD =
-  "대덕소프트웨어마이스터고등학교의 학생, 동아리, 교직원, 학사 일정, 자습 감독, 급식, 시간표 정보를 조회하는 REST API입니다. 활용 신청으로 발급받은 프로젝트의 API 키로 호출하며, 공개 API(급식 · 시간표)는 신청하면 바로 쓸 수 있습니다.";
+  "대덕소프트웨어마이스터고등학교의 학생, 동아리, 교직원, 학사 일정, 자습감독, 급식, 시간표 정보를 조회하는 REST API입니다. 공개 API(급식 · 시간표)는 API 키도 로그인도 없이 호출할 수 있고, 교내 · 제한 API는 활용신청으로 발급받은 프로젝트의 API 키로 호출합니다.";
 
 export const QUICK_START_CODES = [
   {
-    label: "발급받은 API 키로 호출",
+    label: "급식 조회 (공개 · API 키 없이 호출)",
     lines: [
-      'curl "{BASE_URL}/students?grade=2&classNum=3" \\',
-      '  -H "X-API-KEY: {apiKey}"',
+      'curl "{BASE_URL}/meals?startDate=2026-09-01&finishDate=2026-09-03"',
     ],
   },
 ];
@@ -27,13 +26,21 @@ export const QUICK_START_CODES = [
 export const AUTH_INFO: InfoListItem[] = [
   // 앱이 실제로 부르는 서버 (NEXT_PUBLIC_API_BASE_URL, 없으면 스테이징)
   { label: "Base URL", value: API_BASE_URL, isCode: true },
-  { label: "인증 방식", value: "API 키" },
+  {
+    label: "인증 방식",
+    value:
+      "공개(급식 · 시간표): 없음 — API 키도 로그인도 없이 호출합니다. 교내 · 제한: API 키",
+  },
   {
     label: "키 발급",
     value:
-      "프로젝트의 첫 활용 신청 때 바로 발급됩니다. 제한 분야도 키는 바로 발급되지만, 그 분야는 관리자 승인 후에 호출할 수 있습니다.",
+      "프로젝트의 첫 활용신청 때 바로 발급됩니다. 제한 분야도 키는 바로 발급되지만, 그 분야는 관리자 승인 후에 호출할 수 있습니다.",
   },
-  { label: "요청 헤더", value: "X-API-KEY: {apiKey}", isCode: true },
+  {
+    label: "요청 헤더",
+    value: "X-API-KEY: {apiKey} (교내 · 제한 API만)",
+    isCode: true,
+  },
   { label: "유효기간", value: "발급일부터 60일" },
   {
     label: "키 갱신",
@@ -250,7 +257,7 @@ export const ACCESS_LEVELS: InfoListItem[] = [
   {
     label: "USER",
     value:
-      "활용신청해 승인된 분야의 조회 API를 프로젝트의 API 키로 호출합니다. 공개 분야(급식 · 시간표)는 신청하면 바로, 교내 분야(일정 · 자습 감독 · 동아리)는 이메일 인증 후 자동 승인, 제한 분야(학생 · 교직원 — 개인정보가 들어가거나 민감한 데이터)는 관리자 승인 후 쓸 수 있습니다.",
+      "활용신청해 승인된 분야의 조회 API를 프로젝트의 API 키로 호출합니다. 공개 분야(급식 · 시간표)는 신청하지 않아도 키 없이 호출할 수 있고, 교내 분야(일정 · 자습 감독 · 동아리)는 이메일 인증 후 자동 승인, 제한 분야(학생 · 교직원 — 개인정보가 들어가거나 민감한 데이터)는 관리자 승인 후 쓸 수 있습니다.",
   },
   {
     label: "ADMIN",
@@ -260,7 +267,7 @@ export const ACCESS_LEVELS: InfoListItem[] = [
   {
     label: "ALL",
     value:
-      "신청하면 이메일 인증이나 승인 없이 바로 쓸 수 있는 공개 API입니다. 급식 · 시간표 조회가 여기에 속합니다.",
+      "이메일 인증이나 승인은 물론 API 키도 로그인도 없이 호출할 수 있는 공개 API입니다. 급식 · 시간표 조회가 여기에 속합니다.",
   },
 ];
 
@@ -268,16 +275,16 @@ export const GETTING_STARTED_STEPS: StepCard[] = [
   {
     title: "회원가입 후 로그인",
     description:
-      "학교 이메일(@dsm.hs.kr)로 가입하고 로그인합니다. 활용 신청은 로그인 후 이용할 수 있습니다.",
+      "학교 이메일(@dsm.hs.kr)로 가입하고 로그인합니다. 활용신청은 로그인 후 이용할 수 있습니다.",
     links: [
       { label: "회원가입", href: "/signup" },
       { label: "로그인", href: "/login" },
     ],
   },
   {
-    title: "API 활용 신청",
+    title: "활용신청",
     description:
-      "사용할 분야를 활용 신청합니다. 공개 분야는 바로 쓸 수 있고, 교내 분야는 이메일 인증 후 자동 승인되며, 제한 분야는 사용 용도를 자세히 적으면 관리자가 보고 승인합니다. 프로젝트의 첫 신청 때 API 키가 바로 발급되며(제한 분야도 같습니다), 키는 이때만 전체가 표시되니 복사해 보관합니다.",
+      "사용할 분야를 활용신청합니다. 공개 분야(급식 · 시간표)는 신청하지 않아도 키 없이 호출할 수 있고, 교내 분야는 이메일 인증 후 자동 승인되며, 제한 분야는 사용 용도를 자세히 적으면 관리자가 보고 승인합니다. 프로젝트의 첫 신청 때 API 키가 바로 발급되며(제한 분야도 같습니다), 키는 이때만 전체가 표시되니 복사해 보관합니다.",
     links: [{ label: "활용신청 하러 가기", href: "/apply/meal" }],
   },
   {
