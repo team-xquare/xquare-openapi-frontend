@@ -256,6 +256,12 @@ export function ScheduleEditForm({ id }: { id: string }) {
     return () => request.abort();
   }, [id, router, reloadKey]);
 
+  // 저장하고 목록으로 가도 이 화면은 숨겨진 채 상태가 남음. 돌아왔을 때 다시 불러오기 전에
+  // 이전 내용으로 저장해 서버의 새 내용을 덮어쓰지 않도록, 숨겨질 때 불러온 일정을 비움
+  useLayoutEffect(() => {
+    return () => setSchedule(null);
+  }, []);
+
   // 같은 일정을 다시 불러와도 입력 중인 폼이 초기화되지 않도록 불러온 내용으로 폼을 구분
   if (schedule && !loadError) {
     return (
