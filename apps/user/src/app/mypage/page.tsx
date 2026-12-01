@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 import {
-  AccountDetails,
-  AccountRow,
   ActionButton,
   AddProjectButton,
   ApiKeyCell,
@@ -35,6 +33,7 @@ import {
   TableRow,
   TextLink,
 } from "./page-style";
+import { MyInfoDetails, myInfoLead, useMyInfo } from "./my-info";
 import { CreateProjectModal } from "../apply/project-selector";
 import {
   addStoredProject,
@@ -110,6 +109,7 @@ const STATUS_LABELS: Record<Status, string> = {
 };
 
 export default function MyPage() {
+  const myInfo = useMyInfo();
   const [projects, setProjects] = useState<Project[]>([]);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<string | null>(null);
@@ -171,29 +171,12 @@ export default function MyPage() {
     <MyPageContainer>
       <PageHeader>
         <PageTitle>마이페이지</PageTitle>
-        <PageLead>전재준 · jaejun0210</PageLead>
+        <PageLead>{myInfoLead(myInfo)}</PageLead>
       </PageHeader>
 
       <section aria-labelledby="account-title">
         <SectionTitle id="account-title">계정 정보</SectionTitle>
-        <AccountDetails>
-          <AccountRow>
-            <dt>아이디</dt>
-            <dd>jaejun0210</dd>
-          </AccountRow>
-          <AccountRow>
-            <dt>이름</dt>
-            <dd>전재준</dd>
-          </AccountRow>
-          <AccountRow>
-            <dt>학교 이메일</dt>
-            <dd>jaejun0210@dsm.hs.kr</dd>
-          </AccountRow>
-          <AccountRow>
-            <dt>권한</dt>
-            <dd>USER</dd>
-          </AccountRow>
-        </AccountDetails>
+        <MyInfoDetails state={myInfo} />
       </section>
 
       <ProjectArea>
