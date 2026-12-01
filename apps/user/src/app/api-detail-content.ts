@@ -92,9 +92,9 @@ export const API_DETAILS: ApiDetail[] = [
           '  "grade": 2,',
           '  "classNum": 3,',
           '  "number": 15,',
-          '  "name": "장윤호",',
+          '  "name": "홍길동",',
           '  "birthDate": "2009-07-28",',
-          '  "email": "example@dsm.hs.kr",',
+          '  "email": "hong@dsm.hs.kr",',
           '  "club": { "id": 1, "name": "DMS", "logo": "image.png" }',
           "}",
         ],
@@ -106,7 +106,7 @@ export const API_DETAILS: ApiDetail[] = [
         example: [
           "{",
           '  "code": "INVALID_API_KEY",',
-          '  "message": "API 키가 유효하지 않습니다."',
+          '  "message": "API 키가 없거나 유효하지 않습니다."',
           "}",
         ],
       },
@@ -117,7 +117,7 @@ export const API_DETAILS: ApiDetail[] = [
         example: [
           "{",
           '  "code": "API_KEY_FIELD_FORBIDDEN",',
-          '  "message": "승인되지 않은 분야의 API입니다."',
+          '  "message": "API 키에 승인되지 않은 분야입니다. 해당 분야를 신청해 승인을 받아 주세요."',
           "}",
         ],
       },
@@ -127,7 +127,7 @@ export const API_DETAILS: ApiDetail[] = [
         example: [
           "{",
           '  "code": "STUDENT_NOT_FOUND",',
-          '  "message": "학생을 찾을 수 없습니다."',
+          '  "message": "존재하지 않는 학생입니다."',
           "}",
         ],
       },

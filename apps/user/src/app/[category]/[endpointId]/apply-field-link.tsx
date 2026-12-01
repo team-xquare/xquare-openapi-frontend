@@ -13,8 +13,9 @@ const APPLY_PATHS: Record<string, string> = {
   student: "/apply/student",
 };
 
-// 내 신청 상태처럼 분야 값(STUDENT 등)만 아는 곳에서 쓰는 신청서 주소
-const APPLY_PATHS_BY_FIELD: Record<ApiField, string> = {
+// 내 신청 상태처럼 분야 값(STUDENT 등)만 아는 곳에서 쓰는 신청서 주소 (신청서가 없는 분야는 없음)
+const APPLY_PATHS_BY_FIELD: Partial<Record<ApiField, string>> = {
+  MEAL: APPLY_PATHS.meal,
   STUDENT: APPLY_PATHS.student,
   TEACHER: APPLY_PATHS.teacher,
   CLUB: APPLY_PATHS.club,

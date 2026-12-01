@@ -49,7 +49,7 @@ export default function Home() {
       <DocSection
         id="quick-start"
         title="빠른 시작"
-        description="활용 신청으로 API 키를 발급받은 뒤, X-API-KEY 헤더에 실어 호출합니다."
+        description="공개 API(급식 · 시간표)는 API 키 없이 바로 호출합니다. 교내 · 제한 API는 활용신청으로 API 키를 발급받은 뒤 X-API-KEY 헤더에 실어 호출합니다."
       >
         {QUICK_START_CODES.map((code) => (
           <CodeBlock
@@ -64,7 +64,7 @@ export default function Home() {
       <DocSection
         id="auth"
         title="인증"
-        description="모든 데이터 조회 API는 활용 신청으로 발급받은 프로젝트의 API 키로 호출합니다. 공개 API(급식 · 시간표)는 신청하면 바로 쓸 수 있습니다."
+        description="공개 API(급식 · 시간표)는 API 키도 로그인도 없이 호출할 수 있습니다. 교내 · 제한 API는 활용신청으로 발급받은 프로젝트의 API 키로 호출합니다."
       >
         <InfoList items={AUTH_INFO} />
         <CodeBlock
@@ -76,7 +76,7 @@ export default function Home() {
       <DocSection
         id="endpoints"
         title="엔드포인트"
-        description="분야별 데이터 조회 API입니다. 활용신청한 프로젝트의 API 키를 X-API-KEY 헤더에 담아 호출합니다. 공개 API(급식 · 시간표)는 신청하면 바로, 교내는 자동 승인 후, 제한은 관리자 승인 후 호출할 수 있습니다."
+        description="분야별 데이터 조회 API입니다. 공개(급식 · 시간표)는 API 키 없이 바로 호출합니다. 교내 · 제한은 활용신청한 프로젝트의 API 키를 X-API-KEY 헤더에 담아 호출하며, 교내는 자동 승인 후, 제한은 관리자 승인 후 호출할 수 있습니다."
       >
         <DocTable columns={ENDPOINT_COLUMNS} rows={ENDPOINT_ROWS} />
       </DocSection>
@@ -84,7 +84,7 @@ export default function Home() {
       <DocSection
         id="response-format"
         title="응답 형식"
-        description="현재 명세서에는 두 가지 응답 형태가 섞여 있습니다. 통일 여부를 확정해야 합니다."
+        description="성공하면 JSON 본문을 그대로 돌려주고(success · data 같은 래퍼는 없습니다), 실패하면 code와 message를 담은 JSON을 돌려줍니다. 학생 · 교직원 · 동아리 목록은 content와 페이지 정보(page는 0부터, size는 기본 20)로 내려오고, 급식은 기간(startDate~finishDate)과 meals로 내려옵니다."
       >
         {RESPONSE_FORMAT_CODES.map((code) => (
           <CodeBlock key={code.label} label={code.label} lines={code.lines} />
@@ -94,7 +94,7 @@ export default function Home() {
       <DocSection
         id="error-codes"
         title="오류 코드"
-        description="오류는 HTTP 상태 코드와 함께 문자열 코드로 반환됩니다."
+        description="오류는 HTTP 상태 코드와 함께 { code, message } 형태로 반환됩니다."
       >
         <DocTable columns={ERROR_CODE_COLUMNS} rows={ERROR_CODE_ROWS} />
       </DocSection>

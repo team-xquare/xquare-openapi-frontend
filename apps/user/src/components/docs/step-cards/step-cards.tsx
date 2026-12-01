@@ -2,6 +2,8 @@ import { memo } from "react";
 import {
   StepCardDescription,
   StepCardItem,
+  StepCardLink,
+  StepCardLinks,
   StepCardList,
   StepCardNumber,
   StepCardTitle,
@@ -10,6 +12,8 @@ import {
 export interface StepCard {
   title: string;
   description: string;
+  // 해당 화면으로 가는 링크
+  links?: { label: string; href: string }[];
 }
 
 interface StepCardsProps {
@@ -26,6 +30,15 @@ function StepCardsComponent({ steps }: StepCardsProps) {
           </StepCardNumber>
           <StepCardTitle>{step.title}</StepCardTitle>
           <StepCardDescription>{step.description}</StepCardDescription>
+          {step.links && (
+            <StepCardLinks>
+              {step.links.map((link) => (
+                <StepCardLink key={link.href} href={link.href}>
+                  {link.label}
+                </StepCardLink>
+              ))}
+            </StepCardLinks>
+          )}
         </StepCardItem>
       ))}
     </StepCardList>

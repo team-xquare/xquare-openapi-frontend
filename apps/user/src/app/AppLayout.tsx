@@ -26,6 +26,7 @@ function AppLayout({ children }: { children: ReactNode }) {
       { id: "student", label: "학생", path: "/student" },
       { id: "notice", label: "공지", path: "/notice" },
       { id: "api-test", label: "API 테스트", path: "/api-test" },
+      { id: "apply", label: "활용신청", path: "/apply/meal" },
     ],
     [],
   );
@@ -43,6 +44,7 @@ function AppLayout({ children }: { children: ReactNode }) {
       student: "/student",
       notice: "/notice",
       "api-test": "/api-test",
+      apply: "/apply/meal",
     };
 
     const path = routeMap[itemId];
