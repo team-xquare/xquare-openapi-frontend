@@ -24,7 +24,6 @@ export interface EndpointGroup {
 }
 
 // 백엔드 Swagger의 조회 API 이름 그대로. 목록 → 단건 순
-// (자습감독 선생님 조회는 백엔드에서 만들 예정인 API)
 export const ENDPOINT_GROUPS: EndpointGroup[] = [
   {
     id: "meal",
@@ -66,7 +65,6 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     endpoints: [
       { method: "GET", description: "교직원 전체 조회" },
       { method: "GET", description: "교직원 조회" },
-      { method: "GET", description: "자습감독 선생님 조회" },
     ],
   },
   {
