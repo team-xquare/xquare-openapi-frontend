@@ -60,7 +60,8 @@ export const DetailRow = styled.div`
   dd {
     color: ${Xquare_colors.slate[900]};
     margin: 0;
-    font-size: 15px;
+    font-size: 15px;    // 끊을 곳이 없는 긴 값(서비스 URL 등)이 카드 밖으로 넘치지 않게 함
+    overflow-wrap: anywhere;
   }
 `;
 

@@ -15,6 +15,7 @@ const CONTROL = `
   padding: 0 16px;
   width: 100%;
   &:focus { border-color: ${Xquare_colors.purple[400]}; outline: none; }
+  &[aria-invalid="true"] { border-color: ${Xquare_colors.red[500]}; }
   &::placeholder { color: ${Xquare_colors.slate[400]}; }
 `;
 
@@ -176,6 +177,14 @@ export const Note = styled.p`
   font-weight: 400;
   line-height: 1.4;
   margin: -2px 0 0;
+`;
+
+export const ErrorText = styled.p`
+  color: ${Xquare_colors.red[600]};
+  font-size: 13px;
+  font-weight: 400;
+  line-height: normal;
+  margin: 0;
 `;
 
 export const Actions = styled.div`

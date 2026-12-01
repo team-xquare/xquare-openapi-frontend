@@ -254,6 +254,12 @@ export function ApplicationDetailContent({ id }: { id: string }) {
           <dt>{tier === "제한" ? "사용 목적" : "사용 내용"}</dt>
           <dd>{shown.purpose}</dd>
         </DetailRow>
+        {shown.serviceUrl && (
+          <DetailRow>
+            <dt>서비스 URL</dt>
+            <dd>{shown.serviceUrl}</dd>
+          </DetailRow>
+        )}
         <DetailRow>
           <dt>신청일시</dt>
           <dd>{shown.appliedAt}</dd>

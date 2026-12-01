@@ -9,12 +9,15 @@ import {
   parseStudentNumber,
   STUDENT_EMAIL_INPUT_PATTERN,
   toStudentRequest,
+  validateStudentForm,
+  type StudentFormField,
 } from "../student-content";
 import {
   Actions,
   Calculated,
   CancelLink,
   ClubRow,
+  ErrorText,
   Field,
   FieldLabel,
   HelpText,
@@ -39,6 +42,14 @@ export default function StudentRegisterPage() {
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // 입력이 틀린 칸과 이유. 그 칸 아래에 보이고 포커스를 옮김
+  const [fieldError, setFieldError] = useState<{
+    field: StudentFormField;
+    message: string;
+  } | null>(null);
+  const inputRefs = useRef<Partial<Record<StudentFormField, HTMLInputElement>>>(
+    {},
+  );
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
   const requestRef = useRef<AbortController | null>(null);
 
@@ -56,14 +67,27 @@ export default function StudentRegisterPage() {
       setEmail("");
       setSubmitting(false);
       setError("");
+      setFieldError(null);
     };
   }, []);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitting) return;
+    const invalid = validateStudentForm({
+      studentNumber,
+      name,
+      birthday,
+      email,
+    });
+    if (invalid) {
+      setFieldError(invalid);
+      inputRefs.current[invalid.field]?.focus();
+      return;
+    }
     const body = toStudentRequest({ studentNumber, name, birthday, email });
     if (!body) return;
+    setFieldError(null);
 
     const request = new AbortController();
     requestRef.current = request;
@@ -108,13 +132,23 @@ export default function StudentRegisterPage() {
               maxLength={4}
               pattern="[0-9]{4}"
               placeholder="1207"
+              ref={(node) => {
+                if (node) inputRefs.current.studentNumber = node;
+              }}
+              aria-invalid={fieldError?.field === "studentNumber" || undefined}
+              aria-describedby={
+                fieldError?.field === "studentNumber"
+                  ? "student-studentNumber-error"
+                  : undefined
+              }
               value={studentNumber}
               disabled={submitting}
-              onChange={(event) =>
+              onChange={(event) => {
                 setStudentNumber(
                   event.target.value.replace(/\D/g, "").slice(0, 4),
-                )
-              }
+                );
+                setFieldError(null);
+              }}
             />
           </Field>
           <Field>
@@ -130,6 +164,11 @@ export default function StudentRegisterPage() {
           1000 ~ 3999 범위의 4자리입니다. 앞 1자리가 학년 · 다음 1자리가 반 ·
           마지막 2자리가 번호입니다. 같은 학번이 이미 있으면 저장할 때 막힙니다.
         </HelpText>
+        {fieldError?.field === "studentNumber" && (
+          <ErrorText id="student-studentNumber-error" role="alert">
+            {fieldError.message}
+          </ErrorText>
+        )}
 
         <Field>
           <FieldLabel>
@@ -139,10 +178,25 @@ export default function StudentRegisterPage() {
             required
             placeholder="김준서"
             maxLength={STUDENT_NAME_MAX_LENGTH}
+            ref={(node) => {
+              if (node) inputRefs.current.name = node;
+            }}
+            aria-invalid={fieldError?.field === "name" || undefined}
+            aria-describedby={
+              fieldError?.field === "name" ? "student-name-error" : undefined
+            }
             value={name}
             disabled={submitting}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => {
+              setName(event.target.value);
+              setFieldError(null);
+            }}
           />
+          {fieldError?.field === "name" && (
+            <ErrorText id="student-name-error" role="alert">
+              {fieldError.message}
+            </ErrorText>
+          )}
         </Field>
         <Field>
           <FieldLabel>
@@ -155,14 +209,29 @@ export default function StudentRegisterPage() {
             maxLength={10}
             pattern="\d{4}-\d{2}-\d{2}"
             placeholder="2009-07-28"
+            ref={(node) => {
+              if (node) inputRefs.current.birthday = node;
+            }}
+            aria-invalid={fieldError?.field === "birthday" || undefined}
+            aria-describedby={
+              fieldError?.field === "birthday"
+                ? "student-birthday-error"
+                : undefined
+            }
             value={birthday}
             disabled={submitting}
-            onChange={(event) =>
+            onChange={(event) => {
               setBirthday(
                 event.target.value.replace(/[^\d-]/g, "").slice(0, 10),
-              )
-            }
+              );
+              setFieldError(null);
+            }}
           />
+          {fieldError?.field === "birthday" && (
+            <ErrorText id="student-birthday-error" role="alert">
+              {fieldError.message}
+            </ErrorText>
+          )}
         </Field>
         <Field>
           <FieldLabel>
@@ -173,11 +242,26 @@ export default function StudentRegisterPage() {
             type="email"
             placeholder="junseo@dsm.hs.kr"
             pattern={STUDENT_EMAIL_INPUT_PATTERN}
+            ref={(node) => {
+              if (node) inputRefs.current.email = node;
+            }}
+            aria-invalid={fieldError?.field === "email" || undefined}
+            aria-describedby={
+              fieldError?.field === "email" ? "student-email-error" : undefined
+            }
             value={email}
             disabled={submitting}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setFieldError(null);
+            }}
           />
           <Note>@dsm.hs.kr 형식만 등록됩니다.</Note>
+          {fieldError?.field === "email" && (
+            <ErrorText id="student-email-error" role="alert">
+              {fieldError.message}
+            </ErrorText>
+          )}
         </Field>
         <Field>
           <FieldLabel>소속 동아리</FieldLabel>
