@@ -60,7 +60,6 @@ const FIELD_LABELS: Record<string, string> = {
   TEACHER: "교직원",
   MEAL: "급식",
   STUDY_SUPERVISOR: "자습감독",
-  SUPERVISOR: "자습감독",
 };
 
 const FIELD_API_LABELS: Record<string, string> = {
@@ -70,7 +69,6 @@ const FIELD_API_LABELS: Record<string, string> = {
   TEACHER: "교직원 정보 조회 · 자습감독 선생님 조회",
   MEAL: "GET /meals · GET /meals/{mealId}",
   STUDY_SUPERVISOR: "GET /study-supervisors · GET /study-supervisors/day",
-  SUPERVISOR: "자습 감독 정보 전체 조회 · 일별 조회",
 };
 
 const FIELD_API_COUNT: Record<string, number> = {
@@ -80,7 +78,6 @@ const FIELD_API_COUNT: Record<string, number> = {
   TEACHER: 2,
   MEAL: 2,
   STUDY_SUPERVISOR: 2,
-  SUPERVISOR: 2,
 };
 
 const formatDateTime = (value: string | null) =>

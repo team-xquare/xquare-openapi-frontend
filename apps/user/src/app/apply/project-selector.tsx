@@ -167,6 +167,7 @@ export function ProjectSelector({ value, onChange }: ProjectSelectorProps) {
   const onChangeRef = useRef(onChange);
   const [projects, setProjects] = useState<ProjectOptionData[]>([]);
   const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     valueRef.current = value;
@@ -208,7 +209,7 @@ export function ProjectSelector({ value, onChange }: ProjectSelectorProps) {
       });
 
     return () => controller.abort();
-  }, []);
+  }, [reloadKey]);
 
   return (
     <>
@@ -225,10 +226,16 @@ export function ProjectSelector({ value, onChange }: ProjectSelectorProps) {
         {open && (
           <ProjectMenu role="listbox" aria-label="프로젝트 목록">
             {loadError && (
-              <ProjectOption type="button" disabled>
+              <ProjectOption
+                type="button"
+                onClick={() => {
+                  setLoadError(false);
+                  setReloadKey((key) => key + 1);
+                }}
+              >
                 <ProjectOptionName>프로젝트를 불러오지 못했습니다.</ProjectOptionName>
                 <ProjectOptionDescription>
-                  마이페이지에서 프로젝트를 확인한 뒤 다시 시도해주세요.
+                  다시 시도하려면 여기를 눌러주세요.
                 </ProjectOptionDescription>
               </ProjectOption>
             )}
