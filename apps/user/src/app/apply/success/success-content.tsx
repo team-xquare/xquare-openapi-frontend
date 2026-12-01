@@ -68,7 +68,7 @@ export function ApplySuccessContent() {
         <header>
           <SuccessTitle>활용신청이 접수되었습니다</SuccessTitle>
           <SuccessLead>
-            {restrictedConfig.label} 분야 · 제한 API · 선생님 승인 대기
+            {restrictedConfig.label} 분야 · 제한 API · 관리자 승인 대기
           </SuccessLead>
         </header>
 
@@ -89,7 +89,7 @@ export function ApplySuccessContent() {
             <dt>상태</dt>
             <dd>
               <PendingStatus>
-                승인 대기 — 선생님이 승인하면 호출 가능
+                승인 대기 — 관리자가 승인하면 호출 가능
               </PendingStatus>
             </dd>
           </DetailRow>

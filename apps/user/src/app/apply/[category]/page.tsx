@@ -28,7 +28,7 @@ const CATEGORY_CONFIG = {
   club: {
     title: "동아리 분야 활용신청",
     description:
-      "동아리 분야는 부원 학번 · 실명이 들어간 제한 API입니다. 사용 목적을 자세히 적어 신청하면 선생님이 승인한 뒤, 동아리 조회 API 2개 (GET /clubs, GET /clubs/{clubId})를 이 프로젝트의 API 키로 호출할 수 있습니다.",
+      "동아리 분야는 부원 학번 · 실명이 들어간 제한 API입니다. 사용 목적을 자세히 적어 신청하면 관리자가 승인한 뒤, 동아리 조회 API 2개 (GET /clubs, GET /clubs/{clubId})를 이 프로젝트의 API 키로 호출할 수 있습니다.",
     example: "동아리 소개 앱",
     restricted: true,
   },
@@ -42,14 +42,14 @@ const CATEGORY_CONFIG = {
   student: {
     title: "학생 분야 활용신청",
     description:
-      "학생 분야는 개인정보가 들어간 제한 API입니다. 사용 목적을 자세히 적어 신청하면 선생님이 승인한 뒤, 학생 조회 API 2개 (GET /students, GET /students/{studentId})를 이 프로젝트의 API 키로 호출할 수 있습니다.",
+      "학생 분야는 개인정보가 들어간 제한 API입니다. 사용 목적을 자세히 적어 신청하면 관리자가 승인한 뒤, 학생 조회 API 2개 (GET /students, GET /students/{studentId})를 이 프로젝트의 API 키로 호출할 수 있습니다.",
     example: "학생 데이터 분석 서비스",
     restricted: true,
   },
   teacher: {
     title: "교직원 분야 활용신청",
     description:
-      "교직원 분야는 개인정보가 들어간 제한 API입니다. 사용 목적을 자세히 적어 신청하면 선생님이 승인한 뒤, 교직원 조회 API를 이 프로젝트의 API 키로 호출할 수 있습니다.",
+      "교직원 분야는 개인정보가 들어간 제한 API입니다. 사용 목적을 자세히 적어 신청하면 관리자가 승인한 뒤, 교직원 조회 API를 이 프로젝트의 API 키로 호출할 수 있습니다.",
     example: "교직원 연락처 안내 서비스",
     restricted: true,
   },
@@ -96,7 +96,7 @@ export default function IntermediateApplyPage() {
         <ApplyTitle>{config.title}</ApplyTitle>
         {config.restricted ? (
           <ApplyRestrictedBadge>
-            제한 API · 선생님 승인 필요
+            제한 API · 관리자 승인 필요
           </ApplyRestrictedBadge>
         ) : (
           <ApplyBadge>교내 API · 자동 승인</ApplyBadge>
@@ -178,7 +178,7 @@ export default function IntermediateApplyPage() {
               <br />
               신청하기를 누르면 학교 이메일로 인증 코드를 보냅니다.
               <br />
-              인증하면 신청이 접수되고, 선생님이 승인하면 이 프로젝트 키로 쓸 수
+              인증하면 신청이 접수되고, 관리자가 승인하면 이 프로젝트 키로 쓸 수
               있습니다.
             </>
           }

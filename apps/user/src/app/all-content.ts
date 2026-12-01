@@ -5,7 +5,7 @@ export interface EndpointItem {
   detailId?: string;
 }
 
-// 분야의 접근 단계: 공개(신청 · 키 없이) · 교내(신청하면 자동 승인) · 제한(선생님 승인)
+// 분야의 접근 단계: 공개(신청하면 바로 사용) · 교내(이메일 인증 후 자동 승인) · 제한(관리자 승인)
 export type EndpointAccess = "public" | "school" | "restricted";
 
 // 목록 배지에는 단계 이름만 (승인 방식 설명은 Overview '접근 권한')
@@ -23,12 +23,17 @@ export interface EndpointGroup {
   endpoints: EndpointItem[];
 }
 
+// 백엔드 Swagger의 조회 API 이름 그대로. 목록 → 단건 순
+// (자습감독 선생님 조회는 백엔드에서 만들 예정인 API)
 export const ENDPOINT_GROUPS: EndpointGroup[] = [
   {
     id: "meal",
     title: "급식",
     access: "public",
-    endpoints: [{ method: "GET", description: "월간 급식 정보 조회" }],
+    endpoints: [
+      { method: "GET", description: "월간 급식 조회" },
+      { method: "GET", description: "급식 조회" },
+    ],
   },
   {
     id: "timetable",
@@ -40,20 +45,27 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     id: "schedule",
     title: "일정",
     access: "school",
-    endpoints: [{ method: "GET", description: "학교 통합 일정 조회" }],
+    endpoints: [
+      { method: "GET", description: "학사 일정 목록 조회" },
+      { method: "GET", description: "일정 조회" },
+    ],
   },
   {
     id: "club",
     title: "동아리",
     access: "restricted",
-    endpoints: [{ method: "GET", description: "동아리 정보 조회" }],
+    endpoints: [
+      { method: "GET", description: "동아리 검색" },
+      { method: "GET", description: "동아리 조회" },
+    ],
   },
   {
     id: "teacher",
     title: "교직원",
     access: "restricted",
     endpoints: [
-      { method: "GET", description: "교직원 정보 조회" },
+      { method: "GET", description: "교직원 전체 조회" },
+      { method: "GET", description: "교직원 조회" },
       { method: "GET", description: "자습감독 선생님 조회" },
     ],
   },
@@ -71,7 +83,8 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     title: "학생",
     access: "restricted",
     endpoints: [
-      { method: "GET", description: "학생 정보 조회", detailId: "get-student" },
+      { method: "GET", description: "학생 전체 조회" },
+      { method: "GET", description: "학생 조회", detailId: "get-student" },
     ],
   },
 ];

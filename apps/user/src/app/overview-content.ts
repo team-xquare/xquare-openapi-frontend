@@ -11,7 +11,7 @@ export const OVERVIEW_BADGES = ["REST", "JSON"];
 export const OVERVIEW_TITLE = "XQUARE DSM Open API";
 
 export const OVERVIEW_LEAD =
-  "대덕소프트웨어마이스터고등학교의 학생, 동아리, 교직원, 학사 일정, 자습 감독, 급식, 시간표 정보를 조회하는 REST API입니다. 공개 API(급식 · 시간표)는 키 없이, 나머지는 활용 신청으로 발급받은 API 키로 호출합니다.";
+  "대덕소프트웨어마이스터고등학교의 학생, 동아리, 교직원, 학사 일정, 자습 감독, 급식, 시간표 정보를 조회하는 REST API입니다. 활용 신청으로 발급받은 프로젝트의 API 키로 호출하며, 공개 API(급식 · 시간표)는 신청하면 바로 쓸 수 있습니다.";
 
 export const QUICK_START_CODES = [
   {
@@ -29,7 +29,7 @@ export const AUTH_INFO: InfoListItem[] = [
   {
     label: "키 발급",
     value:
-      "프로젝트의 첫 활용 신청이 승인될 때 발급됩니다. 교내 분야는 신청하면 바로, 제한 분야는 선생님 승인 후 발급됩니다.",
+      "프로젝트의 첫 활용 신청이 승인될 때 발급됩니다. 공개 분야는 신청하면 바로, 교내 분야는 이메일 인증 후 자동 승인, 제한 분야는 관리자 승인 후 발급됩니다.",
   },
   { label: "요청 헤더", value: "X-API-KEY: {apiKey}", isCode: true },
   { label: "유효기간", value: "발급일부터 60일" },
@@ -59,18 +59,89 @@ export const ENDPOINT_COLUMNS: DocTableColumn[] = [
   { key: "description", label: "기능", variant: "muted" },
 ];
 
+// 백엔드 Swagger 기준 데이터 조회 API. 활용신청한 프로젝트의 키(X-API-KEY)로 호출
 export const ENDPOINT_ROWS = [
   {
-    category: "인증/인가",
-    method: "POST",
-    path: "/auth/login",
-    description: "로그인하고 액세스 토큰을 발급받습니다.",
+    category: "급식",
+    method: "GET",
+    path: "/meals",
+    description:
+      "기간(startDate~finishDate, 최대 92일)의 급식을 조회합니다. 생략하면 이번 달입니다.",
+  },
+  {
+    category: "급식",
+    method: "GET",
+    path: "/meals/{mealId}",
+    description: "급식 1건을 id로 조회합니다.",
+  },
+  {
+    category: "시간표",
+    method: "GET",
+    path: "/timetables",
+    description:
+      "학급(grade, classNum)의 한 주 시간표를 조회합니다. date를 생략하면 이번 주입니다.",
+  },
+  {
+    category: "일정",
+    method: "GET",
+    path: "/schedules",
+    description:
+      "기간(startDate~finishDate, 최대 92일)의 학사 일정을 조회합니다.",
+  },
+  {
+    category: "일정",
+    method: "GET",
+    path: "/schedules/{scheduleId}",
+    description: "일정 1건을 id로 조회합니다.",
+  },
+  {
+    category: "동아리",
+    method: "GET",
+    path: "/clubs",
+    description: "동아리명, 구성원, 교실, 담당 선생님으로 동아리를 검색합니다.",
+  },
+  {
+    category: "동아리",
+    method: "GET",
+    path: "/clubs/{clubId}",
+    description: "동아리 1건을 id로 조회합니다.",
+  },
+  {
+    category: "교직원",
+    method: "GET",
+    path: "/teachers",
+    description: "이름, 담당 학급, 과목, 교무실로 교직원 목록을 조회합니다.",
+  },
+  {
+    category: "교직원",
+    method: "GET",
+    path: "/teachers/{teacherId}",
+    description: "교직원 1명을 id로 조회합니다.",
+  },
+  {
+    category: "자습 감독",
+    method: "GET",
+    path: "/study-supervisors",
+    description:
+      "기간(startDate~finishDate, 최대 92일)의 날짜별 자습 감독 배정을 조회합니다.",
+  },
+  {
+    category: "자습 감독",
+    method: "GET",
+    path: "/study-supervisors/day",
+    description: "하루(date)의 층별 자습 감독 배정을 조회합니다.",
   },
   {
     category: "학생",
     method: "GET",
     path: "/students",
-    description: "학생 전체를 조회합니다. name, grade, class로 검색합니다.",
+    description: "이름, 학년, 반으로 학생 목록을 조회합니다.",
+  },
+  {
+    category: "학생",
+    method: "GET",
+    path: "/students/{studentId}",
+    description: "학생 1명을 id로 조회합니다.",
   },
 ];
 
@@ -123,7 +194,7 @@ export const ACCESS_LEVELS: InfoListItem[] = [
   {
     label: "USER",
     value:
-      "활용신청해 승인된 분야의 조회 API를 프로젝트의 API 키로 호출합니다. 교내 분야(일정 · 자습 감독)는 신청하면 바로, 제한 분야(학생 · 동아리 · 교직원 — 개인정보가 들어가거나 민감한 데이터)는 선생님 승인 후 쓸 수 있습니다.",
+      "활용신청해 승인된 분야의 조회 API를 프로젝트의 API 키로 호출합니다. 공개 분야(급식 · 시간표)는 신청하면 바로, 교내 분야(일정 · 자습 감독)는 이메일 인증 후 자동 승인, 제한 분야(학생 · 동아리 · 교직원 — 개인정보가 들어가거나 민감한 데이터)는 관리자 승인 후 쓸 수 있습니다.",
   },
   {
     label: "ADMIN",
@@ -133,7 +204,7 @@ export const ACCESS_LEVELS: InfoListItem[] = [
   {
     label: "ALL",
     value:
-      "신청이나 API 키 없이 호출할 수 있는 공개 API입니다. 급식 · 시간표 조회가 여기에 속합니다.",
+      "신청하면 이메일 인증이나 승인 없이 바로 쓸 수 있는 공개 API입니다. 급식 · 시간표 조회가 여기에 속합니다.",
   },
 ];
 
@@ -146,7 +217,7 @@ export const GETTING_STARTED_STEPS: StepCard[] = [
   {
     title: "API 활용 신청",
     description:
-      "사용할 분야를 활용 신청합니다. 교내 분야는 바로 승인되고, 제한 분야는 사용 용도를 자세히 적으면 선생님이 보고 승인합니다. 첫 승인 때 API 키가 발급되며, 키는 이때만 전체가 표시되니 복사해 보관합니다.",
+      "사용할 분야를 활용 신청합니다. 공개 분야는 바로 쓸 수 있고, 교내 분야는 이메일 인증 후 자동 승인되며, 제한 분야는 사용 용도를 자세히 적으면 관리자가 보고 승인합니다. 첫 승인 때 API 키가 발급되며, 키는 이때만 전체가 표시되니 복사해 보관합니다.",
   },
   {
     title: "헤더에 API 키 실어 호출",
