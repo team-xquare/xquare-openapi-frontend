@@ -613,7 +613,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
                   ref={memberSearchRef}
                   type="search"
                   value={memberQuery}
-                  placeholder="이름 또는 학번으로 학생 검색 (예: 장윤호, 2315)"
+                  placeholder="이름 또는 학번으로 학생 검색 (예: 홍길동, 2101)"
                   aria-label="구성원으로 추가할 학생 검색"
                   aria-invalid={
                     membersError && members.length === 0 ? true : undefined
