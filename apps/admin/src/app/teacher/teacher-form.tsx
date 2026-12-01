@@ -1,6 +1,12 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { useRouter } from "next/navigation";
 import { FormError } from "@/components/request-status/request-status-style";
 import { errorMessage, isAbortError } from "@/lib/api-error";
@@ -30,8 +36,6 @@ import {
   CancelLink,
   ClubRow,
   DeleteButton,
-  Field,
-  FieldLabel,
   Note,
   PageDescription,
   PageHead,
@@ -51,12 +55,15 @@ import {
   EditActionGroup,
   EditBottomActions,
   SelectionNote,
+  TeacherField as Field,
+  TeacherFieldLabel as FieldLabel,
   TwoFields,
 } from "./new/page-style";
 
 // 등록과 수정이 같은 폼을 씀. teacher가 있으면 수정 화면
 export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
   const router = useRouter();
+  const id = useId();
   const initialName = teacher?.name ?? "";
   const initialSubject: TeacherSubject | "" = teacher?.subject ?? "";
   const initialOffice = teacher?.office ?? "";
@@ -207,10 +214,11 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
 
       <RegisterForm id={formId} onSubmit={handleSubmit}>
         <Field>
-          <FieldLabel>
+          <FieldLabel htmlFor={`${id}-name`}>
             이름<Required>*</Required>
           </FieldLabel>
           <input
+            id={`${id}-name`}
             required
             placeholder={teacher ? undefined : "홍길동"}
             maxLength={TEACHER_NAME_MAX_LENGTH}
@@ -221,10 +229,12 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
         </Field>
 
         <Field>
-          <FieldLabel>
+          <FieldLabel htmlFor={`${id}-subject`}>
             담당 과목<Required>*</Required>
           </FieldLabel>
           <select
+            id={`${id}-subject`}
+            aria-describedby={`${id}-subject-note`}
             required
             disabled={submitting}
             value={subject}
@@ -239,14 +249,18 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
               </option>
             ))}
           </select>
-          <SelectionNote>{TEACHER_SUBJECT_NOTE}</SelectionNote>
+          <SelectionNote id={`${id}-subject-note`}>
+            {TEACHER_SUBJECT_NOTE}
+          </SelectionNote>
         </Field>
 
         <Field>
-          <FieldLabel>
+          <FieldLabel htmlFor={`${id}-office`}>
             교무실<Required>*</Required>
           </FieldLabel>
           <input
+            id={`${id}-office`}
+            aria-describedby={`${id}-office-note`}
             required
             placeholder={teacher ? undefined : "3층 교무실"}
             maxLength={TEACHER_OFFICE_MAX_LENGTH}
@@ -254,16 +268,18 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
             value={office}
             onChange={(event) => setOffice(event.target.value)}
           />
-          <SelectionNote>
+          <SelectionNote id={`${id}-office-note`}>
             교직원 검색에서 교무실로도 찾을 수 있습니다.
           </SelectionNote>
         </Field>
 
         <Field>
-          <FieldLabel>
+          <FieldLabel htmlFor={`${id}-position`}>
             직책<Required>*</Required>
           </FieldLabel>
           <select
+            id={`${id}-position`}
+            aria-describedby={`${id}-position-note`}
             required
             disabled={submitting}
             value={position}
@@ -278,7 +294,9 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
               </option>
             ))}
           </select>
-          <SelectionNote>{TEACHER_POSITION_NOTE}</SelectionNote>
+          <SelectionNote id={`${id}-position-note`}>
+            {TEACHER_POSITION_NOTE}
+          </SelectionNote>
         </Field>
 
         <CheckboxGroup>
@@ -304,9 +322,10 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
 
         <TwoFields>
           <Field>
-            <FieldLabel>담당 학년</FieldLabel>
+            <FieldLabel htmlFor={`${id}-grade`}>담당 학년</FieldLabel>
             {/* 담임이면 학년 · 반을 둘 다 골라야 저장됨 */}
             <select
+              id={`${id}-grade`}
               required={isHomeroom}
               disabled={!isHomeroom || submitting}
               value={grade}
@@ -321,8 +340,9 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
             </select>
           </Field>
           <Field>
-            <FieldLabel>담당 반</FieldLabel>
+            <FieldLabel htmlFor={`${id}-class`}>담당 반</FieldLabel>
             <select
+              id={`${id}-class`}
               required={isHomeroom}
               disabled={!isHomeroom || submitting}
               value={classNumber}
@@ -340,10 +360,11 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
         <Note>담임 체크를 끄면 두 칸이 빈 값으로 저장됩니다.</Note>
 
         <Field>
-          <FieldLabel>담당 동아리</FieldLabel>
+          <FieldLabel htmlFor={`${id}-club`}>담당 동아리</FieldLabel>
           <ClubRow>
             {/* 담당 동아리는 동아리 관리에서만 바꿀 수 있어 이름만 보여 줌 */}
             <ReadonlyInput
+              id={`${id}-club`}
               readOnly
               value={teacher?.club?.name ?? "담당 동아리 없음"}
             />
