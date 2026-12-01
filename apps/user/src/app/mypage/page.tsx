@@ -27,6 +27,7 @@ import {
   ProjectTable,
   ProjectTableWrap,
   EmptyProjectNote,
+  ExpiredText,
   SectionTitle,
   StatusBadge,
   TableCell,
@@ -84,6 +85,12 @@ const toExpiryDate = (value: string) => {
   const dateText = value.split(" (")[0].replace(" ", "T");
   const date = new Date(dateText);
   return Number.isNaN(date.getTime()) ? null : date;
+};
+
+// today는 자정에만 바뀌는 상태값. 만료 시각이 지나도 표시는 다음 자정(또는 새로고침) 뒤에 바뀜
+const isExpired = (value: string, today: Date) => {
+  const date = toExpiryDate(value);
+  return date !== null && date.getTime() < today.getTime();
 };
 
 const formatProjectExpiry = (value: string, today: Date) => {
@@ -282,8 +289,20 @@ export default function MyPage() {
                         <FieldMeta>
                           <dt>만료일</dt>
                           <dd>
-                            {project.expiresAt &&
-                              formatProjectExpiry(project.expiresAt, today)}
+                            {isExpired(project.expiresAt, today) ? (
+                              <>
+                                <ExpiredText>
+                                  {formatProjectExpiry(project.expiresAt, today)}
+                                </ExpiredText>
+                                <InfoText $rejected>
+                                  키가 만료됐어요. 키 갱신을 눌러 다시 쓸 수
+                                  있어요
+                                </InfoText>
+                              </>
+                            ) : (
+                              project.expiresAt &&
+                              formatProjectExpiry(project.expiresAt, today)
+                            )}
                           </dd>
                         </FieldMeta>
                       </>
