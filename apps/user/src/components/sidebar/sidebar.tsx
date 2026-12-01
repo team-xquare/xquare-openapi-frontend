@@ -80,8 +80,9 @@ function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
   const overviewItem = navItems.find((item) => item.id === "overview");
   const noticeItem = navItems.find((item) => item.id === "notice");
   const apiTestItem = navItems.find((item) => item.id === "api-test");
+  const applyItem = navItems.find((item) => item.id === "apply");
   const endpointItems = navItems.filter(
-    (item) => !["overview", "notice", "api-test"].includes(item.id),
+    (item) => !["overview", "notice", "api-test", "apply"].includes(item.id),
   );
 
   const isMainItemActive = useCallback(
@@ -130,6 +131,15 @@ function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
             aria-current={activeItemId === apiTestItem.id ? "page" : undefined}
           >
             {apiTestItem.label}
+          </SidebarUtilityLink>
+        )}
+        {applyItem && (
+          <SidebarUtilityLink
+            type="button"
+            onClick={() => handleMainItemClick(applyItem.id)}
+            aria-current={pathname.startsWith("/apply") ? "page" : undefined}
+          >
+            {applyItem.label}
           </SidebarUtilityLink>
         )}
         <SidebarSectionTitle>ENDPOINT</SidebarSectionTitle>

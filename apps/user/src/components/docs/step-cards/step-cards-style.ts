@@ -1,4 +1,5 @@
 import styled from "@emotion/styled";
+import Link from "next/link";
 import { Xquare_colors, Xquare_fonts } from "../../../index";
 
 export const StepCardList = styled.ol`
@@ -42,4 +43,23 @@ export const StepCardDescription = styled.p`
   font-weight: 400;
   line-height: 24px;
   margin: 0;
+`;
+
+export const StepCardLinks = styled.div`
+  display: flex;
+  gap: 16px;
+  margin-top: auto;
+`;
+
+export const StepCardLink = styled(Link)`
+  color: ${Xquare_colors.blue[500]};
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 24px;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
 `;

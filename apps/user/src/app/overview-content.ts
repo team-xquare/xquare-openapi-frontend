@@ -221,11 +221,16 @@ export const GETTING_STARTED_STEPS: StepCard[] = [
     title: "회원가입 후 로그인",
     description:
       "학교 이메일(@dsm.hs.kr)로 가입하고 로그인합니다. 활용 신청은 로그인 후 이용할 수 있습니다.",
+    links: [
+      { label: "회원가입", href: "/signup" },
+      { label: "로그인", href: "/login" },
+    ],
   },
   {
     title: "API 활용 신청",
     description:
       "사용할 분야를 활용 신청합니다. 공개 분야는 바로 쓸 수 있고, 교내 분야는 이메일 인증 후 자동 승인되며, 제한 분야는 사용 용도를 자세히 적으면 관리자가 보고 승인합니다. 프로젝트의 첫 신청 때 API 키가 바로 발급되며(제한 분야도 같습니다), 키는 이때만 전체가 표시되니 복사해 보관합니다.",
+    links: [{ label: "활용신청 하러 가기", href: "/apply/meal" }],
   },
   {
     title: "헤더에 API 키 실어 호출",
