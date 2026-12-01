@@ -30,12 +30,20 @@ export class ApiError extends Error {
   status: number;
   // 서버 에러 코드 (INVALID_CREDENTIALS, ACCOUNT_LOCKED 등)
   code: string;
+  // 429 응답의 Retry-After 헤더(초). 없으면 undefined
+  retryAfter?: number;
 
-  constructor(status: number, code: string, message: string) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    retryAfter?: number,
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -294,7 +302,13 @@ export function createApiClient(options: ApiClientOptions) {
     } catch {
       // 본문이 JSON이 아니면 상태 코드만 씀
     }
-    return new ApiError(response.status, code, message);
+    const retryAfter = Number(response.headers.get("Retry-After"));
+    return new ApiError(
+      response.status,
+      code,
+      message,
+      Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined,
+    );
   }
 
   // 본문이 없으면 undefined, JSON이 아니면 글자 그대로 돌려줌
