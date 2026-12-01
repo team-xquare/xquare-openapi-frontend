@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -36,7 +37,6 @@ import {
   ClubRow,
   DeleteButton,
   ErrorText,
-  Field,
   FieldLabel,
   HelpText,
   ListLink,
@@ -52,10 +52,13 @@ import {
   RetryButton,
   SaveButton,
   SmallLink,
+  StudentField as Field,
+  StudentFieldLabel,
 } from "../../new/page-style";
 
 function StudentForm({ student }: { student: StudentResponse }) {
   const router = useRouter();
+  const id = useId();
   const initialStudentNumber = String(student.studentNumber);
   const initialName = student.name;
   const initialBirthday = student.birthDate;
@@ -152,10 +155,11 @@ function StudentForm({ student }: { student: StudentResponse }) {
       <RegisterForm onSubmit={handleSubmit}>
         <NumberFields>
           <Field>
-            <FieldLabel>
+            <StudentFieldLabel htmlFor={`${id}-studentNumber`}>
               학번<Required>*</Required>
-            </FieldLabel>
+            </StudentFieldLabel>
             <input
+              id={`${id}-studentNumber`}
               required
               inputMode="numeric"
               maxLength={4}
@@ -166,8 +170,8 @@ function StudentForm({ student }: { student: StudentResponse }) {
               aria-invalid={fieldError?.field === "studentNumber" || undefined}
               aria-describedby={
                 fieldError?.field === "studentNumber"
-                  ? "student-studentNumber-error"
-                  : undefined
+                  ? `${id}-studentNumber-help student-studentNumber-error`
+                  : `${id}-studentNumber-help`
               }
               value={studentNumber}
               disabled={submitting}
@@ -188,7 +192,7 @@ function StudentForm({ student }: { student: StudentResponse }) {
             </Calculated>
           </Field>
         </NumberFields>
-        <HelpText>
+        <HelpText id={`${id}-studentNumber-help`}>
           1000 ~ 3999 범위의 4자리입니다. 앞 1자리가 학년 · 다음 1자리가 반 ·
           마지막 2자리가 번호입니다. 같은 학번이 이미 있으면 저장할 때 막힙니다.
         </HelpText>
@@ -199,10 +203,11 @@ function StudentForm({ student }: { student: StudentResponse }) {
         )}
 
         <Field>
-          <FieldLabel>
+          <StudentFieldLabel htmlFor={`${id}-name`}>
             이름<Required>*</Required>
-          </FieldLabel>
+          </StudentFieldLabel>
           <input
+            id={`${id}-name`}
             required
             maxLength={STUDENT_NAME_MAX_LENGTH}
             ref={(node) => {
@@ -226,10 +231,11 @@ function StudentForm({ student }: { student: StudentResponse }) {
           )}
         </Field>
         <Field>
-          <FieldLabel>
+          <StudentFieldLabel htmlFor={`${id}-birthday`}>
             생일<Required>*</Required>
-          </FieldLabel>
+          </StudentFieldLabel>
           <input
+            id={`${id}-birthday`}
             required
             type="text"
             inputMode="numeric"
@@ -260,10 +266,11 @@ function StudentForm({ student }: { student: StudentResponse }) {
           )}
         </Field>
         <Field>
-          <FieldLabel>
+          <StudentFieldLabel htmlFor={`${id}-email`}>
             학교 이메일<Required>*</Required>
-          </FieldLabel>
+          </StudentFieldLabel>
           <input
+            id={`${id}-email`}
             required
             type="email"
             pattern={STUDENT_EMAIL_INPUT_PATTERN}
@@ -272,7 +279,9 @@ function StudentForm({ student }: { student: StudentResponse }) {
             }}
             aria-invalid={fieldError?.field === "email" || undefined}
             aria-describedby={
-              fieldError?.field === "email" ? "student-email-error" : undefined
+              fieldError?.field === "email"
+                ? `${id}-email-note student-email-error`
+                : `${id}-email-note`
             }
             value={email}
             disabled={submitting}
@@ -281,7 +290,7 @@ function StudentForm({ student }: { student: StudentResponse }) {
               setFieldError(null);
             }}
           />
-          <Note>@dsm.hs.kr 형식만 등록됩니다.</Note>
+          <Note id={`${id}-email-note`}>@dsm.hs.kr 형식만 등록됩니다.</Note>
           {fieldError?.field === "email" && (
             <ErrorText id="student-email-error" role="alert">
               {fieldError.message}
@@ -289,15 +298,19 @@ function StudentForm({ student }: { student: StudentResponse }) {
           )}
         </Field>
         <Field>
-          <FieldLabel>소속 동아리</FieldLabel>
+          <StudentFieldLabel htmlFor={`${id}-club`}>
+            소속 동아리
+          </StudentFieldLabel>
           <ClubRow>
             <ReadonlyInput
+              id={`${id}-club`}
+              aria-describedby={`${id}-club-note`}
               readOnly
               value={student.club?.name ?? "아직 소속 동아리가 없습니다"}
             />
             <SmallLink href="/club">동아리에서 관리</SmallLink>
           </ClubRow>
-          <Note>
+          <Note id={`${id}-club-note`}>
             읽기 전용입니다. 동아리 관리에서 구성원을 추가·제거하면 여기에
             반영됩니다.
           </Note>
