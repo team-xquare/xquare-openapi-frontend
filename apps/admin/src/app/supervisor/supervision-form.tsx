@@ -85,10 +85,12 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
   const [date, setDate] = useState(initialDate);
   const [teachers, setTeachers] = useState(initialTeachers);
   const [dateError, setDateError] = useState("");
+  const [floorsError, setFloorsError] = useState("");
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const dateInputRef = useRef<HTMLInputElement>(null);
+  const firstFloorRef = useRef<HTMLSelectElement>(null);
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
   const requestRef = useRef<AbortController | null>(null);
   const {
@@ -106,6 +108,7 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
       setDate(supervision?.date ?? "");
       setTeachers(toFloorTeachers(supervision));
       setDateError("");
+      setFloorsError("");
       setIsDeleteOpen(false);
       setSubmitting(false);
       setError("");
@@ -129,13 +132,21 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
     date !== initialDate ||
     FLOORS.some((floor) => teachers[floor] !== initialTeachers[floor]);
   const hasTeacher = FLOORS.some((floor) => teachers[floor] !== "");
-  const canSave = date !== "" && hasTeacher && isChanged && !submitting;
+  // 비어 있는 칸은 버튼을 막지 않고 누를 때 문구로 알림. 수정 화면의 `바뀐 것 없음`만 버튼을 막음
+  const canSave = (!supervision || isChanged) && !submitting;
 
   const goToList = () => router.push("/supervisor");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSave) return;
+    if (date === "" || !hasTeacher) {
+      setDateError(date === "" ? "날짜를 선택하세요." : "");
+      setFloorsError(hasTeacher ? "" : "한 층 이상 감독 교직원을 선택하세요.");
+      if (date === "") dateInputRef.current?.focus();
+      else firstFloorRef.current?.focus();
+      return;
+    }
 
     const request = new AbortController();
     requestRef.current = request;
@@ -195,7 +206,7 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
         </PageHeading>
       </PageHead>
 
-      <SupervisionFormBox onSubmit={handleSubmit}>
+      <SupervisionFormBox onSubmit={handleSubmit} noValidate>
         <FormCard>
           <FormField>
             <FieldLabel htmlFor={`${id}-date`}>
@@ -249,17 +260,24 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
                     </FloorLabel>
                     <SelectBox>
                       <Select
+                        ref={floor === FLOORS[0] ? firstFloorRef : undefined}
                         id={`${id}-floor-${floor}`}
                         value={teachers[floor]}
                         disabled={submitting}
-                        aria-describedby={`${id}-floors-hint`}
+                        aria-invalid={floorsError ? true : undefined}
+                        aria-describedby={
+                          floorsError
+                            ? `${id}-floors-hint ${id}-floors-error`
+                            : `${id}-floors-hint`
+                        }
                         data-empty={teachers[floor] === "" ? "" : undefined}
-                        onChange={(event) =>
+                        onChange={(event) => {
                           setTeachers((prev) => ({
                             ...prev,
                             [floor]: event.target.value,
-                          }))
-                        }
+                          }));
+                          setFloorsError("");
+                        }}
                       >
                         {/* 안내 문구를 고르면 다시 미배정으로 돌아감 */}
                         <option value="">교직원을 검색해 선택하세요</option>
@@ -278,6 +296,11 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
               비워두면 해당 층은 미배정으로 저장됩니다. 한 층 이상은 배정해야
               하며, 모두 비우려면 배정을 삭제하세요.
             </Hint>
+            {floorsError && (
+              <ErrorText id={`${id}-floors-error`} role="alert">
+                {floorsError}
+              </ErrorText>
+            )}
             {/* 교직원 목록을 못 불러와도 날짜와 이미 배정된 교직원은 그대로 저장할 수 있음 */}
             {teacherError ? (
               <ChoiceError role="alert">
@@ -292,6 +315,10 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
               )
             )}
           </FormField>
+
+          {supervision && !isChanged && !submitting && (
+            <Hint id={`${id}-unchanged`}>바꾼 내용이 없어 저장할 수 없습니다.</Hint>
+          )}
         </FormCard>
 
         {error && <FormError role="alert">{error}</FormError>}
@@ -314,7 +341,15 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
             >
               취소
             </SecondaryButton>
-            <PrimaryButton type="submit" disabled={!canSave}>
+            <PrimaryButton
+              type="submit"
+              disabled={!canSave}
+              aria-describedby={
+                supervision && !isChanged && !submitting
+                  ? `${id}-unchanged`
+                  : undefined
+              }
+            >
               {submitting ? "저장 중…" : "저장"}
             </PrimaryButton>
           </ActionGroup>

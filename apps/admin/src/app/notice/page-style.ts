@@ -49,6 +49,10 @@ const FIELD = `
     color: ${Xquare_colors.slate[400]};
   }
 
+  &[aria-invalid="true"] {
+    border-color: ${Xquare_colors.red[500]};
+  }
+
   &:focus {
     border-color: ${Xquare_colors.purple[400]};
     outline: none;
