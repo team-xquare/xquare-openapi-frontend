@@ -146,11 +146,8 @@ export function ApplySuccessContent() {
       : isClub
         ? "동아리 (GET /clubs, GET /clubs/{clubId})"
         : "일정 (학교 통합 일정 조회)";
-    const availableAreas = isSupervisor
-      ? "자습감독"
-      : isClub
-        ? "자습감독, 일정, 동아리"
-        : "자습감독, 일정";
+    // 이번에 승인된 분야만 표시 (프로젝트의 다른 승인 분야는 서버 연동 후)
+    const availableAreas = label;
     const lead = `${label} 분야 · 교내 · 자동 승인 · ${hasApiKey ? "기존 키에 추가" : "프로젝트 첫 신청 · API 키 발급"}`;
 
     return (
