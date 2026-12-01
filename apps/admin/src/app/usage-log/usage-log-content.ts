@@ -46,6 +46,8 @@ export interface UsageLogQuery {
   api: string;
   // "all" 또는 분야 (STUDENT 등)
   field: string;
+  // "all" 또는 단계 (PUBLIC · SCHOOL · RESTRICTED)
+  level: string;
   // 서버 페이지 번호 (0부터)
   page: number;
 }
@@ -85,8 +87,10 @@ export const PAGE_SIZE = 20;
 // 서버가 받는 API 경로 검색어 최대 길이
 export const API_SEARCH_MAX_LENGTH = 160;
 
-// 서버 field 조건에 넣을 수 있는 분야. 공개 급식처럼 분야가 없는 기록은 분야를 고르면 빠짐
+// 서버 field 조건에 넣을 수 있는 분야. 급식(MEAL)은 공개 급식 경로의 분야이고,
+// 시간표 · 매핑되지 않은 경로(UNMAPPED)는 분야가 없어 분야를 고르면 빠짐
 export const USAGE_FIELD_LABELS: Record<string, string> = {
+  MEAL: "급식",
   STUDENT: "학생",
   TEACHER: "교직원",
   CLUB: "동아리",
@@ -192,6 +196,7 @@ export async function fetchUsageLogs(
   const apiSearch = query.api.trim();
   if (apiSearch) params.set("api", apiSearch);
   if (query.field !== "all") params.set("field", query.field);
+  if (query.level !== "all") params.set("level", query.level);
   const response = await api.get<UsageLogListResponse>(
     `/admin/api-usage-logs?${params}`,
     { signal },

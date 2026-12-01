@@ -7,6 +7,7 @@ import { isAbortError } from "../notice-content";
 import {
   API_SEARCH_MAX_LENGTH,
   MAX_PAGE_INDEX,
+  ACCESS_LEVEL_LABELS,
   USAGE_FIELD_LABELS,
   createUsageLogRange,
   fetchUsageLogs,
@@ -45,6 +46,7 @@ export default function UsageLogPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [apiSearch, setApiSearch] = useState("");
   const [fieldFilter, setFieldFilter] = useState("all");
+  const [levelFilter, setLevelFilter] = useState("all");
   // 검색 버튼을 눌러야 적용되는 조건 + 서버 페이지 (0부터)
   const [query, setQuery] = useState<UsageLogQuery>(() => ({
     ...createUsageLogRange("1d"),
@@ -52,6 +54,7 @@ export default function UsageLogPage() {
     status: "all",
     api: "",
     field: "all",
+    level: "all",
     page: 0,
   }));
   // 마지막으로 받아 온 결과와 그때의 조건. 조건(객체)이 바뀌면 새로 받을 때까지 불러오는 중
@@ -102,7 +105,8 @@ export default function UsageLogPage() {
     loaded.query.method === query.method &&
     loaded.query.status === query.status &&
     loaded.query.api === query.api &&
-    loaded.query.field === query.field;
+    loaded.query.field === query.field &&
+    loaded.query.level === query.level;
   const data = sameSearch ? loaded.data : undefined;
   const currentPage = query.page;
   // 서버가 page를 1000까지만 받음
@@ -127,6 +131,7 @@ export default function UsageLogPage() {
       status: statusFilter,
       api: apiSearch.trim(),
       field: fieldFilter,
+      level: levelFilter,
       page: 0,
     });
   };
@@ -139,7 +144,7 @@ export default function UsageLogPage() {
         <PageTitle>사용 기록</PageTitle>
         <PageDescription>
           API를 호출할 때마다 남는 기록입니다. 호출 시각, 메서드, 경로, 응답 코드,
-          응답 시간을 최신순으로 보고, API 경로와 분야로 찾을 수 있습니다.
+          응답 시간을 최신순으로 보고, API 경로, 분야, 단계로 찾을 수 있습니다.
         </PageDescription>
       </PageHead>
 
@@ -170,6 +175,18 @@ export default function UsageLogPage() {
           <option value="all">분야 전체</option>
           {Object.entries(USAGE_FIELD_LABELS).map(([field, label]) => (
             <option key={field} value={field}>
+              {label}
+            </option>
+          ))}
+        </FilterSelect>
+        <FilterSelect
+          aria-label="단계 필터"
+          value={levelFilter}
+          onChange={(event) => setLevelFilter(event.target.value)}
+        >
+          <option value="all">단계 전체</option>
+          {Object.entries(ACCESS_LEVEL_LABELS).map(([level, label]) => (
+            <option key={level} value={level}>
               {label}
             </option>
           ))}
@@ -264,6 +281,7 @@ export default function UsageLogPage() {
                 ) : isCurrent ? (
                   query.api ||
                   query.field !== "all" ||
+                  query.level !== "all" ||
                   query.method !== "all" ||
                   query.status !== "all" ? (
                     "조건에 맞는 사용 기록이 없습니다."
