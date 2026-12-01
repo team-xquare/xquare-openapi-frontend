@@ -1,5 +1,6 @@
 import { ApiError } from "@xquare/api";
 import { api } from "@/lib/api";
+import { withQuery } from "@/lib/query";
 
 export type AccessTier = "공개" | "교내" | "제한";
 
@@ -30,24 +31,23 @@ function formatDateTime(value: string) {
 
 // 관리자 분야 신청 API 응답 (GET /admin/api-applications)
 export type ApplicationField =
-  | "STUDENT"
-  | "TEACHER"
-  | "CLUB"
-  | "SCHEDULE"
-  | "STUDY_SUPERVISOR"
-  | "MEAL";
-// 서버가 공개(PUBLIC) 단계를 추가할 예정. SCHOOL은 서버와 같이 "교내"로 부름
+  "STUDENT" | "TEACHER" | "CLUB" | "SCHEDULE" | "STUDY_SUPERVISOR" | "MEAL";
+// SCHOOL은 서버와 같이 "교내"로 부름
 export type ApplicationLevel = "PUBLIC" | "SCHOOL" | "RESTRICTED";
 export type ApplicationStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type ApplicationType = "FIRST" | "ADDITIONAL";
 
 interface ApplicationSummaryResponse {
   applicationId: number;
   projectId: number;
   projectName: string;
   userId: number;
+  // 신청자 계정이 지워졌으면 null
+  applicantName: string | null;
   field: ApplicationField;
   level: ApplicationLevel;
   status: ApplicationStatus;
+  applicationType: ApplicationType;
   // UTC(Z) 등 오프셋이 붙은 시각이거나 오프셋 없는 서울 시각
   appliedAt: string;
   decidedAt: string | null;
@@ -69,6 +69,9 @@ export interface ApplicationSummary {
   tier: AccessTier;
   status: ApplicationStatus;
   appliedAt: string;
+  // 목록 응답에만 있음 (상세 응답에는 applicant가 따로 있음)
+  applicantName?: string | null;
+  applicationType?: ApplicationType;
 }
 
 export interface ApplicationPage {
@@ -96,8 +99,18 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
   REJECTED: "반려",
 };
 
-// 단계는 서버가 분야로 정해 내려줌: 개인정보가 들어간 분야는 제한, 나머지는 교내
-// (공개는 서버가 추가하기 전까지 내려오지 않음)
+export const TYPE_LABELS: Record<ApplicationType, string> = {
+  FIRST: "첫 신청",
+  ADDITIONAL: "분야 추가",
+};
+
+export const LEVEL_LABELS: Record<ApplicationLevel, string> = {
+  PUBLIC: "공개",
+  SCHOOL: "교내",
+  RESTRICTED: "제한",
+};
+
+// 단계는 서버가 분야로 정해 내려줌: 급식 · 시간표는 공개, 일정 · 자습 감독은 교내, 나머지는 제한
 const tierOf = (level: ApplicationLevel): AccessTier =>
   level === "RESTRICTED" ? "제한" : level === "PUBLIC" ? "공개" : "교내";
 
@@ -106,18 +119,29 @@ export const APPLICATION_PAGE_SIZE = 10;
 // 반려 사유 최대 길이 (서버 ApiApplicationRejectRequest.reason maxLength)
 export const REJECT_REASON_MAX_LENGTH = 200;
 
-// status가 빈 문자열이면 거르지 않음. page는 0부터
+export interface ApplicationFilters {
+  status: string;
+  field: string;
+  level: string;
+  type: string;
+  keyword: string;
+}
+
+// 빈 문자열인 조건은 보내지 않음. 검색어는 공백만 있어도 빼야 함(서버가 빈 검색어를 400으로 거절). page는 0부터
 export async function fetchApplications(
-  params: { status: string; page: number },
+  params: ApplicationFilters & { page: number },
   signal?: AbortSignal,
 ): Promise<ApplicationPage> {
-  const query = new URLSearchParams({
-    page: String(params.page),
-    size: String(APPLICATION_PAGE_SIZE),
-  });
-  if (params.status) query.set("status", params.status);
   const response = await api.get<ApplicationListResponse>(
-    `/admin/api-applications?${query}`,
+    withQuery("/admin/api-applications", {
+      status: params.status,
+      field: params.field,
+      level: params.level,
+      type: params.type,
+      keyword: params.keyword.trim(),
+      page: params.page,
+      size: APPLICATION_PAGE_SIZE,
+    }),
     { signal },
   );
   return {
@@ -128,6 +152,8 @@ export async function fetchApplications(
       tier: tierOf(item.level),
       status: item.status,
       appliedAt: formatDateTime(item.appliedAt),
+      applicantName: item.applicantName,
+      applicationType: item.applicationType,
     })),
     totalCount: response.totalCount,
     totalPage: response.totalPage,
@@ -207,7 +233,7 @@ export async function fetchApplication(
   );
 }
 
-// 대기 중인 신청을 승인. 프로젝트의 첫 승인이면 서버가 API 키를 발급함
+// 대기 중인 신청을 승인. API 키는 프로젝트의 첫 신청 때 이미 발급되어, 승인은 분야 상태만 바꿈
 export async function approveApplication(id: string) {
   return toDetail(
     await api.post<ApplicationDetailResponse>(`${detailPath(id)}/approve`),
