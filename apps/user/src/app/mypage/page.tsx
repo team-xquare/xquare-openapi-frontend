@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ActionButton,
@@ -19,7 +19,6 @@ import {
   ProjectCardHeader,
   ProjectMeta,
   ProjectName,
-  ProjectNameEdit,
   ProjectArea,
   ProjectList,
   ProjectSectionHeader,
@@ -40,7 +39,6 @@ import { addStoredProject } from "../apply/project-storage";
 import { EmailVerificationModal } from "../apply/email-verification-modal";
 import {
   ProjectDeleteModal,
-  ProjectNameEditModal,
   ApiKeySuccessModal,
   ReissueConfirmModal,
   RenewConfirmModal,
@@ -62,6 +60,16 @@ const STATUS_LABELS: Record<Status, string> = {
   rejected: "반려",
 };
 
+const FIELD_CATEGORIES: Record<string, string> = {
+  CLUB: "club",
+  MEAL: "meal",
+  SCHEDULE: "schedule",
+  STUDENT: "student",
+  TEACHER: "teacher",
+  STUDY_SUPERVISOR: "supervisor",
+  SUPERVISOR: "supervisor",
+};
+
 const toExpiryDate = (value: string) => {
   const dateText = value.split(" (")[0].replace(" ", "T");
   const date = new Date(dateText);
@@ -79,7 +87,6 @@ export default function MyPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [editingProject, setEditingProject] = useState<string | null>(null);
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
   const [reissueProject, setReissueProject] = useState<Project | null>(null);
   const [reissueVerificationProject, setReissueVerificationProject] =
@@ -117,8 +124,10 @@ export default function MyPage() {
   const [addFieldProject, setAddFieldProject] = useState<Project | null>(null);
   const router = useRouter();
 
-  useEffect(() => {
+  const loadProjects = useCallback(() => {
     const controller = new AbortController();
+    setIsLoading(true);
+    setLoadError(false);
 
     fetchProjects(controller.signal)
       .then((projects) => {
@@ -133,6 +142,11 @@ export default function MyPage() {
 
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void loadProjects(), 0);
+    return () => window.clearTimeout(timer);
+  }, [loadProjects]);
 
   return (
     <MyPageContainer>
@@ -156,6 +170,7 @@ export default function MyPage() {
               <CardActions>
                 <AddProjectButton
                   type="button"
+                  disabled={isLoading || loadError}
                   onClick={() => setIsCreateOpen(true)}
                 >
                   + 프로젝트 만들기
@@ -170,6 +185,9 @@ export default function MyPage() {
             {!isLoading && loadError && (
               <EmptyProjectNote>
                 프로젝트를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.
+                <ActionButton type="button" onClick={() => void loadProjects()}>
+                  다시 불러오기
+                </ActionButton>
               </EmptyProjectNote>
             )}
 
@@ -186,16 +204,7 @@ export default function MyPage() {
                 <ProjectCard key={project.name}>
                   <ProjectCardHeader>
                     <ProjectName>
-                      {project.name}{" "}
-                      <ProjectNameEdit
-                        href="#"
-                        onClick={(event) => {
-                          event.preventDefault();
-                          setEditingProject(project.name);
-                        }}
-                      >
-                        이름 수정
-                      </ProjectNameEdit>
+                      {project.name}
                     </ProjectName>
                     <CardActions>
                       <ActionButton
@@ -300,7 +309,7 @@ export default function MyPage() {
                                   <TextLink href="#">신청 취소</TextLink>
                                 ) : (
                                   <TextLink
-                                    href={`/apply/${area.field.toLowerCase()}?reapply=true&project=${encodeURIComponent(project.name)}&projectId=${String(project.projectId ?? "")}&serviceUrl=${encodeURIComponent(project.serviceUrl ?? "")}&purpose=${encodeURIComponent(area.purpose)}&rejectReason=${encodeURIComponent(area.rejectReason ?? "")}&rejectedAt=${encodeURIComponent(area.appliedAt)}`}
+                                    href={`/apply/${FIELD_CATEGORIES[area.field] ?? area.field.toLowerCase()}?reapply=true&project=${encodeURIComponent(project.name)}&projectId=${String(project.projectId ?? "")}&serviceUrl=${encodeURIComponent(project.serviceUrl ?? "")}&purpose=${encodeURIComponent(area.purpose)}&rejectReason=${encodeURIComponent(area.rejectReason ?? "")}&rejectedAt=${encodeURIComponent(area.appliedAt)}`}
                                   >
                                     다시 신청
                                   </TextLink>
@@ -364,22 +373,6 @@ export default function MyPage() {
           />
         )}
 
-        {editingProject && (
-          <ProjectNameEditModal
-            projectName={editingProject}
-            onClose={() => setEditingProject(null)}
-            onSave={(name) => {
-              setProjects((current) =>
-                current.map((project) =>
-                  project.name === editingProject
-                    ? { ...project, name }
-                    : project,
-                ),
-              );
-            }}
-          />
-        )}
-
         {deletingProject && (
           <ProjectDeleteModal
             projectName={deletingProject.name}
@@ -426,6 +419,7 @@ export default function MyPage() {
             category="restricted"
             mode="reissue"
             projectName={reissueVerificationProject.name}
+            email={myInfo.kind === "loaded" ? myInfo.info.email : ""}
             onClose={() => setReissueVerificationProject(null)}
             onVerify={() => {
               setReissuedProject(reissueVerificationProject);
@@ -463,6 +457,7 @@ export default function MyPage() {
             category="restricted"
             mode="renew"
             projectName={renewVerificationProject.name}
+            email={myInfo.kind === "loaded" ? myInfo.info.email : ""}
             onClose={() => setRenewVerificationProject(null)}
             onVerify={() => renewKey(renewVerificationProject)}
           />

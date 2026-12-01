@@ -26,6 +26,8 @@ import {
 } from "../page-style";
 import { ProjectSelector } from "../project-selector";
 import { applyProjectFields } from "../../mypage/project-api";
+import { setApplySuccessResult } from "../success/result";
+import { useMyInfo } from "../../mypage/my-info";
 
 const CATEGORY_CONFIG = {
   club: {
@@ -65,15 +67,24 @@ const CATEGORY_CONFIG = {
   },
 } as const;
 
+const CATEGORY_FIELDS = {
+  club: "CLUB",
+  schedule: "SCHEDULE",
+  student: "STUDENT",
+  teacher: "TEACHER",
+  supervisor: "STUDY_SUPERVISOR",
+} as const;
+
 export default function IntermediateApplyPage() {
   const params = useParams<{ category: string }>();
   const router = useRouter();
+  const myInfo = useMyInfo();
   const category = params.category as keyof typeof CATEGORY_CONFIG;
   const config = CATEGORY_CONFIG[category] ?? CATEGORY_CONFIG.student;
   const [project, setProject] = useState("team-xquare");
   const [projectId, setProjectId] = useState<number | undefined>();
   const [purpose, setPurpose] = useState("");
-  const [serviceUrl, setServiceUrl] = useState("TEST.TEST.COM");
+  const [serviceUrl, setServiceUrl] = useState("");
   const [hasApiKey, setHasApiKey] = useState(true);
   const [isReapply, setIsReapply] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
@@ -115,8 +126,7 @@ export default function IntermediateApplyPage() {
   const canSubmit =
     project.trim().length > 0 &&
     projectId !== undefined &&
-    purpose.trim().length > 0 &&
-    serviceUrl.trim().length > 0;
+    purpose.trim().length > 0;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -244,7 +254,6 @@ export default function IntermediateApplyPage() {
                 value={serviceUrl}
                 onChange={(event) => setServiceUrl(event.target.value)}
                 placeholder="서비스 URL을 입력해주세요."
-                required
               />
             )}
           </FieldRow>
@@ -287,30 +296,37 @@ export default function IntermediateApplyPage() {
                 : "supervisor"
           }
           onClose={() => setIsVerificationOpen(false)}
+          email={myInfo.kind === "loaded" ? myInfo.info.email : ""}
           onVerify={async (emailVerifiedToken) => {
             try {
               setSubmitError("");
               if (projectId === undefined) {
                 throw new Error("프로젝트 ID가 없습니다.");
               }
-              await applyProjectFields(projectId, {
+              const result = await applyProjectFields(projectId, {
                 fields: [
                   {
-                    field: category.toUpperCase(),
+                    field: CATEGORY_FIELDS[category] ?? "STUDENT",
                     purpose: purpose.trim(),
                   },
                 ],
-                serviceUrl: serviceUrl.trim(),
+                ...(!isReapply && serviceUrl.trim()
+                  ? { serviceUrl: serviceUrl.trim() }
+                  : {}),
                 emailVerifiedToken,
+              });
+              setApplySuccessResult({
+                apiKey: result.apiKey,
+                appliedAt: result.fields[0]?.appliedAt,
               });
               router.push(
                 `/apply/success?serviceName=${encodeURIComponent(project.trim())}&category=${category}&purpose=${encodeURIComponent(purpose.trim())}&hasApiKey=${String(hasApiKey)}`,
               );
-            } catch {
+            } catch (error) {
               setSubmitError(
                 "프로젝트와 분야 신청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.",
               );
-              throw new Error("프로젝트 분야 신청에 실패했습니다.");
+              throw error;
             }
           }}
         />

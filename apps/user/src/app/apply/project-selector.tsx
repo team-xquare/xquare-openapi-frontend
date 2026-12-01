@@ -20,7 +20,7 @@ import {
 } from "./project-selector-style";
 import styled from "@emotion/styled";
 import { Xquare_colors } from "../../styles/colors";
-import { addStoredProject, getStoredProjects } from "./project-storage";
+import { addStoredProject } from "./project-storage";
 import { createProject, fetchProjects } from "../mypage/project-api";
 
 interface ProjectSelectorProps {
@@ -40,15 +40,6 @@ interface ProjectOptionData {
   projectId?: number;
   serviceUrl?: string;
 }
-
-const PROJECTS: ProjectOptionData[] = [
-  {
-    name: "team-xquare",
-    description: "키 있음 · 동아리, 일정",
-    hasApiKey: true,
-  },
-  { name: "dsm-timetable", description: "키 있음 · 일정", hasApiKey: true },
-] as const;
 
 const CreateProjectInput = styled.input`
   border: 1px solid ${Xquare_colors.slate[400]};
@@ -174,16 +165,8 @@ export function ProjectSelector({ value, onChange }: ProjectSelectorProps) {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const valueRef = useRef(value);
   const onChangeRef = useRef(onChange);
-  const [projects, setProjects] = useState<ProjectOptionData[]>(() => [
-    ...PROJECTS,
-    ...getStoredProjects()
-      .filter((name) => !PROJECTS.some((project) => project.name === name))
-      .map((name) => ({
-        name,
-        description: "키 없음 · 분야 신청 필요",
-        hasApiKey: false,
-      })),
-  ]);
+  const [projects, setProjects] = useState<ProjectOptionData[]>([]);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     valueRef.current = value;
@@ -195,24 +178,17 @@ export function ProjectSelector({ value, onChange }: ProjectSelectorProps) {
 
     fetchProjects(controller.signal)
       .then((remoteProjects) => {
-        const remoteByName = new Map(
-          remoteProjects.map((project) => [project.name, project]),
-        );
-        setProjects((current) =>
-          current.map((project) => {
-            const remoteProject = remoteByName.get(project.name);
-            if (!remoteProject) return project;
-            const hasApiKey = Boolean(remoteProject.apiKey);
-            return {
-              ...project,
-              projectId: remoteProject.projectId,
-              serviceUrl: remoteProject.serviceUrl,
-              description: hasApiKey
-                ? "키 있음 · 신청 분야 사용 가능"
-                : "키 없음 · 분야 신청 필요",
-              hasApiKey,
-            };
-          }),
+        setLoadError(false);
+        setProjects(
+          remoteProjects.map((project) => ({
+            name: project.name,
+            description: project.apiKey
+              ? "키 있음 · 신청 분야 사용 가능"
+              : "키 없음 · 분야 신청 필요",
+            hasApiKey: Boolean(project.apiKey),
+            projectId: project.projectId,
+            serviceUrl: project.serviceUrl,
+          })),
         );
         const selectedProject = remoteProjects.find(
           (project) => project.name === valueRef.current,
@@ -227,7 +203,8 @@ export function ProjectSelector({ value, onChange }: ProjectSelectorProps) {
         }
       })
       .catch(() => {
-        // Keep the local fallback list when the project API is unavailable.
+        setLoadError(true);
+        setProjects([]);
       });
 
     return () => controller.abort();
@@ -247,6 +224,14 @@ export function ProjectSelector({ value, onChange }: ProjectSelectorProps) {
         </ProjectTrigger>
         {open && (
           <ProjectMenu role="listbox" aria-label="프로젝트 목록">
+            {loadError && (
+              <ProjectOption type="button" disabled>
+                <ProjectOptionName>프로젝트를 불러오지 못했습니다.</ProjectOptionName>
+                <ProjectOptionDescription>
+                  마이페이지에서 프로젝트를 확인한 뒤 다시 시도해주세요.
+                </ProjectOptionDescription>
+              </ProjectOption>
+            )}
             {projects.map((project) => (
               <ProjectOption
                 key={project.name}

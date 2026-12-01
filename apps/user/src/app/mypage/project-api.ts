@@ -58,6 +58,8 @@ const FIELD_LABELS: Record<string, string> = {
   SCHEDULE: "일정",
   STUDENT: "학생",
   TEACHER: "교직원",
+  MEAL: "급식",
+  STUDY_SUPERVISOR: "자습감독",
   SUPERVISOR: "자습감독",
 };
 
@@ -66,6 +68,8 @@ const FIELD_API_LABELS: Record<string, string> = {
   SCHEDULE: "학교 통합 일정 조회",
   STUDENT: "GET /students · GET /students/{studentId}",
   TEACHER: "교직원 정보 조회 · 자습감독 선생님 조회",
+  MEAL: "GET /meals · GET /meals/{mealId}",
+  STUDY_SUPERVISOR: "GET /study-supervisors · GET /study-supervisors/day",
   SUPERVISOR: "자습 감독 정보 전체 조회 · 일별 조회",
 };
 
@@ -74,6 +78,8 @@ const FIELD_API_COUNT: Record<string, number> = {
   SCHEDULE: 1,
   STUDENT: 2,
   TEACHER: 2,
+  MEAL: 2,
+  STUDY_SUPERVISOR: 2,
   SUPERVISOR: 2,
 };
 
@@ -142,7 +148,7 @@ export async function createProject(body: { name: string }) {
 
 export interface ApplyProjectFieldBody {
   fields: Array<{ field: string; purpose: string }>;
-  serviceUrl: string;
+  serviceUrl?: string;
   emailVerifiedToken?: string;
 }
 

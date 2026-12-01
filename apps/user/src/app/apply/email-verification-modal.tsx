@@ -32,7 +32,7 @@ export function EmailVerificationModal({
   category,
   mode = "apply",
   projectName,
-  email = "jaejun0210@dsm.hs.kr",
+  email = "",
   onClose,
   onVerify,
 }: EmailVerificationModalProps) {
@@ -65,6 +65,12 @@ export function EmailVerificationModal({
     attemptRef.current = attempt;
     setIsSending(true);
     setSendError("");
+
+    if (!email) {
+      setSendError("학교 이메일 정보를 불러오지 못했습니다. 다시 시도해주세요.");
+      setIsSending(false);
+      return;
+    }
 
     try {
       await api.auth.sendEmailOtp({ email }, { signal: attempt.signal });

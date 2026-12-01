@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   ApplyBadge,
   ApplyContainer,
@@ -19,35 +20,51 @@ import {
 } from "../page-style";
 import { ProjectSelector } from "../project-selector";
 import { applyProjectFields } from "../../mypage/project-api";
+import { setApplySuccessResult } from "../success/result";
 
 export default function MealApplyPage() {
   const router = useRouter();
-  const [project, setProject] = useState("team-xquare");
-  const [projectId, setProjectId] = useState<number | undefined>();
-  const [purpose, setPurpose] = useState("");
-  const [serviceUrl, setServiceUrl] = useState("TEST.TEST.COM");
+  const searchParams = useSearchParams();
+  const [project, setProject] = useState(
+    () => searchParams.get("project")?.trim() || "team-xquare",
+  );
+  const [projectId, setProjectId] = useState<number | undefined>(() => {
+    const value = Number(searchParams.get("projectId"));
+    return Number.isInteger(value) ? value : undefined;
+  });
+  const [purpose, setPurpose] = useState(
+    () => searchParams.get("purpose") ?? "",
+  );
+  const [serviceUrl, setServiceUrl] = useState(
+    () => searchParams.get("serviceUrl") ?? "",
+  );
   const [submitError, setSubmitError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const canSubmit =
     project.trim().length > 0 &&
     projectId !== undefined &&
-    purpose.trim().length > 0 &&
-    serviceUrl.trim().length > 0;
+    purpose.trim().length > 0;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (canSubmit && projectId !== undefined) {
+    if (canSubmit && projectId !== undefined && !isSubmitting) {
       try {
         setSubmitError("");
-        await applyProjectFields(projectId, {
+        setIsSubmitting(true);
+        const result = await applyProjectFields(projectId, {
           fields: [{ field: "MEAL", purpose: purpose.trim() }],
-          serviceUrl: serviceUrl.trim(),
+          ...(serviceUrl.trim() ? { serviceUrl: serviceUrl.trim() } : {}),
         });
-      router.push(
-          `/apply/meal/success?project=${encodeURIComponent(project.trim())}&serviceUrl=${encodeURIComponent(serviceUrl.trim())}`,
-        );
+        setApplySuccessResult({
+          apiKey: result.apiKey,
+          appliedAt: result.fields[0]?.appliedAt,
+        });
+        router.push(`/apply/meal/success?project=${encodeURIComponent(project.trim())}`);
       } catch {
         setSubmitError("급식 분야 신청에 실패했습니다. 잠시 후 다시 시도해주세요.");
+      } finally {
+        setIsSubmitting(false);
       }
     }
   };
@@ -105,13 +122,12 @@ export default function MealApplyPage() {
               value={serviceUrl}
               onChange={(event) => setServiceUrl(event.target.value)}
               placeholder="서비스 URL을 입력해주세요."
-              required
             />
           </FieldRow>
         </ApplySection>
 
-        <CompleteButton type="submit" disabled={!canSubmit}>
-          완료 <span aria-hidden="true">→</span>
+        <CompleteButton type="submit" disabled={!canSubmit || isSubmitting}>
+          {isSubmitting ? "신청 중..." : "완료"} <span aria-hidden="true">→</span>
         </CompleteButton>
       </ApplyForm>
       {submitError && <p role="alert">{submitError}</p>}

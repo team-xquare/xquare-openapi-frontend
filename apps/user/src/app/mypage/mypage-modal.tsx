@@ -70,9 +70,13 @@ export function AddFieldModal({
   onApply: (category: AddFieldCategory) => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [selectedCategory, setSelectedCategory] =
-    useState<AddFieldCategory>("meal");
   const existingAreas = new Map(areas.map((area) => [area.name, area.status]));
+  const firstAvailableCategory = ADD_FIELD_OPTIONS.find((option) => {
+    const status = existingAreas.get(option.label);
+    return status !== "approved" && status !== "pending";
+  })?.category;
+  const [selectedCategory, setSelectedCategory] =
+    useState<AddFieldCategory | undefined>(firstAvailableCategory);
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -104,16 +108,17 @@ export function AddFieldModal({
           return (
             <AddFieldOption
               key={option.category}
-              type="button"
-              disabled={disabled}
+              htmlFor={`add-field-${option.category}`}
+              $disabled={disabled}
               selected={selectedCategory === option.category}
-              onClick={() => setSelectedCategory(option.category)}
             >
               <AddFieldRadio
+                id={`add-field-${option.category}`}
                 type="radio"
                 name="add-field"
                 checked={selectedCategory === option.category}
                 disabled={disabled}
+                aria-label={option.label}
                 onChange={() => setSelectedCategory(option.category)}
               />
               <span>
@@ -125,7 +130,13 @@ export function AddFieldModal({
         })}
       </AddFieldOptions>
       <ModalButtons>
-        <PrimaryButton type="button" onClick={() => onApply(selectedCategory)}>
+        <PrimaryButton
+          type="button"
+          disabled={!selectedCategory}
+          onClick={() => {
+            if (selectedCategory) onApply(selectedCategory);
+          }}
+        >
           신청서 작성
         </PrimaryButton>
         <SecondaryButton type="button" onClick={onClose}>
@@ -213,6 +224,7 @@ export function ProjectDeleteModal({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -235,7 +247,10 @@ export function ProjectDeleteModal({
       <DeleteModalButtons>
         <DeleteConfirmButton
           type="button"
+          disabled={isDeleting}
           onClick={async () => {
+            if (isDeleting) return;
+            setIsDeleting(true);
             try {
               const result = await onDelete();
               if (result === false) {
@@ -245,10 +260,12 @@ export function ProjectDeleteModal({
               dialogRef.current?.close();
             } catch {
               setError("프로젝트를 삭제하지 못했습니다.");
+            } finally {
+              setIsDeleting(false);
             }
           }}
         >
-          삭제
+          {isDeleting ? "삭제 중..." : "삭제"}
         </DeleteConfirmButton>
         <SecondaryButton
           type="button"
@@ -533,7 +550,7 @@ const AddFieldOptions = styled.div`
   margin-top: 20px;
 `;
 
-const AddFieldOption = styled.button<{ selected: boolean }>`
+const AddFieldOption = styled.label<{ selected: boolean; $disabled: boolean }>`
   align-items: center;
   background: ${Xquare_colors.white};
   border: 1px solid
@@ -548,12 +565,12 @@ const AddFieldOption = styled.button<{ selected: boolean }>`
   padding: 8px 12px;
   text-align: left;
 
-  &:disabled {
+  ${(props) => props.$disabled && `
     background: ${Xquare_colors.slate[50]};
     color: ${Xquare_colors.gray[500]};
     cursor: not-allowed;
     opacity: 0.72;
-  }
+  `}
 
   span {
     display: flex;
