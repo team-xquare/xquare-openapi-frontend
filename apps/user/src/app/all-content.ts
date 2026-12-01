@@ -8,10 +8,11 @@ export interface EndpointItem {
 // 분야의 접근 단계: 공개(신청하면 바로 사용) · 교내(이메일 인증 후 자동 승인) · 제한(관리자 승인)
 export type EndpointAccess = "public" | "school" | "restricted";
 
+// 목록 배지에는 단계 이름만 (승인 방식 설명은 Overview '접근 권한')
 export const ENDPOINT_ACCESS_LABELS: Record<EndpointAccess, string> = {
-  public: "공개 · 신청하면 바로 사용",
-  school: "교내 · 신청하면 자동 승인",
-  restricted: "제한 · 관리자 승인 필요",
+  public: "공개",
+  school: "교내",
+  restricted: "제한",
 };
 
 export interface EndpointGroup {

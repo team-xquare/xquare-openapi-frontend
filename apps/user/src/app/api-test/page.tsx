@@ -3,8 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import {
   DEFAULT_REQUEST,
+  readPrefilledRequest,
   HTTP_METHODS,
-  QUERY_FIELDS,
+  displayPath,
+  pathPlaceholders,
+  queryFieldsFor,
   type ApiResponse,
   type CallHistoryItem,
   type HttpMethod,
@@ -173,6 +176,18 @@ export default function ApiTestPage() {
   // 지금 진행 중인 요청 (취소·시간 초과·화면 이동 때 멈추고, 늦게 온 이전 응답을 가려내는 데 씀)
   const abortRef = useRef<AbortController | null>(null);
 
+  // API 상세의 [API 테스트에서 열기]로 들어오면 그 API로 요청 칸을 채움.
+  // 주소는 렌더 중이 아니라 effect에서 읽어야 서버 렌더 결과와 같음
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const prefilled = readPrefilledRequest(window.location.search);
+      if (!prefilled) return;
+      setMethod(prefilled.method);
+      setUrl(prefilled.url);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   // 화면을 떠나면 진행 중인 요청을 멈추고 이후 상태 변경은 무시.
   // 화면 상태가 남아 있어서 보내는 중 표시도 여기서 풀어야 돌아왔을 때 다시 보낼 수 있음
   useEffect(
@@ -187,8 +202,10 @@ export default function ApiTestPage() {
   const hasBody = method !== "GET";
   const requestBody = hasBody ? body : undefined;
   const parsedUrl = parseUrl(url);
+  const queryFields = parsedUrl ? queryFieldsFor(parsedUrl) : [];
+  const placeholders = parsedUrl ? pathPlaceholders(parsedUrl) : [];
   const requestLine = parsedUrl
-    ? `${method} ${parsedUrl.pathname}${parsedUrl.search}`
+    ? `${method} ${displayPath(parsedUrl)}${parsedUrl.search}`
     : `${method} ${url}`;
 
   // 화면에는 API 키를 가리고, 복사할 때만 실제 값을 사용
@@ -303,7 +320,7 @@ export default function ApiTestPage() {
         {
           id: `${Date.now()}`,
           method,
-          path: `${target.pathname}${target.search}`,
+          path: `${displayPath(target)}${target.search}`,
           status: result.status,
           calledAt: new Date().toLocaleTimeString("ko-KR", { hour12: false }),
         },
@@ -410,7 +427,7 @@ export default function ApiTestPage() {
               />
               {requestTab === "Params" && (
                 <>
-                  {QUERY_FIELDS.map((field) => (
+                  {queryFields.map((field) => (
                     <Field key={field.key}>
                       <FieldLabel>{field.key}</FieldLabel>
                       <TextInput
@@ -427,6 +444,19 @@ export default function ApiTestPage() {
                   {!parsedUrl && (
                     <FieldHint>올바른 URL을 입력해주세요.</FieldHint>
                   )}
+                  {placeholders.length > 0 && (
+                    <FieldHint>
+                      주소의 {placeholders.join(", ")} 자리에 조회할 값을 넣어
+                      주세요. (예: /students/1)
+                    </FieldHint>
+                  )}
+                  {parsedUrl &&
+                    queryFields.length === 0 &&
+                    placeholders.length === 0 && (
+                      <FieldHint>
+                        이 요청에는 쿼리 파라미터가 없습니다.
+                      </FieldHint>
+                    )}
                   <CodePanel>{[requestLine, ...headers].join("\n")}</CodePanel>
                 </>
               )}

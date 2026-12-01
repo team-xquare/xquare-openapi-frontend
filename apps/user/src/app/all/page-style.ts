@@ -76,26 +76,28 @@ export const EndpointGroupHeader = styled.header`
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
+  // 배지는 제목 바로 옆에 (Figma와 같은 8px)
+  gap: 6px 8px;
 `;
 
+// 단계 배지: 단계 이름만 얇은 테두리 태그로. 회색 기본, 제한만 주황
 const ACCESS_BADGE_COLORS: Record<
   EndpointAccess,
-  { background: string; color: string }
+  { border: string; color: string }
 > = {
-  public: { background: "#ecf1ff", color: "#2e54cc" },
-  school: { background: "#e7f6ec", color: "#17803d" },
-  restricted: { background: "#fff1e0", color: "#b86105" },
+  public: { border: "#d4d4d8", color: "#52525b" },
+  school: { border: "#d4d4d8", color: "#52525b" },
+  restricted: { border: "#f0b37a", color: "#b86105" },
 };
 
 export const AccessBadge = styled.span<{ access: EndpointAccess }>`
-  background: ${(props) => ACCESS_BADGE_COLORS[props.access].background};
-  border-radius: 999px;
+  border: 1px solid ${(props) => ACCESS_BADGE_COLORS[props.access].border};
+  border-radius: 4px;
   color: ${(props) => ACCESS_BADGE_COLORS[props.access].color};
   font-size: 12px;
-  font-weight: 700;
-  line-height: 15px;
-  padding: 4px 10px;
+  font-weight: 500;
+  line-height: 16px;
+  padding: 2px 8px;
   white-space: nowrap;
 `;
 

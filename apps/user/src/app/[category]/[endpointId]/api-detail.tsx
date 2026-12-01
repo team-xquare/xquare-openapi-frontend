@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { InfoList, type InfoListItem } from "../../../components";
 import { API_LICENSE_INFO, type ApiDetail } from "../../api-detail-content";
 import {
@@ -10,6 +10,9 @@ import {
   ApiDetailContainer,
   ApiDetailHeader,
   ApiDetailTitle,
+  ApiDetailTitleRow,
+  ApiTestLinkRow,
+  ApplyFieldLink,
   BackLink,
   BackLinkGroup,
   CodeBox,
@@ -19,13 +22,9 @@ import {
   DetailReportTitle,
   DetailSectionContainer,
   DetailSectionTitle,
-  ResponseCodeBox,
-  SendButton,
-  TestEndpoint,
-  TestHeaders,
-  TestInput,
-  TestStatus,
 } from "./page-style";
+import { ApplyFieldButton } from "./apply-field-link";
+import { apiTestHref } from "../../api-test-content";
 
 const LABEL_WIDTH = 160;
 
@@ -60,68 +59,7 @@ function Report({ title, items }: { title: string; items: InfoListItem[] }) {
 }
 
 export function ApiDetailView({ detail }: { detail: ApiDetail }) {
-  const [apiKey, setApiKey] = useState("");
-  const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
   const { test } = detail;
-
-  const authItems: InfoListItem[] = [
-    {
-      label: "X-API-KEY",
-      value: (
-        <TestInput
-          type="password"
-          aria-label="X-API-KEY"
-          value={apiKey}
-          placeholder="발급받은 API 키를 입력하세요"
-          autoComplete="new-password"
-          onChange={(event) => setApiKey(event.target.value)}
-        />
-      ),
-    },
-  ];
-
-  const requestItems: InfoListItem[] = [
-    {
-      label: "Endpoint",
-      value: (
-        <TestEndpoint>
-          <span>{test.method}</span>
-          <span>{test.url}</span>
-        </TestEndpoint>
-      ),
-    },
-    ...test.fields.map((field) => ({
-      label: field.name,
-      value: (
-        <TestInput
-          aria-label={field.name}
-          value={fieldValues[field.name] ?? ""}
-          placeholder={field.placeholder}
-          autoComplete="off"
-          onChange={(event) =>
-            setFieldValues((values) => ({
-              ...values,
-              [field.name]: event.target.value,
-            }))
-          }
-        />
-      ),
-    })),
-    // 버튼은 이름 없이 값 칸에 맞춰 둠
-    { label: "", value: <SendButton type="button">요청 보내기</SendButton> },
-  ];
-
-  const responseItems: InfoListItem[] = [
-    { label: "Status", value: <TestStatus>{test.response.status}</TestStatus> },
-    {
-      label: "Headers",
-      value: <TestHeaders>{test.response.headers.join("\n")}</TestHeaders>,
-    },
-    {
-      label: "Body",
-      value: <ResponseCodeBox>{test.response.body.join("\n")}</ResponseCodeBox>,
-    },
-  ];
 
   return (
     <ApiDetailContainer>
@@ -131,7 +69,10 @@ export function ApiDetailView({ detail }: { detail: ApiDetail }) {
             <ApiBadge key={badge}>{badge}</ApiBadge>
           ))}
         </ApiBadgeList>
-        <ApiDetailTitle>{detail.title}</ApiDetailTitle>
+        <ApiDetailTitleRow>
+          <ApiDetailTitle>{detail.title}</ApiDetailTitle>
+          <ApplyFieldButton category={detail.category} />
+        </ApiDetailTitleRow>
       </ApiDetailHeader>
 
       <ApiDetailBody>
@@ -169,11 +110,15 @@ export function ApiDetailView({ detail }: { detail: ApiDetail }) {
         </DetailSection>
 
         <DetailSection title="API 테스트">
-          <DetailReportGroup>
-            <Report title="인증" items={authItems} />
-            <Report title="요청" items={requestItems} />
-            <Report title="응답" items={responseItems} />
-          </DetailReportGroup>
+          <ApiTestLinkRow>
+            <p>
+              이 API의 주소가 채워진 채로 API 테스트 화면이 열립니다. 발급받은
+              키로 실제 요청을 보내 볼 수 있습니다.
+            </p>
+            <ApplyFieldLink href={apiTestHref(test.method, test.path)}>
+              API 테스트에서 열기
+            </ApplyFieldLink>
+          </ApiTestLinkRow>
         </DetailSection>
       </ApiDetailBody>
 
