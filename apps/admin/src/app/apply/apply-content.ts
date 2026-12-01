@@ -31,7 +31,7 @@ function formatDateTime(value: string) {
 
 // 관리자 분야 신청 API 응답 (GET /admin/api-applications)
 export type ApplicationField =
-  "STUDENT" | "TEACHER" | "CLUB" | "SCHEDULE" | "STUDY_SUPERVISOR" | "MEAL";
+  "STUDENT" | "TEACHER" | "CLUB" | "SCHEDULE" | "STUDY_SUPERVISOR" | "MEAL" | "TIMETABLE";
 // SCHOOL은 서버와 같이 "교내"로 부름
 export type ApplicationLevel = "PUBLIC" | "SCHOOL" | "RESTRICTED";
 export type ApplicationStatus = "PENDING" | "APPROVED" | "REJECTED";
@@ -87,6 +87,7 @@ export const FIELD_LABELS: Record<ApplicationField, string> = {
   SCHEDULE: "일정",
   STUDY_SUPERVISOR: "자습 감독",
   MEAL: "급식",
+  TIMETABLE: "시간표",
 };
 
 // 서버가 아직 모르는 분야를 내려주면 값을 그대로 보여 줌

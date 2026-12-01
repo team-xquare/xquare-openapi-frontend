@@ -87,10 +87,11 @@ export const PAGE_SIZE = 20;
 // 서버가 받는 API 경로 검색어 최대 길이
 export const API_SEARCH_MAX_LENGTH = 160;
 
-// 서버 field 조건에 넣을 수 있는 분야. 급식(MEAL)은 공개 급식 경로의 분야이고,
-// 시간표 · 매핑되지 않은 경로(UNMAPPED)는 분야가 없어 분야를 고르면 빠짐
+// 서버 field 조건에 넣을 수 있는 분야. 급식(MEAL) · 시간표(TIMETABLE)는 공개 경로의 분야이고,
+// 매핑되지 않은 경로(UNMAPPED)는 분야가 없어 분야를 고르면 빠짐
 export const USAGE_FIELD_LABELS: Record<string, string> = {
   MEAL: "급식",
+  TIMETABLE: "시간표",
   STUDENT: "학생",
   TEACHER: "교직원",
   CLUB: "동아리",
