@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Modal } from "../../../components/modal";
 import { EmailVerificationModal } from "../email-verification-modal";
 import {
@@ -19,8 +19,10 @@ import {
   FieldLabel,
   FieldRow,
   FieldTextarea,
-  ReadonlyFieldValue,
-  ReapplyRejectCard,
+  FixedFieldValue,
+  RejectNotice,
+  RejectNoticeReason,
+  RejectNoticeTitle,
   StepTitle,
   TextareaFieldRow,
 } from "../page-style";
@@ -76,52 +78,64 @@ const CATEGORY_FIELDS = {
 } as const;
 
 export default function IntermediateApplyPage() {
+  return (
+    <Suspense fallback={null}>
+      <IntermediateApplyContent />
+    </Suspense>
+  );
+}
+
+/*
+ * 제한 분야 "다시 신청" 진입 계약 (마이페이지 [다시 신청] 링크가 이 형식으로 연결)
+ *   /apply/{category}?reapply=true&project={프로젝트}&projectId={id}&serviceUrl={URL}
+ *                    &purpose={이전 사용 목적}&rejectReason={반려 사유}&rejectedAt={반려 일시}
+ * reapply=true 이고 project가 있을 때만 다시 신청 모드 (제한 분야 한정).
+ * 프로젝트 · 서비스 URL은 고정되고, purpose는 입력칸에 채워지며,
+ * rejectReason · rejectedAt은 안내 박스에 보인다.
+ */
+function IntermediateApplyContent() {
   const params = useParams<{ category: string }>();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const myInfo = useMyInfo();
   const category = params.category as keyof typeof CATEGORY_CONFIG;
   const config = CATEGORY_CONFIG[category] ?? CATEGORY_CONFIG.student;
-  const [project, setProject] = useState("team-xquare");
-  const [projectId, setProjectId] = useState<number | undefined>();
-  const [purpose, setPurpose] = useState("");
-  const [serviceUrl, setServiceUrl] = useState("");
-  const [hasApiKey, setHasApiKey] = useState(true);
-  const [isReapply, setIsReapply] = useState(false);
-  const [rejectReason, setRejectReason] = useState("");
-  const [rejectedAt, setRejectedAt] = useState("");
+  const queryProject = searchParams.get("project")?.trim() ?? "";
+  const queryProjectId = Number(searchParams.get("projectId") || Number.NaN);
+  const queryHasApiKey = searchParams.get("hasApiKey");
+  const isReapply =
+    config.restricted &&
+    searchParams.get("reapply") === "true" &&
+    !!queryProject;
+  // API가 반려 일시를 주지 않아 "-" 같은 값이 올 수 있으니 날짜로 읽히는 값만 쓴다
+  const rawRejectedAt = isReapply
+    ? (searchParams.get("rejectedAt")?.trim() ?? "")
+    : "";
+  const rejectedAt = Number.isNaN(Date.parse(rawRejectedAt))
+    ? ""
+    : rawRejectedAt;
+  // 서버 API가 신청 id로 반려 사유를 내려줄 때까지 임시로 URL에서 받는다.
+  const rejectReason = isReapply
+    ? (searchParams.get("rejectReason")?.trim().slice(0, 300) ?? "")
+    : "";
+  const [project, setProject] = useState(queryProject || "team-xquare");
+  const [projectId, setProjectId] = useState<number | undefined>(
+    Number.isInteger(queryProjectId) && queryProjectId > 0
+      ? queryProjectId
+      : undefined,
+  );
+  const [purpose, setPurpose] = useState(
+    (searchParams.get("purpose") ?? "").slice(0, 200),
+  );
+  const [serviceUrl, setServiceUrl] = useState(
+    searchParams.get("serviceUrl") ?? "",
+  );
+  const [hasApiKey, setHasApiKey] = useState(
+    queryHasApiKey === null ? true : queryHasApiKey === "true",
+  );
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isVerificationOpen, setIsVerificationOpen] = useState(false);
   const [submitError, setSubmitError] = useState("");
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const searchParams = new URLSearchParams(window.location.search);
-      const selectedProject = searchParams.get("project")?.trim();
-      const selectedProjectHasApiKey = searchParams.get("hasApiKey");
-      const selectedProjectId = searchParams.get("projectId");
-      const selectedProjectServiceUrl = searchParams.get("serviceUrl");
-      const reapply = searchParams.get("reapply") === "true";
-      const selectedPurpose = searchParams.get("purpose");
-      const selectedRejectReason = searchParams.get("rejectReason");
-      const selectedRejectedAt = searchParams.get("rejectedAt");
-      setIsReapply(reapply);
-      if (selectedProject) setProject(selectedProject);
-      if (selectedProjectHasApiKey !== null) {
-        setHasApiKey(selectedProjectHasApiKey === "true");
-      }
-      if (selectedProjectId) {
-        const parsedProjectId = Number(selectedProjectId);
-        if (Number.isInteger(parsedProjectId)) setProjectId(parsedProjectId);
-      }
-      if (selectedProjectServiceUrl) {
-        setServiceUrl(selectedProjectServiceUrl);
-      }
-      if (selectedPurpose !== null) setPurpose(selectedPurpose);
-      if (selectedRejectReason) setRejectReason(selectedRejectReason);
-      if (selectedRejectedAt) setRejectedAt(selectedRejectedAt);
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   const canSubmit =
     project.trim().length > 0 &&
@@ -142,14 +156,16 @@ export default function IntermediateApplyPage() {
   return (
     <ApplyContainer>
       <ApplyHeader>
-        <ApplyTitle>{config.title}</ApplyTitle>
-        {isReapply ? (
+        <ApplyTitle>
+          {isReapply
+            ? config.title.replace("활용신청", "다시 신청")
+            : config.title}
+        </ApplyTitle>
+        {config.restricted ? (
           <ApplyRestrictedBadge>
-            {config.restricted ? "제한 API" : "분야"} · 반려 후 다시 신청
-          </ApplyRestrictedBadge>
-        ) : config.restricted ? (
-          <ApplyRestrictedBadge>
-            제한 API · 관리자 승인 필요
+            {isReapply
+              ? "제한 API · 반려 후 다시 신청"
+              : "제한 API · 관리자 승인 필요"}
           </ApplyRestrictedBadge>
         ) : (
           <ApplyBadge>교내 API · 자동 승인</ApplyBadge>
@@ -159,62 +175,53 @@ export default function IntermediateApplyPage() {
             ? "반려 사유를 확인하고 사용 목적을 고쳐 다시 신청하세요. 이메일 인증 후 관리자가 다시 검토합니다."
             : config.description}
         </ApplyDescription>
+        {isReapply && (
+          <RejectNotice role="status">
+            <RejectNoticeTitle>
+              반려됨{rejectedAt ? ` · ${rejectedAt}` : ""}
+            </RejectNoticeTitle>
+            {rejectReason && (
+              <RejectNoticeReason>반려 사유: {rejectReason}</RejectNoticeReason>
+            )}
+          </RejectNotice>
+        )}
       </ApplyHeader>
-
-      {isReapply && (
-        <ReapplyRejectCard>
-          <strong>
-            반려됨{rejectedAt ? ` · ${rejectedAt}` : ""}
-          </strong>
-          <span>
-            반려 사유: {rejectReason || "사용 목적을 보완해 주세요."}
-          </span>
-        </ReapplyRejectCard>
-      )}
 
       <ApplyForm onSubmit={handleSubmit}>
         <ApplySection aria-labelledby="project-purpose-step">
           <StepTitle id="project-purpose-step">
             1단계 · 프로젝트와 사용 목적
           </StepTitle>
-          {isReapply ? (
-            <>
-              <FieldRow>
-                <FieldLabel>프로젝트</FieldLabel>
-                <ReadonlyFieldValue>
-                  {project} (다시 신청하는 프로젝트라 바꿀 수 없음)
-                </ReadonlyFieldValue>
-              </FieldRow>
-              <ApplyLead>
-                반려된 분야는 같은 프로젝트에서만 다시 신청할 수 있습니다. 프로젝트의
-                키는 그대로 쓰며, 승인되면 바로 호출할 수 있습니다.
-              </ApplyLead>
-            </>
-          ) : (
-            <>
-              <FieldRow>
-                <FieldLabel htmlFor="project">프로젝트</FieldLabel>
-                <ProjectSelector
-                  value={project}
-                  onChange={(
-                    value,
-                    projectHasApiKey,
-                    selectedProjectId,
-                    selectedServiceUrl,
-                  ) => {
-                    setProject(value);
-                    setHasApiKey(projectHasApiKey);
-                    setProjectId(selectedProjectId);
-                    if (selectedServiceUrl) setServiceUrl(selectedServiceUrl);
-                  }}
-                />
-              </FieldRow>
-              <ApplyLead>
-                목록에서 이 분야를 쓸 프로젝트를 고르거나, ‘새 프로젝트 만들기’로
-                이름을 정하세요. API 키는 프로젝트마다 따로 발급됩니다.
-              </ApplyLead>
-            </>
-          )}
+          <FieldRow>
+            <FieldLabel htmlFor="project">프로젝트</FieldLabel>
+            {isReapply ? (
+              <FixedFieldValue
+                id="project"
+                readOnly
+                value={`${project} (다시 신청하는 프로젝트라 바꿀 수 없음)`}
+              />
+            ) : (
+              <ProjectSelector
+                value={project}
+                onChange={(
+                  value,
+                  projectHasApiKey,
+                  selectedProjectId,
+                  selectedServiceUrl,
+                ) => {
+                  setProject(value);
+                  setHasApiKey(projectHasApiKey);
+                  setProjectId(selectedProjectId);
+                  if (selectedServiceUrl) setServiceUrl(selectedServiceUrl);
+                }}
+              />
+            )}
+          </FieldRow>
+          <ApplyLead>
+            {isReapply
+              ? "반려된 분야는 같은 프로젝트에서만 다시 신청할 수 있습니다. 이 프로젝트의 키를 그대로 쓰며, 승인되면 바로 호출할 수 있습니다."
+              : "목록에서 이 분야를 쓸 프로젝트를 고르거나, ‘새 프로젝트 만들기’로 이름을 정하세요. API 키는 프로젝트마다 따로 발급됩니다."}
+          </ApplyLead>
           {config.restricted ? (
             <TextareaFieldRow>
               <FieldLabel htmlFor="usage-purpose">사용 목적 (필수)</FieldLabel>
@@ -222,6 +229,7 @@ export default function IntermediateApplyPage() {
                 id="usage-purpose"
                 rows={2}
                 value={purpose}
+                maxLength={200}
                 onChange={(event) => setPurpose(event.target.value)}
                 placeholder={`누가, 무슨 목적으로 ${category === "student" ? "학생" : "교직원"} 데이터를 쓰는지 적어 주세요.`}
                 required
@@ -232,6 +240,7 @@ export default function IntermediateApplyPage() {
               <FieldLabel htmlFor="usage-purpose">사용 목적 (필수)</FieldLabel>
               <FieldInput
                 id="usage-purpose"
+                maxLength={200}
                 value={purpose}
                 onChange={(event) => setPurpose(event.target.value)}
                 placeholder={`어디에 쓰는지 간단히 적어 주세요. (예: ${config.example})`}
@@ -246,7 +255,11 @@ export default function IntermediateApplyPage() {
           <FieldRow>
             <FieldLabel htmlFor="service-url">서비스 URL</FieldLabel>
             {isReapply ? (
-              <ReadonlyFieldValue>{serviceUrl}</ReadonlyFieldValue>
+              <FixedFieldValue
+                id="service-url"
+                readOnly
+                value={serviceUrl || "등록된 서비스 URL 없음"}
+              />
             ) : (
               <FieldInput
                 autoComplete="url"

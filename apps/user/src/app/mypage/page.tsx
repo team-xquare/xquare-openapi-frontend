@@ -335,6 +335,7 @@ export default function MyPage() {
 
         {isCreateOpen && (
           <CreateProjectModal
+            context="mypage"
             onClose={() => setIsCreateOpen(false)}
             onCreate={async (name) => {
               const created = await createProject({ name });

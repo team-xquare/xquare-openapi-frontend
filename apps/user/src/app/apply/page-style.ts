@@ -61,32 +61,42 @@ export const ApplyRestrictedBadge = styled(ApplyBadge)`
   color: #c46700;
 `;
 
-export const ReapplyRejectCard = styled.div`
+export const RejectNotice = styled.div`
   background: #fff2f2;
-  border: 1px solid #ffb8b8;
+  border: 1px solid #f5bfbf;
   border-radius: 8px;
-  color: ${Xquare_colors.slate[700]};
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 16px 22px;
-
-  strong {
-    color: #ef4444;
-    font-size: 15px;
-  }
-
-  span {
-    font-size: 14px;
-    line-height: 1.5;
-  }
+  gap: 6px;
+  margin-top: 24px;
+  padding: 18px 24px;
 `;
 
-export const ReadonlyFieldValue = styled.span`
+export const RejectNoticeTitle = styled.p`
+  color: #cc2929;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+`;
+
+export const RejectNoticeReason = styled.p`
+  color: #33333d;
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: anywhere;
+`;
+
+export const FixedFieldValue = styled.input`
+  background: transparent;
+  border: 0;
+  min-width: 0;
+  outline: none;
   color: ${Xquare_colors.slate[900]};
   font-size: 16px;
   font-weight: 700;
   text-align: right;
+  width: 100%;
 
   @media (max-width: 560px) {
     text-align: left;
