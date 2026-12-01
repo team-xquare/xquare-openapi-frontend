@@ -44,7 +44,7 @@ export function ApplySuccessContent() {
     }
   };
 
-  if (["student", "teacher", "club"].includes(category ?? "")) {
+  if (["student", "teacher"].includes(category ?? "")) {
     const restrictedConfig = {
       student: {
         label: "학생",
@@ -56,12 +56,7 @@ export function ApplySuccessContent() {
         api: "교직원 조회 API",
         document: "/teacher",
       },
-      club: {
-        label: "동아리",
-        api: "동아리 (GET /clubs, GET /clubs/{clubId})",
-        document: "/club",
-      },
-    }[category as "student" | "teacher" | "club"];
+    }[category as "student" | "teacher"];
 
     return (
       <SuccessPage>
@@ -138,13 +133,25 @@ export function ApplySuccessContent() {
     );
   }
 
-  if (category === "supervisor" || category === "schedule") {
+  if (
+    category === "supervisor" ||
+    category === "schedule" ||
+    category === "club"
+  ) {
     const isSupervisor = category === "supervisor";
+    const isClub = category === "club";
+    const label = isSupervisor ? "자습감독" : isClub ? "동아리" : "일정";
     const apiLabel = isSupervisor
       ? "자습감독 (GET /study-supervisors, GET /study-supervisors/day)"
-      : "일정 (학교 통합 일정 조회)";
-    const availableAreas = isSupervisor ? "자습감독" : "자습감독, 일정";
-    const lead = `${isSupervisor ? "자습감독" : "일정"} 분야 · 교내 · 자동 승인 · ${hasApiKey ? "기존 키에 추가" : "프로젝트 첫 신청 · API 키 발급"}`;
+      : isClub
+        ? "동아리 (GET /clubs, GET /clubs/{clubId})"
+        : "일정 (학교 통합 일정 조회)";
+    const availableAreas = isSupervisor
+      ? "자습감독"
+      : isClub
+        ? "자습감독, 일정, 동아리"
+        : "자습감독, 일정";
+    const lead = `${label} 분야 · 교내 · 자동 승인 · ${hasApiKey ? "기존 키에 추가" : "프로젝트 첫 신청 · API 키 발급"}`;
 
     return (
       <SuccessPage>
@@ -198,7 +205,7 @@ export function ApplySuccessContent() {
           <KeyNotice>
             {!hasApiKey
               ? "이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관하고, 서버에서만 쓰세요(프론트엔드 코드에 넣지 마세요). 이 프로젝트에서 다른 분야를 신청해도 이 키로 호출합니다."
-              : `새 키는 발급되지 않습니다. 이 프로젝트의 키로 ${isSupervisor ? "자습감독" : "일정"} API를 바로 호출할 수 있습니다. 키를 잃어버렸다면 마이페이지에서 재발급하세요.`}
+              : `새 키는 발급되지 않습니다. 이 프로젝트의 키로 ${label} API를 바로 호출할 수 있습니다. 키를 잃어버렸다면 마이페이지에서 재발급하세요.`}
           </KeyNotice>
         </section>
 
@@ -211,7 +218,9 @@ export function ApplySuccessContent() {
           >
             내 신청 내역
           </HistoryButton>
-          <SecondaryLink href={isSupervisor ? "/supervisor" : "/schedule"}>
+          <SecondaryLink
+            href={isSupervisor ? "/supervisor" : isClub ? "/club" : "/schedule"}
+          >
             문서로 돌아가기
           </SecondaryLink>
         </SuccessActions>

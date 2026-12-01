@@ -80,7 +80,7 @@ const DEFAULT_PROJECT: Project = {
   areas: [
     {
       name: "동아리",
-      description: "제한 · 조회 API 2개",
+      description: "교내 · 조회 API 2개",
       status: "approved",
       api: "GET /clubs · GET /clubs/{clubId}",
       appliedAt: "2026-10-21 14:32",
