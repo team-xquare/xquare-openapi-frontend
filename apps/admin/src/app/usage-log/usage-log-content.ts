@@ -10,18 +10,20 @@ export interface UsageLog {
   route: string;
   status: number;
   durationMs: number;
-}
-
-// 상세 조회 결과. 값이 없으면 null
-export interface UsageLogDetail extends UsageLog {
+  // 아래 값은 없으면 null
   projectId: string | null;
-  projectName: string | null;
-  applicantName: string | null;
-  applicantUsername: string | null;
+  userId: string | null;
   keyPrefix: string | null;
   errorCode: string | null;
   // PUBLIC · SCHOOL · RESTRICTED
   accessLevel: string | null;
+}
+
+// 상세 조회 결과. 목록에 없는 프로젝트 · 신청자 이름이 더해짐
+export interface UsageLogDetail extends UsageLog {
+  projectName: string | null;
+  applicantName: string | null;
+  applicantUsername: string | null;
 }
 
 export interface UsageLogPage {
@@ -57,18 +59,18 @@ interface UsageLogResponse {
   route: string;
   status: number;
   durationMs: number;
+  projectId: number | null;
+  userId: number | null;
+  keyPrefix: string | null;
+  errorCode: string | null;
+  accessLevel: string | null;
 }
 
 // 서버 상세 API 응답 (GET /admin/api-usage-logs/{logId})
 interface UsageLogDetailResponse extends UsageLogResponse {
-  projectId: number | null;
   projectName: string | null;
-  userId: number | null;
   applicantName: string | null;
   applicantUsername: string | null;
-  keyPrefix: string | null;
-  errorCode: string | null;
-  accessLevel: string | null;
 }
 
 interface UsageLogListResponse {
@@ -133,6 +135,8 @@ export function formatCalledAt(value: string) {
   return value.slice(0, 19).replace("T", " ");
 }
 
+const toIdText = (id: number | null) => (id === null ? null : String(id));
+
 function toUsageLog(response: UsageLogResponse): UsageLog {
   return {
     id: String(response.id),
@@ -141,6 +145,11 @@ function toUsageLog(response: UsageLogResponse): UsageLog {
     route: response.route,
     status: response.status,
     durationMs: response.durationMs,
+    projectId: toIdText(response.projectId),
+    userId: toIdText(response.userId),
+    keyPrefix: response.keyPrefix,
+    errorCode: response.errorCode,
+    accessLevel: response.accessLevel,
   };
 }
 
@@ -154,13 +163,9 @@ export async function fetchUsageLog(
   );
   return {
     ...toUsageLog(response),
-    projectId: response.projectId === null ? null : String(response.projectId),
     projectName: response.projectName,
     applicantName: response.applicantName,
     applicantUsername: response.applicantUsername,
-    keyPrefix: response.keyPrefix,
-    errorCode: response.errorCode,
-    accessLevel: response.accessLevel,
   };
 }
 

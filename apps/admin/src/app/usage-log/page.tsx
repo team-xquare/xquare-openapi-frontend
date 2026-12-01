@@ -222,6 +222,9 @@ export default function UsageLogPage() {
             <th scope="col">경로</th>
             <th scope="col">응답 코드</th>
             <th scope="col">응답 시간</th>
+            <th scope="col">프로젝트</th>
+            <th scope="col">키</th>
+            <th scope="col">신청자</th>
             <th scope="col">상세</th>
           </tr>
         </thead>
@@ -235,6 +238,9 @@ export default function UsageLogPage() {
                 <Status ok={log.status < 400}>{log.status}</Status>
               </td>
               <td>{log.durationMs}ms</td>
+              <td>{log.projectId ? `#${log.projectId}` : "—"}</td>
+              <td>{log.keyPrefix ? `${log.keyPrefix}•••` : "—"}</td>
+              <td>{log.userId ? `#${log.userId}` : "—"}</td>
               <td>
                 <DetailLink
                   href={`/usage-log/${log.id}`}
@@ -247,7 +253,7 @@ export default function UsageLogPage() {
           ))}
           {rows.length === 0 && (
             <tr>
-              <EmptyCell colSpan={6}>
+              <EmptyCell colSpan={9}>
                 {errorText ? (
                   <CellStatus role="alert">
                     {errorText}

@@ -112,24 +112,33 @@ export const UsageTable = styled.table`
   }
 
   /* 본문 884px(1280px 화면)에서 시각·메서드·응답 코드·응답 시간이 잘리지 않게 나눈 비율.
-     경로 열만 길면 말줄임으로 줄입니다. */
+     경로 · 프로젝트 · 키 · 신청자 열은 길면 말줄임으로 줄입니다. */
   th:nth-of-type(1) {
-    width: 22%;
+    width: 18%;
   }
   th:nth-of-type(2) {
-    width: 11%;
+    width: 8%;
   }
   th:nth-of-type(3) {
-    width: 29%;
+    width: 17%;
   }
   th:nth-of-type(4) {
-    width: 13%;
+    width: 9%;
   }
   th:nth-of-type(5) {
-    width: 13%;
+    width: 9%;
   }
   th:nth-of-type(6) {
+    width: 9%;
+  }
+  th:nth-of-type(7) {
     width: 12%;
+  }
+  th:nth-of-type(8) {
+    width: 9%;
+  }
+  th:nth-of-type(9) {
+    width: 9%;
   }
 
   td {
