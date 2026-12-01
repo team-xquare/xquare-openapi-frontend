@@ -26,7 +26,7 @@ export default function MealApplyPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [project, setProject] = useState(
-    () => searchParams.get("project")?.trim() || "team-xquare",
+    () => searchParams.get("project")?.trim() ?? "",
   );
   const [projectId, setProjectId] = useState<number | undefined>(() => {
     const value = Number(searchParams.get("projectId"));

@@ -118,7 +118,7 @@ function IntermediateApplyContent() {
   const rejectReason = isReapply
     ? (searchParams.get("rejectReason")?.trim().slice(0, 300) ?? "")
     : "";
-  const [project, setProject] = useState(queryProject || "team-xquare");
+  const [project, setProject] = useState(queryProject);
   const [projectId, setProjectId] = useState<number | undefined>(
     Number.isInteger(queryProjectId) && queryProjectId > 0
       ? queryProjectId

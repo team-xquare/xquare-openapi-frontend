@@ -19,7 +19,7 @@ import {
 
 export default function ApplyPage() {
   const router = useRouter();
-  const [serviceName, setServiceName] = useState("team-xquare");
+  const [serviceName, setServiceName] = useState("");
   const [purpose, setPurpose] = useState("");
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
