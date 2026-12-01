@@ -16,7 +16,7 @@ export interface Area {
 export interface Project {
   projectId?: number;
   name: string;
-  serviceUrl?: string;
+  serviceUrl?: string | null;
   purpose: string;
   apiKey: string;
   issuedAt: string;
@@ -44,7 +44,7 @@ interface ProjectSummaryResponse {
 
 interface ProjectDetailResponse extends ProjectSummaryResponse {
   purpose: string;
-  serviceUrl: string;
+  serviceUrl: string | null;
   createdAt: string;
 }
 
@@ -143,6 +143,33 @@ export async function fetchProjects(signal?: AbortSignal): Promise<Project[]> {
 
 export async function deleteProject(projectId: number): Promise<void> {
   await api.delete(`/projects/${projectId}`);
+}
+
+// 서버가 받는 길이 · 형식 (CreateProjectRequest)
+export const PROJECT_NAME_MAX_LENGTH = 30;
+export const SERVICE_URL_MAX_LENGTH = 255;
+export const SERVICE_URL_PATTERN = /^https?:\/\/\S+$/;
+
+export async function fetchProjectDetail(
+  projectId: number,
+  signal?: AbortSignal,
+) {
+  return api.get<ProjectDetailResponse>(`/projects/${projectId}`, { signal });
+}
+
+// 이름과 서비스 URL을 통째로 바꿈. serviceUrl을 null로 보내면 서버에서 지워짐
+export async function updateProject(
+  projectId: number,
+  body: { name: string; serviceUrl: string | null },
+) {
+  return api.patch<ProjectDetailResponse>(`/projects/${projectId}`, body);
+}
+
+// 승인 대기(PENDING) 분야의 신청 취소. 이미 대기가 아니면 409
+export async function cancelProjectField(projectId: number, field: string) {
+  return api.delete<{ message: string }>(
+    `/projects/${projectId}/fields/${field}`,
+  );
 }
 
 export async function createProject(body: { name: string }) {

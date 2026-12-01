@@ -161,11 +161,12 @@ export const ProjectName = styled.h3`
   margin: 0;
 `;
 
-export const ProjectNameEdit = styled(Link)`
+export const ProjectNameEdit = styled.button`
   background: transparent;
   border: 0;
   color: ${Xquare_colors.blue[500]};
   cursor: pointer;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   margin-left: 8px;
@@ -289,5 +290,16 @@ export const EmptyProjectNote = styled.p`
 export const TextLink = styled(Link)`
   color: ${Xquare_colors.blue[500]};
   font-weight: 600;
+  white-space: nowrap;
+`;
+
+export const TextButton = styled.button`
+  background: none;
+  border: 0;
+  color: ${Xquare_colors.blue[500]};
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: 0;
   white-space: nowrap;
 `;

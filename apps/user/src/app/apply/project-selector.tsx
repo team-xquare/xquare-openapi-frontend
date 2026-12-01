@@ -204,7 +204,7 @@ export function ProjectSelector({ value, onChange }: ProjectSelectorProps) {
               : "키 없음 · 분야 신청 필요",
             hasApiKey: Boolean(project.apiKey),
             projectId: project.projectId,
-            serviceUrl: project.serviceUrl,
+            serviceUrl: project.serviceUrl ?? undefined,
           })),
         );
         const selectedProject = remoteProjects.find(
@@ -215,7 +215,7 @@ export function ProjectSelector({ value, onChange }: ProjectSelectorProps) {
             selectedProject.name,
             Boolean(selectedProject.apiKey),
             selectedProject.projectId,
-            selectedProject.serviceUrl,
+            selectedProject.serviceUrl ?? undefined,
           );
         }
       })

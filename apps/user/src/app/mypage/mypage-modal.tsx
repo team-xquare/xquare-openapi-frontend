@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import styled from "@emotion/styled";
+import { ApiError } from "@xquare/api";
 import { Modal } from "../../components/modal";
 import {
   ModalDescription,
@@ -11,6 +12,13 @@ import {
   SecondaryButton,
 } from "../../components/modal/modal-style";
 import { Xquare_colors } from "../../index";
+import {
+  PROJECT_NAME_MAX_LENGTH,
+  SERVICE_URL_MAX_LENGTH,
+  SERVICE_URL_PATTERN,
+  fetchProjectDetail,
+  updateProject,
+} from "./project-api";
 
 type AddFieldCategory =
   | "meal"
@@ -148,58 +156,156 @@ export function AddFieldModal({
 }
 
 export function ProjectNameEditModal({
+  projectId,
   projectName,
+  serviceUrl: initialServiceUrl,
   onClose,
-  onSave,
+  onSaved,
 }: {
+  projectId: number;
   projectName: string;
+  // 목록에서 받은 서비스 URL. 없으면(undefined) 상세를 불러와 채움
+  serviceUrl?: string | null;
   onClose: () => void;
-  onSave: (name: string) => void | boolean;
+  onSaved: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState(projectName);
+  // null이면 아직 못 불러온 것. 못 불러온 채로 저장하면 서비스 URL이 지워지므로 저장을 막음
+  const [serviceUrl, setServiceUrl] = useState<string | null>(
+    initialServiceUrl === undefined ? null : (initialServiceUrl ?? ""),
+  );
   const [error, setError] = useState("");
+  // 상세를 불러오지 못한 오류. 입력할 때 지워지는 검증 오류와 따로 둠
+  const [loadError, setLoadError] = useState("");
+  const [saving, setSaving] = useState(false);
+  // 바뀌면 상세를 다시 불러옴 (다시 불러오기)
+  const [reloadKey, setReloadKey] = useState(0);
+  const loaded = serviceUrl !== null;
 
   useEffect(() => {
     dialogRef.current?.showModal();
   }, []);
 
+  useEffect(() => {
+    if (loaded) return;
+    const controller = new AbortController();
+    fetchProjectDetail(projectId, controller.signal)
+      .then((detail) => setServiceUrl(detail.serviceUrl ?? ""))
+      .catch((caught: unknown) => {
+        if (controller.signal.aborted) return;
+        setLoadError(
+          caught instanceof ApiError
+            ? caught.message
+            : "프로젝트 정보를 불러오지 못했습니다.",
+        );
+      });
+    return () => controller.abort();
+  }, [loaded, projectId, reloadKey]);
+
+  const trimmedName = name.trim();
+  const trimmedUrl = (serviceUrl ?? "").trim();
+
+  const save = async () => {
+    if (!loaded || saving) return;
+    if (trimmedName.length > PROJECT_NAME_MAX_LENGTH) {
+      setError(
+        `프로젝트 이름은 ${PROJECT_NAME_MAX_LENGTH}자 이하로 입력해주세요.`,
+      );
+      return;
+    }
+    if (
+      trimmedUrl &&
+      (trimmedUrl.length > SERVICE_URL_MAX_LENGTH ||
+        !SERVICE_URL_PATTERN.test(trimmedUrl))
+    ) {
+      setError(
+        `서비스 URL은 http:// 또는 https://로 시작하는 ${SERVICE_URL_MAX_LENGTH}자 이하 주소로 입력해주세요.`,
+      );
+      return;
+    }
+    setSaving(true);
+    try {
+      // 불러온 뒤 일부러 비운 경우에만 null을 보내 서비스 URL을 지움
+      await updateProject(projectId, {
+        name: trimmedName,
+        serviceUrl: trimmedUrl || null,
+      });
+      onSaved();
+      dialogRef.current?.close();
+    } catch (caught: unknown) {
+      setError(
+        caught instanceof ApiError
+          ? caught.message
+          : "프로젝트를 저장하지 못했습니다.",
+      );
+      setSaving(false);
+    }
+  };
+
   return (
     <ModalDialog
       ref={dialogRef}
       onClose={onClose}
+      onCancel={(event) => {
+        if (saving) event.preventDefault();
+      }}
       aria-labelledby="project-edit-title"
     >
-      <ModalTitle id="project-edit-title">프로젝트 이름 수정</ModalTitle>
+      <ModalTitle id="project-edit-title">프로젝트 정보 수정</ModalTitle>
       <ProjectNameInput
         autoFocus
         aria-label="프로젝트 이름"
+        maxLength={PROJECT_NAME_MAX_LENGTH}
         value={name}
         onChange={(event) => {
           setName(event.target.value);
           setError("");
         }}
       />
-      {error && <ModalError role="alert">{error}</ModalError>}
+      <ProjectNameInput
+        aria-label="서비스 URL (선택)"
+        placeholder={
+          loaded
+            ? "서비스 URL (선택, 예: https://example.com)"
+            : "서비스 URL을 불러오는 중입니다."
+        }
+        disabled={!loaded}
+        maxLength={SERVICE_URL_MAX_LENGTH}
+        value={serviceUrl ?? ""}
+        onChange={(event) => {
+          setServiceUrl(event.target.value);
+          setError("");
+        }}
+      />
+      {(loadError || error) && (
+        <ModalError role="alert">{loadError || error}</ModalError>
+      )}
+      {!loaded && loadError && (
+        <SecondaryButton
+          type="button"
+          onClick={() => {
+            setLoadError("");
+            setReloadKey((key) => key + 1);
+          }}
+        >
+          다시 불러오기
+        </SecondaryButton>
+      )}
       <ModalDescription align="left">
-        이름만 바뀌고 API 키와 신청 분야는 그대로입니다.
+        이름과 서비스 URL만 바뀌고 API 키와 신청 분야는 그대로입니다.
       </ModalDescription>
       <ModalButtons>
         <PrimaryButton
           type="button"
-          disabled={!name.trim()}
-          onClick={() => {
-            if (onSave(name.trim()) === false) {
-              setError("프로젝트 이름을 저장하지 못했습니다.");
-              return;
-            }
-            dialogRef.current?.close();
-          }}
+          disabled={!trimmedName || !loaded || saving}
+          onClick={save}
         >
-          저장
+          {saving ? "저장 중..." : "저장"}
         </PrimaryButton>
         <SecondaryButton
           type="button"
+          disabled={saving}
           onClick={() => dialogRef.current?.close()}
         >
           취소
@@ -272,6 +378,79 @@ export function ProjectDeleteModal({
           onClick={() => dialogRef.current?.close()}
         >
           취소
+        </SecondaryButton>
+      </DeleteModalButtons>
+      {error && <ModalError role="alert">{error}</ModalError>}
+    </ModalDialog>
+  );
+}
+
+export function FieldCancelModal({
+  projectName,
+  fieldName,
+  onClose,
+  onConfirm,
+}: {
+  projectName: string;
+  fieldName: string;
+  onClose: () => void;
+  onConfirm: () => Promise<void>;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    dialogRef.current?.showModal();
+  }, []);
+
+  const handleConfirm = async () => {
+    if (pending) return;
+    setPending(true);
+    setError("");
+    try {
+      await onConfirm();
+      dialogRef.current?.close();
+    } catch (caught: unknown) {
+      setError(
+        caught instanceof ApiError
+          ? caught.message
+          : "신청을 취소하지 못했습니다.",
+      );
+      setPending(false);
+    }
+  };
+
+  return (
+    <ModalDialog
+      ref={dialogRef}
+      onClose={onClose}
+      onCancel={(event) => {
+        if (pending) event.preventDefault();
+      }}
+      aria-labelledby="field-cancel-title"
+    >
+      <ModalTitle id="field-cancel-title">
+        이 분야 신청을 취소할까요?
+      </ModalTitle>
+      <ModalDescription align="left">
+        {projectName} · {fieldName} 신청이 취소됩니다. 다시 쓰려면 새로 신청해야
+        합니다.
+      </ModalDescription>
+      <DeleteModalButtons>
+        <DeleteConfirmButton
+          type="button"
+          disabled={pending}
+          onClick={handleConfirm}
+        >
+          신청 취소
+        </DeleteConfirmButton>
+        <SecondaryButton
+          type="button"
+          disabled={pending}
+          onClick={() => dialogRef.current?.close()}
+        >
+          닫기
         </SecondaryButton>
       </DeleteModalButtons>
       {error && <ModalError role="alert">{error}</ModalError>}
