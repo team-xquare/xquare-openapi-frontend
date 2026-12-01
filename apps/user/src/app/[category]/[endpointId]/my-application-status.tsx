@@ -15,6 +15,7 @@ import {
   StatusList,
   StatusRetryButton,
 } from "./page-style";
+import { applyPathForField } from "./apply-field-link";
 
 // 이 API 분야를 신청한 내 프로젝트
 interface FieldApplication {
@@ -117,7 +118,7 @@ export function MyApplicationStatus({ field }: { field: ApiField }) {
     return (
       <StatusLine>
         아직 {API_FIELD_LABELS[field]} 분야를 신청한 프로젝트가 없습니다.{" "}
-        <StatusLink href="/apply">활용신청</StatusLink>
+        <StatusLink href={applyPathForField(field)}>활용신청</StatusLink>
       </StatusLine>
     );
   }
