@@ -41,6 +41,7 @@ docker build --build-arg APP=admin \
 - 두 컨테이너 모두 안에서 `3000` 포트로 떠요 (`PORT=3000`, `HOSTNAME=0.0.0.0`). admin의 3001은 로컬 개발용이에요
 - `NEXT_PUBLIC_*` 값은 빌드할 때 번들에 박혀서, 실행할 때 환경변수로는 바꿀 수 없어요. 값을 바꾸려면 다시 빌드해 주세요
 - 실행할 때 따로 필요한 환경변수는 없어요
+- `NEXT_PUBLIC_API_BASE_URL`이 없거나 비어 있으면 이미지 빌드가 멈춰요(스테이징 주소가 운영에 들어가는 걸 막으려고 Dockerfile이 `STRICT_BUILD=1`을 켜요). 로컬의 `npm run build`는 값이 없어도 스테이징을 써요
 - admin은 `NEXT_PUBLIC_OPEN_API_DOCS_URL`(403 화면의 "Open API 문서로" 링크)이 없으면 빌드가 멈춰요. user 앱을 먼저 배포해서 주소를 받아 넣어 주세요
 - 상태 확인은 `GET /`으로 해요
 
