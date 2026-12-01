@@ -493,7 +493,7 @@ export default function MyPage() {
             </InfoText>
             <InfoText $noMargin>
               프로젝트마다 [분야 추가]로 다른 분야를 신청할 수 있습니다. 교내
-              분야는 바로 쓸 수 있고, 제한 분야는 선생님이 승인한 뒤에 쓸 수
+              분야는 바로 쓸 수 있고, 제한 분야는 관리자가 승인한 뒤에 쓸 수
               있습니다. 반려되면 사유를 확인하고 다시 신청하세요.
             </InfoText>
           </PageNotes>
