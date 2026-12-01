@@ -6,7 +6,6 @@ import {
   DocSection,
   DocTable,
   InfoList,
-  NoticeCallout,
   StepCards,
 } from "../components";
 import {
@@ -21,7 +20,6 @@ import {
   META_INFO,
   OVERVIEW_BADGES,
   OVERVIEW_LEAD,
-  OVERVIEW_NOTICE,
   OVERVIEW_TITLE,
   QUICK_START_CODES,
   RESPONSE_FORMAT_CODES,
@@ -116,11 +114,6 @@ export default function Home() {
       <DocSection id="meta" title="메타 정보">
         <InfoList items={META_INFO} labelWidth={160} />
       </DocSection>
-
-      <NoticeCallout
-        title={OVERVIEW_NOTICE.title}
-        description={OVERVIEW_NOTICE.description}
-      />
     </OverviewContainer>
   );
 }
