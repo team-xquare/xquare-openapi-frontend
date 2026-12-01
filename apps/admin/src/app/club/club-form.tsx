@@ -43,6 +43,7 @@ import {
   searchStudents,
   toClubRoom,
 } from "../club-content";
+import { formatTeacherChoice } from "../teacher/teacher-content";
 import {
   ActionGroup,
   DangerOutlineButton,
@@ -238,11 +239,17 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
     (!!teacher.club && teacher.club.id !== club?.id) ||
     otherClubs.some((item) => item.teacher?.id === teacher.id);
   // 교직원 목록을 못 받았으면 지금 담당 선생님만 남겨 그대로 저장하거나 지정을 풀 수 있게 함
-  const teacherOptions: ClubTeacherResponse[] = teachers
-    ? teachers.filter(
-        (teacher) =>
-          String(teacher.id) === teacherId || !isTakenTeacher(teacher),
-      )
+  const teacherOptions: (ClubTeacherResponse & { label?: string })[] = teachers
+    ? teachers
+        .filter(
+          (teacher) =>
+            String(teacher.id) === teacherId || !isTakenTeacher(teacher),
+        )
+        .map((teacher) => ({
+          id: teacher.id,
+          name: teacher.name,
+          label: formatTeacherChoice(teacher),
+        }))
     : club?.teacher
       ? [club.teacher]
       : [];
@@ -581,10 +588,10 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
                 onChange={(event) => setTeacherId(event.target.value)}
               >
                 {/* 선택하지 않아도 되므로 안내 문구를 골라 지정을 풀 수 있게 둠 */}
-                <option value="">교직원을 검색해 선택하세요</option>
+                <option value="">교직원을 선택하세요</option>
                 {teacherOptions.map((option) => (
                   <option key={option.id} value={String(option.id)}>
-                    {option.name}
+                    {option.label ?? option.name}
                   </option>
                 ))}
               </Select>

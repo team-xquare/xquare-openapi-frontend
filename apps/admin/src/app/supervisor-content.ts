@@ -6,6 +6,7 @@ import {
   type StudySupervisorDayResponse,
 } from "@/lib/study-supervisors-api";
 import { fetchTeachers } from "@/lib/teachers-api";
+import { formatTeacherChoice } from "./teacher/teacher-content";
 
 // 서버가 받는 층(2 ~ 4층)과 같음
 export const FLOORS = SUPERVISION_FLOORS;
@@ -16,6 +17,8 @@ export type Floor = (typeof FLOORS)[number];
 export interface SupervisionTeacher {
   id: number;
   name: string;
+  // 선택지에서 동명이인을 구분할 이름. 교직원 목록에서 받은 선택지에만 있음
+  label?: string;
 }
 
 export interface Supervision {
@@ -117,5 +120,11 @@ export async function fetchTeacherChoices(signal?: AbortSignal) {
   const teachers = await fetchAllPages((page) =>
     fetchTeachers({ page, size: MAX_PAGE_SIZE }, signal),
   );
-  return mergeTeachers(teachers.map(({ id, name }) => ({ id, name })));
+  return mergeTeachers(
+    teachers.map((teacher) => ({
+      id: teacher.id,
+      name: teacher.name,
+      label: formatTeacherChoice(teacher),
+    })),
+  );
 }

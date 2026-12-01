@@ -280,10 +280,10 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
                         }}
                       >
                         {/* 안내 문구를 고르면 다시 미배정으로 돌아감 */}
-                        <option value="">교직원을 검색해 선택하세요</option>
+                        <option value="">교직원을 선택하세요</option>
                         {options.map((teacher) => (
                           <option key={teacher.id} value={String(teacher.id)}>
-                            {teacher.name}
+                            {teacher.label ?? teacher.name}
                           </option>
                         ))}
                       </Select>
