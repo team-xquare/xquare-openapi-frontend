@@ -12,7 +12,7 @@ export function DeleteStudentModal({
   onClose,
   onDeleted,
 }: {
-  student: Pick<StudentResponse, "id" | "name" | "club">;
+  student: Pick<StudentResponse, "id" | "name" | "studentNumber" | "club">;
   onClose: () => void;
   onDeleted: () => void;
 }) {
@@ -54,7 +54,8 @@ export function DeleteStudentModal({
 
   return (
     <DeleteModal
-      title={`${student.name} 학생을 삭제할까요?`}
+      // 동명이인을 구분하도록 이름 뒤에 학번을 붙임
+      title={`${student.name} (${student.studentNumber}) 학생을 삭제할까요?`}
       relations={getStudentDeleteRelations(student)}
       pending={pending}
       error={error}
