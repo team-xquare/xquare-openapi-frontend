@@ -102,7 +102,12 @@ function StudentForm({ student }: { student: StudentResponse }) {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitting) return;
-    const invalid = validateStudentForm({ studentNumber, name, birthday, email });
+    const invalid = validateStudentForm({
+      studentNumber,
+      name,
+      birthday,
+      email,
+    });
     if (invalid) {
       setFieldError(invalid);
       inputRefs.current[invalid.field]?.focus();
@@ -159,6 +164,11 @@ function StudentForm({ student }: { student: StudentResponse }) {
                 if (node) inputRefs.current.studentNumber = node;
               }}
               aria-invalid={fieldError?.field === "studentNumber" || undefined}
+              aria-describedby={
+                fieldError?.field === "studentNumber"
+                  ? "student-studentNumber-error"
+                  : undefined
+              }
               value={studentNumber}
               disabled={submitting}
               onChange={(event) => {
@@ -183,7 +193,9 @@ function StudentForm({ student }: { student: StudentResponse }) {
           마지막 2자리가 번호입니다. 같은 학번이 이미 있으면 저장할 때 막힙니다.
         </HelpText>
         {fieldError?.field === "studentNumber" && (
-          <ErrorText role="alert">{fieldError.message}</ErrorText>
+          <ErrorText id="student-studentNumber-error" role="alert">
+            {fieldError.message}
+          </ErrorText>
         )}
 
         <Field>
@@ -197,6 +209,9 @@ function StudentForm({ student }: { student: StudentResponse }) {
               if (node) inputRefs.current.name = node;
             }}
             aria-invalid={fieldError?.field === "name" || undefined}
+            aria-describedby={
+              fieldError?.field === "name" ? "student-name-error" : undefined
+            }
             value={name}
             disabled={submitting}
             onChange={(event) => {
@@ -205,7 +220,9 @@ function StudentForm({ student }: { student: StudentResponse }) {
             }}
           />
           {fieldError?.field === "name" && (
-            <ErrorText role="alert">{fieldError.message}</ErrorText>
+            <ErrorText id="student-name-error" role="alert">
+              {fieldError.message}
+            </ErrorText>
           )}
         </Field>
         <Field>
@@ -222,6 +239,11 @@ function StudentForm({ student }: { student: StudentResponse }) {
               if (node) inputRefs.current.birthday = node;
             }}
             aria-invalid={fieldError?.field === "birthday" || undefined}
+            aria-describedby={
+              fieldError?.field === "birthday"
+                ? "student-birthday-error"
+                : undefined
+            }
             value={birthday}
             disabled={submitting}
             onChange={(event) => {
@@ -232,7 +254,9 @@ function StudentForm({ student }: { student: StudentResponse }) {
             }}
           />
           {fieldError?.field === "birthday" && (
-            <ErrorText role="alert">{fieldError.message}</ErrorText>
+            <ErrorText id="student-birthday-error" role="alert">
+              {fieldError.message}
+            </ErrorText>
           )}
         </Field>
         <Field>
@@ -247,6 +271,9 @@ function StudentForm({ student }: { student: StudentResponse }) {
               if (node) inputRefs.current.email = node;
             }}
             aria-invalid={fieldError?.field === "email" || undefined}
+            aria-describedby={
+              fieldError?.field === "email" ? "student-email-error" : undefined
+            }
             value={email}
             disabled={submitting}
             onChange={(event) => {
@@ -256,7 +283,9 @@ function StudentForm({ student }: { student: StudentResponse }) {
           />
           <Note>@dsm.hs.kr 형식만 등록됩니다.</Note>
           {fieldError?.field === "email" && (
-            <ErrorText role="alert">{fieldError.message}</ErrorText>
+            <ErrorText id="student-email-error" role="alert">
+              {fieldError.message}
+            </ErrorText>
           )}
         </Field>
         <Field>
