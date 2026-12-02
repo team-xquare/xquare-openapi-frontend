@@ -112,6 +112,11 @@ export const FieldLabel = styled.span`
   min-height: 18px;
 `;
 
+// Field는 칸 전체를 label로 감싸서 안내 문구까지 라벨이 됨. 입력칸과 htmlFor로 잇는 칸은
+// 같은 모양의 div와 label을 씀
+export const StudentField = Field.withComponent("div");
+export const StudentFieldLabel = FieldLabel.withComponent("label");
+
 export const Required = styled.span`
   color: ${Xquare_colors.red[600]};
   margin-left: 4px;

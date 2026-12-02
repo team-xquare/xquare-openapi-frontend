@@ -1,10 +1,20 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { useRouter } from "next/navigation";
+import { flushSync } from "react-dom";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import { createStudent, STUDENT_NAME_MAX_LENGTH } from "@/lib/students-api";
-import { FormError } from "@/components/request-status/request-status-style";
+import {
+  FormError,
+  FormSuccess,
+} from "@/components/request-status/request-status-style";
 import {
   parseStudentNumber,
   STUDENT_EMAIL_INPUT_PATTERN,
@@ -12,13 +22,14 @@ import {
   validateStudentForm,
   type StudentFormField,
 } from "../student-content";
+import { SaveAndContinueButton } from "../../teacher/new/page-style";
 import {
   Actions,
+  ActionGroup,
   Calculated,
   CancelLink,
   ClubRow,
   ErrorText,
-  Field,
   FieldLabel,
   HelpText,
   Note,
@@ -32,16 +43,21 @@ import {
   Required,
   SaveButton,
   SmallLink,
+  StudentField as Field,
+  StudentFieldLabel,
 } from "./page-style";
 
 export default function StudentRegisterPage() {
   const router = useRouter();
+  const id = useId();
   const [studentNumber, setStudentNumber] = useState("");
   const [name, setName] = useState("");
   const [birthday, setBirthday] = useState("");
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // `저장하고 계속 등록`으로 방금 등록한 학생 안내
+  const [saved, setSaved] = useState("");
   // 입력이 틀린 칸과 이유. 그 칸 아래에 보이고 포커스를 옮김
   const [fieldError, setFieldError] = useState<{
     field: StudentFormField;
@@ -67,6 +83,7 @@ export default function StudentRegisterPage() {
       setEmail("");
       setSubmitting(false);
       setError("");
+      setSaved("");
       setFieldError(null);
     };
   }, []);
@@ -74,6 +91,9 @@ export default function StudentRegisterPage() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitting) return;
+    // 어느 버튼으로 제출했는지로 `저장하고 계속 등록`을 알아봄. Enter 제출은 일반 저장
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const keepGoing = submitter?.dataset.continue === "true";
     const invalid = validateStudentForm({
       studentNumber,
       name,
@@ -93,12 +113,27 @@ export default function StudentRegisterPage() {
     requestRef.current = request;
     setSubmitting(true);
     setError("");
+    setSaved("");
     try {
       await createStudent(body, request.signal);
       if (!request.signal.aborted) {
         // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
         requestRef.current = null;
-        router.push("/student");
+        if (keepGoing) {
+          // 폼을 비우고 이어서 등록. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          flushSync(() => {
+            setStudentNumber("");
+            setName("");
+            setBirthday("");
+            setEmail("");
+            setSubmitting(false);
+            setSaved(`${body.name}(${body.studentNumber}) 등록됨`);
+          });
+          inputRefs.current.studentNumber?.focus();
+        } else {
+          // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
+          router.push("/student");
+        }
       }
     } catch (saveError) {
       if (isAbortError(saveError) || request.signal.aborted) return;
@@ -123,10 +158,11 @@ export default function StudentRegisterPage() {
       <RegisterForm onSubmit={handleSubmit}>
         <NumberFields>
           <Field>
-            <FieldLabel>
+            <StudentFieldLabel htmlFor={`${id}-studentNumber`}>
               학번<Required>*</Required>
-            </FieldLabel>
+            </StudentFieldLabel>
             <input
+              id={`${id}-studentNumber`}
               required
               inputMode="numeric"
               maxLength={4}
@@ -138,8 +174,8 @@ export default function StudentRegisterPage() {
               aria-invalid={fieldError?.field === "studentNumber" || undefined}
               aria-describedby={
                 fieldError?.field === "studentNumber"
-                  ? "student-studentNumber-error"
-                  : undefined
+                  ? `${id}-studentNumber-help student-studentNumber-error`
+                  : `${id}-studentNumber-help`
               }
               value={studentNumber}
               disabled={submitting}
@@ -160,7 +196,7 @@ export default function StudentRegisterPage() {
             </Calculated>
           </Field>
         </NumberFields>
-        <HelpText>
+        <HelpText id={`${id}-studentNumber-help`}>
           1000 ~ 3999 범위의 4자리입니다. 앞 1자리가 학년 · 다음 1자리가 반 ·
           마지막 2자리가 번호입니다. 같은 학번이 이미 있으면 저장할 때 막힙니다.
         </HelpText>
@@ -171,10 +207,11 @@ export default function StudentRegisterPage() {
         )}
 
         <Field>
-          <FieldLabel>
+          <StudentFieldLabel htmlFor={`${id}-name`}>
             이름<Required>*</Required>
-          </FieldLabel>
+          </StudentFieldLabel>
           <input
+            id={`${id}-name`}
             required
             placeholder="김준서"
             maxLength={STUDENT_NAME_MAX_LENGTH}
@@ -199,10 +236,11 @@ export default function StudentRegisterPage() {
           )}
         </Field>
         <Field>
-          <FieldLabel>
+          <StudentFieldLabel htmlFor={`${id}-birthday`}>
             생일<Required>*</Required>
-          </FieldLabel>
+          </StudentFieldLabel>
           <input
+            id={`${id}-birthday`}
             required
             type="text"
             inputMode="numeric"
@@ -234,10 +272,11 @@ export default function StudentRegisterPage() {
           )}
         </Field>
         <Field>
-          <FieldLabel>
+          <StudentFieldLabel htmlFor={`${id}-email`}>
             학교 이메일<Required>*</Required>
-          </FieldLabel>
+          </StudentFieldLabel>
           <input
+            id={`${id}-email`}
             required
             type="email"
             placeholder="junseo@dsm.hs.kr"
@@ -247,7 +286,9 @@ export default function StudentRegisterPage() {
             }}
             aria-invalid={fieldError?.field === "email" || undefined}
             aria-describedby={
-              fieldError?.field === "email" ? "student-email-error" : undefined
+              fieldError?.field === "email"
+                ? `${id}-email-note student-email-error`
+                : `${id}-email-note`
             }
             value={email}
             disabled={submitting}
@@ -256,7 +297,7 @@ export default function StudentRegisterPage() {
               setFieldError(null);
             }}
           />
-          <Note>@dsm.hs.kr 형식만 등록됩니다.</Note>
+          <Note id={`${id}-email-note`}>@dsm.hs.kr 형식만 등록됩니다.</Note>
           {fieldError?.field === "email" && (
             <ErrorText id="student-email-error" role="alert">
               {fieldError.message}
@@ -264,18 +305,26 @@ export default function StudentRegisterPage() {
           )}
         </Field>
         <Field>
-          <FieldLabel>소속 동아리</FieldLabel>
+          <StudentFieldLabel htmlFor={`${id}-club`}>
+            소속 동아리
+          </StudentFieldLabel>
           <ClubRow>
-            <ReadonlyInput readOnly value="아직 소속 동아리가 없습니다" />
+            <ReadonlyInput
+              id={`${id}-club`}
+              aria-describedby={`${id}-club-note`}
+              readOnly
+              value="아직 소속 동아리가 없습니다"
+            />
             <SmallLink href="/club">동아리에서 관리</SmallLink>
           </ClubRow>
-          <Note>
+          <Note id={`${id}-club-note`}>
             읽기 전용입니다. 동아리 관리에서 구성원을 추가·제거하면 여기에
             반영됩니다.
           </Note>
         </Field>
 
         {error && <FormError role="alert">{error}</FormError>}
+        {saved && <FormSuccess role="status">{saved}</FormSuccess>}
 
         <Actions>
           <CancelLink
@@ -288,9 +337,18 @@ export default function StudentRegisterPage() {
           >
             취소
           </CancelLink>
-          <SaveButton type="submit" disabled={submitting}>
-            {submitting ? "저장 중…" : "저장"}
-          </SaveButton>
+          <ActionGroup>
+            <SaveButton type="submit" disabled={submitting}>
+              {submitting ? "저장 중…" : "저장"}
+            </SaveButton>
+            <SaveAndContinueButton
+              type="submit"
+              data-continue="true"
+              disabled={submitting}
+            >
+              저장하고 계속 등록
+            </SaveAndContinueButton>
+          </ActionGroup>
         </Actions>
       </RegisterForm>
     </RegisterPage>
