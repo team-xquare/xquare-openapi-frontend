@@ -1,8 +1,7 @@
 import { api } from "./api";
 import { withQuery } from "./query";
 
-// 급식 API (GET · POST /meals, GET · PATCH /meals/{mealId})
-// 삭제 API는 아직 없음
+// 급식 API (GET · POST /meals, GET · PATCH · DELETE /meals/{mealId})
 
 export interface MealResponse {
   id: number;
@@ -11,6 +10,8 @@ export interface MealResponse {
   breakfast: string[];
   lunch: string[];
   dinner: string[];
+  // 관리자가 급식 없음으로 표시한 날. 세 끼는 모두 빈 배열
+  noMeal: boolean;
 }
 
 export interface MealListResponse {
@@ -20,7 +21,8 @@ export interface MealListResponse {
   totalCount: number;
 }
 
-// 등록 · 수정 본문. 끼니마다 메뉴를 하나씩 배열로 보냄
+// 등록 · 수정 본문. 끼니마다 메뉴를 하나씩 배열로 보냄.
+// 세 끼를 모두 빈 배열로 보내면 그 날은 급식 없음으로 저장됨
 export interface MealRequest {
   date: string;
   breakfast: string[];
@@ -47,3 +49,7 @@ export const updateMeal = (
   signal?: AbortSignal,
 ) =>
   api.patch(`/meals/${encodeURIComponent(String(id))}`, body, { signal });
+
+// 성공하면 본문 없는 204. 나이스에서 온 급식은 다음 동기화(매일 04:00)에 다시 생김
+export const deleteMeal = (id: number | string, signal?: AbortSignal) =>
+  api.delete(`/meals/${encodeURIComponent(String(id))}`, { signal });
