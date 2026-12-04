@@ -45,8 +45,10 @@ import {
   PrimaryButton,
   PrimaryLink,
   RequiredMark,
+  DangerOutlineButton,
   SecondaryButton,
 } from "../notice/page-style";
+import { DeleteMealModal } from "./delete-meal-modal";
 import {
   DateInput,
   ErrorText,
@@ -110,12 +112,11 @@ export function MealForm({
   const [date, setDate] = useState(startDate);
   const [menu, setMenu] = useState(initialMenu);
   const [dateError, setDateError] = useState("");
-  // 세 끼니를 모두 비웠을 때의 문구. 조식 칸 아래에 보임
-  const [emptyMenuError, setEmptyMenuError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   // `저장하고 계속 등록`으로 방금 등록한 급식 안내
   const [saved, setSaved] = useState("");
+  const [deleting, setDeleting] = useState(false);
   const dateInputRef = useRef<HTMLInputElement>(null);
   const menuRefs = useRef<Partial<Record<MealTime, HTMLTextAreaElement | null>>>(
     {},
@@ -132,21 +133,20 @@ export function MealForm({
       setDate(meal?.date ?? initialDate);
       setMenu(toMenuText(meal));
       setDateError("");
-      setEmptyMenuError("");
       setSubmitting(false);
       setError("");
       setSaved("");
+      setDeleting(false);
     };
   }, [meal, initialDate]);
 
   const menuErrors = Object.fromEntries(
     MEAL_TIMES.map(({ key, label }) => [key, getMenuError(menu[key], label)]),
   ) as Record<MealTime, string>;
-  const hasMenu = MEAL_TIMES.some(({ key }) => toLines(menu[key]).length > 0);
   const isChanged =
     date !== startDate ||
     MEAL_TIMES.some(({ key }) => !sameMenu(menu[key], initialMenu[key]));
-  // 비어 있는 칸은 버튼을 막지 않고 누를 때 문구로 알림. 수정 화면의 `바뀐 것 없음`만 버튼을 막음
+  // 수정 화면의 `바뀐 것 없음`만 버튼을 막음. 세 끼를 모두 비우면 급식 없음으로 저장됨
   const canSave = (!meal || isChanged) && !submitting;
 
   const goToList = () => router.push("/meal");
@@ -158,13 +158,10 @@ export function MealForm({
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const keepGoing = !meal && submitter?.dataset.continue === "true";
     const invalidMenu = MEAL_TIMES.find(({ key }) => menuErrors[key]);
-    if (date === "" || !hasMenu || invalidMenu) {
+    if (date === "" || invalidMenu) {
       setDateError(date === "" ? "날짜를 선택하세요." : "");
-      setEmptyMenuError(
-        hasMenu ? "" : "조식·중식·석식 중 한 곳 이상 메뉴를 입력하세요.",
-      );
       if (date === "") dateInputRef.current?.focus();
-      else menuRefs.current[invalidMenu?.key ?? "breakfast"]?.focus();
+      else if (invalidMenu) menuRefs.current[invalidMenu.key]?.focus();
       return;
     }
 
@@ -176,11 +173,12 @@ export function MealForm({
     setDateError("");
     try {
       // 하루에 급식은 한 건이라 고른 날짜에 이미 급식이 있으면 막음.
+      // 급식 없음으로 저장한 날은 서버가 새 급식으로 바꿔 주므로 막지 않음.
       // 수정 화면에서 날짜를 그대로 두면 그 급식 자신이라 확인하지 않음
       if (date !== meal?.date) {
         const existing = await fetchMealOn(date, request.signal);
         if (request.signal.aborted) return;
-        if (existing) {
+        if (existing && !existing.noMeal) {
           // 저장 중이라 막혀 있던 날짜 칸을 먼저 풀어야 포커스가 감
           requestRef.current = null;
           flushSync(() => {
@@ -211,7 +209,6 @@ export function MealForm({
           flushSync(() => {
             setDate(getNextDate(date));
             setMenu(toMenuText());
-            setEmptyMenuError("");
             setSubmitting(false);
             setSaved(`${date} 급식 등록됨`);
           });
@@ -289,35 +286,24 @@ export function MealForm({
                 value={menu[key]}
                 placeholder="한 줄에 메뉴 하나씩 입력하세요"
                 disabled={submitting}
-                aria-invalid={
-                  menuErrors[key] || (index === 0 && emptyMenuError)
-                    ? true
-                    : undefined
-                }
+                aria-invalid={menuErrors[key] ? true : undefined}
                 aria-describedby={
                   menuErrors[key]
                     ? `${id}-menu-hint ${id}-${key}-error`
-                    : index === 0 && emptyMenuError
-                      ? `${id}-menu-hint ${id}-menu-empty-error`
-                      : `${id}-menu-hint`
+                    : `${id}-menu-hint`
                 }
-                onChange={(event) => {
-                  setMenu((prev) => ({ ...prev, [key]: event.target.value }));
-                  setEmptyMenuError("");
-                }}
+                onChange={(event) =>
+                  setMenu((prev) => ({ ...prev, [key]: event.target.value }))
+                }
               />
               {/* Figma처럼 안내는 첫 칸(조식) 아래에만 두고 세 칸이 같이 가리킴 */}
               {index === 0 && (
                 <Hint id={`${id}-menu-hint`}>
                   한 줄에 하나씩 입력하면 메뉴 하나로 저장됩니다(끼니마다{" "}
                   {MEAL_MENU_MAX_COUNT}개, 메뉴 하나는 {MEAL_MENU_MAX_LENGTH}자까지).
-                  없는 끼니는 비워 두세요.
+                  없는 끼니는 비워 두세요. 세 끼를 모두 비우면 그 날은 급식 없음으로
+                  저장됩니다.
                 </Hint>
-              )}
-              {index === 0 && emptyMenuError && (
-                <ErrorText id={`${id}-menu-empty-error`} role="alert">
-                  {emptyMenuError}
-                </ErrorText>
               )}
               {menuErrors[key] && (
                 <ErrorText id={`${id}-${key}-error`} role="alert">
@@ -335,8 +321,16 @@ export function MealForm({
         {error && <FormError role="alert">{error}</FormError>}
         {saved && <FormSuccess role="status">{saved}</FormSuccess>}
 
-        {/* 급식 삭제 API가 아직 없어 수정 화면에도 삭제 버튼을 두지 않음 */}
         <MealFormActions>
+          {meal && (
+            <DangerOutlineButton
+              type="button"
+              disabled={submitting}
+              onClick={() => setDeleting(true)}
+            >
+              삭제
+            </DangerOutlineButton>
+          )}
           <ActionGroup>
             <SecondaryButton
               type="button"
@@ -366,6 +360,14 @@ export function MealForm({
           </ActionGroup>
         </MealFormActions>
       </MealFormBox>
+
+      {meal && deleting && (
+        <DeleteMealModal
+          meal={meal}
+          onClose={() => setDeleting(false)}
+          onDeleted={goToList}
+        />
+      )}
     </MealPage>
   );
 }

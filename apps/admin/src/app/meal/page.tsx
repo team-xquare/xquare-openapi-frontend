@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { LoadStatus } from "@/components/request-status/request-status-style";
 import { api } from "@/lib/api";
@@ -21,9 +21,11 @@ import {
   PageTitle,
   PrimaryLink,
   RowActions,
+  RowDeleteButton,
   RowEditLink,
   SecondaryButton,
 } from "../notice/page-style";
+import { DeleteMealModal } from "./delete-meal-modal";
 import {
   DayBadge,
   DayCard,
@@ -87,6 +89,8 @@ function MealMonthList({ today }: { today: string }) {
   } | null>(null);
   // 바뀌면 급식을 다시 불러옴 (다시 시도)
   const [reloadKey, setReloadKey] = useState(0);
+  const [deleteTarget, setDeleteTarget] = useState<MealResponse | null>(null);
+  const yearSelectRef = useRef<HTMLSelectElement>(null);
 
   const years = [baseYear - 1, baseYear, baseYear + 1];
   const periodKey = `${period.year}-${period.month}`;
@@ -119,6 +123,12 @@ function MealMonthList({ today }: { today: string }) {
     return () => request.abort();
   }, [router, period, reloadKey]);
 
+  // 다른 페이지로 이동해도 화면이 숨겨진 채 상태가 남으므로,
+  // 열려 있던 삭제 모달이 돌아왔을 때 배경 없이 남지 않도록 숨겨질 때 닫음
+  useLayoutEffect(() => {
+    return () => setDeleteTarget(null);
+  }, []);
+
   // 처음 불러오기 전이거나 다른 달을 불러오는 중이면 null
   const meals = loaded?.period === periodKey ? loaded.meals : null;
   const error = loadError?.period === periodKey ? loadError.message : "";
@@ -141,6 +151,7 @@ function MealMonthList({ today }: { today: string }) {
       <FilterBar role="search" aria-label="조회할 달" onSubmit={handleSearch}>
         <SelectBox width={150}>
           <Select
+            ref={yearSelectRef}
             value={year}
             aria-label="연도"
             onChange={(event) => setYear(Number(event.target.value))}
@@ -168,14 +179,22 @@ function MealMonthList({ today }: { today: string }) {
         <SecondaryButton type="submit">조회</SecondaryButton>
       </FilterBar>
       <ListHint>
-        등록하지 않은 날짜는 미등록으로, 주말은 급식 없음으로 표시됩니다.
+        등록하지 않은 날짜는 미등록으로, 주말과 급식 없음으로 저장한 날은 급식 없음으로
+        표시됩니다.
       </ListHint>
 
       {/* 불러오기 전에는 모든 날이 미등록으로 보이지 않도록 날짜 카드 대신 상태 문구를 둠 */}
       {meals ? (
         <DayList aria-label={`${period.year}년 ${period.month}월 급식`}>
           {days.map(({ date, weekday, weekend, meal }) => {
-            const state = meal ? "registered" : weekend ? "off" : "empty";
+            // 급식 없음으로 저장한 날(noMeal)은 행이 있어도 메뉴 대신 급식 없음으로 보여 줌
+            const state = meal?.noMeal
+              ? "off"
+              : meal
+                ? "registered"
+                : weekend
+                  ? "off"
+                  : "empty";
 
             return (
               <DayCard key={date} data-state={state}>
@@ -190,7 +209,6 @@ function MealMonthList({ today }: { today: string }) {
                     )}
                     {state === "off" && <DayBadge>급식 없음</DayBadge>}
                   </DayTitle>
-                  {/* 급식 삭제 API가 아직 없어 수정만 둠 */}
                   {meal && (
                     <RowActions>
                       <RowEditLink
@@ -199,6 +217,13 @@ function MealMonthList({ today }: { today: string }) {
                       >
                         수정
                       </RowEditLink>
+                      <RowDeleteButton
+                        type="button"
+                        aria-label={`${date} 급식 삭제`}
+                        onClick={() => setDeleteTarget(meal)}
+                      >
+                        삭제
+                      </RowDeleteButton>
                     </RowActions>
                   )}
                   {state === "empty" && (
@@ -211,7 +236,7 @@ function MealMonthList({ today }: { today: string }) {
                   )}
                 </DayHead>
 
-                {meal && (
+                {meal && !meal.noMeal && (
                   <MealColumns>
                     {MEAL_TIMES.map(({ key, label }) => (
                       <MealColumn key={key} aria-label={`${date} ${label}`}>
@@ -257,6 +282,26 @@ function MealMonthList({ today }: { today: string }) {
             {period.year}년 {period.month}월 급식을 불러오는 중입니다.
           </p>
         </LoadStatus>
+      )}
+
+      {deleteTarget && (
+        <DeleteMealModal
+          meal={deleteTarget}
+          onClose={() => setDeleteTarget(null)}
+          onDeleted={() => {
+            // 지운 급식은 바로 빼고, 그 사이 바뀐 내용까지 맞추도록 목록을 다시 받음
+            setLoaded(
+              (prev) =>
+                prev && {
+                  ...prev,
+                  meals: prev.meals.filter((meal) => meal.id !== deleteTarget.id),
+                },
+            );
+            setReloadKey((key) => key + 1);
+            // 지운 행의 삭제 버튼이 사라져 포커스가 갈 곳이 없으므로 조회 조건으로 옮김
+            yearSelectRef.current?.focus();
+          }}
+        />
       )}
     </>
   );
