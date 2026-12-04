@@ -33,6 +33,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const myInfo = useMyInfo();
+  const isAdmin = myInfo?.role === "ADMIN";
   const renderItem = ({ label, href }: (typeof PRIMARY_ITEMS)[number]) => {
     const isActive =
       pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
@@ -54,12 +55,14 @@ export function Sidebar() {
       <SidebarInner>
         <SidebarHeader>
           <span>XQUARE</span>
-          <span>데이터 관리자</span>
+          <span>{isAdmin ? "데이터 관리자" : "일정 관리자"}</span>
         </SidebarHeader>
         <SidebarNav aria-label="관리자 메뉴">
-          {PRIMARY_ITEMS.map(renderItem)}
+          {isAdmin && PRIMARY_ITEMS.map(renderItem)}
           <SidebarSectionTitle>데이터 관리</SidebarSectionTitle>
-          {DATA_ITEMS.map(renderItem)}
+          {DATA_ITEMS.filter(({ href }) => isAdmin || href === "/schedule").map(
+            renderItem,
+          )}
         </SidebarNav>
         <SidebarFooter>
           <span>{myInfo?.name}</span>

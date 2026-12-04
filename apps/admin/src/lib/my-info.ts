@@ -8,7 +8,13 @@ export interface MyInfo {
   name: string;
   studentNumber?: number;
   email: string;
-  role: "USER" | "ADMIN";
+  role: "USER" | "ADMIN" | "SCHEDULE_MANAGER";
+}
+
+export function getAdminHome(role: MyInfo["role"] | undefined) {
+  if (role === "ADMIN") return "/";
+  if (role === "SCHEDULE_MANAGER") return "/schedule";
+  return null;
 }
 
 // 지금 토큰의 내 정보. 페이지를 옮길 때마다 다시 부르지 않도록 한 번 받아 두고,

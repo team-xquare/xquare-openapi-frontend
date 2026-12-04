@@ -19,7 +19,6 @@ import {
 const OPEN_API_DOCS_URL =
   process.env.NEXT_PUBLIC_OPEN_API_DOCS_URL || "http://localhost:3000";
 
-// 로그인한 계정에 ADMIN 권한이 없을 때 보여주는 화면
 export default function ForbiddenPage() {
   return (
     <AuthLayout>
@@ -27,8 +26,10 @@ export default function ForbiddenPage() {
         <StatusCode aria-hidden="true">403</StatusCode>
         <ForbiddenTitle>관리자 권한이 필요합니다</ForbiddenTitle>
         <ForbiddenDescription>
-          <p>이 계정은 데이터 관리자 권한(ADMIN)이 없습니다.</p>
-          <p>관리자 계정으로 다시 로그인해 주세요.</p>
+          <p>
+            데이터 관리자(ADMIN) 또는 일정 관리자(SCHEDULE_MANAGER) 권한이 필요합니다.
+          </p>
+          <p>권한이 있는 계정으로 다시 로그인해 주세요.</p>
         </ForbiddenDescription>
         <ForbiddenActions>
           {/* 권한 확인 때 토큰을 지우지만, 남은 토큰이 있어도 다른 계정으로 로그인할 수 있게 지우고 이동 */}
