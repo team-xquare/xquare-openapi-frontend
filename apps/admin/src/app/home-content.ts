@@ -17,6 +17,7 @@ import {
 import { fetchAllClubs, fetchAllTeachers } from "./club-content";
 import { getMonthDates, getWeekday, isWeekend } from "./meal-content";
 import { fetchNoticePage, type NoticeSummary } from "./notice-content";
+import { formatSchedulePeriod } from "./schedule-content";
 
 export interface HomeStat {
   label: string;
@@ -242,11 +243,16 @@ export async function loadHomeData(
           ? schedules.error
           : schedules.data.length > 0
             ? schedules.data
-                .map((schedule) =>
-                  schedule.content
-                    ? `${schedule.title} · ${schedule.content}`
-                    : schedule.title,
-                )
+                .map((schedule) => {
+                  // 여러 날 일정은 기간을 함께 보여 줌
+                  const title =
+                    schedule.endDate > schedule.date
+                      ? `${schedule.title} (${formatSchedulePeriod(schedule.date, schedule.endDate)})`
+                      : schedule.title;
+                  return schedule.content
+                    ? `${title} · ${schedule.content}`
+                    : title;
+                })
                 .join(", ")
             : "오늘 일정이 없습니다.",
     },
