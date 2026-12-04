@@ -313,7 +313,7 @@ test("본문이 없는 응답은 undefined, 로그아웃하면 토큰이 지워�
   const api = createApiClient({ baseUrl: BASE, storage, fetch: fetchFn });
 
   assert.equal(await api.delete("/notices/1"), undefined);
-  api.auth.logout();
+  await api.auth.logout();
   assert.equal(current(), null);
   assert.equal(api.auth.isLoggedIn(), false);
 });
@@ -1061,4 +1061,75 @@ test("회원가입 응답에 토큰이 없으면 저장하지 않고 에러", as
     (error: unknown) => error instanceof ApiError && error.code === "INVALID_RESPONSE",
   );
   assert.equal(current(), null);
+});
+
+test("로그아웃하면 액세스 토큰으로 /auth/logout을 부르고 토큰을 지움", async () => {
+  const { storage, current } = memoryStorage(OLD);
+  const { fetchFn, calls } = fakeFetch(() => json(200, { message: "ok" }));
+  const api = createApiClient({ baseUrl: BASE, storage, fetch: fetchFn });
+
+  await api.auth.logout();
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].path, "/auth/logout");
+  assert.equal(calls[0].method, "POST");
+  assert.equal(calls[0].authorization, `Bearer ${OLD.accessToken}`);
+  assert.equal(calls[0].body, undefined);
+  assert.equal(current(), null);
+});
+
+test("로그아웃 요청이 끝나기 전에 토큰이 지워짐", async () => {
+  const { storage, current } = memoryStorage(OLD);
+  const { fetchFn } = fakeFetch(async () => {
+    await sleep(20);
+    return json(200, { message: "ok" });
+  });
+  const api = createApiClient({ baseUrl: BASE, storage, fetch: fetchFn });
+
+  const pending = api.auth.logout();
+  assert.equal(current(), null);
+  assert.equal(api.auth.isLoggedIn(), false);
+  await pending;
+});
+
+test("로그아웃 요청이 401 · 5xx · 네트워크 오류여도 토큰을 지우고 재발급하지 않음", async () => {
+  const cases: Array<() => Response> = [
+    () => json(401, { code: "INVALID_TOKEN", message: "만료" }),
+    () => json(500, { code: "INTERNAL", message: "서버 오류" }),
+    () => {
+      throw new TypeError("network");
+    },
+  ];
+  for (const respond of cases) {
+    const { storage, current } = memoryStorage(OLD);
+    let expired = 0;
+    const { fetchFn, calls } = fakeFetch(respond);
+    const api = createApiClient({
+      baseUrl: BASE,
+      storage,
+      fetch: fetchFn,
+      onSessionExpired: () => {
+        expired += 1;
+      },
+    });
+
+    await api.auth.logout();
+
+    assert.deepEqual(
+      calls.map((call) => call.path),
+      ["/auth/logout"],
+    );
+    assert.equal(current(), null);
+    assert.equal(expired, 0);
+  }
+});
+
+test("로그인하지 않았으면 로그아웃해도 서버를 부르지 않음", async () => {
+  const { storage } = memoryStorage(null);
+  const { fetchFn, calls } = fakeFetch(() => json(200, { message: "ok" }));
+  const api = createApiClient({ baseUrl: BASE, storage, fetch: fetchFn });
+
+  await api.auth.logout();
+
+  assert.equal(calls.length, 0);
 });

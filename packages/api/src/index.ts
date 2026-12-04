@@ -539,11 +539,25 @@ export function createApiClient(options: ApiClientOptions) {
         signal: init?.signal,
       });
     },
-    // 서버에 로그아웃 API가 없어서 저장한 토큰만 지움
-    logout() {
+    // 저장한 토큰은 바로 지우고, 서버의 리프레시 토큰은 받아 둔 액세스 토큰으로 지움
+    // 서버 응답을 기다리지 않아도 화면이 멈추지 않고, 요청이 실패해도 로그아웃은 끝난 상태
+    // request()를 거치지 않아서 401이어도 재발급이나 세션 만료 처리를 하지 않음
+    async logout(): Promise<void> {
+      const accessToken = options.storage.get()?.accessToken;
       options.storage.clear();
       session += 1;
       rotatedFrom.clear();
+      if (!accessToken) return;
+      try {
+        const response = await send(
+          "/auth/logout",
+          prepare({ method: "POST" }),
+          accessToken,
+        );
+        await response.body?.cancel();
+      } catch {
+        // 서버에서 못 지워도 이 기기의 로그아웃은 이미 끝났으므로 무시
+      }
     },
     isLoggedIn() {
       return options.storage.get() !== null;

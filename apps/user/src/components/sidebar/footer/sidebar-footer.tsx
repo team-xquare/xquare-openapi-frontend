@@ -90,8 +90,8 @@ function SidebarFooterContent() {
         <SidebarLogoutButton
           type="button"
           onClick={() => {
-            // 서버에 로그아웃 API가 없어서 저장한 토큰을 지우고 로그인 화면으로 이동
-            api.auth.logout();
+            // 토큰은 바로 지워지고 서버 로그아웃은 기다리지 않고 로그인 화면으로 이동
+            void api.auth.logout();
             setLoggedIn(false);
             setName("");
             router.replace("/login");
