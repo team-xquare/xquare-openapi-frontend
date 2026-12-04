@@ -1,4 +1,5 @@
 import { createApiClient, createLocalTokenStorage } from "@xquare/api";
+import { currentPath, withReturnPath } from "./return-path";
 
 // 서버 주소. 값이 없으면 스테이징 서버를 씀 (운영 서버는 아직 준비 중)
 export const API_BASE_URL =
@@ -12,8 +13,10 @@ export const api = createApiClient({
   storage: createLocalTokenStorage(TOKEN_STORAGE_KEY),
   // 같은 앱을 연 탭끼리 토큰 재발급을 하나씩 하게 함
   lockName: TOKEN_STORAGE_KEY,
-  // 토큰 재발급까지 실패하면 다시 로그인하도록 로그인 화면으로 보냄
+  // 토큰 재발급까지 실패하면 다시 로그인하도록 로그인 화면으로 보내고, 로그인하면 보던 화면으로 돌아오게 함
   onSessionExpired: () => {
-    if (typeof window !== "undefined") window.location.replace("/login");
+    if (typeof window !== "undefined") {
+      window.location.replace(withReturnPath("/login", currentPath()));
+    }
   },
 });

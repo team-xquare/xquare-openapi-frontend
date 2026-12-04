@@ -11,6 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { ApiError, STORAGE_ERROR } from "@xquare/api";
 import { api } from "@/lib/api";
+import { returnPathFromLocation, withReturnPath } from "@/lib/return-path";
 import { Button_square } from "../../components/button";
 import { Input_text } from "../../components/input";
 import {
@@ -23,6 +24,7 @@ import {
   AuthLinkRow,
   AuthLiveMessage,
   AuthTitle,
+  KeepReturnPath,
 } from "../../components/auth";
 import { Xquare_colors } from "../../styles/colors";
 import { VerifyInputWrap } from "./page-style";
@@ -289,7 +291,8 @@ export function SignupForm() {
           { signal },
         );
         if (signal.aborted) return;
-        router.push("/");
+        // 가입하면 바로 로그인되므로 로그인하러 오기 전 화면(?next=)으로 돌아감
+        router.replace(returnPathFromLocation());
         return true;
       },
       (error) => {
@@ -359,7 +362,7 @@ export function SignupForm() {
 
     // 가입은 이미 됐으므로 다시 보내지 않고 로그인 화면으로 보냄
     if (isSignedUp) {
-      router.push("/login");
+      router.push(withReturnPath("/login", returnPathFromLocation()));
       return;
     }
 
@@ -486,17 +489,21 @@ export function SignupForm() {
               titleColor={ERROR_COLOR}
             />
 
-            <Input_text
-              value={form.passwordCheck}
-              onChange={handleChange("passwordCheck")}
-              label="비밀번호 확인"
-              placeholder="비밀번호를 다시 입력해주세요"
-              type="password"
-              autoComplete="new-password"
-              title={passwordCheckError}
-              titleColor={ERROR_COLOR}
-              titleHref={loginLinkShown ? "/login" : undefined}
-            />
+            <KeepReturnPath path="/login">
+              {(loginHref) => (
+                <Input_text
+                  value={form.passwordCheck}
+                  onChange={handleChange("passwordCheck")}
+                  label="비밀번호 확인"
+                  placeholder="비밀번호를 다시 입력해주세요"
+                  type="password"
+                  autoComplete="new-password"
+                  title={passwordCheckError}
+                  titleColor={ERROR_COLOR}
+                  titleHref={loginLinkShown ? loginHref : undefined}
+                />
+              )}
+            </KeepReturnPath>
           </>
         );
 
@@ -569,7 +576,9 @@ export function SignupForm() {
           {step === 1 && !showVerifyInput && (
             <AuthLinkRow>
               XQUARE계정이 있으신가요?
-              <AuthLink href="/login">로그인하기</AuthLink>
+              <KeepReturnPath path="/login">
+                {(href) => <AuthLink href={href}>로그인하기</AuthLink>}
+              </KeepReturnPath>
             </AuthLinkRow>
           )}
         </AuthFormActions>

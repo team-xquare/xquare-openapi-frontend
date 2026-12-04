@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ApiError } from "@xquare/api";
 import { api } from "@/lib/api";
+import { withReturnPath } from "@/lib/return-path";
 import {
   API_FIELD_LABELS,
   fetchMyProjects,
@@ -38,6 +40,8 @@ const statusText = ({ status, rejectReason }: ProjectFieldResponse) => {
 
 // 이용 조건의 '내 신청 상태' 값. 로그인한 사용자의 프로젝트에서 이 분야의 신청 상태를 보여 줌
 export function MyApplicationStatus({ field }: { field: ApiField }) {
+  // 로그인하면 이 API 상세로 돌아옴
+  const pathname = usePathname();
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   // 바뀌면 다시 불러옴 (다시 시도)
   const [reloadKey, setReloadKey] = useState(0);
@@ -92,7 +96,7 @@ export function MyApplicationStatus({ field }: { field: ApiField }) {
     return (
       <StatusLine>
         로그인하면 내 프로젝트의 신청 상태를 볼 수 있습니다.{" "}
-        <StatusLink href="/login">로그인</StatusLink>
+        <StatusLink href={withReturnPath("/login", pathname)}>로그인</StatusLink>
       </StatusLine>
     );
   }

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError } from "@xquare/api";
 import { api } from "@/lib/api";
+import { currentPath, withReturnPath } from "@/lib/return-path";
 import { AccountDetails, AccountRow, ActionButton } from "./page-style";
 
 // GET /users/me 응답 (Swagger MyInfoResponse)
@@ -21,7 +22,7 @@ export type MyInfoState =
   | { kind: "error"; message: string; retry: () => void }
   | { kind: "loaded"; info: MyInfo };
 
-// 로그인한 사용자 정보. 로그인하지 않았으면 로그인 화면으로 보냄
+// 로그인한 사용자 정보. 로그인하지 않았으면 로그인 화면으로 보내고, 로그인하면 이 화면으로 돌아오게 함
 export function useMyInfo(): MyInfoState {
   const router = useRouter();
   const [info, setInfo] = useState<MyInfo | null>(null);
@@ -32,7 +33,7 @@ export function useMyInfo(): MyInfoState {
   useEffect(() => {
     // 로그인 여부는 저장소를 읽어야 해서 렌더 중이 아니라 effect에서 확인
     if (!api.auth.isLoggedIn()) {
-      router.replace("/login");
+      router.replace(withReturnPath("/login", currentPath()));
       return;
     }
     const request = new AbortController();
