@@ -72,6 +72,7 @@ export function resetMyInfo() {
 
 // 토큰과 받아 둔 내 정보를 함께 지움
 export function logout() {
-  api.auth.logout();
+  // 서버 응답은 기다리지 않음. 토큰은 바로 지워짐
+  void api.auth.logout();
   resetMyInfo();
 }
