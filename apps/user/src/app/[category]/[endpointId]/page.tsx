@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { API_DETAILS } from "../../api-detail-content";
 import { ApiDetailView } from "./api-detail";
 
+// 없는 API 주소는 첫 요청부터 다 그린 뒤 보내야 notFound()가 404 상태 코드로 나감
+export const ensureStatic = "navigation";
+
 export function generateStaticParams() {
   return API_DETAILS.map((detail) => ({
     category: detail.category,

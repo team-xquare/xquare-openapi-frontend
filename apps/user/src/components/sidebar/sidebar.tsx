@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { isApplyCategory } from "../../app/apply/[category]/apply-categories";
 import { SidebarFooter } from "./index";
 import { SidebarHeader } from "./index";
 import { SidebarItem } from "./index";
@@ -55,15 +56,14 @@ function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
 
   // 활용신청 화면은 지금 신청하는 분야를 활성 항목으로 표시
   const applyItemId = (() => {
-    if (pathname === "/apply") return "student";
     if (pathname === "/apply/meal" || pathname === "/apply/meal/success")
       return "meal";
     // 쿼리를 읽기 전(첫 프레임)에는 잘못된 항목이 켜지지 않게 비워 둠
     if (pathname === "/apply/success") return applyCategory || null;
     if (pathname.startsWith("/apply/")) {
-      // 신청 화면은 모르는 분야면 학생 설정으로 보여 주므로 사이드바도 맞춤
+      // 모르는 분야 주소는 404 화면이므로 켜는 항목이 없음
       const slug = pathname.split("/")[2];
-      return APPLY_CATEGORY_IDS.includes(slug) ? slug : "student";
+      return isApplyCategory(slug) ? slug : null;
     }
     return null;
   })();
@@ -160,7 +160,5 @@ function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
     </SidebarContainer>
   );
 }
-
-const APPLY_CATEGORY_IDS = ["club", "schedule", "student", "teacher", "supervisor"];
 
 export { Sidebar };
