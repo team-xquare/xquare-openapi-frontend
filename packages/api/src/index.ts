@@ -107,6 +107,8 @@ export interface RequestOptions {
   auth?: boolean;
   headers?: Record<string, string>;
   signal?: AbortSignal;
+  // 성공 응답을 받으면 본문을 읽기 전에 부름. 201의 Location 헤더처럼 본문 밖 값을 읽을 때 씀
+  onResponse?: (response: Response) => void;
 }
 
 type MethodOptions = Omit<RequestOptions, "method" | "body">;
@@ -456,6 +458,7 @@ export function createApiClient(options: ApiClientOptions) {
     }
 
     if (!response.ok) throw await toError(response);
+    init.onResponse?.(response);
     return parse<T>(response);
   }
 
@@ -570,6 +573,8 @@ export function createApiClient(options: ApiClientOptions) {
       request<T>(path, { ...init, method: "GET" }),
     post: <T = unknown>(path: string, body?: unknown, init?: MethodOptions) =>
       request<T>(path, { ...init, method: "POST", body }),
+    put: <T = unknown>(path: string, body?: unknown, init?: MethodOptions) =>
+      request<T>(path, { ...init, method: "PUT", body }),
     patch: <T = unknown>(path: string, body?: unknown, init?: MethodOptions) =>
       request<T>(path, { ...init, method: "PATCH", body }),
     delete: <T = unknown>(path: string, init?: MethodOptions) =>

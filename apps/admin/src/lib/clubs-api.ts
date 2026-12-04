@@ -1,8 +1,8 @@
-import { api } from "./api";
+import { api, API_BASE_URL } from "./api";
 import type { PageResponse } from "./api-types";
 import { withQuery } from "./query";
 
-// 동아리 API (GET · POST /clubs, GET · PATCH · DELETE /clubs/{clubId})
+// 동아리 API (GET · POST /clubs, GET · PATCH · DELETE /clubs/{clubId}, PUT · DELETE /clubs/{clubId}/logo)
 
 const FLOORS = [1, 2, 3, 4, 5] as const;
 const ROOM_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
@@ -29,8 +29,10 @@ export interface ClubTeacherResponse {
 export interface ClubResponse {
   id: number;
   name: string;
-  // 로고 이미지 주소(또는 파일 이름)
+  // 등록 · 수정 때 보낸 로고 값 (업로드한 이미지 주소는 logoUrl)
   logo: string;
+  // 업로드한 로고의 서버 상대 경로(/clubs/1/logo). 없으면 null
+  logoUrl: string | null;
   room: ClubRoom | null;
   // 팀장. 없으면 null
   manager: ClubStudentResponse | null;
@@ -67,6 +69,12 @@ export interface ClubRequest {
 export const CLUB_NAME_MAX_LENGTH = 20;
 export const CLUB_LOGO_MAX_LENGTH = 255;
 export const CLUB_MEMBER_MAX_COUNT = 50;
+// 서버 로고 업로드 한도 (2MB)
+export const CLUB_LOGO_MAX_BYTES = 2 * 1024 * 1024;
+
+// 로고 주소는 서버 상대 경로라 서버 주소를 앞에 붙여야 <img>에서 보임
+export const clubLogoSrc = (logoUrl: string) =>
+  `${API_BASE_URL.replace(/\/+$/, "")}${logoUrl}`;
 
 const clubPath = (id: number | string) =>
   `/clubs/${encodeURIComponent(String(id))}`;
@@ -77,8 +85,21 @@ export const fetchClubs = (search: ClubSearch, signal?: AbortSignal) =>
 export const fetchClub = (id: number | string, signal?: AbortSignal) =>
   api.get<ClubResponse>(clubPath(id), { signal });
 
-export const createClub = (body: ClubRequest, signal?: AbortSignal) =>
-  api.post("/clubs", body, { signal });
+// 등록하면 서버가 Location 헤더(/clubs/{id})로 새 동아리 id를 알려 줌. 못 읽으면 null
+export async function createClub(
+  body: ClubRequest,
+  signal?: AbortSignal,
+): Promise<number | null> {
+  let location: string | null = null;
+  await api.post("/clubs", body, {
+    signal,
+    onResponse: (response) => {
+      location = response.headers.get("Location");
+    },
+  });
+  const id = (location as string | null)?.match(/(\d+)\/?$/)?.[1];
+  return id ? Number(id) : null;
+}
 
 export const updateClub = (
   id: number | string,
@@ -88,3 +109,17 @@ export const updateClub = (
 
 export const deleteClub = (id: number | string, signal?: AbortSignal) =>
   api.delete(clubPath(id), { signal });
+
+// 로고 이미지 올리기(PNG · JPEG · WEBP, 2MB 이하). 다시 올리면 바뀜
+export const uploadClubLogo = (
+  id: number | string,
+  file: File,
+  signal?: AbortSignal,
+) => {
+  const form = new FormData();
+  form.append("file", file);
+  return api.put<{ logoUrl: string }>(`${clubPath(id)}/logo`, form, { signal });
+};
+
+export const deleteClubLogo = (id: number | string, signal?: AbortSignal) =>
+  api.delete(`${clubPath(id)}/logo`, { signal });

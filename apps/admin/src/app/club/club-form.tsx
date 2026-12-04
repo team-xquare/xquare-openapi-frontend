@@ -20,13 +20,17 @@ import {
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError, isNotFoundError } from "@/lib/api-error";
 import {
+  CLUB_LOGO_MAX_BYTES,
   CLUB_LOGO_MAX_LENGTH,
   CLUB_MEMBER_MAX_COUNT,
   CLUB_NAME_MAX_LENGTH,
   CLUB_ROOMS,
+  clubLogoSrc,
   createClub,
+  deleteClubLogo,
   fetchClub,
   updateClub,
+  uploadClubLogo,
   type ClubRequest,
   type ClubResponse,
   type ClubRoom,
@@ -41,7 +45,6 @@ import {
   formatClubRoom,
   formatStudentNumber,
   getClubMembers,
-  isLogoUrl,
   searchStudents,
   toClubRoom,
 } from "../club-content";
@@ -96,14 +99,16 @@ import {
   SmallButton,
 } from "./page-style";
 
-const LOGO_TYPES = ["image/png", "image/jpeg"];
+const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
-// 로고 업로드 API가 아직 없어 동아리에는 로고 문자열만 저장됨.
-// 새로 고른 파일은 파일 이름을, 그대로 두면 저장된 값을 다시 보냄
+// 동아리 요청의 logo 값은 새로 고른 파일 이름을, 그대로 두면 저장된 값을 다시 보냄.
+// 이미지는 저장한 뒤 따로 올림
 interface Logo {
-  // API에 보내는 값 (새로 고른 파일 이름 또는 저장된 로고)
+  // 동아리 요청에 보내는 값 (새로 고른 파일 이름 또는 저장된 로고)
   fileName: string;
-  // 새로 고른 파일만 미리보기 주소가 있음
+  // 새로 고른 파일. 있으면 저장한 뒤 업로드함
+  file?: File;
+  // 보여 줄 이미지 주소 (새로 고른 파일의 data URL 또는 서버에 올린 로고)
   previewUrl?: string;
 }
 
@@ -122,7 +127,13 @@ const getInitialForm = (club?: ClubResponse): FormValues => ({
   name: club?.name ?? "",
   room: club?.room ?? "",
   teacherId: club?.teacher ? String(club.teacher.id) : "",
-  logo: club?.logo ? { fileName: club.logo } : null,
+  logo:
+    club?.logo || club?.logoUrl
+      ? {
+          fileName: club.logo,
+          previewUrl: club.logoUrl ? clubLogoSrc(club.logoUrl) : undefined,
+        }
+      : null,
   members: club ? getClubMembers(club) : [],
   leaderId: club?.manager?.id ?? null,
 });
@@ -141,6 +152,8 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
   const [teacherId, setTeacherId] = useState(initial.teacherId);
   const [logo, setLogo] = useState(initial.logo);
   const [logoError, setLogoError] = useState("");
+  // 등록은 됐는데 로고 업로드가 실패했을 때 그 동아리 id. 다시 저장하면 새로 등록하지 않고 이 동아리를 고침
+  const [createdId, setCreatedId] = useState<number | null>(null);
   const [members, setMembers] = useState(initial.members);
   const [leaderId, setLeaderId] = useState(initial.leaderId);
   const [memberQuery, setMemberQuery] = useState("");
@@ -219,6 +232,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
       setTeacherId(reset.teacherId);
       setLogo(reset.logo);
       setLogoError("");
+      setCreatedId(null);
       setMembers(reset.members);
       setLeaderId(reset.leaderId);
       setMemberQuery("");
@@ -268,6 +282,8 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
     name.trim() !== initial.name ||
     room !== initial.room ||
     teacherId !== initial.teacherId ||
+    !!logo?.file ||
+    (logo === null) !== (initial.logo === null) ||
     logo?.fileName !== initial.logo?.fileName ||
     leaderId !== initial.leaderId ||
     !sameMembers(members, initial.members);
@@ -309,7 +325,8 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
     const body: ClubRequest = {
       // 앞뒤 공백은 바뀐 내용으로 보지 않으므로 빼고 보냄
       name: name.trim(),
-      logo: logo?.fileName ?? "",
+      // 서버가 logo 문자열을 비울 수 없게 받아서, 이미지를 지워도 수정할 때는 저장된 값을 그대로 보냄
+      logo: logo?.fileName ?? club?.logo ?? "",
       room,
       manager: leaderId,
       // 팀장도 구성원이라 같이 보냄
@@ -317,10 +334,27 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
       teacher: teacherId ? Number(teacherId) : null,
     };
     try {
-      if (club) {
-        await updateClub(club.id, body, request.signal);
+      let savedId = club?.id ?? createdId;
+      if (savedId !== null) {
+        await updateClub(savedId, body, request.signal);
       } else {
-        await createClub(body, request.signal);
+        savedId = await createClub(body, request.signal);
+        setCreatedId(savedId);
+      }
+      // 동아리를 저장한 뒤에 로고를 올리거나 지움. 실패해도 동아리는 이미 저장됐음을 알림
+      try {
+        if (logo?.file) {
+          if (savedId === null) throw new Error("등록된 동아리 번호를 알 수 없습니다.");
+          await uploadClubLogo(savedId, logo.file, request.signal);
+        } else if (club?.logoUrl && logo === null) {
+          await deleteClubLogo(club.id, request.signal);
+        }
+      } catch (logoFailure) {
+        if (isAbortError(logoFailure) || request.signal.aborted) return;
+        setError(
+          `동아리는 저장했지만 로고는 처리하지 못했습니다. ${errorMessage(logoFailure, "다시 시도해 주세요.")} 저장을 다시 누르면 로고만 다시 시도합니다.`,
+        );
+        return;
       }
       if (!request.signal.aborted) {
         requestRef.current = null;
@@ -341,6 +375,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
                   id: -1,
                   name: body.name,
                   logo: body.logo,
+                  logoUrl: null,
                   room: body.room,
                   manager: members.find((m) => m.id === leaderId) ?? null,
                   member: members,
@@ -355,6 +390,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
             setTeacherId("");
             setLogo(null);
             setLogoError("");
+            setCreatedId(null);
             setMembers([]);
             setLeaderId(null);
             setMemberQuery("");
@@ -389,7 +425,11 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
     if (!file) return;
 
     if (!LOGO_TYPES.includes(file.type)) {
-      setLogoError("PNG 또는 JPG 파일만 올릴 수 있습니다.");
+      setLogoError("PNG, JPG, WEBP 파일만 올릴 수 있습니다.");
+      return;
+    }
+    if (file.size > CLUB_LOGO_MAX_BYTES) {
+      setLogoError("로고 파일은 2MB 이하만 올릴 수 있습니다.");
       return;
     }
     // 파일 이름을 로고 값으로 보내므로 서버 길이 한도를 넘으면 받지 않음
@@ -402,7 +442,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result !== "string") return;
-      setLogo({ fileName: file.name, previewUrl: reader.result });
+      setLogo({ fileName: file.name, file, previewUrl: reader.result });
       setLogoError("");
     };
     reader.readAsDataURL(file);
@@ -550,13 +590,9 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
             <LogoField>
               <LogoBox>
                 {logo?.previewUrl ? (
-                  // 사용자가 고른 파일의 data URL 미리보기라 next/image 최적화 대상이 아님
+                  // 고른 파일의 data URL이거나 서버 로고 주소라 next/image 최적화 대상이 아님
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={logo.previewUrl} alt={`${name || "동아리"} 로고 미리보기`} />
-                ) : logo && isLogoUrl(logo.fileName) ? (
-                  // 저장된 로고가 어느 서버 주소일지 몰라 next/image 대신 그대로 보여 줌
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={logo.fileName} alt={`${name || "동아리"} 로고`} />
+                  <img src={logo.previewUrl} alt={`${name || "동아리"} 로고`} />
                 ) : logo ? (
                   "로고"
                 ) : (
@@ -575,15 +611,24 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
                 <input
                   ref={logoInputRef}
                   type="file"
-                  accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                  accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
                   aria-label="동아리 로고 이미지 파일"
                   hidden
                   onChange={handleLogoChange}
                 />
-                <Hint>PNG·JPG</Hint>
-                <Hint>
-                  로고 업로드는 준비 중이에요. 지금은 파일 이름만 저장돼요.
-                </Hint>
+                {logo && (
+                  <SmallButton
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => {
+                      setLogo(null);
+                      setLogoError("");
+                    }}
+                  >
+                    이미지 삭제
+                  </SmallButton>
+                )}
+                <Hint>PNG·JPG·WEBP, 2MB 이하</Hint>
                 {logo && <FileName>{logo.fileName}</FileName>}
                 {logoError && <ErrorText role="alert">{logoError}</ErrorText>}
               </LogoSide>

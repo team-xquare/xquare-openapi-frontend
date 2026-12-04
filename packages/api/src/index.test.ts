@@ -457,6 +457,35 @@ test("FormData 본문은 JSON으로 바꾸지 않고 그대로 보냄", async ()
   assert.equal(new Headers(received?.headers).get("Authorization"), "Bearer access-old");
 });
 
+test("put은 PUT으로 FormData를 보내고 onResponse로 Location 헤더를 읽을 수 있음", async () => {
+  const { storage } = memoryStorage(OLD);
+  const methods: (string | undefined)[] = [];
+  const fetchFn = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    methods.push(init?.method);
+    return init?.method === "POST"
+      ? new Response(JSON.stringify({ message: "ok" }), {
+          status: 201,
+          headers: { Location: "/clubs/7" },
+        })
+      : json(200, { logoUrl: "/clubs/7/logo" });
+  }) as typeof fetch;
+  const api = createApiClient({ baseUrl: BASE, storage, fetch: fetchFn });
+
+  let location: string | null = null;
+  await api.post("/clubs", { name: "a" }, {
+    onResponse: (response) => {
+      location = response.headers.get("Location");
+    },
+  });
+  const form = new FormData();
+  form.append("file", new Blob(["png"]), "logo.png");
+  const result = await api.put<{ logoUrl: string }>("/clubs/7/logo", form);
+
+  assert.equal(location, "/clubs/7");
+  assert.deepEqual(methods, ["POST", "PUT"]);
+  assert.equal(result.logoUrl, "/clubs/7/logo");
+});
+
 test("세션이 끝날 때 기다리던 요청이 여러 개여도 onSessionExpired는 한 번만", async () => {
   const { storage } = memoryStorage(OLD);
   let expired = 0;
