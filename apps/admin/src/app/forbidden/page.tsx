@@ -1,6 +1,6 @@
 "use client";
 
-import { logout } from "@/lib/my-info";
+import { logout, useMyInfo } from "@/lib/my-info";
 import { AuthLayout } from "../../components/auth-layout/auth-layout";
 import {
   PrimaryLink,
@@ -20,22 +20,25 @@ const OPEN_API_DOCS_URL =
   process.env.NEXT_PUBLIC_OPEN_API_DOCS_URL || "http://localhost:3000";
 
 export default function ForbiddenPage() {
+  const isScheduleManager = useMyInfo()?.role === "SCHEDULE_MANAGER";
+
   return (
     <AuthLayout>
       <ForbiddenBox>
         <StatusCode aria-hidden="true">403</StatusCode>
-        <ForbiddenTitle>관리자 권한이 필요합니다</ForbiddenTitle>
+        <ForbiddenTitle>이 페이지에 접근할 권한이 없습니다</ForbiddenTitle>
         <ForbiddenDescription>
-          <p>
-            데이터 관리자(ADMIN) 또는 일정 관리자(SCHEDULE_MANAGER) 권한이 필요합니다.
-          </p>
-          <p>권한이 있는 계정으로 다시 로그인해 주세요.</p>
+          {isScheduleManager ? (
+            <p>일정 관리자 계정은 일정 메뉴만 이용할 수 있습니다.</p>
+          ) : (
+            <p>데이터 관리자(ADMIN) 또는 일정 관리자(SCHEDULE_MANAGER) 계정으로 로그인해 주세요.</p>
+          )}
         </ForbiddenDescription>
         <ForbiddenActions>
-          {/* 권한 확인 때 토큰을 지우지만, 남은 토큰이 있어도 다른 계정으로 로그인할 수 있게 지우고 이동 */}
           <PrimaryLink href="/login" onClick={() => logout()}>
             다른 계정으로 로그인
           </PrimaryLink>
+          {isScheduleManager && <PrimaryLink href="/schedule">일정으로 돌아가기</PrimaryLink>}
           <SecondaryAnchor href={OPEN_API_DOCS_URL}>Open API 문서로</SecondaryAnchor>
         </ForbiddenActions>
       </ForbiddenBox>

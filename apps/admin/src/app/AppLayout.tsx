@@ -35,7 +35,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isFullScreen || canAccess) return;
     if (home) {
-      router.replace(home);
+      router.replace("/forbidden");
       return;
     }
     if (!api.auth.isLoggedIn()) {
