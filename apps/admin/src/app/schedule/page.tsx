@@ -17,6 +17,7 @@ import { fetchSchedules } from "@/lib/schedules-api";
 import { fetchSupervisions } from "@/lib/study-supervisors-api";
 import { useToday } from "@/lib/use-today";
 import {
+  dedupeSchedules,
   getMonthRange,
   isSchoolSchedule,
   monthOf,
@@ -150,10 +151,10 @@ function ScheduleList() {
       .then((list) => {
         setSchedules({
           monthKey,
-          items: list
-            .filter(isSchoolSchedule)
-            .map(toSchedule)
-            .sort((a, b) => a.date.localeCompare(b.date)),
+          // 여러 날 일정은 그 달과 겹치기만 해도 오므로 id로 중복을 걸러 냄
+          items: dedupeSchedules(
+            list.filter(isSchoolSchedule).map(toSchedule),
+          ),
         });
         setScheduleError(null);
       })
@@ -283,7 +284,11 @@ function ScheduleList() {
             <tbody>
               {scheduleRows?.map((schedule) => (
                 <tr key={schedule.id}>
-                  <td>{schedule.date}</td>
+                  <td>
+                    {schedule.endDate > schedule.date
+                      ? `${schedule.date} ~ ${schedule.endDate}`
+                      : schedule.date}
+                  </td>
                   <td title={schedule.title}>{schedule.title}</td>
                   <td title={schedule.description}>{schedule.description}</td>
                   <td>
