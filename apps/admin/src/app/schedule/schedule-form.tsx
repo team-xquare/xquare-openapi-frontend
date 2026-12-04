@@ -24,7 +24,9 @@ import {
 } from "@/lib/schedules-api";
 import {
   SCHEDULE_CONTENT_MAX_LENGTH,
+  SCHEDULE_MAX_SPAN_DAYS,
   SCHEDULE_TITLE_MAX_LENGTH,
+  spanDays,
   toSchedule,
   type Schedule,
 } from "../schedule-content";
@@ -55,9 +57,13 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
   const router = useRouter();
   const id = useId();
   const initialDate = schedule?.date ?? "";
+  // 하루짜리 일정은 종료일 칸을 비워 둠
+  const initialEndDate =
+    schedule && schedule.endDate > schedule.date ? schedule.endDate : "";
   const initialTitle = schedule?.title ?? "";
   const initialDescription = schedule?.description ?? "";
   const [date, setDate] = useState(initialDate);
+  const [endDate, setEndDate] = useState(initialEndDate);
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState(initialDescription);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -66,8 +72,10 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
   // `저장하고 계속 등록`으로 방금 등록한 일정 안내
   const [saved, setSaved] = useState("");
   const [dateError, setDateError] = useState("");
+  const [endDateError, setEndDateError] = useState("");
   const [titleError, setTitleError] = useState("");
   const dateRef = useRef<HTMLInputElement>(null);
+  const endDateRef = useRef<HTMLInputElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
   const requestRef = useRef<AbortController | null>(null);
@@ -75,6 +83,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
   // 앞뒤 공백만 바꾼 것은 바뀐 내용으로 보지 않음
   const isChanged =
     date !== initialDate ||
+    endDate !== initialEndDate ||
     title.trim() !== initialTitle.trim() ||
     description.trim() !== initialDescription.trim();
   // 비어 있는 칸은 버튼을 막지 않고 누를 때 문구로 알림. 수정 화면의 `바뀐 것 없음`만 버튼을 막음
@@ -87,6 +96,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
       requestRef.current?.abort();
       requestRef.current = null;
       setDate(initialDate);
+      setEndDate(initialEndDate);
       setTitle(initialTitle);
       setDescription(initialDescription);
       setIsDeleteOpen(false);
@@ -94,9 +104,10 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
       setError("");
       setSaved("");
       setDateError("");
+      setEndDateError("");
       setTitleError("");
     };
-  }, [initialDate, initialTitle, initialDescription]);
+  }, [initialDate, initialEndDate, initialTitle, initialDescription]);
 
   const goToList = () => router.push("/schedule");
   // 저장하면 그 일정이 있는 달의 목록을 열어 바로 확인할 수 있게 함
@@ -115,6 +126,19 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
       (date === "" ? dateRef : titleRef).current?.focus();
       return;
     }
+    // 종료일은 비워 두면 하루짜리. 시작일보다 앞서거나 기간이 너무 길면 서버가 400으로 거절하므로 미리 알림
+    if (endDate !== "" && endDate < date) {
+      setEndDateError("종료일은 시작일보다 빠를 수 없습니다.");
+      endDateRef.current?.focus();
+      return;
+    }
+    if (endDate !== "" && spanDays(date, endDate) > SCHEDULE_MAX_SPAN_DAYS) {
+      setEndDateError(
+        `일정 기간은 시작일을 포함해 최대 ${SCHEDULE_MAX_SPAN_DAYS}일입니다.`,
+      );
+      endDateRef.current?.focus();
+      return;
+    }
 
     const request = new AbortController();
     requestRef.current = request;
@@ -122,8 +146,10 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
     setError("");
     setSaved("");
     // 앞뒤 공백은 바뀐 내용으로 보지 않으므로 빼고 보냄. 설명이 비면 null
+    // 수정은 통째로 바꾸므로 종료일을 항상 보내야 여러 날 일정이 하루로 줄지 않음
     const body = {
       date,
+      endDate: endDate || null,
       title: title.trim(),
       content: description.trim() || null,
     };
@@ -167,7 +193,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
           <PageTitle>{schedule ? "학사 일정 수정" : "학사 일정 등록"}</PageTitle>
           <PageDescription>
             {schedule
-              ? `${schedule.date} · ${schedule.title}`
+              ? `${schedule.endDate > schedule.date ? `${schedule.date} ~ ${schedule.endDate}` : schedule.date} · ${schedule.title}`
               : "학교 학사 일정을 등록합니다. 등록한 일정은 일정 관리에서 수정·삭제할 수 있습니다."}
           </PageDescription>
         </PageHeading>
@@ -177,7 +203,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
         <FormCard>
           <FormField>
             <FieldLabel htmlFor={`${id}-date`}>
-              날짜<RequiredMark aria-hidden="true">*</RequiredMark>
+              시작일<RequiredMark aria-hidden="true">*</RequiredMark>
             </FieldLabel>
             <DateInput
               ref={dateRef}
@@ -192,11 +218,43 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
               onChange={(event) => {
                 setDate(event.target.value);
                 setDateError("");
+                setEndDateError("");
               }}
             />
             {dateError && (
               <ErrorText id={`${id}-date-error`} role="alert">
                 {dateError}
+              </ErrorText>
+            )}
+          </FormField>
+
+          <FormField>
+            <FieldLabel htmlFor={`${id}-end-date`}>종료일</FieldLabel>
+            <DateInput
+              ref={endDateRef}
+              id={`${id}-end-date`}
+              type="date"
+              value={endDate}
+              data-empty={endDate === "" || undefined}
+              aria-invalid={endDateError ? true : undefined}
+              aria-describedby={
+                endDateError
+                  ? `${id}-end-date-hint ${id}-end-date-error`
+                  : `${id}-end-date-hint`
+              }
+              disabled={submitting}
+              onChange={(event) => {
+                setEndDate(event.target.value);
+                setEndDateError("");
+              }}
+            />
+            <FieldHint id={`${id}-end-date-hint`}>
+              여러 날 일정일 때만 고르세요. 비우면 하루 일정입니다. (시작일 포함
+              최대 {SCHEDULE_MAX_SPAN_DAYS}일)
+            </FieldHint>
+            {endDateError && (
+              <ErrorText id={`${id}-end-date-error`} role="alert">
+                {endDateError}
               </ErrorText>
             )}
           </FormField>
@@ -352,7 +410,7 @@ export function ScheduleEditForm({ id }: { id: string }) {
   if (schedule && !loadError) {
     return (
       <ScheduleForm
-        key={`${schedule.id}-${schedule.date}-${schedule.title}-${schedule.description ?? ""}`}
+        key={`${schedule.id}-${schedule.date}-${schedule.endDate}-${schedule.title}-${schedule.description ?? ""}`}
         schedule={schedule}
       />
     );

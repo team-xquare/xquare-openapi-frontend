@@ -3,6 +3,7 @@ import type { StudySupervisorDayResponse } from "@/lib/study-supervisors-api";
 
 export {
   SCHEDULE_CONTENT_MAX_LENGTH,
+  SCHEDULE_MAX_SPAN_DAYS,
   SCHEDULE_TITLE_MAX_LENGTH,
 } from "@/lib/schedules-api";
 
@@ -10,6 +11,8 @@ export interface Schedule {
   id: string;
   // YYYY-MM-DD
   date: string;
+  // 종료일(포함). 하루짜리 일정은 date와 같음
+  endDate: string;
   title: string;
   description?: string;
 }
@@ -34,9 +37,27 @@ export const isSchoolSchedule = (response: ScheduleResponse) =>
 export const toSchedule = (response: ScheduleResponse): Schedule => ({
   id: String(response.id),
   date: response.date,
+  endDate: response.endDate ?? response.date,
   title: response.title,
   description: response.content || undefined,
 });
+
+// 12/4 ~ 12/6 같은 기간. 하루짜리는 한 날짜만
+export const formatSchedulePeriod = (date: string, endDate: string) => {
+  const short = (value: string) =>
+    `${Number(value.slice(5, 7))}/${Number(value.slice(8, 10))}`;
+  return endDate > date ? `${short(date)} ~ ${short(endDate)}` : short(date);
+};
+
+// 시작일과 종료일 사이 일수(시작일 포함). YYYY-MM-DD를 UTC로 읽어 서머타임에 흔들리지 않게 함
+export const spanDays = (date: string, endDate: string) =>
+  Math.round((Date.parse(endDate) - Date.parse(date)) / 86_400_000) + 1;
+
+// 같은 id가 여러 번 오면 하나만 남김. 시작일 순
+export const dedupeSchedules = (schedules: Schedule[]) =>
+  [...new Map(schedules.map((schedule) => [schedule.id, schedule])).values()].sort(
+    (a, b) => a.date.localeCompare(b.date),
+  );
 
 // 배정이 없는 날(id null)은 자습 감독 표에 넣지 않음
 export const toSupervisions = (days: StudySupervisorDayResponse[]) =>
