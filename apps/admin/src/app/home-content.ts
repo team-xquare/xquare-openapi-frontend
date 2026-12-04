@@ -185,8 +185,14 @@ export async function loadHomeData(
     ),
   ]);
 
+  // 급식 없음으로 저장한 날(noMeal)도 행이 있어 등록된 날로 침. 미등록은 행이 없는 날만
   const mealDates = "data" in meals
     ? new Set(meals.data.meals.map((meal) => meal.date))
+    : null;
+  const noMealDates = "data" in meals
+    ? new Set(
+        meals.data.meals.filter((meal) => meal.noMeal).map((meal) => meal.date),
+      )
     : null;
   const thisMonth = today.slice(0, 7);
 
@@ -228,7 +234,7 @@ export async function loadHomeData(
       return {
         label: "급식",
         value: `${month}월 미등록 ${missing}일`,
-        caption: "급식 미등록 날짜",
+        caption: `급식 미등록 날짜 · 급식 없음 ${monthDates.filter((date) => noMealDates?.has(date)).length}일`,
         isWarning: missing > 0,
       };
     })(),
