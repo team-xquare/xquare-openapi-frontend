@@ -30,23 +30,33 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     title: "급식",
     access: "public",
     endpoints: [
-      { method: "GET", description: "월간 급식 조회" },
-      { method: "GET", description: "급식 조회" },
+      { method: "GET", description: "월간 급식 조회", detailId: "get-meals" },
+      { method: "GET", description: "급식 조회", detailId: "get-meal" },
     ],
   },
   {
     id: "timetable",
     title: "시간표",
     access: "public",
-    endpoints: [{ method: "GET", description: "학급 주간 시간표 조회" }],
+    endpoints: [
+      {
+        method: "GET",
+        description: "학급 주간 시간표 조회",
+        detailId: "get-timetable",
+      },
+    ],
   },
   {
     id: "schedule",
     title: "일정",
     access: "school",
     endpoints: [
-      { method: "GET", description: "학사 일정 목록 조회" },
-      { method: "GET", description: "일정 조회" },
+      {
+        method: "GET",
+        description: "학사 일정 목록 조회",
+        detailId: "get-schedules",
+      },
+      { method: "GET", description: "일정 조회", detailId: "get-schedule" },
     ],
   },
   {
@@ -54,8 +64,8 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     title: "동아리",
     access: "school",
     endpoints: [
-      { method: "GET", description: "동아리 검색" },
-      { method: "GET", description: "동아리 조회" },
+      { method: "GET", description: "동아리 검색", detailId: "get-clubs" },
+      { method: "GET", description: "동아리 조회", detailId: "get-club" },
     ],
   },
   {
@@ -63,8 +73,12 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     title: "교직원",
     access: "restricted",
     endpoints: [
-      { method: "GET", description: "교직원 전체 조회" },
-      { method: "GET", description: "교직원 조회" },
+      {
+        method: "GET",
+        description: "교직원 전체 조회",
+        detailId: "get-teachers",
+      },
+      { method: "GET", description: "교직원 조회", detailId: "get-teacher" },
     ],
   },
   {
@@ -72,8 +86,16 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     title: "자습감독",
     access: "school",
     endpoints: [
-      { method: "GET", description: "자습 감독 정보 전체 조회" },
-      { method: "GET", description: "자습 감독 정보 일별로 조회" },
+      {
+        method: "GET",
+        description: "자습 감독 정보 전체 조회",
+        detailId: "get-supervisors",
+      },
+      {
+        method: "GET",
+        description: "자습 감독 정보 일별로 조회",
+        detailId: "get-supervisor-day",
+      },
     ],
   },
   {
@@ -81,7 +103,11 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     title: "학생",
     access: "restricted",
     endpoints: [
-      { method: "GET", description: "학생 전체 조회" },
+      {
+        method: "GET",
+        description: "학생 전체 조회",
+        detailId: "get-students",
+      },
       { method: "GET", description: "학생 조회", detailId: "get-student" },
     ],
   },
