@@ -11,6 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { ApiError } from "@xquare/api";
 import { api } from "@/lib/api";
+import { returnPathFromLocation, withReturnPath } from "@/lib/return-path";
 import { Button_square } from "../../components/button";
 import { Input_text } from "../../components/input";
 import {
@@ -23,6 +24,7 @@ import {
   AuthLinkRow,
   AuthLiveMessage,
   AuthTitle,
+  KeepReturnPath,
 } from "../../components/auth";
 import { Xquare_colors } from "../../styles/colors";
 import { VerifyInputWrap } from "../signup/page-style";
@@ -262,7 +264,9 @@ export function ForgotPasswordForm() {
         );
         if (signal.aborted) return;
         // 변경만 되고 로그인되지는 않으므로 안내가 보이게 로그인 화면으로 보냄
-        router.push("/login?reset=done");
+        router.push(
+          withReturnPath("/login?reset=done", returnPathFromLocation()),
+        );
         return true;
       },
       (error) => {
@@ -408,7 +412,9 @@ export function ForgotPasswordForm() {
         {isNotRegistered && (
           <AuthLinkRow style={{ color: ERROR_COLOR }}>
             {NOT_REGISTERED_MESSAGE}
-            <AuthLink href="/signup">회원가입</AuthLink>
+            <KeepReturnPath path="/signup">
+              {(href) => <AuthLink href={href}>회원가입</AuthLink>}
+            </KeepReturnPath>
           </AuthLinkRow>
         )}
 
@@ -446,7 +452,9 @@ export function ForgotPasswordForm() {
           {step === 1 && !showVerifyInput && (
             <AuthLinkRow>
               계정에 다시 로그인하시겠어요?
-              <AuthLink href="/login">로그인하기</AuthLink>
+              <KeepReturnPath path="/login">
+                {(href) => <AuthLink href={href}>로그인하기</AuthLink>}
+              </KeepReturnPath>
             </AuthLinkRow>
           )}
         </AuthFormActions>

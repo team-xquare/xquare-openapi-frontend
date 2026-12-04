@@ -101,10 +101,11 @@ export const AccessBadge = styled.span<{ access: EndpointAccess }>`
   white-space: nowrap;
 `;
 
-export const EndpointCard = styled.article`
+// comingSoon: 상세가 아직 없는 API. 누를 수 없으므로 보라색을 빼고 회색으로
+export const EndpointCard = styled.article<{ comingSoon?: boolean }>`
   align-items: center;
-  background: #f5efff;
-  border: 1px solid #a45aff;
+  background: ${(props) => (props.comingSoon ? "#f4f4f5" : "#f5efff")};
+  border: 1px solid ${(props) => (props.comingSoon ? "#d4d4d8" : "#a45aff")};
   border-radius: 4px;
   box-shadow: 0 1px 4px rgb(105 54 166 / 16%);
   display: flex;
@@ -116,6 +117,20 @@ export const EndpointCard = styled.article`
     align-items: flex-start;
     gap: 10px;
   }
+`;
+
+// 상세가 없는 카드 오른쪽 끝의 "준비 중" (단계 배지와 같은 회색 태그)
+export const ComingSoonBadge = styled.span`
+  border: 1px solid #d4d4d8;
+  border-radius: 4px;
+  color: #52525b;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  margin-left: auto;
+  padding: 2px 8px;
+  white-space: nowrap;
 `;
 
 export const EndpointCardLink = styled(Link)`

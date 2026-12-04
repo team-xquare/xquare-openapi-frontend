@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import { ENDPOINT_ACCESS_LABELS, type EndpointGroup } from "./all-content";
 import {
   AccessBadge,
+  ComingSoonBadge,
   EndpointCard,
   EndpointCardLink,
   EndpointDescription,
@@ -47,11 +48,15 @@ export function EndpointListing({ groups }: { groups: EndpointGroup[] }) {
             <div>
               {group.endpoints.map((endpoint, index) => {
                 const card = (
-                  <EndpointCard>
+                  <EndpointCard comingSoon={!endpoint.detailId}>
                     <EndpointMethod>{endpoint.method}</EndpointMethod>
                     <EndpointDescription>
                       {endpoint.description}
                     </EndpointDescription>
+                    {/* 상세가 아직 없는 API는 눌러도 갈 곳이 없으므로 준비 중이라고 알림 */}
+                    {!endpoint.detailId && (
+                      <ComingSoonBadge>준비 중</ComingSoonBadge>
+                    )}
                   </EndpointCard>
                 );
 

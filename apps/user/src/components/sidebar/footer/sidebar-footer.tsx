@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { api, TOKEN_STORAGE_KEY } from "@/lib/api";
+import { currentPath, withReturnPath } from "@/lib/return-path";
 import type { MyInfo } from "../../../app/mypage/my-info";
 import {
   SidebarFooterContainer,
@@ -10,8 +11,18 @@ import {
   SidebarLogoutButton,
 } from "./sidebar-footer-style";
 
+// useSearchParams를 쓰므로 Suspense 안에 둠. 주소를 읽기 전에는 로그인 여부를 모를 때와 같은 빈 영역
 export function SidebarFooter() {
+  return (
+    <Suspense fallback={<SidebarFooterContainer />}>
+      <SidebarFooterContent />
+    </Suspense>
+  );
+}
+
+function SidebarFooterContent() {
   const pathname = usePathname();
+  const query = useSearchParams().toString();
   const router = useRouter();
   // 로그인 여부는 저장소를 읽어야 해서 렌더 중이 아니라 effect에서 확인 (null = 아직 모름)
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
@@ -47,8 +58,16 @@ export function SidebarFooter() {
     return (
       <SidebarFooterContainer>
         <SidebarFooterActions aria-label="계정 메뉴">
+          {/* 로그인하면 지금 보던 화면으로 돌아옴. 해시는 렌더 값에 없어서 누를 때 주소 전체를 읽음 */}
           <SidebarFooterLink
-            href="/login"
+            href={withReturnPath(
+              "/login",
+              query ? `${pathname}?${query}` : pathname,
+            )}
+            onNavigate={(event) => {
+              event.preventDefault();
+              router.push(withReturnPath("/login", currentPath()));
+            }}
             aria-current={pathname === "/login" ? "page" : undefined}
           >
             로그인

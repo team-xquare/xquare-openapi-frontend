@@ -10,6 +10,7 @@ import {
 import { useRouter, useSearchParams } from "next/navigation";
 import { ApiError } from "@xquare/api";
 import { api } from "@/lib/api";
+import { returnPathFromLocation } from "@/lib/return-path";
 import { Button_square } from "../../components/button";
 import { Input_text } from "../../components/input";
 import { Xquare_colors } from "../../styles/colors";
@@ -23,6 +24,7 @@ import {
   AuthLiveMessage,
   AuthNotice,
   AuthTitle,
+  KeepReturnPath,
   PasswordHelpLink,
 } from "../../components/auth";
 
@@ -78,7 +80,8 @@ export function LoginForm() {
         { username: username.trim(), password },
         { signal: attempt.signal },
       );
-      if (!attempt.signal.aborted) router.push("/");
+      // 로그인하러 오기 전 화면(?next=)으로 돌아감. 로그인 화면이 기록에 남지 않게 바꿔 이동
+      if (!attempt.signal.aborted) router.replace(returnPathFromLocation());
     } catch (loginError) {
       if (attempt.signal.aborted) return;
       // 서버 메시지(아이디·비밀번호 불일치, 5회 실패 잠금 등)를 그대로 보여줌
@@ -129,9 +132,11 @@ export function LoginForm() {
             title={error}
             titleColor={ERROR_COLOR}
           />
-          <PasswordHelpLink href="/forgot-password">
-            비밀번호 찾기
-          </PasswordHelpLink>
+          <KeepReturnPath path="/forgot-password">
+            {(href) => (
+              <PasswordHelpLink href={href}>비밀번호 찾기</PasswordHelpLink>
+            )}
+          </KeepReturnPath>
         </AuthInputs>
 
         <AuthLiveMessage role="alert">{error}</AuthLiveMessage>
@@ -146,7 +151,9 @@ export function LoginForm() {
 
           <AuthLinkRow>
             XQUARE계정이 없으신가요?
-            <AuthLink href="/signup">가입하기</AuthLink>
+            <KeepReturnPath path="/signup">
+              {(href) => <AuthLink href={href}>가입하기</AuthLink>}
+            </KeepReturnPath>
           </AuthLinkRow>
         </AuthFormActions>
       </AuthFormCard>
