@@ -30,9 +30,6 @@ export const getClubMembers = (club: ClubResponse) => {
   return members;
 };
 
-// 로고 API가 문자열만 받아서 이미지 주소일 때만 그림으로 보여 줌
-export const isLogoUrl = (logo: string) => /^https?:\/\//i.test(logo);
-
 // 담당 선생님 '미지정' 검색이 API에 없고, 교실 · 선생님 선택 목록도 전체 동아리로 만들어서
 // 목록을 모두 받아 화면에서 거름
 export const fetchAllClubs = (signal?: AbortSignal) =>

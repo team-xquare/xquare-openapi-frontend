@@ -110,7 +110,6 @@ export const updateClub = (
 export const deleteClub = (id: number | string, signal?: AbortSignal) =>
   api.delete(clubPath(id), { signal });
 
-
 // 로고 이미지 올리기(PNG · JPEG · WEBP, 2MB 이하). 다시 올리면 바뀜
 export const uploadClubLogo = (
   id: number | string,
