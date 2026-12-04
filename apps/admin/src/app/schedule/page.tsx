@@ -102,7 +102,7 @@ function ScheduleList() {
   const id = useId();
   const router = useRouter();
   const today = useToday();
-  const canViewSupervisions = useMyInfo()?.role === "ADMIN";
+  const isAdmin = useMyInfo()?.role === "ADMIN";
   // 조회 버튼을 눌러 고른 달. 고르기 전에는 오늘이 있는 달을 보여 줌
   const [picked, setPicked] = useState<Month | null>(null);
   // 고르는 중인 값. 조회 버튼을 눌러야 적용됨
@@ -171,7 +171,7 @@ function ScheduleList() {
 
   useEffect(() => {
     // 로그인하지 않았으면 위 effect가 로그인 화면으로 보냄
-    if (!canViewSupervisions || !monthKey || !api.auth.isLoggedIn()) return;
+    if (!isAdmin || !monthKey || !api.auth.isLoggedIn()) return;
     const request = new AbortController();
     fetchSupervisions(getMonthRange(monthOf(monthKey)), request.signal)
       .then((response) => {
@@ -189,7 +189,7 @@ function ScheduleList() {
         });
       });
     return () => request.abort();
-  }, [canViewSupervisions, monthKey, supervisionReloadKey]);
+  }, [isAdmin, monthKey, supervisionReloadKey]);
 
   // 다른 페이지로 이동해도 화면이 숨겨진 채 상태가 남으므로,
   // 열려 있던 삭제 모달이 돌아왔을 때 배경 없이 남지 않도록 숨겨질 때 닫음
@@ -338,7 +338,7 @@ function ScheduleList() {
           </ScheduleTable>
         </Card>
 
-        {canViewSupervisions && (
+        {isAdmin && (
           <Card aria-labelledby={`${id}-supervision`}>
             <CardHead>
               <CardHeading>
@@ -401,7 +401,7 @@ function ScheduleList() {
           </Card>
         )}
 
-        <TimetableCard />
+        {isAdmin && <TimetableCard />}
       </CardList>
 
       {deleteTarget && (
