@@ -83,8 +83,9 @@ const FIELD_CATEGORIES: Record<string, string> = {
   SUPERVISOR: "supervisor",
 };
 
+// 신청서가 있는 분야(FIELD_CATEGORIES)만 부름. 시간표처럼 없는 분야는 다시 신청 링크를 두지 않음
 const reapplyHref = (project: Project, area: Area) =>
-  `/apply/${FIELD_CATEGORIES[area.field] ?? area.field.toLowerCase()}?reapply=true&project=${encodeURIComponent(project.name)}&projectId=${String(project.projectId ?? "")}&serviceUrl=${encodeURIComponent(project.serviceUrl ?? "")}&purpose=${encodeURIComponent(area.purpose)}&rejectReason=${encodeURIComponent(area.rejectReason ?? "")}&rejectedAt=${encodeURIComponent(area.appliedAt)}`;
+  `/apply/${FIELD_CATEGORIES[area.field]}?reapply=true&project=${encodeURIComponent(project.name)}&projectId=${String(project.projectId ?? "")}&serviceUrl=${encodeURIComponent(project.serviceUrl ?? "")}&purpose=${encodeURIComponent(area.purpose)}&rejectReason=${encodeURIComponent(area.rejectReason ?? "")}&rejectedAt=${encodeURIComponent(area.appliedAt)}`;
 
 const toExpiryDate = (value: string) => {
   const dateText = value.split(" (")[0].replace(" ", "T");
@@ -417,13 +418,13 @@ export default function MyPage() {
                                   >
                                     신청 취소
                                   </TextButton>
-                                ) : (
+                                ) : FIELD_CATEGORIES[area.field] ? (
                                   <TextLink
                                     href={reapplyHref(project, area)}
                                   >
                                     다시 신청
                                   </TextLink>
-                                )}
+                                ) : null}
                               </TableCell>
                             </TableRow>
                           ))}

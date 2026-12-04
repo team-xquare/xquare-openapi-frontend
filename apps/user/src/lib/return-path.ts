@@ -12,7 +12,14 @@ export function safeReturnPath(value: string | null | undefined): string {
   if (!value?.startsWith("/")) return "/";
   try {
     const url = new URL(value, PARSE_BASE);
-    if (url.origin !== PARSE_BASE || AUTH_PATHS.includes(url.pathname)) {
+    // 인증 화면 비교는 /%6Cogin · /login/ 처럼 같은 화면으로 가는 변형도 막도록 디코딩하고 끝 / 를 뗌
+    const page = decodeURIComponent(url.pathname).replace(/(.)\/+$/, "$1");
+    // 정규화 뒤 //로 시작하면(/a/..//evil.com 등) 다시 해석할 때 다른 사이트 주소
+    if (
+      url.origin !== PARSE_BASE ||
+      url.pathname.startsWith("//") ||
+      AUTH_PATHS.includes(page)
+    ) {
       return "/";
     }
     return `${url.pathname}${url.search}${url.hash}`;

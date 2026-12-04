@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { api, TOKEN_STORAGE_KEY } from "@/lib/api";
-import { withReturnPath } from "@/lib/return-path";
+import { currentPath, withReturnPath } from "@/lib/return-path";
 import type { MyInfo } from "../../../app/mypage/my-info";
 import {
   SidebarFooterContainer,
@@ -58,12 +58,16 @@ function SidebarFooterContent() {
     return (
       <SidebarFooterContainer>
         <SidebarFooterActions aria-label="계정 메뉴">
-          {/* 로그인하면 지금 보던 화면으로 돌아옴 */}
+          {/* 로그인하면 지금 보던 화면으로 돌아옴. 해시는 렌더 값에 없어서 누를 때 주소 전체를 읽음 */}
           <SidebarFooterLink
             href={withReturnPath(
               "/login",
               query ? `${pathname}?${query}` : pathname,
             )}
+            onNavigate={(event) => {
+              event.preventDefault();
+              router.push(withReturnPath("/login", currentPath()));
+            }}
             aria-current={pathname === "/login" ? "page" : undefined}
           >
             로그인

@@ -62,8 +62,13 @@ function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
     if (pathname === "/apply/success") return applyCategory || null;
     if (pathname.startsWith("/apply/")) {
       // 모르는 분야 주소는 404 화면이므로 켜는 항목이 없음
-      const slug = pathname.split("/")[2];
-      return isApplyCategory(slug) ? slug : null;
+      // usePathname은 인코딩된 값(/apply/%73tudent)을 주므로 풀어서 비교. 잘못된 인코딩도 404
+      try {
+        const slug = decodeURIComponent(pathname.split("/")[2]);
+        return isApplyCategory(slug) ? slug : null;
+      } catch {
+        return null;
+      }
     }
     return null;
   })();
