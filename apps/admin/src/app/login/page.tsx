@@ -4,7 +4,13 @@ import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation";
 import { ApiError } from "@xquare/api";
 import { api } from "@/lib/api";
-import { loadMyInfo, logout, resetMyInfo, type MyInfo } from "@/lib/my-info";
+import {
+  getAdminHome,
+  loadMyInfo,
+  logout,
+  resetMyInfo,
+  type MyInfo,
+} from "@/lib/my-info";
 import { AuthLayout } from "../../components/auth-layout/auth-layout";
 import {
   LoginButton,
@@ -66,13 +72,14 @@ export default function AdminLoginPage() {
         throw infoError;
       }
       if (attempt.signal.aborted) return;
-      if (info.role !== "ADMIN") {
+      const home = getAdminHome(info.role);
+      if (!home) {
         // 권한 없음 화면에서 다른 계정으로 다시 로그인할 수 있게 토큰을 지움
         logout();
         router.push("/forbidden");
         return;
       }
-      router.push("/");
+      router.push(home);
     } catch (loginError) {
       if (attempt.signal.aborted) return;
       setError(
@@ -143,7 +150,11 @@ export default function AdminLoginPage() {
         </LoginButton>
 
         <LoginNote id={`${id}-note`}>
-          <p>ADMIN 권한이 있는 계정만 로그인할 수 있습니다.</p>
+          <p>
+            데이터 관리자(ADMIN) 또는 일정 관리자(SCHEDULE_MANAGER) 계정으로
+            로그인할 수 있습니다.
+          </p>
+          <p>일정 관리자는 일정 메뉴만 이용할 수 있습니다.</p>
           <p>5회 실패하면 계정이 잠깁니다.</p>
         </LoginNote>
       </LoginForm>

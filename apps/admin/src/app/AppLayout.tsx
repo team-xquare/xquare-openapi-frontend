@@ -5,7 +5,13 @@ import styled from "@emotion/styled";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar/sidebar";
 import { api, TOKEN_STORAGE_KEY } from "../lib/api";
-import { loadMyInfo, logout, resetMyInfo, useMyInfo } from "../lib/my-info";
+import {
+  getAdminHome,
+  loadMyInfo,
+  logout,
+  resetMyInfo,
+  useMyInfo,
+} from "../lib/my-info";
 import { Xquare_colors } from "../styles/colors";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지. 로그인 · 권한 확인 없이 열 수 있음
@@ -15,14 +21,23 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const isFullScreen = FULL_SCREEN_PATHS.includes(pathname);
-  const isAdmin = useMyInfo()?.role === "ADMIN";
+  const role = useMyInfo()?.role;
+  const home = getAdminHome(role);
+  const canAccess =
+    role === "ADMIN" ||
+    (role === "SCHEDULE_MANAGER" &&
+      (pathname === "/schedule" || pathname.startsWith("/schedule/")));
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
-  // 관리자 페이지는 로그인과 ADMIN 권한을 확인한 뒤에 보여줌
+  // 로그인과 현재 경로에 필요한 권한을 확인한 뒤 페이지를 보여줌
   // 토큰은 렌더 중에 읽으면 서버 렌더 결과와 달라져서 effect에서 확인함
   useEffect(() => {
-    if (isFullScreen || isAdmin) return;
+    if (isFullScreen || canAccess) return;
+    if (home) {
+      router.replace("/forbidden");
+      return;
+    }
     if (!api.auth.isLoggedIn()) {
       router.replace("/login");
       return;
@@ -31,9 +46,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     let cancelled = false;
     loadMyInfo().then(
       (info) => {
-        if (cancelled || info.role === "ADMIN") return;
-        // ADMIN이 아닌 계정의 토큰은 관리자 앱에서 쓸 데가 없음.
-        // 지워 둬야 권한 없음 화면에서 다른 계정으로 바로 로그인할 수 있음
+        if (cancelled || getAdminHome(info.role)) return;
+        // 권한 없음 화면에서 다른 계정으로 바로 로그인할 수 있도록 토큰을 지움
         logout();
         router.replace("/forbidden");
       },
@@ -47,7 +61,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [isFullScreen, isAdmin, attempt, router]);
+  }, [isFullScreen, canAccess, home, attempt, router]);
 
   // 다른 탭에서 로그아웃하면 이 탭도 확인부터 다시 함.
   // 다른 탭이 로그인하거나 토큰을 재발급했으면 화면은 그대로 두고 내 정보만 새로 받음 (계정이 바뀌었을 수 있음)
@@ -57,7 +71,6 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       if (!api.auth.isLoggedIn()) resetMyInfo();
       else loadMyInfo(true).catch(() => {});
       // 실패 화면이 떠 있었어도 확인을 다시 하게 함.
-      // ADMIN이 아니면 권한이 그대로라 위 확인 effect가 다시 돌지 않아서, 로그아웃돼도 실패 화면에 남았음
       setFailed(false);
       setAttempt((count) => count + 1);
     };
@@ -71,8 +84,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   };
 
   let content: ReactNode = null;
-  if (isFullScreen || isAdmin) content = children;
-  else if (failed) {
+  if (isFullScreen || canAccess) content = children;
+  else if (!home && failed) {
     content = (
       <CheckFailed role="alert">
         <p>관리자 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</p>
@@ -86,7 +99,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <Shell>
       {/* Page 위치가 바뀌면 보존 중인 페이지 상태가 초기화되므로 사이드바만 조건부로 렌더링 */}
-      {!isFullScreen && isAdmin && <Sidebar />}
+      {!isFullScreen && canAccess && <Sidebar />}
       {/* 권한 확인이 끝나기 전에는 페이지를 그리지 않아 관리자 화면이 잠깐 보이지 않게 함 */}
       <Page>{content}</Page>
     </Shell>

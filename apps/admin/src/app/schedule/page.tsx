@@ -13,6 +13,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { CellStatus } from "@/components/request-status/request-status-style";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
+import { useMyInfo } from "@/lib/my-info";
 import { fetchSchedules } from "@/lib/schedules-api";
 import { fetchSupervisions } from "@/lib/study-supervisors-api";
 import { useToday } from "@/lib/use-today";
@@ -101,6 +102,7 @@ function ScheduleList() {
   const id = useId();
   const router = useRouter();
   const today = useToday();
+  const isAdmin = useMyInfo()?.role === "ADMIN";
   // 조회 버튼을 눌러 고른 달. 고르기 전에는 오늘이 있는 달을 보여 줌
   const [picked, setPicked] = useState<Month | null>(null);
   // 고르는 중인 값. 조회 버튼을 눌러야 적용됨
@@ -169,7 +171,7 @@ function ScheduleList() {
 
   useEffect(() => {
     // 로그인하지 않았으면 위 effect가 로그인 화면으로 보냄
-    if (!monthKey || !api.auth.isLoggedIn()) return;
+    if (!isAdmin || !monthKey || !api.auth.isLoggedIn()) return;
     const request = new AbortController();
     fetchSupervisions(getMonthRange(monthOf(monthKey)), request.signal)
       .then((response) => {
@@ -187,7 +189,7 @@ function ScheduleList() {
         });
       });
     return () => request.abort();
-  }, [monthKey, supervisionReloadKey]);
+  }, [isAdmin, monthKey, supervisionReloadKey]);
 
   // 다른 페이지로 이동해도 화면이 숨겨진 채 상태가 남으므로,
   // 열려 있던 삭제 모달이 돌아왔을 때 배경 없이 남지 않도록 숨겨질 때 닫음
@@ -336,68 +338,70 @@ function ScheduleList() {
           </ScheduleTable>
         </Card>
 
-        <Card aria-labelledby={`${id}-supervision`}>
-          <CardHead>
-            <CardHeading>
-              <CardTitle id={`${id}-supervision`}>자습 감독</CardTitle>
-              <CardMeta>학교 입력 · 읽기 전용</CardMeta>
-            </CardHeading>
-            <SmallLink href="/supervisor">자습감독에서 관리</SmallLink>
-          </CardHead>
+        {isAdmin && (
+          <Card aria-labelledby={`${id}-supervision`}>
+            <CardHead>
+              <CardHeading>
+                <CardTitle id={`${id}-supervision`}>자습 감독</CardTitle>
+                <CardMeta>학교 입력 · 읽기 전용</CardMeta>
+              </CardHeading>
+              <SmallLink href="/supervisor">자습감독에서 관리</SmallLink>
+            </CardHead>
 
-          <SupervisionTable aria-labelledby={`${id}-supervision`}>
-            <thead>
-              <tr>
-                <th scope="col">날짜</th>
-                <th scope="col">2층</th>
-                <th scope="col">3층</th>
-                <th scope="col">4층</th>
-              </tr>
-            </thead>
-            <tbody>
-              {supervisionRows?.map((supervision) => (
-                <tr key={supervision.date}>
-                  <td>{supervision.date}</td>
-                  {[supervision.floor2, supervision.floor3, supervision.floor4].map(
-                    (teacher, index) => (
-                      <td key={index}>
-                        {teacher ?? <Unassigned>미배정</Unassigned>}
-                      </td>
-                    ),
-                  )}
-                </tr>
-              ))}
-              {(supervisionLoadError ||
-                supervisionRows === null ||
-                supervisionRows.length === 0) && (
+            <SupervisionTable aria-labelledby={`${id}-supervision`}>
+              <thead>
                 <tr>
-                  <EmptyCell colSpan={4}>
-                    {supervisionLoadError ? (
-                      <CellStatus role="alert">
-                        {supervisionLoadError}
-                        <SecondaryButton
-                          type="button"
-                          onClick={() => {
-                            setSupervisionError(null);
-                            setSupervisionReloadKey((key) => key + 1);
-                          }}
-                        >
-                          다시 시도
-                        </SecondaryButton>
-                      </CellStatus>
-                    ) : supervisionRows === null ? (
-                      "자습 감독을 불러오는 중입니다."
-                    ) : (
-                      `${filter?.month}월에 배정된 자습 감독이 없습니다.`
-                    )}
-                  </EmptyCell>
+                  <th scope="col">날짜</th>
+                  <th scope="col">2층</th>
+                  <th scope="col">3층</th>
+                  <th scope="col">4층</th>
                 </tr>
-              )}
-            </tbody>
-          </SupervisionTable>
-        </Card>
+              </thead>
+              <tbody>
+                {supervisionRows?.map((supervision) => (
+                  <tr key={supervision.date}>
+                    <td>{supervision.date}</td>
+                    {[supervision.floor2, supervision.floor3, supervision.floor4].map(
+                      (teacher, index) => (
+                        <td key={index}>
+                          {teacher ?? <Unassigned>미배정</Unassigned>}
+                        </td>
+                      ),
+                    )}
+                  </tr>
+                ))}
+                {(supervisionLoadError ||
+                  supervisionRows === null ||
+                  supervisionRows.length === 0) && (
+                  <tr>
+                    <EmptyCell colSpan={4}>
+                      {supervisionLoadError ? (
+                        <CellStatus role="alert">
+                          {supervisionLoadError}
+                          <SecondaryButton
+                            type="button"
+                            onClick={() => {
+                              setSupervisionError(null);
+                              setSupervisionReloadKey((key) => key + 1);
+                            }}
+                          >
+                            다시 시도
+                          </SecondaryButton>
+                        </CellStatus>
+                      ) : supervisionRows === null ? (
+                        "자습 감독을 불러오는 중입니다."
+                      ) : (
+                        `${filter?.month}월에 배정된 자습 감독이 없습니다.`
+                      )}
+                    </EmptyCell>
+                  </tr>
+                )}
+              </tbody>
+            </SupervisionTable>
+          </Card>
+        )}
 
-        <TimetableCard />
+        {isAdmin && <TimetableCard />}
       </CardList>
 
       {deleteTarget && (
