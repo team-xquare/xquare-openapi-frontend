@@ -53,6 +53,11 @@ import {
   QuickStartStep,
   QuickStartSteps,
   QuickStartTitle,
+  ResponseExample,
+  ResponseExampleBody,
+  ResponseExampleList,
+  ResponseExampleMarker,
+  ResponseExampleSummary,
   RowCard,
   TierBar,
   TierCard,
@@ -210,11 +215,21 @@ export default function Home() {
       <DocSection
         id="response-format"
         title="응답 형식"
-        description="성공하면 JSON 본문을 그대로 돌려주고(success · data 같은 래퍼는 없습니다), 실패하면 code와 message를 담은 JSON을 돌려줍니다. 학생 · 교직원 · 동아리 목록은 content와 페이지 정보(page는 0부터, size는 기본 20)로 내려오고, 급식은 기간(startDate~finishDate)과 meals로 내려옵니다."
+        description="성공하면 JSON 본문 그대로, 실패하면 { code, message } 를 돌려줘요. 예시는 눌러서 펼쳐 보세요."
       >
-        {RESPONSE_FORMAT_CODES.map((code) => (
-          <CodeBlock key={code.label} label={code.label} lines={code.lines} />
-        ))}
+        <ResponseExampleList>
+          {RESPONSE_FORMAT_CODES.map((code) => (
+            <ResponseExample key={code.label}>
+              <ResponseExampleSummary>
+                <ResponseExampleMarker aria-hidden="true">›</ResponseExampleMarker>
+                {code.label}
+              </ResponseExampleSummary>
+              <ResponseExampleBody>
+                <CodeBlock lines={code.lines} />
+              </ResponseExampleBody>
+            </ResponseExample>
+          ))}
+        </ResponseExampleList>
       </DocSection>
 
       <DocSection

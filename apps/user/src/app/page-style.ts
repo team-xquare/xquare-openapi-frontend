@@ -341,6 +341,49 @@ export const EndpointDescription = styled.p`
   word-break: keep-all;
 `;
 
+export const ResponseExampleList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+`;
+
+export const ResponseExample = styled.details`
+  background-color: ${CARD_SUBTLE_BACKGROUND};
+  border: 1px solid ${CARD_BORDER};
+  border-radius: 10px;
+
+  &[open] > summary > span {
+    transform: rotate(90deg);
+  }
+`;
+
+export const ResponseExampleSummary = styled.summary`
+  align-items: center;
+  color: ${Xquare_colors.slate[900]};
+  cursor: pointer;
+  display: flex;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 8px;
+  line-height: 22px;
+  list-style: none;
+  padding: 12px 16px;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+`;
+
+export const ResponseExampleMarker = styled.span`
+  color: ${Xquare_colors.slate[600]};
+  display: inline-block;
+  transition: transform 0.15s ease;
+`;
+
+export const ResponseExampleBody = styled.div`
+  padding: 0 16px 16px;
+`;
+
 export const OverviewTextLink = styled(Link)`
   color: ${Xquare_colors.blue[500]};
   font-weight: 600;
