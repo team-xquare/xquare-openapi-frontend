@@ -4,7 +4,7 @@ import type { ApiField } from "@/lib/projects-api";
 
 // 활용신청 단위는 분야. 같은 분야의 API 상세는 모두 같은 분야 신청서로 보냄
 // (시간표는 아직 신청서가 없어 버튼을 두지 않음)
-const APPLY_PATHS: Record<string, string> = {
+export const APPLY_PATHS: Record<string, string> = {
   meal: "/apply/meal",
   schedule: "/apply/schedule",
   supervisor: "/apply/supervisor",
