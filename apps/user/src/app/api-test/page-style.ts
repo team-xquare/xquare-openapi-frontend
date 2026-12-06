@@ -336,33 +336,6 @@ export const ActionButton = styled.button`
   }
 `;
 
-const CHIP_TONES = {
-  green: {
-    background: Xquare_colors.green[100],
-    color: Xquare_colors.green[500],
-  },
-  red: {
-    background: Xquare_colors.red[100],
-    color: Xquare_colors.red[600],
-  },
-  blue: { background: Xquare_colors.blue[100], color: ACCENT_COLOR },
-  purple: {
-    background: Xquare_colors.purple[100],
-    color: Xquare_colors.purple[500],
-  },
-};
-
-export const Chip = styled.span<{ tone: keyof typeof CHIP_TONES }>`
-  background: ${(props) => CHIP_TONES[props.tone].background};
-  border-radius: 999px;
-  color: ${(props) => CHIP_TONES[props.tone].color};
-  flex: 0 0 auto;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: normal;
-  padding: 6px 12px;
-`;
-
 export const ResponseMeta = styled.span`
   color: ${Xquare_colors.gray[600]};
   font-size: 14px;
