@@ -8,8 +8,6 @@ import {
 
 // 문서 Overview 페이지 내용 (명세 확정 시 이 파일만 수정)
 
-export const OVERVIEW_BADGES = ["REST", "JSON"];
-
 export const OVERVIEW_TITLE = "XQUARE DSM Open API";
 
 // 오른쪽 '이 페이지' 목차 (id는 각 섹션의 id)

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CodeBlock, DocBadge, DocSection } from "../components";
+import { CodeBlock, DocSection } from "../components";
 import {
   API_TIERS,
   AUTH_INFO,
@@ -10,7 +10,6 @@ import {
   HERO_INFO,
   KEY_RENEW,
   META_INFO,
-  OVERVIEW_BADGES,
   OVERVIEW_LEAD,
   OVERVIEW_TITLE,
   OVERVIEW_TOC,
@@ -42,7 +41,6 @@ import {
   MetaItem,
   MetaLabel,
   MetaValue,
-  OverviewBadgeList,
   OverviewContainer,
   OverviewHeader,
   OverviewLayout,
@@ -160,11 +158,6 @@ export default function Home() {
     <OverviewLayout>
       <OverviewContainer>
         <OverviewHeader>
-          <OverviewBadgeList>
-            {OVERVIEW_BADGES.map((badge) => (
-              <DocBadge key={badge} label={badge} />
-            ))}
-          </OverviewBadgeList>
           <OverviewTitle>{OVERVIEW_TITLE}</OverviewTitle>
           <OverviewLead>{OVERVIEW_LEAD}</OverviewLead>
           <HeroInfoGrid>

@@ -88,11 +88,6 @@ export const OverviewHeader = styled.header`
   word-break: keep-all;
 `;
 
-export const OverviewBadgeList = styled.div`
-  display: flex;
-  gap: 8px;
-`;
-
 export const OverviewTitle = styled.h1`
   color: ${Xquare_colors.slate[900]};
   font-size: 36px;
