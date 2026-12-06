@@ -1,18 +1,26 @@
 "use client";
 
-import { Fragment } from "react";
-import { ENDPOINT_ACCESS_LABELS, type EndpointGroup } from "./all-content";
+import {
+  ENDPOINT_ACCESS_DESCRIPTIONS,
+  ENDPOINT_ACCESS_LABELS,
+  type EndpointGroup,
+} from "./all-content";
 import {
   AccessBadge,
   ComingSoonBadge,
-  EndpointCard,
-  EndpointCardLink,
+  EndpointChevron,
   EndpointDescription,
+  EndpointGroupCard,
   EndpointGroupHeader,
-  EndpointGroupSection,
+  EndpointGroupInfo,
+  EndpointGroupMeta,
+  EndpointGroupTitleRow,
   EndpointList,
   EndpointMethod,
   EndpointPage,
+  EndpointRow,
+  EndpointRowLink,
+  EndpointRows,
   ListHeader,
   PageDivider,
   WelcomeHeading,
@@ -31,48 +39,68 @@ export function PageWelcome() {
 export function EndpointListing({ groups }: { groups: EndpointGroup[] }) {
   return (
     <EndpointPage>
-      <PageWelcome />
+      <ListHeader>
+        <WelcomeHeading>API 목록</WelcomeHeading>
+        <WelcomeLead>
+          필요한 분야만 골라 바로 신청할 수 있어요. 분야를 눌러 상세 API를
+          확인하세요.
+        </WelcomeLead>
+      </ListHeader>
       <PageDivider />
 
       <EndpointList aria-label="엔드포인트 목록">
         {groups.map((group) => (
-          <EndpointGroupSection key={group.id} id={group.id}>
+          <EndpointGroupCard key={group.id} id={group.id}>
             <EndpointGroupHeader>
-              <h2>{group.title}</h2>
-              {group.access && (
-                <AccessBadge access={group.access}>
-                  {ENDPOINT_ACCESS_LABELS[group.access]}
-                </AccessBadge>
-              )}
+              <EndpointGroupInfo>
+                <EndpointGroupTitleRow>
+                  <h2>{group.title}</h2>
+                  {group.access && (
+                    <AccessBadge access={group.access}>
+                      {ENDPOINT_ACCESS_LABELS[group.access]}
+                    </AccessBadge>
+                  )}
+                </EndpointGroupTitleRow>
+                <EndpointGroupMeta>
+                  {group.access &&
+                    `${ENDPOINT_ACCESS_DESCRIPTIONS[group.access]} · `}
+                  API {group.endpoints.length}개
+                </EndpointGroupMeta>
+              </EndpointGroupInfo>
             </EndpointGroupHeader>
-            <div>
+
+            <EndpointRows>
               {group.endpoints.map((endpoint, index) => {
-                const card = (
-                  <EndpointCard comingSoon={!endpoint.detailId}>
+                const content = (
+                  <>
                     <EndpointMethod>{endpoint.method}</EndpointMethod>
                     <EndpointDescription>
                       {endpoint.description}
                     </EndpointDescription>
-                    {/* 상세가 아직 없는 API는 눌러도 갈 곳이 없으므로 준비 중이라고 알림 */}
-                    {!endpoint.detailId && (
-                      <ComingSoonBadge>준비 중</ComingSoonBadge>
-                    )}
-                  </EndpointCard>
+                  </>
                 );
 
-                return endpoint.detailId ? (
-                  <EndpointCardLink
-                    key={`${group.id}-${index}`}
-                    href={`/${group.id}/${endpoint.detailId}`}
-                  >
-                    {card}
-                  </EndpointCardLink>
-                ) : (
-                  <Fragment key={`${group.id}-${index}`}>{card}</Fragment>
+                return (
+                  <li key={`${group.id}-${index}`}>
+                    {endpoint.detailId ? (
+                      <EndpointRowLink
+                        href={`/${group.id}/${endpoint.detailId}`}
+                      >
+                        {content}
+                        <EndpointChevron aria-hidden="true">›</EndpointChevron>
+                      </EndpointRowLink>
+                    ) : (
+                      // 상세가 아직 없는 API는 눌러도 갈 곳이 없으므로 준비 중이라고 알림
+                      <EndpointRow>
+                        {content}
+                        <ComingSoonBadge>준비 중</ComingSoonBadge>
+                      </EndpointRow>
+                    )}
+                  </li>
                 );
               })}
-            </div>
-          </EndpointGroupSection>
+            </EndpointRows>
+          </EndpointGroupCard>
         ))}
       </EndpointList>
     </EndpointPage>
