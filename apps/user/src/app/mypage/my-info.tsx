@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ApiError } from "@xquare/api";
 import { api } from "@/lib/api";
 import { currentPath, withReturnPath } from "@/lib/return-path";
+import { Tag } from "../../components/tag";
 import { AccountDetails, AccountRow, ActionButton } from "./page-style";
 
 // GET /users/me 응답 (Swagger MyInfoResponse)
@@ -102,7 +103,15 @@ export function MyInfoDetails({ state }: { state: MyInfoState }) {
       {rows.map(([label, value]) => (
         <AccountRow key={label}>
           <dt>{label}</dt>
-          <dd>{value ?? "불러오는 중입니다."}</dd>
+          <dd>
+            {value === undefined ? (
+              "불러오는 중입니다."
+            ) : label === "권한" ? (
+              <Tag $tone="neutral">{value}</Tag>
+            ) : (
+              value
+            )}
+          </dd>
         </AccountRow>
       ))}
     </AccountDetails>

@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Tag } from "../../components/tag";
 import {
   ActionButton,
   AddProjectButton,
   ApiKeyCell,
+  AreaName,
   CardActions,
   DangerButton,
   FieldMeta,
@@ -29,7 +31,6 @@ import {
   EmptyProjectNote,
   ExpiredText,
   SectionTitle,
-  StatusBadge,
   TableCell,
   TableHeader,
   TableRow,
@@ -63,6 +64,7 @@ import {
   deleteProject,
   fetchProjects,
   type Area,
+  type Level,
   type Project,
   type Status,
 } from "./project-api";
@@ -71,6 +73,12 @@ const STATUS_LABELS: Record<Status, string> = {
   approved: "승인 완료",
   pending: "승인 대기",
   rejected: "반려",
+};
+
+const LEVEL_LABELS: Record<Level, string> = {
+  public: "공개",
+  school: "교내",
+  restricted: "제한",
 };
 
 const FIELD_CATEGORIES: Record<string, string> = {
@@ -379,7 +387,14 @@ export default function MyPage() {
                           {project.areas.map((area) => (
                             <TableRow key={area.name}>
                               <TableCell>
-                                <strong>{area.name}</strong>
+                                <AreaName>
+                                  <strong>{area.name}</strong>
+                                  {area.level && (
+                                    <Tag $tone={area.level}>
+                                      {LEVEL_LABELS[area.level]}
+                                    </Tag>
+                                  )}
+                                </AreaName>
                                 <InfoText
                                   $rejected={area.status === "rejected"}
                                 >
@@ -389,9 +404,9 @@ export default function MyPage() {
                                 </InfoText>
                               </TableCell>
                               <TableCell>
-                                <StatusBadge $status={area.status}>
+                                <Tag $tone={area.status}>
                                   {STATUS_LABELS[area.status]}
-                                </StatusBadge>
+                                </Tag>
                               </TableCell>
                               <TableCell>
                                 <code>{area.api}</code>
@@ -641,16 +656,13 @@ export default function MyPage() {
         {projects.length > 0 && (
           <PageNotes>
             <InfoText $noMargin>
-              API 키는 프로젝트마다 하나이며, 발급할 때 한 번만 전체가
-              표시됩니다. 유효기간은 60일입니다. 프로젝트의 [키 갱신]을 누르고
-              학교 이메일 인증을 하면 그 프로젝트 키의 만료일이 오늘부터 60일로
-              늘어나고, 키 값은 그대로입니다. 이미 만료된 키도 갱신할 수
-              있습니다. 재발급하면 그 프로젝트의 키 값만 바뀝니다.
+              API 키는 프로젝트마다 하나이고, 발급할 때 한 번만 전체가
+              보입니다. 유효기간은 60일이며, [키 갱신]으로 학교 이메일을
+              인증하면 키 값은 그대로 두고 오늘부터 60일로 늘어납니다.
             </InfoText>
             <InfoText $noMargin>
-              프로젝트마다 [분야 추가]로 다른 분야를 신청할 수 있습니다. 교내
-              분야는 바로 쓸 수 있고, 제한 분야는 관리자가 승인한 뒤에 쓸 수
-              있습니다. 반려되면 사유를 확인하고 다시 신청하세요.
+              교내 분야는 신청하면 바로 쓸 수 있고, 제한 분야는 관리자 승인
+              뒤에 쓸 수 있습니다. 반려되면 사유를 확인하고 다시 신청하세요.
             </InfoText>
           </PageNotes>
         )}
