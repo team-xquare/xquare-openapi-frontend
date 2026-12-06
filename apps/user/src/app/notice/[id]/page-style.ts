@@ -42,6 +42,6 @@ export const NoticeBody = styled.div`
   color: ${Xquare_colors.black};
   font-size: 16px;
   line-height: 1.7;
-  padding: 24px 0 40px;
+  padding: 24px 0;
   white-space: pre-wrap;
 `;
