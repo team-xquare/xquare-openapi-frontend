@@ -18,7 +18,7 @@ export const QUICK_START_CODES = [
   {
     label: "급식 조회 (공개 · API 키 없이 호출)",
     lines: [
-      'curl "{BASE_URL}/meals?startDate=2026-09-01&finishDate=2026-09-03"',
+      `curl "${API_BASE_URL.replace(/\/+$/, "")}/meals?startDate=2026-09-01&finishDate=2026-09-03"`,
     ],
   },
 ];
