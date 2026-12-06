@@ -27,6 +27,7 @@ import {
   TextareaFieldRow,
 } from "../page-style";
 import { ProjectSelector } from "../project-selector";
+import { CategorySwitcher } from "../category-switcher";
 import { applyProjectFields } from "../../mypage/project-api";
 import { setApplySuccessResult } from "../success/result";
 import { useMyInfo } from "../../mypage/my-info";
@@ -138,6 +139,13 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
       </ApplyHeader>
 
       <ApplyForm onSubmit={handleSubmit}>
+        {/* 다시 신청은 반려된 분야에만 하므로 분야를 바꾸지 않음 */}
+        {!isReapply && (
+          <CategorySwitcher
+            category={category}
+            values={{ project, projectId, purpose, serviceUrl }}
+          />
+        )}
         <ApplySection aria-labelledby="project-purpose-step">
           <StepTitle id="project-purpose-step">
             1단계 · 프로젝트와 사용 목적
@@ -159,10 +167,17 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
                   selectedProjectId,
                   selectedServiceUrl,
                 ) => {
+                  // 다른 프로젝트를 골랐을 때만 그 프로젝트의 서비스 URL로 채움
+                  // (분야를 옮겨 와 같은 프로젝트가 다시 선택될 때는 입력한 URL 유지)
+                  if (
+                    selectedServiceUrl &&
+                    (value !== project || !serviceUrl.trim())
+                  ) {
+                    setServiceUrl(selectedServiceUrl);
+                  }
                   setProject(value);
                   setHasApiKey(projectHasApiKey);
                   setProjectId(selectedProjectId);
-                  if (selectedServiceUrl) setServiceUrl(selectedServiceUrl);
                 }}
               />
             )}

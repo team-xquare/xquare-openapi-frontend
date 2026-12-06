@@ -19,6 +19,7 @@ import {
   StepTitle,
 } from "../page-style";
 import { ProjectSelector } from "../project-selector";
+import { CategorySwitcher } from "../category-switcher";
 import { applyProjectFields } from "../../mypage/project-api";
 import { setApplySuccessResult } from "../success/result";
 
@@ -84,6 +85,10 @@ export default function MealApplyPage() {
       </ApplyHeader>
 
       <ApplyForm onSubmit={handleSubmit}>
+        <CategorySwitcher
+          category="meal"
+          values={{ project, projectId, purpose, serviceUrl }}
+        />
         <ApplySection aria-labelledby="project-step">
           <StepTitle id="project-step">1단계 · 프로젝트 고르기</StepTitle>
           <FieldRow>
@@ -91,9 +96,16 @@ export default function MealApplyPage() {
             <ProjectSelector
               value={project}
               onChange={(value, _hasApiKey, selectedProjectId, selectedServiceUrl) => {
+                // 다른 프로젝트를 골랐을 때만 그 프로젝트의 서비스 URL로 채움
+                // (분야를 옮겨 와 같은 프로젝트가 다시 선택될 때는 입력한 URL 유지)
+                if (
+                  selectedServiceUrl &&
+                  (value !== project || !serviceUrl.trim())
+                ) {
+                  setServiceUrl(selectedServiceUrl);
+                }
                 setProject(value);
                 setProjectId(selectedProjectId);
-                if (selectedServiceUrl) setServiceUrl(selectedServiceUrl);
               }}
             />
           </FieldRow>
