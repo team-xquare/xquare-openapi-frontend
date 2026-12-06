@@ -444,6 +444,37 @@ export const ErrorCodeDescription = styled.p`
   }
 `;
 
+export const MetaBar = styled.dl`
+  background-color: ${CARD_SUBTLE_BACKGROUND};
+  border: 1px solid ${CARD_BORDER};
+  border-radius: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 14px 16px;
+`;
+
+export const MetaItem = styled.div`
+  align-items: baseline;
+  display: flex;
+  gap: 8px;
+`;
+
+export const MetaLabel = styled.dt`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 12px;
+  line-height: 18px;
+`;
+
+export const MetaValue = styled.dd`
+  color: ${Xquare_colors.slate[900]};
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  margin: 0;
+`;
+
 export const OverviewTextLink = styled(Link)`
   color: ${Xquare_colors.blue[500]};
   font-weight: 600;

@@ -4,7 +4,6 @@ import {
   CodeBlock,
   DocBadge,
   DocSection,
-  InfoList,
 } from "../components";
 import {
   API_TIERS,
@@ -41,6 +40,10 @@ import {
   KeyValueKey,
   KeyValueRow,
   KeyValueValue,
+  MetaBar,
+  MetaItem,
+  MetaLabel,
+  MetaValue,
   OverviewBadgeList,
   OverviewContainer,
   OverviewHeader,
@@ -250,9 +253,14 @@ export default function Home() {
         </RowCard>
       </DocSection>
 
-      <DocSection id="meta" title="메타 정보">
-        <InfoList items={META_INFO} labelWidth={160} />
-      </DocSection>
+      <MetaBar id="meta" aria-label="메타 정보">
+        {META_INFO.map((item) => (
+          <MetaItem key={item.label}>
+            <MetaLabel>{item.label}</MetaLabel>
+            <MetaValue>{item.value}</MetaValue>
+          </MetaItem>
+        ))}
+      </MetaBar>
     </OverviewContainer>
   );
 }
