@@ -145,8 +145,7 @@ const createDetail = (spec: DetailSpec): ApiDetail => {
 
   return {
     category: spec.category,
-    // 공개 API는 '내 신청 상태'를 보여 주지 않음
-    field: spec.level === "public" ? undefined : spec.field,
+    field: spec.field,
     id: spec.id,
     title: spec.title,
     badges: ["JSON"],
