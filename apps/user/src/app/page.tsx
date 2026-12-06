@@ -96,7 +96,7 @@ const AUTH_INFO_ITEMS = AUTH_INFO.map((item) =>
 export default function Home() {
   const [activeTocId, setActiveTocId] = useState(OVERVIEW_TOC[0].id);
   // 목차를 눌러 이동하는 동안(또는 맨 아래라 섹션이 위까지 못 올라올 때)
-  // 누른 항목을 그대로 강조. 사용자가 직접 스크롤하면 풀림
+  // 누른 항목을 그대로 강조. 사용자가 직접 스크롤(휠 · 터치 · 키 · 스크롤바)하면 풀림
   const clickedTocId = useRef<string | null>(null);
 
   // 화면 위쪽 기준선을 지난 마지막 섹션을 목차에서 강조
@@ -141,13 +141,25 @@ export default function Home() {
       update();
     };
 
+    // 스크롤바를 눌러 끄는 경우: 스크롤바 위의 pointerdown은 대상이 스크롤 영역(또는 문서) 자신임
+    const releaseOnScrollbar = (event: Event) => {
+      if (
+        event.target === scroller ||
+        event.target === document.documentElement
+      ) {
+        release();
+      }
+    };
+
     update();
     target.addEventListener("scroll", update, { passive: true });
+    target.addEventListener("pointerdown", releaseOnScrollbar);
     target.addEventListener("wheel", release, { passive: true });
     target.addEventListener("touchmove", release, { passive: true });
     window.addEventListener("keydown", release);
     return () => {
       target.removeEventListener("scroll", update);
+      target.removeEventListener("pointerdown", releaseOnScrollbar);
       target.removeEventListener("wheel", release);
       target.removeEventListener("touchmove", release);
       window.removeEventListener("keydown", release);
