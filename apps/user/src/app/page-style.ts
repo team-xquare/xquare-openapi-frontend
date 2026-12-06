@@ -1,4 +1,5 @@
 import styled from "@emotion/styled";
+import Link from "next/link";
 import { Xquare_colors } from "../index";
 
 const CONTENT_WIDTH = "1180px";
@@ -40,4 +41,15 @@ export const OverviewLead = styled.p`
   font-weight: 400;
   line-height: 28px;
   margin: 0;
+`;
+
+export const OverviewTextLink = styled(Link)`
+  color: ${Xquare_colors.blue[500]};
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
 `;

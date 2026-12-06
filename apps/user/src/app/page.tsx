@@ -15,6 +15,7 @@ import {
   ENDPOINT_ROWS,
   ERROR_CODE_COLUMNS,
   ERROR_CODE_ROWS,
+  KEY_RENEW,
   META_INFO,
   OVERVIEW_BADGES,
   OVERVIEW_LEAD,
@@ -27,8 +28,26 @@ import {
   OverviewContainer,
   OverviewHeader,
   OverviewLead,
+  OverviewTextLink,
   OverviewTitle,
 } from "./page-style";
+
+// 키 갱신 안내의 '마이페이지'는 마이페이지로 바로 가는 링크
+const AUTH_INFO_ITEMS = AUTH_INFO.map((item) =>
+  item.label === KEY_RENEW.label
+    ? {
+        ...item,
+        value: (
+          <>
+            <OverviewTextLink href={KEY_RENEW.href}>
+              {KEY_RENEW.linkLabel}
+            </OverviewTextLink>
+            {KEY_RENEW.description}
+          </>
+        ),
+      }
+    : item,
+);
 
 // 문서 Overview 페이지
 export default function Home() {
@@ -64,7 +83,7 @@ export default function Home() {
         title="인증"
         description="공개 API(급식 · 시간표)는 API 키도 로그인도 없이 호출할 수 있습니다. 교내 · 제한 API는 활용신청으로 발급받은 프로젝트의 API 키로 호출합니다."
       >
-        <InfoList items={AUTH_INFO} />
+        <InfoList items={AUTH_INFO_ITEMS} />
         <CodeBlock
           label="인증 실패 응답 (401)"
           lines={AUTH_ERROR_RESPONSE_LINES}

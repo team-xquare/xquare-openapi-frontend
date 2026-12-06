@@ -24,6 +24,15 @@ export const QUICK_START_CODES = [
   },
 ];
 
+// Overview에서는 '마이페이지'를 마이페이지로 가는 링크로 보여 줌
+export const KEY_RENEW = {
+  label: "키 갱신",
+  linkLabel: "마이페이지",
+  href: "/mypage",
+  description:
+    " → 프로젝트의 [키 갱신] (이메일 인증 후 그 프로젝트 키의 만료일을 오늘부터 60일로 · 키 값은 그대로)",
+};
+
 export const AUTH_INFO: InfoListItem[] = [
   // 앱이 실제로 부르는 서버 (NEXT_PUBLIC_API_BASE_URL, 없으면 스테이징)
   { label: "Base URL", value: API_BASE_URL, isCode: true },
@@ -44,9 +53,8 @@ export const AUTH_INFO: InfoListItem[] = [
   },
   { label: "유효기간", value: "발급일부터 60일" },
   {
-    label: "키 갱신",
-    value:
-      "마이페이지 → 프로젝트의 [키 갱신] (이메일 인증 후 그 프로젝트 키의 만료일을 오늘부터 60일로 · 키 값은 그대로)",
+    label: KEY_RENEW.label,
+    value: `${KEY_RENEW.linkLabel}${KEY_RENEW.description}`,
   },
   {
     label: "키 보관",
