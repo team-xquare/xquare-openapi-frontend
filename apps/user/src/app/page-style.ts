@@ -384,6 +384,66 @@ export const ResponseExampleBody = styled.div`
   padding: 0 16px 16px;
 `;
 
+// HTTP 상태별 태그색 (글씨 / 배경). 없는 상태는 회색
+const STATUS_TAG_COLORS: Record<string, { text: string; background: string }> =
+  {
+    401: { text: "#D97706", background: "#FFF7ED" },
+    403: { text: "#DC2626", background: "#FEF2F2" },
+    503: { text: "#7C3AED", background: "#F5F3FF" },
+  };
+const DEFAULT_STATUS_TAG_COLOR = { text: "#6B7280", background: "#F4F4F5" };
+
+const statusTagColor = (status: string) =>
+  STATUS_TAG_COLORS[status] ?? DEFAULT_STATUS_TAG_COLOR;
+
+export const ErrorCodeRow = styled.div`
+  align-items: center;
+  column-gap: 12px;
+  display: grid;
+  grid-template-columns: 48px 220px minmax(0, 1fr);
+  padding: 12px 16px;
+  row-gap: 4px;
+
+  & + & {
+    border-top: 1px solid ${ROW_DIVIDER};
+  }
+
+  @media (max-width: 760px) {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+`;
+
+export const StatusTag = styled.span<{ status: string }>`
+  background-color: ${(props) => statusTagColor(props.status).background};
+  border-radius: 6px;
+  color: ${(props) => statusTagColor(props.status).text};
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  padding: 2px 0;
+  text-align: center;
+`;
+
+export const ErrorCodeName = styled.code`
+  color: ${Xquare_colors.slate[900]};
+  font-family: ${Xquare_fonts.mono};
+  font-size: 13px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+`;
+
+export const ErrorCodeDescription = styled.p`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 14px;
+  line-height: 22px;
+  margin: 0;
+  word-break: keep-all;
+
+  @media (max-width: 760px) {
+    grid-column: 2;
+  }
+`;
+
 export const OverviewTextLink = styled(Link)`
   color: ${Xquare_colors.blue[500]};
   font-weight: 600;

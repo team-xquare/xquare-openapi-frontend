@@ -4,14 +4,12 @@ import {
   CodeBlock,
   DocBadge,
   DocSection,
-  DocTable,
   InfoList,
 } from "../components";
 import {
   API_TIERS,
   AUTH_INFO,
   ENDPOINT_SECTIONS,
-  ERROR_CODE_COLUMNS,
   ERROR_CODE_ROWS,
   HERO_INFO,
   KEY_RENEW,
@@ -33,6 +31,9 @@ import {
   EndpointMethod,
   EndpointPath,
   EndpointRow,
+  ErrorCodeDescription,
+  ErrorCodeName,
+  ErrorCodeRow,
   HeroInfoCard,
   HeroInfoGrid,
   HeroInfoLabel,
@@ -59,6 +60,7 @@ import {
   ResponseExampleMarker,
   ResponseExampleSummary,
   RowCard,
+  StatusTag,
   TierBar,
   TierCard,
   TierDescription,
@@ -235,9 +237,17 @@ export default function Home() {
       <DocSection
         id="error-codes"
         title="오류 코드"
-        description="오류는 HTTP 상태 코드와 함께 { code, message } 형태로 반환됩니다."
+        description="HTTP 상태와 함께 { code, message } 로 돌려줘요."
       >
-        <DocTable columns={ERROR_CODE_COLUMNS} rows={ERROR_CODE_ROWS} />
+        <RowCard>
+          {ERROR_CODE_ROWS.map((row) => (
+            <ErrorCodeRow key={row.code}>
+              <StatusTag status={row.status}>{row.status}</StatusTag>
+              <ErrorCodeName>{row.code}</ErrorCodeName>
+              <ErrorCodeDescription>{row.description}</ErrorCodeDescription>
+            </ErrorCodeRow>
+          ))}
+        </RowCard>
       </DocSection>
 
       <DocSection id="meta" title="메타 정보">

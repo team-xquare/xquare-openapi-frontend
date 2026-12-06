@@ -1,4 +1,4 @@
-import type { DocTableColumn, InfoListItem } from "../components";
+import type { InfoListItem } from "../components";
 import { API_BASE_URL } from "../lib/api";
 import {
   ENDPOINT_ACCESS_LABELS,
@@ -225,12 +225,6 @@ export const RESPONSE_FORMAT_CODES = [
       "}",
     ],
   },
-];
-
-export const ERROR_CODE_COLUMNS: DocTableColumn[] = [
-  { key: "code", label: "코드", width: 260, variant: "accent" },
-  { key: "status", label: "HTTP Status", width: 130 },
-  { key: "description", label: "설명", variant: "muted" },
 ];
 
 export const ERROR_CODE_ROWS = [
