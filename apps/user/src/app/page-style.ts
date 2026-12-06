@@ -260,6 +260,87 @@ export const KeyValueValue = styled.dd`
   word-break: keep-all;
 `;
 
+export const EndpointRow = styled.div`
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  padding: 14px 16px;
+
+  & + & {
+    border-top: 1px solid ${ROW_DIVIDER};
+  }
+
+  @media (max-width: 640px) {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+`;
+
+// 이름 칸을 고정 폭으로 둬서 등급 태그가 행마다 같은 자리에 오게 함
+export const EndpointGroupCell = styled.div`
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+`;
+
+export const EndpointGroupName = styled(Link)`
+  color: ${Xquare_colors.slate[900]};
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+  text-decoration: none;
+  width: 84px;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+`;
+
+export const EndpointList = styled.ul`
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+`;
+
+export const EndpointItem = styled.li`
+  align-items: baseline;
+  column-gap: 8px;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+`;
+
+export const EndpointMethod = styled.span`
+  color: #6d28d9;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+`;
+
+export const EndpointPath = styled.code`
+  color: ${Xquare_colors.slate[900]};
+  font-family: ${Xquare_fonts.mono};
+  font-size: 14px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+`;
+
+export const EndpointDescription = styled.p`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 13px;
+  grid-column: 2;
+  line-height: 20px;
+  margin: 0;
+  word-break: keep-all;
+`;
+
 export const OverviewTextLink = styled(Link)`
   color: ${Xquare_colors.blue[500]};
   font-weight: 600;

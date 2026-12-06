@@ -10,8 +10,7 @@ import {
 import {
   API_TIERS,
   AUTH_INFO,
-  ENDPOINT_COLUMNS,
-  ENDPOINT_ROWS,
+  ENDPOINT_SECTIONS,
   ERROR_CODE_COLUMNS,
   ERROR_CODE_ROWS,
   HERO_INFO,
@@ -24,7 +23,16 @@ import {
   QUICK_START_STEPS,
   RESPONSE_FORMAT_CODES,
 } from "./overview-content";
+import { ENDPOINT_ACCESS_LABELS } from "./all-content";
 import {
+  EndpointDescription,
+  EndpointGroupCell,
+  EndpointGroupName,
+  EndpointItem,
+  EndpointList,
+  EndpointMethod,
+  EndpointPath,
+  EndpointRow,
   HeroInfoCard,
   HeroInfoGrid,
   HeroInfoLabel,
@@ -170,9 +178,33 @@ export default function Home() {
       <DocSection
         id="endpoints"
         title="엔드포인트"
-        description="분야별 데이터 조회 API입니다. 공개(급식 · 시간표)는 신청하면 바로 호출합니다. 교내 · 제한은 활용신청한 프로젝트의 API 키를 X-API-KEY 헤더에 담아 호출하며, 교내는 자동 승인 후, 제한은 관리자 승인 후 호출할 수 있습니다."
+        description="분야별 데이터 조회 API예요. 분야 이름을 누르면 상세로 이동해요."
       >
-        <DocTable columns={ENDPOINT_COLUMNS} rows={ENDPOINT_ROWS} />
+        <RowCard>
+          {ENDPOINT_SECTIONS.map((group) => (
+            <EndpointRow key={group.id}>
+              <EndpointGroupCell>
+                <EndpointGroupName href={`/${group.id}`}>
+                  {group.title}
+                </EndpointGroupName>
+                {group.access && (
+                  <OutlineTag tone={group.access}>
+                    {ENDPOINT_ACCESS_LABELS[group.access]}
+                  </OutlineTag>
+                )}
+              </EndpointGroupCell>
+              <EndpointList>
+                {group.rows.map((row) => (
+                  <EndpointItem key={row.path}>
+                    <EndpointMethod>{row.method}</EndpointMethod>
+                    <EndpointPath>{row.path}</EndpointPath>
+                    <EndpointDescription>{row.description}</EndpointDescription>
+                  </EndpointItem>
+                ))}
+              </EndpointList>
+            </EndpointRow>
+          ))}
+        </RowCard>
       </DocSection>
 
       <DocSection

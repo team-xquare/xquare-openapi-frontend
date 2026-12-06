@@ -79,98 +79,97 @@ export const AUTH_INFO: InfoListItem[] = [
   },
 ];
 
-export const ENDPOINT_COLUMNS: DocTableColumn[] = [
-  { key: "category", label: "구분", width: 110, variant: "strong" },
-  { key: "method", label: "Method", width: 90, variant: "accent" },
-  { key: "path", label: "Endpoint", width: 240, variant: "code" },
-  { key: "description", label: "기능", variant: "muted" },
-];
-
-// 백엔드 Swagger 기준 데이터 조회 API. 활용신청한 프로젝트의 키(X-API-KEY)로 호출
+// 백엔드 Swagger 기준 데이터 조회 API. groupId는 ENDPOINT_GROUPS의 id
 export const ENDPOINT_ROWS = [
   {
-    category: "급식",
+    groupId: "meal",
     method: "GET",
     path: "/meals",
     description:
       "기간(startDate~finishDate, 최대 92일)의 급식을 조회합니다. 생략하면 이번 달입니다.",
   },
   {
-    category: "급식",
+    groupId: "meal",
     method: "GET",
     path: "/meals/{mealId}",
     description: "급식 1건을 id로 조회합니다.",
   },
   {
-    category: "시간표",
+    groupId: "timetable",
     method: "GET",
     path: "/timetables",
     description:
       "학급(grade, classNum)의 한 주 시간표를 조회합니다. date를 생략하면 이번 주입니다.",
   },
   {
-    category: "일정",
+    groupId: "schedule",
     method: "GET",
     path: "/schedules",
     description:
       "기간(startDate~finishDate, 최대 92일)의 학사 일정을 조회합니다.",
   },
   {
-    category: "일정",
+    groupId: "schedule",
     method: "GET",
     path: "/schedules/{scheduleId}",
     description: "일정 1건을 id로 조회합니다.",
   },
   {
-    category: "동아리",
+    groupId: "club",
     method: "GET",
     path: "/clubs",
     description: "동아리명, 구성원, 교실, 담당 선생님으로 동아리를 검색합니다.",
   },
   {
-    category: "동아리",
+    groupId: "club",
     method: "GET",
     path: "/clubs/{clubId}",
     description: "동아리 1건을 id로 조회합니다.",
   },
   {
-    category: "교직원",
+    groupId: "teacher",
     method: "GET",
     path: "/teachers",
     description: "이름, 담당 학급, 과목, 교무실로 교직원 목록을 조회합니다.",
   },
   {
-    category: "교직원",
+    groupId: "teacher",
     method: "GET",
     path: "/teachers/{teacherId}",
     description: "교직원 1명을 id로 조회합니다.",
   },
   {
-    category: "자습 감독",
+    groupId: "supervisor",
     method: "GET",
     path: "/study-supervisors",
     description:
       "기간(startDate~finishDate, 최대 92일)의 날짜별 자습 감독 배정을 조회합니다.",
   },
   {
-    category: "자습 감독",
+    groupId: "supervisor",
     method: "GET",
     path: "/study-supervisors/day",
     description: "하루(date)의 층별 자습 감독 배정을 조회합니다.",
   },
   {
-    category: "학생",
+    groupId: "student",
     method: "GET",
     path: "/students",
     description: "이름, 학년, 반으로 학생 목록을 조회합니다.",
   },
   {
-    category: "학생",
+    groupId: "student",
     method: "GET",
     path: "/students/{studentId}",
     description: "학생 1명을 id로 조회합니다.",
   },
 ];
+
+// 엔드포인트 섹션은 분야별 한 행 (분야 순서 · 등급은 ENDPOINT_GROUPS)
+export const ENDPOINT_SECTIONS = ENDPOINT_GROUPS.map((group) => ({
+  ...group,
+  rows: ENDPOINT_ROWS.filter((row) => row.groupId === group.id),
+}));
 
 export const RESPONSE_FORMAT_CODES = [
   {
