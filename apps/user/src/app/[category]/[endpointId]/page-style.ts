@@ -132,6 +132,43 @@ export const DetailReportTitle = styled.h3`
   margin: 0;
 `;
 
+// 긴 응답 예시는 접어 두고 제목 줄을 눌러 펼침
+export const CodeFold = styled.details`
+  &[open] > summary {
+    margin-bottom: 12px;
+  }
+
+  &[open] > summary::before {
+    transform: rotate(90deg);
+  }
+`;
+
+export const CodeFoldSummary = styled.summary`
+  align-items: center;
+  color: ${Xquare_colors.purple[500]};
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 500;
+  gap: 8px;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::before {
+    border-bottom: 5px solid transparent;
+    border-left: 6px solid currentColor;
+    border-top: 5px solid transparent;
+    content: "";
+  }
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+`;
+
 export const CodeBox = styled.pre`
   background-color: ${Xquare_colors.gray[700]};
   border-radius: 12px;

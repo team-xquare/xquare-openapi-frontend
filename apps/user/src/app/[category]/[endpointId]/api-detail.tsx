@@ -16,6 +16,8 @@ import {
   ApplyFieldLink,
   BackLink,
   CodeBox,
+  CodeFold,
+  CodeFoldSummary,
   DetailListStack,
   DetailReport,
   DetailReportGroup,
@@ -115,7 +117,14 @@ export function ApiDetailView({ detail }: { detail: ApiDetail }) {
                   { label: "Description", value: response.description },
                   {
                     label: "Example",
-                    value: <CodeBox>{response.example.join("\n")}</CodeBox>,
+                    value: (
+                      <CodeFold>
+                        <CodeFoldSummary>
+                          응답 예시 · {response.code}
+                        </CodeFoldSummary>
+                        <CodeBox>{response.example.join("\n")}</CodeBox>
+                      </CodeFold>
+                    ),
                   },
                 ]}
               />
