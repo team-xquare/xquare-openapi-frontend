@@ -169,7 +169,7 @@ export const RESPONSE_FORMAT_CODES = [
       '      "name": "홍길동",',
       '      "birthDate": "2009-07-28",',
       '      "email": "hong@dsm.hs.kr",',
-      '      "club": { "id": 1, "name": "DMS", "logo": "image.png" }',
+      '      "club": { "id": 1, "name": "DMS", "logo": "image.png", "logoUrl": "/clubs/1/logo" }',
       "    }",
       "  ],",
       '  "page": 0,',
