@@ -53,9 +53,9 @@ type Level = "public" | "school" | "restricted";
 const accessInfoFor = (level: Level, name: string): InfoListItem[] => {
   const [stage, approval, unit] = {
     public: [
-      "공개 API — API 키도 로그인도 없이 호출할 수 있습니다.",
+      "공개 API — 활용신청하면 승인 없이 바로 호출할 수 있습니다.",
       "승인 없음",
-      "활용신청 없이 호출할 수 있습니다.",
+      `${name} 분야 (공개) — 프로젝트에서 ${name} 분야를 신청하면 이 API를 그 프로젝트의 API 키로 바로 호출할 수 있습니다.`,
     ],
     school: [
       "교내 API — 이메일 인증 후 자동 승인되면 호출할 수 있습니다.",
@@ -145,7 +145,7 @@ const createDetail = (spec: DetailSpec): ApiDetail => {
 
   return {
     category: spec.category,
-    // 공개 API는 신청 없이 호출하므로 '내 신청 상태'를 보여 주지 않음
+    // 공개 API는 '내 신청 상태'를 보여 주지 않음
     field: spec.level === "public" ? undefined : spec.field,
     id: spec.id,
     title: spec.title,
