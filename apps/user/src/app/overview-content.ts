@@ -252,6 +252,12 @@ export const ERROR_CODE_ROWS = [
     status: "404",
     description: "요청한 데이터가 없습니다. 예: STUDENT_NOT_FOUND",
   },
+  {
+    code: "TIMETABLE_UNAVAILABLE",
+    status: "503",
+    description:
+      "나이스에서 시간표를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+  },
 ];
 
 export const ACCESS_LEVELS: InfoListItem[] = [
