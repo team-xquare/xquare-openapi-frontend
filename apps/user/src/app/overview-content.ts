@@ -12,6 +12,17 @@ export const OVERVIEW_BADGES = ["REST", "JSON"];
 
 export const OVERVIEW_TITLE = "XQUARE DSM Open API";
 
+// 오른쪽 '이 페이지' 목차 (id는 각 섹션의 id)
+export const OVERVIEW_TOC = [
+  { id: "access", label: "API 등급" },
+  { id: "quick-start", label: "빠른 시작" },
+  { id: "auth", label: "인증" },
+  { id: "endpoints", label: "엔드포인트" },
+  { id: "response-format", label: "응답 형식" },
+  { id: "error-codes", label: "오류 코드" },
+  { id: "meta", label: "메타 정보" },
+];
+
 export const OVERVIEW_LEAD =
   "대덕소프트웨어마이스터고등학교의 학생 · 동아리 · 교직원 · 일정 · 자습감독 · 급식 · 시간표 정보를 조회하는 REST API입니다. 분야마다 등급이 있고, 신청하면 프로젝트의 API 키로 호출합니다.";
 

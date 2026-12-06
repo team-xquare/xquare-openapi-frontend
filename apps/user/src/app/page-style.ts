@@ -3,7 +3,9 @@ import Link from "next/link";
 import { Xquare_colors, Xquare_fonts } from "../index";
 import type { EndpointAccess } from "./all-content";
 
-const CONTENT_WIDTH = "1180px";
+const CONTENT_WIDTH = "820px";
+const TOC_WIDTH = "160px";
+const TOC_GAP = "48px";
 const CONTENT_SIDE_PADDING = "24px";
 
 // 초안(Figma)의 카드 테두리 · 옅은 배경 · 행 구분선
@@ -11,14 +13,72 @@ const CARD_BORDER = "#E4E4E7";
 const CARD_SUBTLE_BACKGROUND = "#FAFAFA";
 const ROW_DIVIDER = "#F4F4F5";
 
-export const OverviewContainer = styled.main`
+// 본문 + 오른쪽 '이 페이지' 목차
+export const OverviewLayout = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 48px;
+  gap: ${TOC_GAP};
+  justify-content: center;
   margin: 0 auto;
-  max-width: calc(${CONTENT_WIDTH} + ${CONTENT_SIDE_PADDING} * 2);
+  max-width: calc(
+    ${CONTENT_WIDTH} + ${TOC_GAP} + ${TOC_WIDTH} + ${CONTENT_SIDE_PADDING} * 2
+  );
   padding: 54px ${CONTENT_SIDE_PADDING} 80px;
   width: 100%;
+`;
+
+export const OverviewContainer = styled.main`
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 48px;
+  max-width: ${CONTENT_WIDTH};
+  min-width: 0;
+`;
+
+export const OverviewToc = styled.nav`
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 8px;
+  position: sticky;
+  top: 54px;
+  width: ${TOC_WIDTH};
+
+  @media (max-width: 1200px) {
+    display: none;
+  }
+`;
+
+export const OverviewTocTitle = styled.p`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  margin: 0;
+`;
+
+export const OverviewTocList = styled.ol`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+`;
+
+export const OverviewTocLink = styled.a<{ isActive: boolean }>`
+  color: ${(props) =>
+    props.isActive ? Xquare_colors.purple[500] : Xquare_colors.slate[600]};
+  font-size: 13px;
+  font-weight: ${(props) => (props.isActive ? 700 : 400)};
+  line-height: 20px;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: ${Xquare_colors.purple[500]};
+  }
 `;
 
 export const OverviewHeader = styled.header`
