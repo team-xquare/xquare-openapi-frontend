@@ -348,6 +348,16 @@ export const ActionButton = styled.button`
   }
 `;
 
+// 카드 제목 줄에 들어가는 작은 버튼 (히스토리 비우기)
+export const HeadActionButton = styled(ActionButton)`
+  padding: 6px 12px;
+
+  &:disabled {
+    color: ${Xquare_colors.gray[600]};
+    cursor: not-allowed;
+  }
+`;
+
 const CHIP_TONES = {
   green: {
     background: Xquare_colors.green[100],

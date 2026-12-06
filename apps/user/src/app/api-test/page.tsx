@@ -32,6 +32,7 @@ import {
   FieldHint,
   FieldLabel,
   FillCard,
+  HeadActionButton,
   HistoryItem,
   HistoryList,
   HistoryPath,
@@ -538,6 +539,13 @@ export default function ApiTestPage() {
           <Card aria-labelledby="api-test-history">
             <CardHead>
               <h2 id="api-test-history">호출 히스토리</h2>
+              <HeadActionButton
+                type="button"
+                disabled={history.length === 0}
+                onClick={() => setHistory([])}
+              >
+                비우기
+              </HeadActionButton>
             </CardHead>
             <CardBody>
               <HistoryList>
