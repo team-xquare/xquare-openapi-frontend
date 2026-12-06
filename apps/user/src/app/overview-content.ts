@@ -23,6 +23,23 @@ export const HERO_INFO: InfoListItem[] = [
   { label: "키 유효기간", value: "발급일부터 60일" },
 ];
 
+export const QUICK_START_STEPS = [
+  {
+    title: "프로젝트를 만들고 분야를 신청해요",
+    description:
+      "API 목록에서 쓸 분야의 [신청하기]를 눌러 프로젝트를 고르거나 새로 만드세요.",
+  },
+  {
+    title: "API 키를 받아요",
+    description:
+      "프로젝트의 첫 신청 때 키가 바로 발급돼요. 키는 이때만 전체가 보이니 복사해 두세요.",
+  },
+  {
+    title: "키를 헤더에 담아 호출해요",
+    description: "교내 · 제한 분야는 승인된 뒤에 호출할 수 있어요.",
+  },
+];
+
 export const QUICK_START_CODES = [
   {
     label: "급식 조회 (공개 · 신청하면 바로 호출)",

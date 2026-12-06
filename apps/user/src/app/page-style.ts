@@ -178,6 +178,50 @@ export const TierStepNumber = styled.span<{ tone: EndpointAccess }>`
   font-weight: 700;
 `;
 
+export const QuickStartSteps = styled.ol`
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+`;
+
+export const QuickStartStep = styled.li`
+  column-gap: 12px;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  row-gap: 2px;
+`;
+
+export const QuickStartNumber = styled.span`
+  align-items: center;
+  background-color: ${Xquare_colors.purple[500]};
+  border-radius: 50%;
+  color: ${Xquare_colors.white};
+  display: flex;
+  font-size: 14px;
+  font-weight: 700;
+  grid-row: 1 / 3;
+  height: 28px;
+  justify-content: center;
+  width: 28px;
+`;
+
+export const QuickStartTitle = styled.strong`
+  color: ${Xquare_colors.slate[900]};
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 28px;
+`;
+
+export const QuickStartDescription = styled.p`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 14px;
+  line-height: 22px;
+  margin: 0;
+`;
+
 export const OverviewTextLink = styled(Link)`
   color: ${Xquare_colors.blue[500]};
   font-weight: 600;

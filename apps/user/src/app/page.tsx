@@ -22,6 +22,7 @@ import {
   OVERVIEW_LEAD,
   OVERVIEW_TITLE,
   QUICK_START_CODES,
+  QUICK_START_STEPS,
   RESPONSE_FORMAT_CODES,
 } from "./overview-content";
 import {
@@ -37,6 +38,11 @@ import {
   OverviewTitle,
   OutlineTag,
   OutlineTagList,
+  QuickStartDescription,
+  QuickStartNumber,
+  QuickStartStep,
+  QuickStartSteps,
+  QuickStartTitle,
   TierBar,
   TierCard,
   TierDescription,
@@ -122,8 +128,17 @@ export default function Home() {
       <DocSection
         id="quick-start"
         title="빠른 시작"
-        description="공개 API(급식 · 시간표)는 신청하면 바로 호출합니다. 교내 · 제한 API는 활용신청으로 API 키를 발급받은 뒤 X-API-KEY 헤더에 실어 호출합니다."
+        description="세 단계면 첫 호출까지 갈 수 있어요."
       >
+        <QuickStartSteps>
+          {QUICK_START_STEPS.map((step, index) => (
+            <QuickStartStep key={step.title}>
+              <QuickStartNumber aria-hidden="true">{index + 1}</QuickStartNumber>
+              <QuickStartTitle>{step.title}</QuickStartTitle>
+              <QuickStartDescription>{step.description}</QuickStartDescription>
+            </QuickStartStep>
+          ))}
+        </QuickStartSteps>
         {QUICK_START_CODES.map((code) => (
           <CodeBlock
             key={code.label}
