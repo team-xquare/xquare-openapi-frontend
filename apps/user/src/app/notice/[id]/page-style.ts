@@ -45,24 +45,3 @@ export const NoticeBody = styled.div`
   padding: 24px 0 40px;
   white-space: pre-wrap;
 `;
-
-export const NoticeNav = styled.nav`
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: 16px;
-`;
-
-export const NoticeNavItem = styled.p`
-  color: ${Xquare_colors.gray[600]};
-  display: flex;
-  font-size: 14px;
-  gap: 8px;
-  line-height: normal;
-  margin: 0;
-
-  a:hover,
-  a:focus-visible {
-    text-decoration: underline;
-  }
-`;
