@@ -4,13 +4,13 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import {
-  ApplyBadge,
   ApplyContainer,
   ApplyDescription,
   ApplyForm,
   ApplyHeader,
   ApplyLead,
   ApplySection,
+  ApplyTag,
   ApplyTitle,
   CompleteButton,
   FieldInput,
@@ -74,7 +74,7 @@ export default function MealApplyPage() {
     <ApplyContainer>
       <ApplyHeader>
         <ApplyTitle>급식 분야 활용신청</ApplyTitle>
-        <ApplyBadge>공개 API · 바로 사용</ApplyBadge>
+        <ApplyTag $tone="public">공개 API · 바로 사용</ApplyTag>
         <ApplyDescription>
           급식 분야는 누구나 쓸 수 있는 공개 API입니다. 프로젝트를 고르고
           신청하면 이메일 인증이나 관리자 승인 없이 바로, 급식 조회 API 2개(GET

@@ -31,18 +31,6 @@ export const ApiBadgeList = styled.div`
   min-height: 40px;
 `;
 
-export const ApiBadge = styled.span`
-  align-items: center;
-  background-color: ${Xquare_colors.blue[50]};
-  border-radius: 4px;
-  color: ${Xquare_colors.blue[700]};
-  display: inline-flex;
-  font-size: 15px;
-  height: 24px;
-  line-height: 24px;
-  padding: 0 8px;
-`;
-
 export const ApiDetailTitle = styled.h1`
   color: ${Xquare_colors.slate[900]};
   font-size: 32px;

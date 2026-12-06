@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import { Xquare_colors } from "../../index";
+import { Tag } from "../../components/tag";
 
 export const ApplyContainer = styled.main`
   display: flex;
@@ -45,20 +46,9 @@ export const ApplyDescription = styled(ApplyLead)`
   font-size: 16px;
 `;
 
-export const ApplyBadge = styled.span`
+// 제목 아래 단계 태그. 헤더가 세로 flex라 늘어나지 않게 왼쪽에 붙임
+export const ApplyTag = styled(Tag)`
   align-self: flex-start;
-  background: ${Xquare_colors.green[100]};
-  border-radius: 999px;
-  color: ${Xquare_colors.green[500]};
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.5;
-  padding: 2px 12px;
-`;
-
-export const ApplyRestrictedBadge = styled(ApplyBadge)`
-  background: #fff0db;
-  color: #c46700;
 `;
 
 export const RejectNotice = styled.div`

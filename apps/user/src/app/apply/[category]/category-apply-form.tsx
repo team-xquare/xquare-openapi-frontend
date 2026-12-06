@@ -5,14 +5,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Modal } from "../../../components/modal";
 import { EmailVerificationModal } from "../email-verification-modal";
 import {
-  ApplyBadge,
   ApplyContainer,
   ApplyDescription,
   ApplyForm,
   ApplyHeader,
   ApplyLead,
-  ApplyRestrictedBadge,
   ApplySection,
+  ApplyTag,
   ApplyTitle,
   CompleteButton,
   FieldInput,
@@ -112,13 +111,13 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
             : config.title}
         </ApplyTitle>
         {config.restricted ? (
-          <ApplyRestrictedBadge>
+          <ApplyTag $tone="restricted">
             {isReapply
               ? "제한 API · 반려 후 다시 신청"
               : "제한 API · 관리자 승인 필요"}
-          </ApplyRestrictedBadge>
+          </ApplyTag>
         ) : (
-          <ApplyBadge>교내 API · 자동 승인</ApplyBadge>
+          <ApplyTag $tone="school">교내 API · 자동 승인</ApplyTag>
         )}
         <ApplyDescription>
           {isReapply

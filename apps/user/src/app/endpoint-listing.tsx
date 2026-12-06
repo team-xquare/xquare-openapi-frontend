@@ -1,10 +1,10 @@
 "use client";
 
 import { Fragment } from "react";
+import { Tag } from "../components/tag";
 import { ENDPOINT_ACCESS_LABELS, type EndpointGroup } from "./all-content";
 import {
-  AccessBadge,
-  ComingSoonBadge,
+  ComingSoonTag,
   EndpointCard,
   EndpointCardLink,
   EndpointDescription,
@@ -40,9 +40,9 @@ export function EndpointListing({ groups }: { groups: EndpointGroup[] }) {
             <EndpointGroupHeader>
               <h2>{group.title}</h2>
               {group.access && (
-                <AccessBadge access={group.access}>
+                <Tag $tone={group.access}>
                   {ENDPOINT_ACCESS_LABELS[group.access]}
-                </AccessBadge>
+                </Tag>
               )}
             </EndpointGroupHeader>
             <div>
@@ -55,7 +55,7 @@ export function EndpointListing({ groups }: { groups: EndpointGroup[] }) {
                     </EndpointDescription>
                     {/* 상세가 아직 없는 API는 눌러도 갈 곳이 없으므로 준비 중이라고 알림 */}
                     {!endpoint.detailId && (
-                      <ComingSoonBadge>준비 중</ComingSoonBadge>
+                      <ComingSoonTag $tone="neutral">준비 중</ComingSoonTag>
                     )}
                   </EndpointCard>
                 );
