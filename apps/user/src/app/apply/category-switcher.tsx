@@ -1,8 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { ENDPOINT_GROUPS } from "../all-content";
-import { FieldLabel, FieldRow, FieldSelect } from "./page-style";
+import { CategoryChips, CategoryChip } from "./page-style";
 import { isApplyCategory, type ApplyCategory } from "./[category]/apply-categories";
 
 // 급식(/apply/meal)과 /apply/{category} 신청서가 있는 분야. 시간표는 아직 신청서가 없어 빠짐
@@ -41,7 +40,7 @@ export function applyFormPath(
   return `/apply/${category}${search ? `?${search}` : ""}`;
 }
 
-// 다른 분야 신청서로 옮기는 드롭다운. 입력한 프로젝트 · 사용 목적 · 서비스 URL은 쿼리로 넘겨 유지함
+// 다른 분야 신청서로 옮기는 칩. 입력한 프로젝트 · 사용 목적 · 서비스 URL은 쿼리로 넘겨 유지함
 export function CategorySwitcher({
   category,
   values,
@@ -49,26 +48,18 @@ export function CategorySwitcher({
   category: ApplyFormCategory;
   values: ApplyFormValues;
 }) {
-  const router = useRouter();
-
   return (
-    <FieldRow>
-      <FieldLabel htmlFor="apply-category">신청 분야</FieldLabel>
-      <FieldSelect
-        id="apply-category"
-        value={category}
-        onChange={(event) =>
-          router.push(
-            applyFormPath(event.target.value as ApplyFormCategory, values),
-          )
-        }
-      >
-        {SWITCH_OPTIONS.map((group) => (
-          <option key={group.id} value={group.id}>
-            {group.title}
-          </option>
-        ))}
-      </FieldSelect>
-    </FieldRow>
+    <CategoryChips aria-label="신청 분야">
+      {SWITCH_OPTIONS.map((group) => (
+        <CategoryChip
+          key={group.id}
+          href={applyFormPath(group.id as ApplyFormCategory, values)}
+          aria-current={group.id === category ? "page" : undefined}
+          prefetch={false}
+        >
+          {group.title}
+        </CategoryChip>
+      ))}
+    </CategoryChips>
   );
 }

@@ -5,29 +5,26 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Modal } from "../../../components/modal";
 import { EmailVerificationModal } from "../email-verification-modal";
 import {
-  ApplyBadge,
   ApplyContainer,
-  ApplyDescription,
   ApplyForm,
-  ApplyHeader,
-  ApplyLead,
-  ApplyRestrictedBadge,
-  ApplySection,
-  ApplyTitle,
-  CompleteButton,
-  FieldInput,
+  Field,
+  FieldGrid,
+  FieldHint,
   FieldLabel,
-  FieldRow,
-  FieldTextarea,
   FixedFieldValue,
+  FormCard,
   RejectNotice,
   RejectNoticeReason,
   RejectNoticeTitle,
-  StepTitle,
-  TextareaFieldRow,
 } from "../page-style";
+import {
+  ApplyFormFooter,
+  ApplyIntro,
+  PurposeField,
+  ServiceUrlField,
+} from "../apply-form-parts";
 import { ProjectSelector } from "../project-selector";
-import { applyFormPath, CategorySwitcher } from "../category-switcher";
+import { applyFormPath } from "../category-switcher";
 import { useApplyLoginGate } from "../login-gate";
 import { applyProjectFields } from "../../mypage/project-api";
 import { setApplySuccessResult } from "../success/result";
@@ -90,12 +87,9 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
   const [isVerificationOpen, setIsVerificationOpen] = useState(false);
   const [submitError, setSubmitError] = useState("");
   // 로그인 뒤에는 지금 주소(다시 신청 쿼리 포함)에 입력값을 담아 이 신청서로 돌아옴
+  const values = { project, projectId, purpose, serviceUrl };
   const { openLoginModal, loginModal } = useApplyLoginGate(() =>
-    applyFormPath(
-      category,
-      { project, projectId, purpose, serviceUrl },
-      window.location.search,
-    ),
+    applyFormPath(category, values, window.location.search),
   );
 
   const canSubmit =
@@ -116,141 +110,81 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
 
   return (
     <ApplyContainer>
-      <ApplyHeader>
-        <ApplyTitle>
-          {isReapply
-            ? config.title.replace("활용신청", "다시 신청")
-            : config.title}
-        </ApplyTitle>
-        {config.restricted ? (
-          <ApplyRestrictedBadge>
-            {isReapply
-              ? "제한 API · 반려 후 다시 신청"
-              : "제한 API · 관리자 승인 필요"}
-          </ApplyRestrictedBadge>
-        ) : (
-          <ApplyBadge>교내 API · 자동 승인</ApplyBadge>
-        )}
-        <ApplyDescription>
-          {isReapply
-            ? "반려 사유를 확인하고 사용 목적을 고쳐 다시 신청하세요. 이메일 인증 후 관리자가 다시 검토합니다."
-            : config.description}
-        </ApplyDescription>
-        {isReapply && (
-          <RejectNotice role="status">
-            <RejectNoticeTitle>
-              반려됨{rejectedAt ? ` · ${rejectedAt}` : ""}
-            </RejectNoticeTitle>
-            {rejectReason && (
-              <RejectNoticeReason>반려 사유: {rejectReason}</RejectNoticeReason>
-            )}
-          </RejectNotice>
-        )}
-      </ApplyHeader>
+      <ApplyIntro category={category} values={values} isReapply={isReapply} />
+      {isReapply && (
+        <RejectNotice role="status">
+          <RejectNoticeTitle>
+            반려됨{rejectedAt ? ` · ${rejectedAt}` : ""}
+          </RejectNoticeTitle>
+          {rejectReason && (
+            <RejectNoticeReason>반려 사유: {rejectReason}</RejectNoticeReason>
+          )}
+        </RejectNotice>
+      )}
 
       <ApplyForm onSubmit={handleSubmit}>
-        {/* 다시 신청은 반려된 분야에만 하므로 분야를 바꾸지 않음 */}
-        {!isReapply && (
-          <CategorySwitcher
-            category={category}
-            values={{ project, projectId, purpose, serviceUrl }}
+        <FormCard>
+          <FieldGrid>
+            <Field>
+              <FieldLabel htmlFor="project">프로젝트</FieldLabel>
+              {isReapply ? (
+                <FixedFieldValue id="project" readOnly value={project} />
+              ) : (
+                <ProjectSelector
+                  value={project}
+                  onLoginRequired={openLoginModal}
+                  onChange={(
+                    value,
+                    projectHasApiKey,
+                    selectedProjectId,
+                    selectedServiceUrl,
+                  ) => {
+                    // 다른 프로젝트를 골랐을 때만 그 프로젝트의 서비스 URL로 채움
+                    // (분야를 옮겨 와 같은 프로젝트가 다시 선택될 때는 입력한 URL 유지)
+                    if (
+                      selectedServiceUrl &&
+                      (value !== project || !serviceUrl.trim())
+                    ) {
+                      setServiceUrl(selectedServiceUrl);
+                    }
+                    setProject(value);
+                    setHasApiKey(projectHasApiKey);
+                    setProjectId(selectedProjectId);
+                  }}
+                />
+              )}
+              <FieldHint>
+                {isReapply
+                  ? "반려된 분야는 같은 프로젝트에서만 다시 신청할 수 있어요."
+                  : "새 프로젝트는 목록 맨 아래에서 만들 수 있어요."}
+              </FieldHint>
+            </Field>
+            <ServiceUrlField
+              value={serviceUrl}
+              onChange={setServiceUrl}
+              fixed={isReapply}
+            />
+          </FieldGrid>
+          <PurposeField
+            multiline={config.restricted}
+            value={purpose}
+            onChange={setPurpose}
+            placeholder={
+              config.restricted
+                ? `누가, 무슨 목적으로 ${category === "student" ? "학생" : "교직원"} 데이터를 쓰는지 자세히 적어 주세요.`
+                : `어디에 쓰는지 간단히 적어 주세요. (예: ${config.example})`
+            }
           />
-        )}
-        <ApplySection aria-labelledby="project-purpose-step">
-          <StepTitle id="project-purpose-step">
-            1단계 · 프로젝트와 사용 목적
-          </StepTitle>
-          <FieldRow>
-            <FieldLabel htmlFor="project">프로젝트</FieldLabel>
-            {isReapply ? (
-              <FixedFieldValue
-                id="project"
-                readOnly
-                value={`${project} (다시 신청하는 프로젝트라 바꿀 수 없음)`}
-              />
-            ) : (
-              <ProjectSelector
-                value={project}
-                onLoginRequired={openLoginModal}
-                onChange={(
-                  value,
-                  projectHasApiKey,
-                  selectedProjectId,
-                  selectedServiceUrl,
-                ) => {
-                  // 다른 프로젝트를 골랐을 때만 그 프로젝트의 서비스 URL로 채움
-                  // (분야를 옮겨 와 같은 프로젝트가 다시 선택될 때는 입력한 URL 유지)
-                  if (
-                    selectedServiceUrl &&
-                    (value !== project || !serviceUrl.trim())
-                  ) {
-                    setServiceUrl(selectedServiceUrl);
-                  }
-                  setProject(value);
-                  setHasApiKey(projectHasApiKey);
-                  setProjectId(selectedProjectId);
-                }}
-              />
-            )}
-          </FieldRow>
-          <ApplyLead>
-            {isReapply
-              ? "반려된 분야는 같은 프로젝트에서만 다시 신청할 수 있습니다. 이 프로젝트의 키를 그대로 쓰며, 승인되면 바로 호출할 수 있습니다."
-              : "목록에서 이 분야를 쓸 프로젝트를 고르거나, ‘새 프로젝트 만들기’로 이름을 정하세요. API 키는 프로젝트마다 따로 발급됩니다."}
-          </ApplyLead>
-          {config.restricted ? (
-            <TextareaFieldRow>
-              <FieldLabel htmlFor="usage-purpose">사용 목적 (필수)</FieldLabel>
-              <FieldTextarea
-                id="usage-purpose"
-                rows={2}
-                value={purpose}
-                maxLength={200}
-                onChange={(event) => setPurpose(event.target.value)}
-                placeholder={`누가, 무슨 목적으로 ${category === "student" ? "학생" : "교직원"} 데이터를 쓰는지 적어 주세요.`}
-                required
-              />
-            </TextareaFieldRow>
-          ) : (
-            <FieldRow>
-              <FieldLabel htmlFor="usage-purpose">사용 목적 (필수)</FieldLabel>
-              <FieldInput
-                id="usage-purpose"
-                maxLength={200}
-                value={purpose}
-                onChange={(event) => setPurpose(event.target.value)}
-                placeholder={`어디에 쓰는지 간단히 적어 주세요. (예: ${config.example})`}
-                required
-              />
-            </FieldRow>
-          )}
-        </ApplySection>
-
-        <ApplySection aria-labelledby="service-url-step">
-          <StepTitle id="service-url-step">2단계 · 서비스 URL 입력</StepTitle>
-          <FieldRow>
-            <FieldLabel htmlFor="service-url">서비스 URL</FieldLabel>
-            {isReapply ? (
-              <FixedFieldValue
-                id="service-url"
-                readOnly
-                value={serviceUrl || "등록된 서비스 URL 없음"}
-              />
-            ) : (
-              <FieldInput
-                autoComplete="url"
-                id="service-url"
-                value={serviceUrl}
-                onChange={(event) => setServiceUrl(event.target.value)}
-                placeholder="서비스 URL을 입력해주세요."
-              />
-            )}
-          </FieldRow>
-        </ApplySection>
-
-        <CompleteButton type="submit" disabled={!canSubmit}>
-          완료 <span aria-hidden="true">→</span>
-        </CompleteButton>
+        </FormCard>
+        <ApplyFormFooter
+          canSubmit={canSubmit}
+          warn={config.restricted && !canSubmit}
+          hint={
+            config.restricted && !canSubmit
+              ? "사용 목적을 입력하면 신청할 수 있어요."
+              : "신청하면 학교 이메일로 인증 코드를 보내요."
+          }
+        />
       </ApplyForm>
       {isConfirmOpen && (
         <Modal
