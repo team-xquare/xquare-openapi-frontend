@@ -4,7 +4,6 @@ import { Xquare_colors } from "../../../index";
 
 const CONTENT_WIDTH = "1180px";
 const CONTENT_SIDE_PADDING = "24px";
-const BACK_LINK_BORDER_COLOR = "#58616A";
 
 export const ApiDetailContainer = styled.main`
   display: flex;
@@ -146,22 +145,19 @@ export const CodeBox = styled.pre`
   white-space: pre-wrap;
 `;
 
-export const BackLinkGroup = styled.div`
-  display: flex;
-  justify-content: flex-end;
-`;
-
+// 공지 상세의 '← 공지사항 목록'처럼 제목 위 작은 텍스트 링크
 export const BackLink = styled(Link)`
-  align-items: center;
-  background-color: ${Xquare_colors.white};
-  border: 1px solid ${BACK_LINK_BORDER_COLOR};
-  border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
-  display: inline-flex;
-  font-size: 19px;
-  height: 56px;
-  line-height: 28.5px;
-  padding: 0 20px;
+  align-self: flex-start;
+  color: ${Xquare_colors.purple[500]};
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
 `;
 
 // 이용 조건의 '내 신청 상태' 값
