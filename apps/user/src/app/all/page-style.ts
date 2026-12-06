@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
+import { Xquare_colors } from "../../index";
 import type { EndpointAccess } from "../all-content";
 
 export const EndpointPage = styled.main`
@@ -95,6 +96,35 @@ export const EndpointGroupTitleRow = styled.div`
     line-height: 1.4;
     margin: 0;
   }
+`;
+
+const applyButtonStyle = `
+  border-radius: 8px;
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  padding: 8px 16px;
+  text-decoration: none;
+  white-space: nowrap;
+`;
+
+export const ApplyButton = styled(Link)`
+  ${applyButtonStyle}
+  background: ${Xquare_colors.purple[500]};
+  color: ${Xquare_colors.white};
+
+  &:hover {
+    background: ${Xquare_colors.purple[400]};
+  }
+`;
+
+// 신청서가 아직 없는 분야: 누를 수 없는 회색 태그
+export const ApplyButtonDisabled = styled.span`
+  ${applyButtonStyle}
+  background: #f4f4f5;
+  color: #a1a1aa;
+  cursor: not-allowed;
 `;
 
 export const EndpointGroupMeta = styled.p`

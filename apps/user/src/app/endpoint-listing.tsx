@@ -5,8 +5,11 @@ import {
   ENDPOINT_ACCESS_LABELS,
   type EndpointGroup,
 } from "./all-content";
+import { APPLY_PATHS } from "./[category]/[endpointId]/apply-field-link";
 import {
   AccessBadge,
+  ApplyButton,
+  ApplyButtonDisabled,
   ComingSoonBadge,
   EndpointChevron,
   EndpointDescription,
@@ -67,6 +70,13 @@ export function EndpointListing({ groups }: { groups: EndpointGroup[] }) {
                   API {group.endpoints.length}개
                 </EndpointGroupMeta>
               </EndpointGroupInfo>
+              {APPLY_PATHS[group.id] ? (
+                <ApplyButton href={APPLY_PATHS[group.id]}>신청하기</ApplyButton>
+              ) : (
+                <ApplyButtonDisabled aria-disabled="true">
+                  신청 준비 중
+                </ApplyButtonDisabled>
+              )}
             </EndpointGroupHeader>
 
             <EndpointRows>
