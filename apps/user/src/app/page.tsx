@@ -6,7 +6,6 @@ import {
   DocSection,
   DocTable,
   InfoList,
-  StepCards,
 } from "../components";
 import {
   ACCESS_LEVELS,
@@ -16,7 +15,6 @@ import {
   ENDPOINT_ROWS,
   ERROR_CODE_COLUMNS,
   ERROR_CODE_ROWS,
-  GETTING_STARTED_STEPS,
   META_INFO,
   OVERVIEW_BADGES,
   OVERVIEW_LEAD,
@@ -105,10 +103,6 @@ export default function Home() {
         description="엔드포인트마다 호출 가능한 대상이 정해져 있습니다. 명세서의 타겟 값을 따릅니다."
       >
         <InfoList items={ACCESS_LEVELS} />
-      </DocSection>
-
-      <DocSection id="getting-started" title="시작하기">
-        <StepCards steps={GETTING_STARTED_STEPS} />
       </DocSection>
 
       <DocSection id="meta" title="메타 정보">

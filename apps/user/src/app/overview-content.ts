@@ -1,8 +1,4 @@
-import type {
-  DocTableColumn,
-  InfoListItem,
-  StepCard,
-} from "../components";
+import type { DocTableColumn, InfoListItem } from "../components";
 import { API_BASE_URL } from "../lib/api";
 
 // 문서 Overview 페이지 내용 (명세 확정 시 이 파일만 수정)
@@ -275,29 +271,6 @@ export const ACCESS_LEVELS: InfoListItem[] = [
     label: "ALL",
     value:
       "이메일 인증이나 승인은 물론 API 키도 로그인도 없이 호출할 수 있는 공개 API입니다. 급식 · 시간표 조회가 여기에 속합니다.",
-  },
-];
-
-export const GETTING_STARTED_STEPS: StepCard[] = [
-  {
-    title: "회원가입 후 로그인",
-    description:
-      "학교 이메일(@dsm.hs.kr)로 가입하고 로그인합니다. 활용신청은 로그인 후 이용할 수 있습니다.",
-    links: [
-      { label: "회원가입", href: "/signup" },
-      { label: "로그인", href: "/login" },
-    ],
-  },
-  {
-    title: "활용신청",
-    description:
-      "사용할 분야를 활용신청합니다. 공개 분야(급식 · 시간표)는 신청하지 않아도 키 없이 호출할 수 있고, 교내 분야는 이메일 인증 후 자동 승인되며, 제한 분야는 사용 용도를 자세히 적으면 관리자가 보고 승인합니다. 프로젝트의 첫 신청 때 API 키가 바로 발급되며(제한 분야도 같습니다), 키는 이때만 전체가 표시되니 복사해 보관합니다.",
-    links: [{ label: "활용신청 하러 가기", href: "/apply/meal" }],
-  },
-  {
-    title: "헤더에 API 키 실어 호출",
-    description:
-      "X-API-KEY: {apiKey} 헤더를 붙여 서버에서 호출합니다. 키는 60일마다 마이페이지에서 갱신하고(키 값은 그대로), 잃어버리면 이메일 인증 후 재발급합니다. 재발급해도 신청한 분야는 그대로입니다.",
   },
 ];
 
