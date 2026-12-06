@@ -309,7 +309,10 @@ export const CodePanel = styled.pre`
   padding: 16px;
 `;
 
+// 응답이 길어도 화면이 늘어나지 않게 칸 안에서 스크롤
 export const ResponseCodePanel = styled(CodePanel)`
+  max-height: min(520px, 60vh);
+  overflow: auto;
   padding: 18px;
 `;
 
