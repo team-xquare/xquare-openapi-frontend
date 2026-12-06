@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ENDPOINT_GROUPS } from "../all-content";
 import { EndpointListing } from "../endpoint-listing";
+import { CategoryDetail } from "./category-detail";
 
 // /notice에는 별도의 공지사항 페이지가 있으므로, 카테고리 경로로 사용하지 않음
 const CATEGORY_IDS = ENDPOINT_GROUPS.filter(
@@ -38,5 +39,5 @@ async function CategoryContent({
 
   if (!group) notFound();
 
-  return <EndpointListing groups={[group]} />;
+  return <CategoryDetail group={group} />;
 }
