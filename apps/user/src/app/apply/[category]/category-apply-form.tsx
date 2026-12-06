@@ -27,7 +27,8 @@ import {
   TextareaFieldRow,
 } from "../page-style";
 import { ProjectSelector } from "../project-selector";
-import { CategorySwitcher } from "../category-switcher";
+import { applyFormPath, CategorySwitcher } from "../category-switcher";
+import { useApplyLoginGate } from "../login-gate";
 import { applyProjectFields } from "../../mypage/project-api";
 import { setApplySuccessResult } from "../success/result";
 import { useMyInfo } from "../../mypage/my-info";
@@ -49,7 +50,8 @@ import {
 export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const myInfo = useMyInfo();
+  // 로그아웃 상태면 로그인 화면으로 바로 보내지 않고 로그인 안내 모달을 띄움
+  const myInfo = useMyInfo({ redirectToLogin: false });
   const config = CATEGORY_CONFIG[category];
   const queryProject = searchParams.get("project")?.trim() ?? "";
   const queryProjectId = Number(searchParams.get("projectId") || Number.NaN);
@@ -87,6 +89,14 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isVerificationOpen, setIsVerificationOpen] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  // 로그인 뒤에는 지금 주소(다시 신청 쿼리 포함)에 입력값을 담아 이 신청서로 돌아옴
+  const { openLoginModal, loginModal } = useApplyLoginGate(() =>
+    applyFormPath(
+      category,
+      { project, projectId, purpose, serviceUrl },
+      window.location.search,
+    ),
+  );
 
   const canSubmit =
     project.trim().length > 0 &&
@@ -161,6 +171,7 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
             ) : (
               <ProjectSelector
                 value={project}
+                onLoginRequired={openLoginModal}
                 onChange={(
                   value,
                   projectHasApiKey,
@@ -310,6 +321,7 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
         />
       )}
       {submitError && <p role="alert">{submitError}</p>}
+      {loginModal}
     </ApplyContainer>
   );
 }

@@ -19,7 +19,8 @@ import {
   StepTitle,
 } from "../page-style";
 import { ProjectSelector } from "../project-selector";
-import { CategorySwitcher } from "../category-switcher";
+import { applyFormPath, CategorySwitcher } from "../category-switcher";
+import { useApplyLoginGate } from "../login-gate";
 import { applyProjectFields } from "../../mypage/project-api";
 import { setApplySuccessResult } from "../success/result";
 
@@ -42,6 +43,14 @@ export default function MealApplyPage() {
   );
   const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // 로그인 뒤에는 입력값을 쿼리에 담아 이 신청서로 돌아옴
+  const { openLoginModal, loginModal } = useApplyLoginGate(() =>
+    applyFormPath(
+      "meal",
+      { project, projectId, purpose, serviceUrl },
+      window.location.search,
+    ),
+  );
 
   const canSubmit =
     project.trim().length > 0 &&
@@ -95,6 +104,7 @@ export default function MealApplyPage() {
             <FieldLabel htmlFor="project">프로젝트</FieldLabel>
             <ProjectSelector
               value={project}
+              onLoginRequired={openLoginModal}
               onChange={(value, _hasApiKey, selectedProjectId, selectedServiceUrl) => {
                 // 다른 프로젝트를 골랐을 때만 그 프로젝트의 서비스 URL로 채움
                 // (분야를 옮겨 와 같은 프로젝트가 다시 선택될 때는 입력한 URL 유지)
@@ -145,6 +155,7 @@ export default function MealApplyPage() {
         </CompleteButton>
       </ApplyForm>
       {submitError && <p role="alert">{submitError}</p>}
+      {loginModal}
     </ApplyContainer>
   );
 }
