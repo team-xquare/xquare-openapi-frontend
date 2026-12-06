@@ -1,5 +1,10 @@
 import type { DocTableColumn, InfoListItem } from "../components";
 import { API_BASE_URL } from "../lib/api";
+import {
+  ENDPOINT_ACCESS_LABELS,
+  ENDPOINT_GROUPS,
+  type EndpointAccess,
+} from "./all-content";
 
 // 문서 Overview 페이지 내용 (명세 확정 시 이 파일만 수정)
 
@@ -256,23 +261,25 @@ export const ERROR_CODE_ROWS = [
   },
 ];
 
-export const ACCESS_LEVELS: InfoListItem[] = [
-  {
-    label: "USER",
-    value:
-      "활용신청해 승인된 분야의 조회 API를 프로젝트의 API 키로 호출합니다. 공개 분야(급식 · 시간표)는 신청하지 않아도 키 없이 호출할 수 있고, 교내 분야(일정 · 자습 감독 · 동아리)는 이메일 인증 후 자동 승인, 제한 분야(학생 · 교직원 — 개인정보가 들어가거나 민감한 데이터)는 관리자 승인 후 쓸 수 있습니다.",
-  },
-  {
-    label: "ADMIN",
-    value:
-      "데이터 관리자 화면에서만 씁니다. 등록, 수정, 삭제 계열이 여기에 속하며 API 키로는 호출할 수 없습니다.",
-  },
-  {
-    label: "ALL",
-    value:
-      "이메일 인증이나 승인은 물론 API 키도 로그인도 없이 호출할 수 있는 공개 API입니다. 급식 · 시간표 조회가 여기에 속합니다.",
-  },
-];
+// 분야별 등급은 ENDPOINT_GROUPS의 access를 그대로 따름
+const tierFields = (access: EndpointAccess) =>
+  ENDPOINT_GROUPS.filter((group) => group.access === access)
+    .map((group) => group.title)
+    .join(" · ");
+
+const API_TIER_DESCRIPTIONS: Record<EndpointAccess, string> = {
+  public: "인증 · 승인 없이 신청하면 바로 사용합니다.",
+  school: "이메일 인증 후 자동 승인됩니다. 사용 목적은 꼭 적어야 합니다.",
+  restricted:
+    "이메일 인증 후 사용 목적을 자세히 적으면 관리자 승인 후 사용합니다.",
+};
+
+export const API_TIERS: InfoListItem[] = (
+  Object.keys(API_TIER_DESCRIPTIONS) as EndpointAccess[]
+).map((access) => ({
+  label: ENDPOINT_ACCESS_LABELS[access],
+  value: `${tierFields(access)} — ${API_TIER_DESCRIPTIONS[access]}`,
+}));
 
 export const META_INFO: InfoListItem[] = [
   { label: "서비스명", value: "XQUARE DSM Open API" },

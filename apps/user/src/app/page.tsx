@@ -8,7 +8,7 @@ import {
   InfoList,
 } from "../components";
 import {
-  ACCESS_LEVELS,
+  API_TIERS,
   AUTH_ERROR_RESPONSE_LINES,
   AUTH_INFO,
   ENDPOINT_COLUMNS,
@@ -99,10 +99,10 @@ export default function Home() {
 
       <DocSection
         id="access"
-        title="접근 권한"
+        title="API 등급"
         description="엔드포인트마다 호출 가능한 대상이 정해져 있습니다. 명세서의 타겟 값을 따릅니다."
       >
-        <InfoList items={ACCESS_LEVELS} />
+        <InfoList items={API_TIERS} />
       </DocSection>
 
       <DocSection id="meta" title="메타 정보">
