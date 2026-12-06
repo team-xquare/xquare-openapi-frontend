@@ -292,5 +292,5 @@ export const API_TIERS: InfoListItem[] = (
 export const META_INFO: InfoListItem[] = [
   { label: "서비스명", value: "XQUARE DSM Open API" },
   { label: "담당자", value: "XQUARE" },
-  { label: "기준일", value: "2026-08-26" },
+  { label: "기준일", value: "2026-12-06" },
 ];
