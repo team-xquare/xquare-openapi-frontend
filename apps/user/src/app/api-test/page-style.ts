@@ -316,6 +316,15 @@ export const ResponseCodePanel = styled(CodePanel)`
   padding: 18px;
 `;
 
+// 응답 탭 옆에 복사 버튼을 둬서 응답이 길어도 바로 누를 수 있게 함
+export const ResponseToolbar = styled.div`
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+`;
+
 export const ActionList = styled.div`
   display: flex;
   gap: 10px;

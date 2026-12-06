@@ -42,6 +42,7 @@ import {
   RequestBar,
   ResponseCodePanel,
   ResponseMeta,
+  ResponseToolbar,
   SendButton,
   TabButton,
   TabList,
@@ -507,28 +508,30 @@ export default function ApiTestPage() {
               )}
             </CardHead>
             <CardBody>
-              <Tabs
-                label="응답 항목"
-                tabs={RESPONSE_TABS}
-                selected={responseTab}
-                onSelect={setResponseTab}
-              />
+              <ResponseToolbar>
+                <Tabs
+                  label="응답 항목"
+                  tabs={RESPONSE_TABS}
+                  selected={responseTab}
+                  onSelect={setResponseTab}
+                />
+                <ActionList>
+                  <ActionButton
+                    type="button"
+                    disabled={!response?.body}
+                    onClick={() => copyText(response?.body ?? "")}
+                  >
+                    응답 복사
+                  </ActionButton>
+                  <ActionButton
+                    type="button"
+                    onClick={() => copyText(copyCurlLines.join("\n"))}
+                  >
+                    cURL 복사
+                  </ActionButton>
+                </ActionList>
+              </ResponseToolbar>
               <ResponseCodePanel>{responseText}</ResponseCodePanel>
-              <ActionList>
-                <ActionButton
-                  type="button"
-                  disabled={!response?.body}
-                  onClick={() => copyText(response?.body ?? "")}
-                >
-                  응답 복사
-                </ActionButton>
-                <ActionButton
-                  type="button"
-                  onClick={() => copyText(copyCurlLines.join("\n"))}
-                >
-                  cURL 복사
-                </ActionButton>
-              </ActionList>
             </CardBody>
           </Card>
 
