@@ -58,41 +58,25 @@ export const KEY_RENEW = {
     " → 프로젝트의 [키 갱신] (이메일 인증 후 그 프로젝트 키의 만료일을 오늘부터 60일로 · 키 값은 그대로)",
 };
 
+// Base URL · 요청 헤더 · 유효기간은 머리의 HERO_INFO에 있음
 export const AUTH_INFO: InfoListItem[] = [
-  // 앱이 실제로 부르는 서버 (NEXT_PUBLIC_API_BASE_URL, 없으면 스테이징)
-  { label: "Base URL", value: API_BASE_URL, isCode: true },
   {
     label: "인증 방식",
-    value:
-      "공개(급식 · 시간표): 없음 — API 키도 로그인도 없이 호출합니다. 교내 · 제한: API 키",
+    value: "공개: 신청하면 바로 사용 · 교내 · 제한: API 키 (X-API-KEY 헤더)",
   },
   {
     label: "키 발급",
     value:
-      "프로젝트의 첫 활용신청 때 바로 발급됩니다. 제한 분야도 키는 바로 발급되지만, 그 분야는 관리자 승인 후에 호출할 수 있습니다.",
+      "프로젝트의 첫 활용신청 때 바로 발급돼요. 제한 분야도 키는 바로 나오지만 관리자 승인 뒤에 호출할 수 있어요.",
   },
-  {
-    label: "요청 헤더",
-    value: "X-API-KEY: {apiKey} (교내 · 제한 API만)",
-    isCode: true,
-  },
-  { label: "유효기간", value: "발급일부터 60일" },
   {
     label: KEY_RENEW.label,
     value: `${KEY_RENEW.linkLabel}${KEY_RENEW.description}`,
   },
   {
-    label: "키 보관",
-    value:
-      "서버에서만 쓰세요. 프론트엔드(브라우저) 코드에 넣으면 누구나 키를 볼 수 있습니다.",
+    label: "401 응답",
+    value: "INVALID_API_KEY — API 키가 없거나 유효하지 않아요.",
   },
-];
-
-export const AUTH_ERROR_RESPONSE_LINES = [
-  "{",
-  '  "code": "INVALID_API_KEY",',
-  '  "message": "API 키가 없거나 유효하지 않습니다."',
-  "}",
 ];
 
 export const ENDPOINT_COLUMNS: DocTableColumn[] = [

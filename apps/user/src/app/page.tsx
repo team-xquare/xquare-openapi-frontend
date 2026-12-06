@@ -9,7 +9,6 @@ import {
 } from "../components";
 import {
   API_TIERS,
-  AUTH_ERROR_RESPONSE_LINES,
   AUTH_INFO,
   ENDPOINT_COLUMNS,
   ENDPOINT_ROWS,
@@ -30,6 +29,9 @@ import {
   HeroInfoGrid,
   HeroInfoLabel,
   HeroInfoValue,
+  KeyValueKey,
+  KeyValueRow,
+  KeyValueValue,
   OverviewBadgeList,
   OverviewContainer,
   OverviewHeader,
@@ -43,6 +45,7 @@ import {
   QuickStartStep,
   QuickStartSteps,
   QuickStartTitle,
+  RowCard,
   TierBar,
   TierCard,
   TierDescription,
@@ -152,13 +155,16 @@ export default function Home() {
       <DocSection
         id="auth"
         title="인증"
-        description="공개 API(급식 · 시간표)는 API 키도 로그인도 없이 호출할 수 있습니다. 교내 · 제한 API는 활용신청으로 발급받은 프로젝트의 API 키로 호출합니다."
+        description="키는 프로젝트마다 하나이고, 그 프로젝트에서 신청해 승인된 분야만 호출할 수 있어요."
       >
-        <InfoList items={AUTH_INFO_ITEMS} />
-        <CodeBlock
-          label="인증 실패 응답 (401)"
-          lines={AUTH_ERROR_RESPONSE_LINES}
-        />
+        <RowCard as="dl">
+          {AUTH_INFO_ITEMS.map((item) => (
+            <KeyValueRow key={item.label}>
+              <KeyValueKey>{item.label}</KeyValueKey>
+              <KeyValueValue>{item.value}</KeyValueValue>
+            </KeyValueRow>
+          ))}
+        </RowCard>
       </DocSection>
 
       <DocSection

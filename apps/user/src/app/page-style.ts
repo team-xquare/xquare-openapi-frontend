@@ -9,6 +9,7 @@ const CONTENT_SIDE_PADDING = "24px";
 // 초안(Figma)의 카드 테두리 · 옅은 배경 · 행 구분선
 const CARD_BORDER = "#E4E4E7";
 const CARD_SUBTLE_BACKGROUND = "#FAFAFA";
+const ROW_DIVIDER = "#F4F4F5";
 
 export const OverviewContainer = styled.main`
   display: flex;
@@ -220,6 +221,43 @@ export const QuickStartDescription = styled.p`
   font-size: 14px;
   line-height: 22px;
   margin: 0;
+`;
+
+// 테두리 카드 안에 행을 구분선으로 나눠 쌓는 목록 (인증 · 엔드포인트 · 오류 코드)
+export const RowCard = styled.div`
+  border: 1px solid ${CARD_BORDER};
+  border-radius: 10px;
+  margin: 0;
+  overflow: hidden;
+`;
+
+export const KeyValueRow = styled.div`
+  display: flex;
+  gap: 16px;
+  padding: 14px 16px;
+
+  & + & {
+    border-top: 1px solid ${ROW_DIVIDER};
+  }
+`;
+
+export const KeyValueKey = styled.dt`
+  color: ${Xquare_colors.slate[900]};
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  width: 110px;
+`;
+
+export const KeyValueValue = styled.dd`
+  color: ${Xquare_colors.slate[900]};
+  flex: 1;
+  font-size: 14px;
+  line-height: 22px;
+  margin: 0;
+  min-width: 0;
+  word-break: keep-all;
 `;
 
 export const OverviewTextLink = styled(Link)`
