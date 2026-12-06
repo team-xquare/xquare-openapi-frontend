@@ -13,7 +13,15 @@ export const OVERVIEW_BADGES = ["REST", "JSON"];
 export const OVERVIEW_TITLE = "XQUARE DSM Open API";
 
 export const OVERVIEW_LEAD =
-  "대덕소프트웨어마이스터고등학교의 학생, 동아리, 교직원, 학사 일정, 자습감독, 급식, 시간표 정보를 조회하는 REST API입니다. 공개 API(급식 · 시간표)는 API 키도 로그인도 없이 호출할 수 있고, 교내 · 제한 API는 활용신청으로 발급받은 프로젝트의 API 키로 호출합니다.";
+  "대덕소프트웨어마이스터고등학교의 학생 · 동아리 · 교직원 · 일정 · 자습감독 · 급식 · 시간표 정보를 조회하는 REST API입니다. 분야마다 등급이 있고, 신청하면 프로젝트의 API 키로 호출합니다.";
+
+// 제목 아래 핵심 정보 카드
+export const HERO_INFO: InfoListItem[] = [
+  // 앱이 실제로 부르는 서버 (NEXT_PUBLIC_API_BASE_URL, 없으면 스테이징)
+  { label: "Base URL", value: API_BASE_URL, isCode: true },
+  { label: "요청 헤더", value: "X-API-KEY: {apiKey}", isCode: true },
+  { label: "키 유효기간", value: "발급일부터 60일" },
+];
 
 export const QUICK_START_CODES = [
   {

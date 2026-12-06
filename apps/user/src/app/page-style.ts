@@ -1,9 +1,13 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../index";
+import { Xquare_colors, Xquare_fonts } from "../index";
 
 const CONTENT_WIDTH = "1180px";
 const CONTENT_SIDE_PADDING = "24px";
+
+// 초안(Figma)의 카드 테두리 · 옅은 배경 · 행 구분선
+const CARD_BORDER = "#E4E4E7";
+const CARD_SUBTLE_BACKGROUND = "#FAFAFA";
 
 export const OverviewContainer = styled.main`
   display: flex;
@@ -41,6 +45,44 @@ export const OverviewLead = styled.p`
   font-weight: 400;
   line-height: 28px;
   margin: 0;
+`;
+
+export const HeroInfoGrid = styled.dl`
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 8px 0 0;
+
+  @media (max-width: 760px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+export const HeroInfoCard = styled.div`
+  background-color: ${CARD_SUBTLE_BACKGROUND};
+  border: 1px solid ${CARD_BORDER};
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 16px;
+`;
+
+export const HeroInfoLabel = styled.dt`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 12px;
+  line-height: 18px;
+`;
+
+export const HeroInfoValue = styled.dd<{ isCode: boolean }>`
+  color: ${Xquare_colors.slate[900]};
+  font-family: ${(props) => (props.isCode ? Xquare_fonts.mono : "inherit")};
+  font-size: 14px;
+  font-weight: ${(props) => (props.isCode ? 400 : 700)};
+  line-height: 20px;
+  margin: 0;
+  overflow-wrap: anywhere;
 `;
 
 export const OverviewTextLink = styled(Link)`

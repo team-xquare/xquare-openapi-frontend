@@ -15,6 +15,7 @@ import {
   ENDPOINT_ROWS,
   ERROR_CODE_COLUMNS,
   ERROR_CODE_ROWS,
+  HERO_INFO,
   KEY_RENEW,
   META_INFO,
   OVERVIEW_BADGES,
@@ -24,6 +25,10 @@ import {
   RESPONSE_FORMAT_CODES,
 } from "./overview-content";
 import {
+  HeroInfoCard,
+  HeroInfoGrid,
+  HeroInfoLabel,
+  HeroInfoValue,
   OverviewBadgeList,
   OverviewContainer,
   OverviewHeader,
@@ -61,6 +66,16 @@ export default function Home() {
         </OverviewBadgeList>
         <OverviewTitle>{OVERVIEW_TITLE}</OverviewTitle>
         <OverviewLead>{OVERVIEW_LEAD}</OverviewLead>
+        <HeroInfoGrid>
+          {HERO_INFO.map((item) => (
+            <HeroInfoCard key={item.label}>
+              <HeroInfoLabel>{item.label}</HeroInfoLabel>
+              <HeroInfoValue isCode={item.isCode ?? false}>
+                {item.value}
+              </HeroInfoValue>
+            </HeroInfoCard>
+          ))}
+        </HeroInfoGrid>
       </OverviewHeader>
 
       <DocSection
