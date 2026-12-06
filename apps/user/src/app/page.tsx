@@ -35,6 +35,16 @@ import {
   OverviewLead,
   OverviewTextLink,
   OverviewTitle,
+  OutlineTag,
+  OutlineTagList,
+  TierBar,
+  TierCard,
+  TierDescription,
+  TierGrid,
+  TierName,
+  TierStep,
+  TierStepNumber,
+  TierSteps,
 } from "./page-style";
 
 // 키 갱신 안내의 '마이페이지'는 마이페이지로 바로 가는 링크
@@ -77,6 +87,37 @@ export default function Home() {
           ))}
         </HeroInfoGrid>
       </OverviewHeader>
+
+      <DocSection
+        id="access"
+        title="API 등급"
+        description="분야마다 등급이 정해져 있고, 등급에 따라 신청 방법과 승인이 달라요."
+      >
+        <TierGrid>
+          {API_TIERS.map((tier) => (
+            <TierCard key={tier.access}>
+              <TierBar tone={tier.access} />
+              <TierName tone={tier.access}>{tier.label}</TierName>
+              <OutlineTagList>
+                {tier.fields.map((field) => (
+                  <OutlineTag key={field} tone={tier.access}>
+                    {field}
+                  </OutlineTag>
+                ))}
+              </OutlineTagList>
+              <TierDescription>{tier.description}</TierDescription>
+              <TierSteps>
+                {tier.steps.map((step, index) => (
+                  <TierStep key={step}>
+                    <TierStepNumber tone={tier.access}>{index + 1}</TierStepNumber>
+                    {step}
+                  </TierStep>
+                ))}
+              </TierSteps>
+            </TierCard>
+          ))}
+        </TierGrid>
+      </DocSection>
 
       <DocSection
         id="quick-start"
@@ -129,14 +170,6 @@ export default function Home() {
         description="오류는 HTTP 상태 코드와 함께 { code, message } 형태로 반환됩니다."
       >
         <DocTable columns={ERROR_CODE_COLUMNS} rows={ERROR_CODE_ROWS} />
-      </DocSection>
-
-      <DocSection
-        id="access"
-        title="API 등급"
-        description="엔드포인트마다 호출 가능한 대상이 정해져 있습니다. 명세서의 타겟 값을 따릅니다."
-      >
-        <InfoList items={API_TIERS} />
       </DocSection>
 
       <DocSection id="meta" title="메타 정보">

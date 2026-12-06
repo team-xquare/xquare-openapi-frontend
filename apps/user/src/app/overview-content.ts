@@ -277,24 +277,35 @@ export const ERROR_CODE_ROWS = [
   },
 ];
 
-// 분야별 등급은 ENDPOINT_GROUPS의 access를 그대로 따름
-const tierFields = (access: EndpointAccess) =>
-  ENDPOINT_GROUPS.filter((group) => group.access === access)
-    .map((group) => group.title)
-    .join(" · ");
-
-const API_TIER_DESCRIPTIONS: Record<EndpointAccess, string> = {
-  public: "인증 · 승인 없이 신청하면 바로 사용합니다.",
-  school: "이메일 인증 후 자동 승인됩니다. 사용 목적은 꼭 적어야 합니다.",
-  restricted:
-    "이메일 인증 후 사용 목적을 자세히 적으면 관리자 승인 후 사용합니다.",
+const API_TIER_GUIDES: Record<
+  EndpointAccess,
+  { description: string; steps: string[] }
+> = {
+  public: {
+    description: "인증 · 승인 없이 신청하면 바로 사용해요.",
+    steps: ["활용신청", "바로 사용"],
+  },
+  school: {
+    description: "이메일 인증 후 자동 승인돼요. 사용 목적은 꼭 적어야 해요.",
+    steps: ["활용신청 · 사용 목적", "이메일 인증", "자동 승인 → 사용"],
+  },
+  restricted: {
+    description:
+      "개인정보가 들어간 데이터예요. 사용 목적을 자세히 적고 관리자가 승인해요.",
+    steps: ["활용신청 · 사용 목적 상세", "이메일 인증", "관리자 승인 → 사용"],
+  },
 };
 
-export const API_TIERS: InfoListItem[] = (
-  Object.keys(API_TIER_DESCRIPTIONS) as EndpointAccess[]
+// 등급별 분야는 ENDPOINT_GROUPS의 access를 그대로 따름
+export const API_TIERS = (
+  Object.keys(API_TIER_GUIDES) as EndpointAccess[]
 ).map((access) => ({
+  access,
   label: ENDPOINT_ACCESS_LABELS[access],
-  value: `${tierFields(access)} — ${API_TIER_DESCRIPTIONS[access]}`,
+  fields: ENDPOINT_GROUPS.filter((group) => group.access === access).map(
+    (group) => group.title,
+  ),
+  ...API_TIER_GUIDES[access],
 }));
 
 export const META_INFO: InfoListItem[] = [

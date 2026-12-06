@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors, Xquare_fonts } from "../index";
+import type { EndpointAccess } from "./all-content";
 
 const CONTENT_WIDTH = "1180px";
 const CONTENT_SIDE_PADDING = "24px";
@@ -83,6 +84,98 @@ export const HeroInfoValue = styled.dd<{ isCode: boolean }>`
   line-height: 20px;
   margin: 0;
   overflow-wrap: anywhere;
+`;
+
+// 등급색: 글씨 · 막대(text), 태그 테두리(border)
+export const TIER_COLORS: Record<
+  EndpointAccess,
+  { text: string; border: string }
+> = {
+  public: { text: "#2E54CC", border: "#A9BCF2" },
+  school: { text: "#17803D", border: "#9FD3B2" },
+  restricted: { text: "#B86105", border: "#F0B37A" },
+};
+
+export const TierGrid = styled.div`
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  @media (max-width: 760px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+export const TierCard = styled.article`
+  border: 1px solid ${CARD_BORDER};
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 16px 20px;
+`;
+
+export const TierBar = styled.div<{ tone: EndpointAccess }>`
+  background-color: ${(props) => TIER_COLORS[props.tone].text};
+  border-radius: 2px;
+  height: 4px;
+`;
+
+export const TierName = styled.h3<{ tone: EndpointAccess }>`
+  color: ${(props) => TIER_COLORS[props.tone].text};
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  margin: 0;
+`;
+
+export const OutlineTagList = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+`;
+
+export const OutlineTag = styled.span<{ tone: EndpointAccess }>`
+  border: 1px solid ${(props) => TIER_COLORS[props.tone].border};
+  border-radius: 4px;
+  color: ${(props) => TIER_COLORS[props.tone].text};
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  padding: 1px 8px;
+  white-space: nowrap;
+`;
+
+export const TierDescription = styled.p`
+  color: ${Xquare_colors.slate[900]};
+  font-size: 14px;
+  line-height: 22px;
+  margin: 0;
+  word-break: keep-all;
+`;
+
+export const TierSteps = styled.ol`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+`;
+
+export const TierStep = styled.li`
+  color: ${Xquare_colors.slate[600]};
+  display: flex;
+  font-size: 13px;
+  gap: 8px;
+  line-height: 20px;
+`;
+
+export const TierStepNumber = styled.span<{ tone: EndpointAccess }>`
+  color: ${(props) => TIER_COLORS[props.tone].text};
+  font-weight: 700;
 `;
 
 export const OverviewTextLink = styled(Link)`
