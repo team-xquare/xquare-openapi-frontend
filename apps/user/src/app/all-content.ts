@@ -38,7 +38,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     id: "meal",
     title: "급식",
     access: "public",
-    lead: "학교 급식의 아침 · 점심 · 저녁 메뉴를 기간 또는 급식 id로 조회해요.",
+    lead: "학교 급식의 아침 · 점심 · 저녁 메뉴를 기간 또는 급식 id로 조회합니다.",
     endpoints: [
       { method: "GET", description: "월간 급식 조회", detailId: "get-meals" },
       { method: "GET", description: "급식 조회", detailId: "get-meal" },
@@ -48,7 +48,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     id: "timetable",
     title: "시간표",
     access: "public",
-    lead: "나이스 고등학교시간표에서 학급 하나의 한 주 시간표를 가져와 조회해요.",
+    lead: "나이스 고등학교시간표에서 학급 하나의 한 주 시간표를 가져와 조회합니다.",
     endpoints: [
       {
         method: "GET",
@@ -61,7 +61,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     id: "schedule",
     title: "일정",
     access: "school",
-    lead: "학사 일정을 기간 또는 일정 id로 조회해요.",
+    lead: "학사 일정을 기간 또는 일정 id로 조회합니다.",
     endpoints: [
       {
         method: "GET",
@@ -75,7 +75,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     id: "club",
     title: "동아리",
     access: "school",
-    lead: "동아리명, 구성원, 교실, 담당 선생님으로 동아리를 검색하거나 id로 조회해요.",
+    lead: "동아리명, 구성원, 교실, 담당 선생님으로 동아리를 검색하거나 id로 조회합니다.",
     endpoints: [
       { method: "GET", description: "동아리 검색", detailId: "get-clubs" },
       { method: "GET", description: "동아리 조회", detailId: "get-club" },
@@ -85,7 +85,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     id: "teacher",
     title: "교직원",
     access: "restricted",
-    lead: "이름, 담당 학급, 과목, 교무실로 교직원을 찾거나 id로 조회해요.",
+    lead: "이름, 담당 학급, 과목, 교무실로 교직원을 찾거나 id로 조회합니다.",
     endpoints: [
       {
         method: "GET",
@@ -99,7 +99,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     id: "supervisor",
     title: "자습감독",
     access: "school",
-    lead: "날짜별로 층마다 배정된 자습 감독을 기간 또는 하루 단위로 조회해요.",
+    lead: "날짜별로 층마다 배정된 자습 감독을 기간 또는 하루 단위로 조회합니다.",
     endpoints: [
       {
         method: "GET",
@@ -117,7 +117,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     id: "student",
     title: "학생",
     access: "restricted",
-    lead: "이름, 학년, 반으로 학생을 찾거나 id로 조회해요.",
+    lead: "이름, 학년, 반으로 학생을 찾거나 id로 조회합니다.",
     endpoints: [
       {
         method: "GET",
