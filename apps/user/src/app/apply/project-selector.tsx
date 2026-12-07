@@ -24,6 +24,7 @@ import styled from "@emotion/styled";
 import { Xquare_colors } from "../../styles/colors";
 import { addStoredProject } from "./project-storage";
 import { createProject, fetchProjects } from "../mypage/project-api";
+import { api } from "@/lib/api";
 
 interface ProjectSelectorProps {
   value: string;
@@ -33,6 +34,8 @@ interface ProjectSelectorProps {
     projectId?: number,
     serviceUrl?: string,
   ) => void;
+  // 로그아웃 상태에서 목록을 열려고 하면 목록 대신 부름 (로그인 안내)
+  onLoginRequired?: () => void;
 }
 
 interface ProjectOptionData {
@@ -176,7 +179,11 @@ export function CreateProjectModal({
   );
 }
 
-export function ProjectSelector({ value, onChange }: ProjectSelectorProps) {
+export function ProjectSelector({
+  value,
+  onChange,
+  onLoginRequired,
+}: ProjectSelectorProps) {
   const [open, setOpen] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const valueRef = useRef(value);
@@ -191,6 +198,8 @@ export function ProjectSelector({ value, onChange }: ProjectSelectorProps) {
   }, [onChange, value]);
 
   useEffect(() => {
+    // 로그아웃 상태면 목록 API가 401만 주므로 부르지 않음
+    if (!api.auth.isLoggedIn()) return;
     const controller = new AbortController();
 
     fetchProjects(controller.signal)
@@ -234,7 +243,13 @@ export function ProjectSelector({ value, onChange }: ProjectSelectorProps) {
           type="button"
           aria-haspopup="listbox"
           aria-expanded={open}
-          onClick={() => setOpen((current) => !current)}
+          onClick={() => {
+            if (onLoginRequired && !api.auth.isLoggedIn()) {
+              onLoginRequired();
+              return;
+            }
+            setOpen((current) => !current);
+          }}
         >
           <ProjectTriggerName>{value || "프로젝트를 선택해 주세요"}</ProjectTriggerName>
           <ProjectChevron open={open}>▾</ProjectChevron>

@@ -39,7 +39,7 @@ const ADD_FIELD_OPTIONS: Array<{
     field: "MEAL",
     label: "급식",
     level: "공개",
-    description: "키 없이도 호출 가능 · 신청하면 바로 승인",
+    description: "신청하면 바로 승인",
     hasApplyPage: true,
   },
   {
