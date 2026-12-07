@@ -15,8 +15,9 @@ import {
   ApiTestLinkRow,
   ApplyFieldLink,
   BackLink,
-  BackLinkGroup,
   CodeBox,
+  CodeFold,
+  CodeFoldSummary,
   DetailListStack,
   DetailReport,
   DetailReportGroup,
@@ -65,6 +66,7 @@ export function ApiDetailView({ detail }: { detail: ApiDetail }) {
   return (
     <ApiDetailContainer>
       <ApiDetailHeader>
+        <BackLink href={`/${detail.category}`}>← 목록으로 돌아가기</BackLink>
         <ApiBadgeList>
           {detail.badges.map((badge) => (
             <Tag key={badge} $tone="neutral">
@@ -117,7 +119,14 @@ export function ApiDetailView({ detail }: { detail: ApiDetail }) {
                   { label: "Description", value: response.description },
                   {
                     label: "Example",
-                    value: <CodeBox>{response.example.join("\n")}</CodeBox>,
+                    value: (
+                      <CodeFold>
+                        <CodeFoldSummary>
+                          응답 예시 · {response.code}
+                        </CodeFoldSummary>
+                        <CodeBox>{response.example.join("\n")}</CodeBox>
+                      </CodeFold>
+                    ),
                   },
                 ]}
               />
@@ -137,10 +146,6 @@ export function ApiDetailView({ detail }: { detail: ApiDetail }) {
           </ApiTestLinkRow>
         </DetailSection>
       </ApiDetailBody>
-
-      <BackLinkGroup>
-        <BackLink href={`/${detail.category}`}>목록으로 돌아가기</BackLink>
-      </BackLinkGroup>
     </ApiDetailContainer>
   );
 }

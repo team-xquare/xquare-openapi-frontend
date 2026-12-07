@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Tag } from "../../components/tag";
+import { Xquare_colors } from "../../index";
 
 export const EndpointPage = styled.main`
   margin: 0 auto;
@@ -45,84 +45,142 @@ export const PageDivider = styled.hr`
   margin: 18px 0 26px;
 `;
 
+// 분야 카드 2열. 한 줄의 두 카드는 grid stretch로 높이를 맞춤
 export const EndpointList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @media (max-width: 960px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 `;
 
-export const EndpointGroupSection = styled.section`
+export const EndpointGroupCard = styled.section`
+  background: #fff;
+  border: 1px solid #e4e4e7;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  overflow: hidden;
   scroll-margin-top: 24px;
-
-  h2 {
-    color: #111;
-    font-size: 21px;
-    font-weight: 700;
-    line-height: 1.35;
-    margin: 0;
-  }
-
-  > div {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
 `;
 
 export const EndpointGroupHeader = styled.header`
   align-items: center;
   display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 20px;
+`;
+
+export const EndpointGroupInfo = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+`;
+
+export const EndpointGroupTitleRow = styled.div`
+  align-items: center;
+  display: flex;
   flex-wrap: wrap;
   // 배지는 제목 바로 옆에 (Figma와 같은 8px)
   gap: 6px 8px;
-`;
 
-// comingSoon: 상세가 아직 없는 API. 누를 수 없으므로 보라색을 빼고 회색으로
-export const EndpointCard = styled.article<{ comingSoon?: boolean }>`
-  align-items: center;
-  background: ${(props) => (props.comingSoon ? "#f4f4f5" : "#f5efff")};
-  border: 1px solid ${(props) => (props.comingSoon ? "#d4d4d8" : "#a45aff")};
-  border-radius: 4px;
-  box-shadow: 0 1px 4px rgb(105 54 166 / 16%);
-  display: flex;
-  gap: 14px;
-  min-height: 46px;
-  padding: 6px 8px;
-
-  @media (max-width: 520px) {
-    align-items: flex-start;
-    gap: 10px;
+  h2 {
+    color: #18181b;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0;
   }
 `;
 
-// 상세가 없는 카드 오른쪽 끝의 "준비 중" 태그
-export const ComingSoonTag = styled(Tag)`
-  margin-left: auto;
+const applyButtonStyle = `
+  border-radius: 8px;
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  padding: 8px 16px;
+  text-decoration: none;
+  white-space: nowrap;
 `;
 
-export const EndpointCardLink = styled(Link)`
-  border-radius: 4px;
-  display: block;
+export const ApplyButton = styled(Link)`
+  ${applyButtonStyle}
+  background: ${Xquare_colors.purple[500]};
+  color: ${Xquare_colors.white};
+
+  &:hover {
+    background: ${Xquare_colors.purple[400]};
+  }
+`;
+
+// 신청서가 아직 없는 분야: 누를 수 없는 회색 태그
+export const ApplyButtonDisabled = styled.span`
+  ${applyButtonStyle}
+  background: #f4f4f5;
+  color: #a1a1aa;
+  cursor: not-allowed;
+`;
+
+export const EndpointGroupMeta = styled.p`
+  color: #71717a;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+`;
+
+export const EndpointRows = styled.ul`
+  list-style: none;
+  margin: 0;
+  padding: 0;
+`;
+
+const endpointRowStyle = `
+  align-items: center;
+  border-top: 1px solid #f4f4f5;
+  color: inherit;
+  display: flex;
+  gap: 12px;
+  padding: 12px 20px;
+  text-decoration: none;
+`;
+
+export const EndpointRow = styled.div`
+  ${endpointRowStyle}
+`;
+
+export const EndpointRowLink = styled(Link)`
+  ${endpointRowStyle}
+
+  &:hover {
+    background: #fafafa;
+  }
 `;
 
 export const EndpointMethod = styled.span`
-  align-items: center;
-  background: #9650fa;
-  border-radius: 4px;
-  color: #fff;
-  display: inline-flex;
-  flex: 0 0 82px;
-  font-size: 14px;
-  height: 32px;
-  justify-content: center;
+  color: #6d28d9;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
 `;
 
 export const EndpointDescription = styled.span`
-  color: #17131d;
+  color: #18181b;
+  flex: 1;
   font-size: 14px;
   line-height: 1.5;
+  min-width: 0;
   word-break: keep-all;
+`;
+
+export const EndpointChevron = styled.span`
+  color: #a1a1aa;
+  flex-shrink: 0;
+  font-size: 18px;
+  line-height: 1;
 `;

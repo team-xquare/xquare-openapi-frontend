@@ -24,7 +24,8 @@ export type MyInfoState =
   | { kind: "loaded"; info: MyInfo };
 
 // 로그인한 사용자 정보. 로그인하지 않았으면 로그인 화면으로 보내고, 로그인하면 이 화면으로 돌아오게 함
-export function useMyInfo(): MyInfoState {
+// redirectToLogin이 false면 보내지 않고 loading으로 둠 (화면이 직접 로그인 안내를 할 때)
+export function useMyInfo({ redirectToLogin = true } = {}): MyInfoState {
   const router = useRouter();
   const [info, setInfo] = useState<MyInfo | null>(null);
   const [error, setError] = useState("");
@@ -34,7 +35,9 @@ export function useMyInfo(): MyInfoState {
   useEffect(() => {
     // 로그인 여부는 저장소를 읽어야 해서 렌더 중이 아니라 effect에서 확인
     if (!api.auth.isLoggedIn()) {
-      router.replace(withReturnPath("/login", currentPath()));
+      if (redirectToLogin) {
+        router.replace(withReturnPath("/login", currentPath()));
+      }
       return;
     }
     const request = new AbortController();
@@ -53,7 +56,7 @@ export function useMyInfo(): MyInfoState {
         );
       });
     return () => request.abort();
-  }, [router, reloadKey]);
+  }, [router, reloadKey, redirectToLogin]);
 
   if (error) {
     return {
