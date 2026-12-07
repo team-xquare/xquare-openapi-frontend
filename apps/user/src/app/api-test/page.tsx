@@ -12,6 +12,7 @@ import {
   type CallHistoryItem,
   type HttpMethod,
 } from "../api-test-content";
+import { Tag } from "../../components/tag";
 import {
   ActionButton,
   ActionList,
@@ -26,12 +27,12 @@ import {
   Card,
   CardBody,
   CardHead,
-  Chip,
   CodePanel,
   Field,
   FieldHint,
   FieldLabel,
   FillCard,
+  HeadActionButton,
   HistoryItem,
   HistoryList,
   HistoryPath,
@@ -42,6 +43,7 @@ import {
   RequestBar,
   ResponseCodePanel,
   ResponseMeta,
+  ResponseToolbar,
   SendButton,
   TabButton,
   TabList,
@@ -489,17 +491,17 @@ export default function ApiTestPage() {
               <h2 id="api-test-response">응답</h2>
               {response && (
                 <>
-                  <Chip
-                    tone={
+                  <Tag
+                    $tone={
                       response.status >= 200 && response.status < 300
-                        ? "green"
-                        : "red"
+                        ? "approved"
+                        : "rejected"
                     }
                   >
                     {response.status === 0
                       ? (response.errorLabel ?? "연결 실패")
                       : `${response.status} ${response.statusText}`.trim()}
-                  </Chip>
+                  </Tag>
                   <ResponseMeta>
                     {response.duration} ms · {formatSize(response.size)}
                   </ResponseMeta>
@@ -507,34 +509,43 @@ export default function ApiTestPage() {
               )}
             </CardHead>
             <CardBody>
-              <Tabs
-                label="응답 항목"
-                tabs={RESPONSE_TABS}
-                selected={responseTab}
-                onSelect={setResponseTab}
-              />
+              <ResponseToolbar>
+                <Tabs
+                  label="응답 항목"
+                  tabs={RESPONSE_TABS}
+                  selected={responseTab}
+                  onSelect={setResponseTab}
+                />
+                <ActionList>
+                  <ActionButton
+                    type="button"
+                    disabled={!response?.body}
+                    onClick={() => copyText(response?.body ?? "")}
+                  >
+                    응답 복사
+                  </ActionButton>
+                  <ActionButton
+                    type="button"
+                    onClick={() => copyText(copyCurlLines.join("\n"))}
+                  >
+                    cURL 복사
+                  </ActionButton>
+                </ActionList>
+              </ResponseToolbar>
               <ResponseCodePanel>{responseText}</ResponseCodePanel>
-              <ActionList>
-                <ActionButton
-                  type="button"
-                  disabled={!response?.body}
-                  onClick={() => copyText(response?.body ?? "")}
-                >
-                  응답 복사
-                </ActionButton>
-                <ActionButton
-                  type="button"
-                  onClick={() => copyText(copyCurlLines.join("\n"))}
-                >
-                  cURL 복사
-                </ActionButton>
-              </ActionList>
             </CardBody>
           </Card>
 
           <Card aria-labelledby="api-test-history">
             <CardHead>
               <h2 id="api-test-history">호출 히스토리</h2>
+              <HeadActionButton
+                type="button"
+                disabled={history.length === 0}
+                onClick={() => setHistory([])}
+              >
+                비우기
+              </HeadActionButton>
             </CardHead>
             <CardBody>
               <HistoryList>
@@ -543,9 +554,7 @@ export default function ApiTestPage() {
                 )}
                 {history.map((item) => (
                   <HistoryItem key={item.id}>
-                    <Chip tone={item.method === "POST" ? "purple" : "blue"}>
-                      {item.method}
-                    </Chip>
+                    <Tag $tone="neutral">{item.method}</Tag>
                     <HistoryPath>{item.path}</HistoryPath>
                     <HistoryStatus
                       isError={item.status === 0 || item.status >= 400}

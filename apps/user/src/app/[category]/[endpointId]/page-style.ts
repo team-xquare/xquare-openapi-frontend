@@ -4,7 +4,6 @@ import { Xquare_colors } from "../../../index";
 
 const CONTENT_WIDTH = "1180px";
 const CONTENT_SIDE_PADDING = "24px";
-const BACK_LINK_BORDER_COLOR = "#58616A";
 
 export const ApiDetailContainer = styled.main`
   display: flex;
@@ -29,18 +28,6 @@ export const ApiBadgeList = styled.div`
   display: flex;
   gap: 8px;
   min-height: 40px;
-`;
-
-export const ApiBadge = styled.span`
-  align-items: center;
-  background-color: ${Xquare_colors.blue[50]};
-  border-radius: 4px;
-  color: ${Xquare_colors.blue[700]};
-  display: inline-flex;
-  font-size: 15px;
-  height: 24px;
-  line-height: 24px;
-  padding: 0 8px;
 `;
 
 export const ApiDetailTitle = styled.h1`
@@ -133,6 +120,43 @@ export const DetailReportTitle = styled.h3`
   margin: 0;
 `;
 
+// 긴 응답 예시는 접어 두고 제목 줄을 눌러 펼침
+export const CodeFold = styled.details`
+  &[open] > summary {
+    margin-bottom: 12px;
+  }
+
+  &[open] > summary::before {
+    transform: rotate(90deg);
+  }
+`;
+
+export const CodeFoldSummary = styled.summary`
+  align-items: center;
+  color: ${Xquare_colors.purple[500]};
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 500;
+  gap: 8px;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::before {
+    border-bottom: 5px solid transparent;
+    border-left: 6px solid currentColor;
+    border-top: 5px solid transparent;
+    content: "";
+  }
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+`;
+
 export const CodeBox = styled.pre`
   background-color: ${Xquare_colors.gray[700]};
   border-radius: 12px;
@@ -146,22 +170,19 @@ export const CodeBox = styled.pre`
   white-space: pre-wrap;
 `;
 
-export const BackLinkGroup = styled.div`
-  display: flex;
-  justify-content: flex-end;
-`;
-
+// 공지 상세의 '← 공지사항 목록'처럼 제목 위 작은 텍스트 링크
 export const BackLink = styled(Link)`
-  align-items: center;
-  background-color: ${Xquare_colors.white};
-  border: 1px solid ${BACK_LINK_BORDER_COLOR};
-  border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
-  display: inline-flex;
-  font-size: 19px;
-  height: 56px;
-  line-height: 28.5px;
-  padding: 0 20px;
+  align-self: flex-start;
+  color: ${Xquare_colors.purple[500]};
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
 `;
 
 // 이용 조건의 '내 신청 상태' 값

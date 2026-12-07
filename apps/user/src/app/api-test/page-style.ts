@@ -309,8 +309,20 @@ export const CodePanel = styled.pre`
   padding: 16px;
 `;
 
+// 응답이 길어도 화면이 늘어나지 않게 칸 안에서 스크롤
 export const ResponseCodePanel = styled(CodePanel)`
+  max-height: min(520px, 60vh);
+  overflow: auto;
   padding: 18px;
+`;
+
+// 응답 탭 옆에 복사 버튼을 둬서 응답이 길어도 바로 누를 수 있게 함
+export const ResponseToolbar = styled.div`
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
 `;
 
 export const ActionList = styled.div`
@@ -336,31 +348,14 @@ export const ActionButton = styled.button`
   }
 `;
 
-const CHIP_TONES = {
-  green: {
-    background: Xquare_colors.green[100],
-    color: Xquare_colors.green[500],
-  },
-  red: {
-    background: Xquare_colors.red[100],
-    color: Xquare_colors.red[600],
-  },
-  blue: { background: Xquare_colors.blue[100], color: ACCENT_COLOR },
-  purple: {
-    background: Xquare_colors.purple[100],
-    color: Xquare_colors.purple[500],
-  },
-};
-
-export const Chip = styled.span<{ tone: keyof typeof CHIP_TONES }>`
-  background: ${(props) => CHIP_TONES[props.tone].background};
-  border-radius: 999px;
-  color: ${(props) => CHIP_TONES[props.tone].color};
-  flex: 0 0 auto;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: normal;
+// 카드 제목 줄에 들어가는 작은 버튼 (히스토리 비우기)
+export const HeadActionButton = styled(ActionButton)`
   padding: 6px 12px;
+
+  &:disabled {
+    color: ${Xquare_colors.gray[600]};
+    cursor: not-allowed;
+  }
 `;
 
 export const ResponseMeta = styled.span`

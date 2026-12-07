@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import styled from "@emotion/styled";
 import { ApiError } from "@xquare/api";
 import { Modal } from "../../components/modal";
+import { Tag, type TagTone } from "../../components/tag";
 import {
   ModalDescription,
   ModalDialog,
@@ -26,6 +27,12 @@ interface AddFieldArea {
 }
 
 type AddFieldLevel = "공개" | "교내" | "제한";
+
+const LEVEL_TONES: Record<AddFieldLevel, TagTone> = {
+  공개: "public",
+  교내: "school",
+  제한: "restricted",
+};
 
 // 분야와 단계는 서버 ApiKeyField 기준. 신청서 화면이 없는 분야(시간표)는 고를 수 없게 둠
 const ADD_FIELD_OPTIONS: Array<{
@@ -157,9 +164,9 @@ export function AddFieldModal({
                 <strong>{option.label}</strong>
                 <small>{statusText}</small>
               </span>
-              <AddFieldLevelBadge $level={option.level}>
+              <AddFieldLevelTag $tone={LEVEL_TONES[option.level]}>
                 {option.level}
-              </AddFieldLevelBadge>
+              </AddFieldLevelTag>
             </AddFieldOption>
           );
         })}
@@ -807,26 +814,8 @@ const AddFieldOption = styled.label<{ selected: boolean; $disabled: boolean }>`
   }
 `;
 
-const AddFieldLevelBadge = styled.span<{ $level: AddFieldLevel }>`
-  background: ${(props) =>
-    props.$level === "제한"
-      ? "#fff0db"
-      : props.$level === "교내"
-        ? Xquare_colors.blue[100]
-        : Xquare_colors.green[100]};
-  border-radius: 999px;
-  color: ${(props) =>
-    props.$level === "제한"
-      ? "#c46700"
-      : props.$level === "교내"
-        ? Xquare_colors.blue[400]
-        : Xquare_colors.green[500]};
-  flex: 0 0 auto;
-  font-size: 12px;
-  font-weight: 700;
+const AddFieldLevelTag = styled(Tag)`
   margin-left: auto;
-  padding: 4px 10px;
-  white-space: nowrap;
 `;
 
 const AddFieldRadio = styled.input`

@@ -3,31 +3,31 @@ import { Xquare_colors } from "../../styles/colors";
 
 export const ProjectSelectorWrap = styled.div`
   position: relative;
-  width: min(60%, 420px);
-
-  @media (max-width: 560px) {
-    width: 100%;
-  }
+  width: 100%;
 `;
 
+// 신청서 입력칸과 같은 모양 (흰 배경 · 1px 테두리 · radius 8)
 export const ProjectTrigger = styled.button`
   align-items: center;
-  background: transparent;
-  border: 0;
-  color: ${Xquare_colors.slate[900]};
+  background: ${Xquare_colors.white};
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+  box-sizing: border-box;
+  color: #111111;
   cursor: pointer;
   display: flex;
   font: inherit;
-  font-size: 16px;
+  font-size: 14px;
   gap: 8px;
-  justify-content: flex-end;
-  padding: 4px 0;
-  text-align: right;
+  justify-content: space-between;
+  line-height: 1.5;
+  padding: 11px 14px;
+  text-align: left;
   width: 100%;
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.blue[500]};
-    outline-offset: 3px;
+    border-color: ${Xquare_colors.purple[500]};
+    outline: none;
   }
 `;
 
@@ -46,13 +46,13 @@ export const ProjectChevron = styled.span<{ open: boolean }>`
 export const ProjectMenu = styled.div`
   background: ${Xquare_colors.white};
   border: 1px solid ${Xquare_colors.slate[200]};
-  border-radius: 9px;
+  border-radius: 8px;
   box-shadow: 0 8px 20px #00000018;
+  left: 0;
   overflow: hidden;
   position: absolute;
-  right: 0;
   top: calc(100% + 4px);
-  width: 306px;
+  width: 100%;
   z-index: 10;
 `;
 

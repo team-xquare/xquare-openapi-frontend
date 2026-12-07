@@ -1,158 +1,184 @@
-import type {
-  DocTableColumn,
-  InfoListItem,
-  StepCard,
-} from "../components";
+import type { InfoListItem } from "../components";
 import { API_BASE_URL } from "../lib/api";
+import {
+  ENDPOINT_ACCESS_LABELS,
+  ENDPOINT_GROUPS,
+  type EndpointAccess,
+} from "./all-content";
 
 // 문서 Overview 페이지 내용 (명세 확정 시 이 파일만 수정)
 
-export const OVERVIEW_BADGES = ["REST", "JSON"];
-
 export const OVERVIEW_TITLE = "XQUARE DSM Open API";
 
+// 오른쪽 '이 페이지' 목차 (id는 각 섹션의 id)
+export const OVERVIEW_TOC = [
+  { id: "access", label: "API 등급" },
+  { id: "quick-start", label: "빠른 시작" },
+  { id: "auth", label: "인증" },
+  { id: "endpoints", label: "엔드포인트" },
+  { id: "response-format", label: "응답 형식" },
+  { id: "error-codes", label: "오류 코드" },
+  { id: "meta", label: "메타 정보" },
+];
+
 export const OVERVIEW_LEAD =
-  "대덕소프트웨어마이스터고등학교의 학생, 동아리, 교직원, 학사 일정, 자습감독, 급식, 시간표 정보를 조회하는 REST API입니다. 공개 API(급식 · 시간표)는 API 키도 로그인도 없이 호출할 수 있고, 교내 · 제한 API는 활용신청으로 발급받은 프로젝트의 API 키로 호출합니다.";
+  "대덕소프트웨어마이스터고등학교의 학생 · 동아리 · 교직원 · 일정 · 자습감독 · 급식 · 시간표 정보를 조회하는 REST API입니다. 분야마다 등급이 있고, 신청하면 프로젝트의 API 키로 호출합니다.";
+
+// 제목 아래 핵심 정보 카드
+export const HERO_INFO: InfoListItem[] = [
+  // 앱이 실제로 부르는 서버 (NEXT_PUBLIC_API_BASE_URL, 없으면 스테이징)
+  { label: "Base URL", value: API_BASE_URL, isCode: true },
+  { label: "요청 헤더", value: "X-API-KEY: {apiKey}", isCode: true },
+  { label: "키 유효기간", value: "발급일부터 60일" },
+];
+
+export const QUICK_START_STEPS = [
+  {
+    title: "프로젝트를 만들고 분야를 신청해요",
+    description:
+      "API 목록에서 쓸 분야의 [신청하기]를 눌러 프로젝트를 고르거나 새로 만드세요.",
+  },
+  {
+    title: "API 키를 받아요",
+    description:
+      "프로젝트의 첫 신청 때 키가 바로 발급돼요. 키는 이때만 전체가 보이니 복사해 두세요.",
+  },
+  {
+    title: "키를 헤더에 담아 호출해요",
+    description: "교내 · 제한 분야는 승인된 뒤에 호출할 수 있어요.",
+  },
+];
 
 export const QUICK_START_CODES = [
   {
-    label: "급식 조회 (공개 · API 키 없이 호출)",
+    label: "급식 조회 (공개 · 신청하면 바로 호출)",
     lines: [
-      'curl "{BASE_URL}/meals?startDate=2026-09-01&finishDate=2026-09-03"',
+      `curl "${API_BASE_URL.replace(/\/+$/, "")}/meals?startDate=2026-09-01&finishDate=2026-09-03"`,
     ],
   },
 ];
 
+// Overview에서는 '마이페이지'를 마이페이지로 가는 링크로 보여 줌
+export const KEY_RENEW = {
+  label: "키 갱신",
+  linkLabel: "마이페이지",
+  href: "/mypage",
+  description:
+    " → 프로젝트의 [키 갱신] (이메일 인증 후 그 프로젝트 키의 만료일을 오늘부터 60일로 · 키 값은 그대로)",
+};
+
+// Base URL · 요청 헤더 · 유효기간은 머리의 HERO_INFO에 있음
 export const AUTH_INFO: InfoListItem[] = [
-  // 앱이 실제로 부르는 서버 (NEXT_PUBLIC_API_BASE_URL, 없으면 스테이징)
-  { label: "Base URL", value: API_BASE_URL, isCode: true },
   {
     label: "인증 방식",
-    value:
-      "공개(급식 · 시간표): 없음 — API 키도 로그인도 없이 호출합니다. 교내 · 제한: API 키",
+    value: "공개: 신청하면 바로 사용 · 교내 · 제한: API 키 (X-API-KEY 헤더)",
   },
   {
     label: "키 발급",
     value:
-      "프로젝트의 첫 활용신청 때 바로 발급됩니다. 제한 분야도 키는 바로 발급되지만, 그 분야는 관리자 승인 후에 호출할 수 있습니다.",
+      "프로젝트의 첫 활용신청 때 바로 발급돼요. 제한 분야도 키는 바로 나오지만 관리자 승인 뒤에 호출할 수 있어요.",
   },
   {
-    label: "요청 헤더",
-    value: "X-API-KEY: {apiKey} (교내 · 제한 API만)",
-    isCode: true,
-  },
-  { label: "유효기간", value: "발급일부터 60일" },
-  {
-    label: "키 갱신",
-    value:
-      "마이페이지 → 프로젝트의 [키 갱신] (이메일 인증 후 그 프로젝트 키의 만료일을 오늘부터 60일로 · 키 값은 그대로)",
+    label: KEY_RENEW.label,
+    value: `${KEY_RENEW.linkLabel}${KEY_RENEW.description}`,
   },
   {
-    label: "키 보관",
-    value:
-      "서버에서만 쓰세요. 프론트엔드(브라우저) 코드에 넣으면 누구나 키를 볼 수 있습니다.",
+    label: "401 응답",
+    value: "INVALID_API_KEY — API 키가 없거나 유효하지 않아요.",
   },
 ];
 
-export const AUTH_ERROR_RESPONSE_LINES = [
-  "{",
-  '  "code": "INVALID_API_KEY",',
-  '  "message": "API 키가 없거나 유효하지 않습니다."',
-  "}",
-];
-
-export const ENDPOINT_COLUMNS: DocTableColumn[] = [
-  { key: "category", label: "구분", width: 110, variant: "strong" },
-  { key: "method", label: "Method", width: 90, variant: "accent" },
-  { key: "path", label: "Endpoint", width: 240, variant: "code" },
-  { key: "description", label: "기능", variant: "muted" },
-];
-
-// 백엔드 Swagger 기준 데이터 조회 API. 활용신청한 프로젝트의 키(X-API-KEY)로 호출
+// 백엔드 Swagger 기준 데이터 조회 API. groupId는 ENDPOINT_GROUPS의 id
 export const ENDPOINT_ROWS = [
   {
-    category: "급식",
+    groupId: "meal",
     method: "GET",
     path: "/meals",
     description:
       "기간(startDate~finishDate, 최대 92일)의 급식을 조회합니다. 생략하면 이번 달입니다.",
   },
   {
-    category: "급식",
+    groupId: "meal",
     method: "GET",
     path: "/meals/{mealId}",
     description: "급식 1건을 id로 조회합니다.",
   },
   {
-    category: "시간표",
+    groupId: "timetable",
     method: "GET",
     path: "/timetables",
     description:
       "학급(grade, classNum)의 한 주 시간표를 조회합니다. date를 생략하면 이번 주입니다.",
   },
   {
-    category: "일정",
+    groupId: "schedule",
     method: "GET",
     path: "/schedules",
     description:
       "기간(startDate~finishDate, 최대 92일)의 학사 일정을 조회합니다.",
   },
   {
-    category: "일정",
+    groupId: "schedule",
     method: "GET",
     path: "/schedules/{scheduleId}",
     description: "일정 1건을 id로 조회합니다.",
   },
   {
-    category: "동아리",
+    groupId: "club",
     method: "GET",
     path: "/clubs",
     description: "동아리명, 구성원, 교실, 담당 선생님으로 동아리를 검색합니다.",
   },
   {
-    category: "동아리",
+    groupId: "club",
     method: "GET",
     path: "/clubs/{clubId}",
     description: "동아리 1건을 id로 조회합니다.",
   },
   {
-    category: "교직원",
+    groupId: "teacher",
     method: "GET",
     path: "/teachers",
     description: "이름, 담당 학급, 과목, 교무실로 교직원 목록을 조회합니다.",
   },
   {
-    category: "교직원",
+    groupId: "teacher",
     method: "GET",
     path: "/teachers/{teacherId}",
     description: "교직원 1명을 id로 조회합니다.",
   },
   {
-    category: "자습 감독",
+    groupId: "supervisor",
     method: "GET",
     path: "/study-supervisors",
     description:
       "기간(startDate~finishDate, 최대 92일)의 날짜별 자습 감독 배정을 조회합니다.",
   },
   {
-    category: "자습 감독",
+    groupId: "supervisor",
     method: "GET",
     path: "/study-supervisors/day",
     description: "하루(date)의 층별 자습 감독 배정을 조회합니다.",
   },
   {
-    category: "학생",
+    groupId: "student",
     method: "GET",
     path: "/students",
     description: "이름, 학년, 반으로 학생 목록을 조회합니다.",
   },
   {
-    category: "학생",
+    groupId: "student",
     method: "GET",
     path: "/students/{studentId}",
     description: "학생 1명을 id로 조회합니다.",
   },
 ];
+
+// 엔드포인트 섹션은 분야별 한 행 (분야 순서 · 등급은 ENDPOINT_GROUPS)
+export const ENDPOINT_SECTIONS = ENDPOINT_GROUPS.map((group) => ({
+  ...group,
+  rows: ENDPOINT_ROWS.filter((row) => row.groupId === group.id),
+}));
 
 export const RESPONSE_FORMAT_CODES = [
   {
@@ -169,7 +195,7 @@ export const RESPONSE_FORMAT_CODES = [
       '      "name": "홍길동",',
       '      "birthDate": "2009-07-28",',
       '      "email": "hong@dsm.hs.kr",',
-      '      "club": { "id": 1, "name": "DMS", "logo": "image.png" }',
+      '      "club": { "id": 1, "name": "DMS", "logo": "image.png", "logoUrl": "/clubs/1/logo" }',
       "    }",
       "  ],",
       '  "page": 0,',
@@ -191,7 +217,8 @@ export const RESPONSE_FORMAT_CODES = [
       '      "date": "2026-09-01",',
       '      "breakfast": ["볶음밥", "미역국"],',
       '      "lunch": ["백미밥", "된장찌개"],',
-      '      "dinner": ["카레라이스"]',
+      '      "dinner": ["카레라이스"],',
+      '      "noMeal": false',
       "    }",
       "  ],",
       '  "totalCount": 1',
@@ -207,12 +234,6 @@ export const RESPONSE_FORMAT_CODES = [
       "}",
     ],
   },
-];
-
-export const ERROR_CODE_COLUMNS: DocTableColumn[] = [
-  { key: "code", label: "코드", width: 260, variant: "accent" },
-  { key: "status", label: "HTTP Status", width: 130 },
-  { key: "description", label: "설명", variant: "muted" },
 ];
 
 export const ERROR_CODE_ROWS = [
@@ -251,51 +272,47 @@ export const ERROR_CODE_ROWS = [
     status: "404",
     description: "요청한 데이터가 없습니다. 예: STUDENT_NOT_FOUND",
   },
-];
-
-export const ACCESS_LEVELS: InfoListItem[] = [
   {
-    label: "USER",
-    value:
-      "활용신청해 승인된 분야의 조회 API를 프로젝트의 API 키로 호출합니다. 공개 분야(급식 · 시간표)는 신청하지 않아도 키 없이 호출할 수 있고, 교내 분야(일정 · 자습 감독 · 동아리)는 이메일 인증 후 자동 승인, 제한 분야(학생 · 교직원 — 개인정보가 들어가거나 민감한 데이터)는 관리자 승인 후 쓸 수 있습니다.",
-  },
-  {
-    label: "ADMIN",
-    value:
-      "데이터 관리자 화면에서만 씁니다. 등록, 수정, 삭제 계열이 여기에 속하며 API 키로는 호출할 수 없습니다.",
-  },
-  {
-    label: "ALL",
-    value:
-      "이메일 인증이나 승인은 물론 API 키도 로그인도 없이 호출할 수 있는 공개 API입니다. 급식 · 시간표 조회가 여기에 속합니다.",
+    code: "TIMETABLE_UNAVAILABLE",
+    status: "503",
+    description:
+      "나이스에서 시간표를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.",
   },
 ];
 
-export const GETTING_STARTED_STEPS: StepCard[] = [
-  {
-    title: "회원가입 후 로그인",
-    description:
-      "학교 이메일(@dsm.hs.kr)로 가입하고 로그인합니다. 활용신청은 로그인 후 이용할 수 있습니다.",
-    links: [
-      { label: "회원가입", href: "/signup" },
-      { label: "로그인", href: "/login" },
-    ],
+const API_TIER_GUIDES: Record<
+  EndpointAccess,
+  { description: string; steps: string[] }
+> = {
+  public: {
+    description: "인증 · 승인 없이 신청하면 바로 사용해요.",
+    steps: ["활용신청", "바로 사용"],
   },
-  {
-    title: "활용신청",
-    description:
-      "사용할 분야를 활용신청합니다. 공개 분야(급식 · 시간표)는 신청하지 않아도 키 없이 호출할 수 있고, 교내 분야는 이메일 인증 후 자동 승인되며, 제한 분야는 사용 용도를 자세히 적으면 관리자가 보고 승인합니다. 프로젝트의 첫 신청 때 API 키가 바로 발급되며(제한 분야도 같습니다), 키는 이때만 전체가 표시되니 복사해 보관합니다.",
-    links: [{ label: "활용신청 하러 가기", href: "/apply/meal" }],
+  school: {
+    description: "이메일 인증 후 자동 승인돼요. 사용 목적은 꼭 적어야 해요.",
+    steps: ["활용신청 · 사용 목적", "이메일 인증", "자동 승인 → 사용"],
   },
-  {
-    title: "헤더에 API 키 실어 호출",
+  restricted: {
     description:
-      "X-API-KEY: {apiKey} 헤더를 붙여 서버에서 호출합니다. 키는 60일마다 마이페이지에서 갱신하고(키 값은 그대로), 잃어버리면 이메일 인증 후 재발급합니다. 재발급해도 신청한 분야는 그대로입니다.",
+      "개인정보가 들어간 데이터예요. 사용 목적을 자세히 적고 관리자가 승인해요.",
+    steps: ["활용신청 · 사용 목적 상세", "이메일 인증", "관리자 승인 → 사용"],
   },
-];
+};
+
+// 등급별 분야는 ENDPOINT_GROUPS의 access를 그대로 따름
+export const API_TIERS = (
+  Object.keys(API_TIER_GUIDES) as EndpointAccess[]
+).map((access) => ({
+  access,
+  label: ENDPOINT_ACCESS_LABELS[access],
+  fields: ENDPOINT_GROUPS.filter((group) => group.access === access).map(
+    (group) => group.title,
+  ),
+  ...API_TIER_GUIDES[access],
+}));
 
 export const META_INFO: InfoListItem[] = [
   { label: "서비스명", value: "XQUARE DSM Open API" },
   { label: "담당자", value: "XQUARE" },
-  { label: "기준일", value: "2026-08-26" },
+  { label: "기준일", value: "2026-12-06" },
 ];
