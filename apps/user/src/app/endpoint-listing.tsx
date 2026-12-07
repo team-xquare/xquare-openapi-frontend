@@ -1,5 +1,6 @@
 "use client";
 
+import { Tag } from "../components/tag";
 import {
   ENDPOINT_ACCESS_DESCRIPTIONS,
   ENDPOINT_ACCESS_LABELS,
@@ -7,10 +8,8 @@ import {
 } from "./all-content";
 import { APPLY_PATHS } from "./[category]/[endpointId]/apply-field-link";
 import {
-  AccessBadge,
   ApplyButton,
   ApplyButtonDisabled,
-  ComingSoonBadge,
   EndpointChevron,
   EndpointDescription,
   EndpointGroupCard,
@@ -59,9 +58,9 @@ export function EndpointListing({ groups }: { groups: EndpointGroup[] }) {
                 <EndpointGroupTitleRow>
                   <h2>{group.title}</h2>
                   {group.access && (
-                    <AccessBadge access={group.access}>
+                    <Tag $tone={group.access}>
                       {ENDPOINT_ACCESS_LABELS[group.access]}
-                    </AccessBadge>
+                    </Tag>
                   )}
                 </EndpointGroupTitleRow>
                 <EndpointGroupMeta>
@@ -103,7 +102,7 @@ export function EndpointListing({ groups }: { groups: EndpointGroup[] }) {
                       // 상세가 아직 없는 API는 눌러도 갈 곳이 없으므로 준비 중이라고 알림
                       <EndpointRow>
                         {content}
-                        <ComingSoonBadge>준비 중</ComingSoonBadge>
+                        <Tag $tone="neutral">준비 중</Tag>
                       </EndpointRow>
                     )}
                   </li>

@@ -2,10 +2,10 @@
 
 import { useId, type ReactNode } from "react";
 import { InfoList, type InfoListItem } from "../../../components";
+import { Tag } from "../../../components/tag";
 import { API_LICENSE_INFO, type ApiDetail } from "../../api-detail-content";
 import { MyApplicationStatus } from "./my-application-status";
 import {
-  ApiBadge,
   ApiBadgeList,
   ApiDetailBody,
   ApiDetailContainer,
@@ -69,7 +69,9 @@ export function ApiDetailView({ detail }: { detail: ApiDetail }) {
         <BackLink href={`/${detail.category}`}>← 목록으로 돌아가기</BackLink>
         <ApiBadgeList>
           {detail.badges.map((badge) => (
-            <ApiBadge key={badge}>{badge}</ApiBadge>
+            <Tag key={badge} $tone="neutral">
+              {badge}
+            </Tag>
           ))}
         </ApiBadgeList>
         <ApiDetailTitleRow>

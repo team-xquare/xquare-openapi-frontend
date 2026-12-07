@@ -12,6 +12,7 @@ import {
   type CallHistoryItem,
   type HttpMethod,
 } from "../api-test-content";
+import { Tag } from "../../components/tag";
 import {
   ActionButton,
   ActionList,
@@ -26,7 +27,6 @@ import {
   Card,
   CardBody,
   CardHead,
-  Chip,
   CodePanel,
   Field,
   FieldHint,
@@ -491,17 +491,17 @@ export default function ApiTestPage() {
               <h2 id="api-test-response">응답</h2>
               {response && (
                 <>
-                  <Chip
-                    tone={
+                  <Tag
+                    $tone={
                       response.status >= 200 && response.status < 300
-                        ? "green"
-                        : "red"
+                        ? "approved"
+                        : "rejected"
                     }
                   >
                     {response.status === 0
                       ? (response.errorLabel ?? "연결 실패")
                       : `${response.status} ${response.statusText}`.trim()}
-                  </Chip>
+                  </Tag>
                   <ResponseMeta>
                     {response.duration} ms · {formatSize(response.size)}
                   </ResponseMeta>
@@ -554,9 +554,7 @@ export default function ApiTestPage() {
                 )}
                 {history.map((item) => (
                   <HistoryItem key={item.id}>
-                    <Chip tone={item.method === "POST" ? "purple" : "blue"}>
-                      {item.method}
-                    </Chip>
+                    <Tag $tone="neutral">{item.method}</Tag>
                     <HistoryPath>{item.path}</HistoryPath>
                     <HistoryStatus
                       isError={item.status === 0 || item.status >= 400}

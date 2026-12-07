@@ -1,13 +1,14 @@
 "use client";
 
 import { Fragment } from "react";
+import { Tag } from "../../components/tag";
 import {
   ENDPOINT_ACCESS_CONDITIONS,
   ENDPOINT_ACCESS_LABELS,
   type EndpointGroup,
 } from "../all-content";
 import { API_DETAILS } from "../api-detail-content";
-import { AccessBadge, EndpointPage, PageDivider } from "../all/page-style";
+import { EndpointPage, PageDivider } from "../all/page-style";
 import { APPLY_PATHS } from "./[endpointId]/apply-field-link";
 import {
   CategoryApplyLink,
@@ -41,9 +42,9 @@ export function CategoryDetail({ group }: { group: EndpointGroup }) {
           <CategoryTitleGroup>
             <CategoryTitle>{group.title}</CategoryTitle>
             {group.access && (
-              <AccessBadge access={group.access}>
+              <Tag $tone={group.access}>
                 {ENDPOINT_ACCESS_LABELS[group.access]}
-              </AccessBadge>
+              </Tag>
             )}
           </CategoryTitleGroup>
           {applyPath && (

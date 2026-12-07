@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Tag } from "../../components/tag";
 import { ENDPOINT_GROUPS } from "../all-content";
 import {
   CategorySwitcher,
@@ -26,7 +27,6 @@ import {
   FixedFieldValue,
   SubmitButton,
   TIER_COLORS,
-  TierTag,
 } from "./page-style";
 
 const PURPOSE_MAX_LENGTH = 200;
@@ -79,9 +79,9 @@ export function ApplyIntro({
           <CategoryInfoTitle id="apply-category-title">
             {group?.title} 분야
           </CategoryInfoTitle>
-          <TierTag tier={tier}>
+          <Tag $tone={access}>
             {isReapply ? "제한 API · 반려 후 다시 신청" : TIER_TEXT[access].tag}
-          </TierTag>
+          </Tag>
         </CategoryInfoHeading>
         <CategoryInfoDescription>
           {isReapply

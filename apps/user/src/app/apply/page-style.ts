@@ -86,16 +86,11 @@ export const CategoryChip = styled(Link)`
   }
 `;
 
-// 분야 등급별 색 (글씨 / 태그 테두리 / 카드 배경 / 카드 테두리)
+// 분야 등급별 안내 카드 색 (카드 배경 / 카드 테두리). 등급 태그 색은 공용 Tag가 맡음
 export const TIER_COLORS = {
-  public: { text: "#2e54cc", tag: "#a9bcf2", bg: "#F5F8FF", border: "#D5E0FA" },
-  school: { text: "#17803d", tag: "#9fd3b2", bg: "#F4FBF6", border: "#CFE8D8" },
-  restricted: {
-    text: "#b86105",
-    tag: "#f0b37a",
-    bg: "#FFFAF3",
-    border: "#F6D7B5",
-  },
+  public: { bg: "#F5F8FF", border: "#D5E0FA" },
+  school: { bg: "#F4FBF6", border: "#CFE8D8" },
+  restricted: { bg: "#FFFAF3", border: "#F6D7B5" },
 } as const;
 
 export type TierColor = (typeof TIER_COLORS)[keyof typeof TIER_COLORS];
@@ -124,16 +119,6 @@ export const CategoryInfoTitle = styled.h2`
   font-weight: 600;
   line-height: 1.4;
   margin: 0;
-`;
-
-export const TierTag = styled.span<{ tier: TierColor }>`
-  border: 1px solid ${({ tier }) => tier.tag};
-  border-radius: 4px;
-  color: ${({ tier }) => tier.text};
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.5;
-  padding: 0 6px;
 `;
 
 export const CategoryInfoDescription = styled.p`

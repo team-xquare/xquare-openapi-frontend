@@ -2,9 +2,13 @@ import { api } from "@/lib/api";
 
 export type Status = "approved" | "pending" | "rejected";
 
+export type Level = "public" | "school" | "restricted";
+
 export interface Area {
   field: string;
   name: string;
+  // 서버가 모르는 단계를 주면 null (단계 태그 없이 보여 줌)
+  level: Level | null;
   description: string;
   status: Status;
   api: string;
@@ -102,6 +106,13 @@ const toStatus = (status: string): Status => {
   return "pending";
 };
 
+const toLevel = (level: string): Level | null => {
+  if (level === "PUBLIC") return "public";
+  if (level === "SCHOOL") return "school";
+  if (level === "RESTRICTED") return "restricted";
+  return null;
+};
+
 const toProject = (response: ProjectDetailResponse): Project => ({
   projectId: response.projectId,
   name: response.name,
@@ -113,7 +124,8 @@ const toProject = (response: ProjectDetailResponse): Project => ({
   areas: response.fields.map((field) => ({
     field: field.field,
     name: FIELD_LABELS[field.field] ?? field.field,
-    description: `${LEVEL_LABELS[field.level] ?? "교내"} · 조회 API ${FIELD_API_COUNT[field.field] ?? 1}개`,
+    level: toLevel(field.level),
+    description: `조회 API ${FIELD_API_COUNT[field.field] ?? 1}개`,
     status: toStatus(field.status),
     api: FIELD_API_LABELS[field.field] ?? "API 정보",
     appliedAt: formatDateTime(field.appliedAt ?? null),
@@ -121,12 +133,6 @@ const toProject = (response: ProjectDetailResponse): Project => ({
     rejectReason: field.rejectReason,
   })),
 });
-
-const LEVEL_LABELS: Record<string, string> = {
-  PUBLIC: "공개",
-  SCHOOL: "교내",
-  RESTRICTED: "제한",
-};
 
 export async function fetchProjects(signal?: AbortSignal): Promise<Project[]> {
   const summaries = await api.get<ProjectSummaryResponse[]>("/projects", {
