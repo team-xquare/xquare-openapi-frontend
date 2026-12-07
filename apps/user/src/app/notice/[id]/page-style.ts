@@ -42,27 +42,6 @@ export const NoticeBody = styled.div`
   color: ${Xquare_colors.black};
   font-size: 16px;
   line-height: 1.7;
-  padding: 24px 0 40px;
+  padding: 24px 0;
   white-space: pre-wrap;
-`;
-
-export const NoticeNav = styled.nav`
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: 16px;
-`;
-
-export const NoticeNavItem = styled.p`
-  color: ${Xquare_colors.gray[600]};
-  display: flex;
-  font-size: 14px;
-  gap: 8px;
-  line-height: normal;
-  margin: 0;
-
-  a:hover,
-  a:focus-visible {
-    text-decoration: underline;
-  }
 `;
