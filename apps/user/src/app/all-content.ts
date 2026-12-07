@@ -8,7 +8,7 @@ export interface EndpointItem {
 // 분야의 접근 단계: 공개(신청하면 바로 사용) · 교내(이메일 인증 후 자동 승인) · 제한(관리자 승인)
 export type EndpointAccess = "public" | "school" | "restricted";
 
-// 목록 배지에는 단계 이름만 (승인 방식 설명은 Overview '접근 권한')
+// 목록 배지에는 단계 이름만 (승인 방식 설명은 Overview 'API 등급')
 export const ENDPOINT_ACCESS_LABELS: Record<EndpointAccess, string> = {
   public: "공개",
   school: "교내",
@@ -22,6 +22,13 @@ export const ENDPOINT_ACCESS_CONDITIONS: Record<EndpointAccess, string> = {
   restricted: "관리자 승인 후 사용",
 };
 
+// 목록 카드 제목 아래 보조줄에 쓰는 승인 방식 한 줄
+export const ENDPOINT_ACCESS_DESCRIPTIONS: Record<EndpointAccess, string> = {
+  public: "신청하면 바로 사용",
+  school: "이메일 인증 후 자동 승인",
+  restricted: "관리자 승인 필요",
+};
+
 export interface EndpointGroup {
   id: string;
   title: string;
@@ -33,6 +40,7 @@ export interface EndpointGroup {
 }
 
 // 백엔드 Swagger의 조회 API 이름 그대로. 목록 → 단건 순
+// 분야 순서는 /all 목록에 보이는 순서
 export const ENDPOINT_GROUPS: EndpointGroup[] = [
   {
     id: "meal",
@@ -72,6 +80,24 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     ],
   },
   {
+    id: "supervisor",
+    title: "자습감독",
+    access: "school",
+    lead: "날짜별로 층마다 배정된 자습 감독을 기간 또는 하루 단위로 조회합니다.",
+    endpoints: [
+      {
+        method: "GET",
+        description: "자습 감독 정보 전체 조회",
+        detailId: "get-supervisors",
+      },
+      {
+        method: "GET",
+        description: "자습 감독 정보 일별로 조회",
+        detailId: "get-supervisor-day",
+      },
+    ],
+  },
+  {
     id: "club",
     title: "동아리",
     access: "school",
@@ -93,24 +119,6 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
         detailId: "get-teachers",
       },
       { method: "GET", description: "교직원 조회", detailId: "get-teacher" },
-    ],
-  },
-  {
-    id: "supervisor",
-    title: "자습감독",
-    access: "school",
-    lead: "날짜별로 층마다 배정된 자습 감독을 기간 또는 하루 단위로 조회합니다.",
-    endpoints: [
-      {
-        method: "GET",
-        description: "자습 감독 정보 전체 조회",
-        detailId: "get-supervisors",
-      },
-      {
-        method: "GET",
-        description: "자습 감독 정보 일별로 조회",
-        detailId: "get-supervisor-day",
-      },
     ],
   },
   {

@@ -3,7 +3,7 @@ import { ApplyFieldLink } from "./page-style";
 import type { ApiField } from "@/lib/projects-api";
 
 // 활용신청 단위는 분야. 같은 분야의 API 상세는 모두 같은 분야 신청서로 보냄
-// (시간표는 아직 신청서가 없어 버튼을 두지 않음)
+// (시간표는 아직 신청서가 없어 상세에는 버튼을 두지 않고, 목록 카드에서는 비활성으로 보여 줌)
 export const APPLY_PATHS: Record<string, string> = {
   meal: "/apply/meal",
   schedule: "/apply/schedule",
