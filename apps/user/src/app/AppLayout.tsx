@@ -4,6 +4,8 @@ import React, { type ReactNode } from "react";
 import styled from "@emotion/styled";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar";
+import { api } from "@/lib/api";
+import { currentPath, withReturnPath } from "@/lib/return-path";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지
 const FULL_SCREEN_PATHS = ["/login", "/signup", "/forgot-password"];
@@ -12,6 +14,18 @@ function AppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const isFullScreen = FULL_SCREEN_PATHS.includes(pathname);
+  // 토큰은 브라우저 저장소에 있어 서버에서는 못 읽음. 화면에서 확인 (null = 아직 모름)
+  const [allowed, setAllowed] = React.useState<boolean | null>(null);
+
+  React.useEffect(() => {
+    if (isFullScreen || api.auth.isLoggedIn()) {
+      setAllowed(true);
+      return;
+    }
+    // 주소로 바로 들어와도 로그인 화면으로 보냄. 로그인하면 원래 보려던 화면으로 돌아옴
+    setAllowed(false);
+    router.replace(withReturnPath("/login", currentPath()));
+  }, [isFullScreen, pathname, router]);
   const navItems = React.useMemo(
     () => [
       // path 별 경로 지정 및 색 변경
@@ -58,7 +72,8 @@ function AppLayout({ children }: { children: ReactNode }) {
       {!isFullScreen && (
         <Sidebar navItems={navItems} onNavItemClick={handleNavItemClick} />
       )}
-      <Page isFullScreen={isFullScreen}>{children}</Page>
+      {/* 로그인 여부를 확인하기 전에는 화면 내용을 그리지 않음 */}
+      <Page isFullScreen={isFullScreen}>{allowed ? children : null}</Page>
     </Container>
   );
 }
