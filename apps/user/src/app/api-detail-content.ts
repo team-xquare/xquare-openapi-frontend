@@ -50,7 +50,11 @@ const FIELD_NAMES: Record<ApiField, string> = {
 
 type Level = "public" | "school" | "restricted";
 
-const accessInfoFor = (level: Level, name: string): InfoListItem[] => {
+const accessInfoFor = (
+  level: Level,
+  name: string,
+  hasApplyPage: boolean,
+): InfoListItem[] => {
   const [stage, approval, unit] = {
     public: [
       "공개 API — 활용신청하면 승인 없이 바로 호출할 수 있습니다.",
@@ -72,7 +76,12 @@ const accessInfoFor = (level: Level, name: string): InfoListItem[] => {
   return [
     { label: "접근 단계", value: stage },
     { label: "승인 방식", value: approval },
-    { label: "활용신청 단위", value: unit },
+    {
+      label: "활용신청 단위",
+      value: hasApplyPage
+        ? unit
+        : `${name} 분야 — 활용신청 화면은 준비 중입니다.`,
+    },
   ];
 };
 
@@ -161,7 +170,8 @@ const createDetail = (spec: DetailSpec): ApiDetail => {
       { label: "제약조건", value: spec.constraint, isHalf: true },
       { label: "기준일", value: DETAIL_BASE_DATE, isHalf: true },
     ],
-    accessInfo: accessInfoFor(spec.level, name),
+    // 시간표는 아직 신청서가 없음
+    accessInfo: accessInfoFor(spec.level, name, spec.field !== "TIMETABLE"),
     parameters: spec.parameters,
     responses: [
       {
