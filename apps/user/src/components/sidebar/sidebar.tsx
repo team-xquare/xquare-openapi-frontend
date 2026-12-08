@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { isApplyCategory } from "../../app/apply/[category]/apply-categories";
 import { SidebarFooter } from "./index";
 import { SidebarHeader } from "./index";
 import { SidebarItem } from "./index";
@@ -30,15 +29,10 @@ interface SidebarProps {
 function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
   const pathname = usePathname();
   const [activeAnchor, setActiveAnchor] = useState("");
-  const [applyCategory, setApplyCategory] = useState("");
 
   useEffect(() => {
-    // 활용신청 완료 화면은 어떤 분야를 신청했는지 쿼리로 받는다
     const syncAnchor = () => {
       setActiveAnchor(window.location.hash.slice(1));
-      setApplyCategory(
-        new URLSearchParams(window.location.search).get("category") ?? "",
-      );
     };
     syncAnchor();
     window.addEventListener("hashchange", syncAnchor);
@@ -54,34 +48,16 @@ function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
     basePath != null &&
     (pathname === basePath || pathname.startsWith(`${basePath}/`));
 
-  // 활용신청 화면은 지금 신청하는 분야를 활성 항목으로 표시
-  const applyItemId = (() => {
-    if (pathname === "/apply/meal" || pathname === "/apply/meal/success")
-      return "meal";
-    // 쿼리를 읽기 전(첫 프레임)에는 잘못된 항목이 켜지지 않게 비워 둠
-    if (pathname === "/apply/success") return applyCategory || null;
-    if (pathname.startsWith("/apply/")) {
-      // 모르는 분야 주소는 404 화면이므로 켜는 항목이 없음
-      // usePathname은 인코딩된 값(/apply/%73tudent)을 주므로 풀어서 비교. 잘못된 인코딩도 404
-      try {
-        const slug = decodeURIComponent(pathname.split("/")[2]);
-        return isApplyCategory(slug) ? slug : null;
-      } catch {
-        return null;
-      }
-    }
-    return null;
-  })();
-
-  const activeItemId =
-    applyItemId ??
-    (pathname === "/all"
+  // 활용신청 화면은 아래 '활용신청' 메뉴만 켠다. 지금 신청하는 분야는 신청서의 분야 칩이 보여 줌
+  const activeItemId = pathname.startsWith("/apply")
+    ? ""
+    : pathname === "/all"
       ? activeAnchor || "all"
       : (navItems.find(
           (i) =>
             isMatch(i.path?.split("#")[0]) ||
             i.subItems?.some((s) => isMatch(s.path)),
-        )?.id ?? ""));
+        )?.id ?? "");
   const overviewItem = navItems.find((item) => item.id === "overview");
   const noticeItem = navItems.find((item) => item.id === "notice");
   const apiTestItem = navItems.find((item) => item.id === "api-test");
