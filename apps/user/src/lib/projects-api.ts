@@ -26,7 +26,7 @@ export const API_FIELD_LABELS: Record<ApiField, string> = {
 
 export interface ProjectFieldResponse {
   field: ApiField;
-  // 공개: 신청하면 바로 승인, 교내: 이메일 인증 후 자동 승인, 제한: 관리자 승인 필요
+  // 공개: 신청하면 바로 사용, 교내: 이메일 인증 후 자동 승인, 제한: 관리자 승인 필요
   level: "PUBLIC" | "SCHOOL" | "RESTRICTED";
   status: ApiFieldStatus;
   // 반려됐을 때만 있음
