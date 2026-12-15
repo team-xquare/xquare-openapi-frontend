@@ -9,6 +9,7 @@ import {
   getAdminHome,
   loadMyInfo,
   logout,
+  NOT_ADMIN_REASON,
   resetMyInfo,
   useMyInfo,
 } from "../lib/my-info";
@@ -50,7 +51,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         if (cancelled || getAdminHome(info.role)) return;
         // 권한 없음 화면에서 다른 계정으로 바로 로그인할 수 있도록 토큰을 지움
         logout();
-        router.replace("/forbidden");
+        router.replace(`/forbidden?reason=${NOT_ADMIN_REASON}`);
       },
       () => {
         if (cancelled) return;

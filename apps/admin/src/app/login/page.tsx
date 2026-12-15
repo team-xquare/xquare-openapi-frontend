@@ -8,6 +8,7 @@ import {
   getAdminHome,
   loadMyInfo,
   logout,
+  NOT_ADMIN_REASON,
   resetMyInfo,
   type MyInfo,
 } from "@/lib/my-info";
@@ -76,7 +77,7 @@ export default function AdminLoginPage() {
       if (!home) {
         // 권한 없음 화면에서 다른 계정으로 다시 로그인할 수 있게 토큰을 지움
         logout();
-        router.push("/forbidden");
+        router.push(`/forbidden?reason=${NOT_ADMIN_REASON}`);
         return;
       }
       router.push(home);
