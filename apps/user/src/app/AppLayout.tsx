@@ -62,32 +62,11 @@ function AppLayout({ children }: { children: ReactNode }) {
     [],
   );
 
-  const handleNavItemClick = (itemId: string) => {
-    const routeMap: Record<string, string> = {
-      overview: "/",
-      all: "/all",
-      meal: "/meal",
-      timetable: "/timetable",
-      schedule: "/schedule",
-      club: "/club",
-      teacher: "/teacher",
-      supervisor: "/supervisor",
-      student: "/student",
-      notice: "/notice",
-      "api-test": "/api-test",
-      apply: "/apply/meal",
-    };
-
-    const path = routeMap[itemId];
-    if (!path) return;
-    router.push(path);
-  };
-
   return (
     <Container>
       {/* Page 위치가 바뀌면 보존 중인 페이지 상태가 초기화되므로 사이드바만 조건부로 렌더링 */}
       {!isFullScreen && (
-        <Sidebar navItems={navItems} onNavItemClick={handleNavItemClick} />
+        <Sidebar navItems={navItems} />
       )}
       {/* 로그인 여부를 확인하기 전에는 화면 내용을 그리지 않음 */}
       <Page isFullScreen={isFullScreen}>{allowed ? children : null}</Page>
