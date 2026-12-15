@@ -28,6 +28,8 @@ export function ApplySuccessContent() {
   // 프로젝트 첫 신청이면 서버가 새 키를 한 번만 내려 준다. 없으면 기존 키에 추가된 것
   const apiKey = applicationResult?.apiKey ?? null;
   const isFirstKey = apiKey !== null;
+  // 결과는 신청 직후 한 번만 받으므로 새로고침 · 뒤로 가기로 다시 열면 없다. 이때는 키 발급 여부를 단정하지 않음
+  const isResultLost = applicationResult === null;
   const appliedAt = applicationResult?.appliedAt
     ? applicationResult.appliedAt.slice(0, 16).replace("T", " ")
     : "-";
@@ -105,7 +107,10 @@ export function ApplySuccessContent() {
         <section aria-label="API 키">
           <KeyPanel>
             <ApiKey>
-              {apiKey ?? "기존 프로젝트의 API 키를 사용합니다."}
+              {apiKey ??
+                (isResultLost
+                  ? "API 키는 마이페이지에서 관리할 수 있습니다."
+                  : "기존 프로젝트의 API 키를 사용합니다.")}
             </ApiKey>
             {apiKey && (
               <CopyButton type="button" onClick={copyKey}>
@@ -116,7 +121,9 @@ export function ApplySuccessContent() {
           <KeyNotice>
             {apiKey
               ? "프로젝트의 첫 신청이라 키가 발급되었습니다. 이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관하고, 서버에서만 쓰세요(프론트엔드 코드에 넣지 마세요). "
-              : "새 키는 발급되지 않습니다. 이 프로젝트의 기존 키를 계속 사용합니다. "}
+              : isResultLost
+                ? "새로고침하거나 다시 들어온 화면에서는 이번 신청의 키 발급 결과를 다시 볼 수 없습니다. 마이페이지에서 이 프로젝트의 API 키를 확인하고, 키를 모르면 재발급하세요. "
+                : "새 키는 발급되지 않습니다. 이 프로젝트의 기존 키를 계속 사용합니다. "}
             하지만 {restrictedConfig.label} 분야는 관리자가 승인한 뒤에 호출할
             수 있습니다. 승인되기 전에 호출하면 403 API_KEY_FIELD_FORBIDDEN
             오류가 납니다. 승인되면 새 키 없이 이 프로젝트의 키로 바로 호출할 수
@@ -149,7 +156,7 @@ export function ApplySuccessContent() {
         : "일정 (GET /schedules, GET /schedules/{scheduleId})";
     // 이번에 승인된 분야만 표시 (프로젝트의 다른 승인 분야는 서버 연동 후)
     const availableAreas = label;
-    const lead = `${label} 분야 · 교내 · 자동 승인 · ${isFirstKey ? "프로젝트 첫 신청 · API 키 발급" : "기존 키에 추가"}`;
+    const lead = `${label} 분야 · 교내 · 자동 승인${isResultLost ? "" : isFirstKey ? " · 프로젝트 첫 신청 · API 키 발급" : " · 기존 키에 추가"}`;
 
     return (
       <SuccessPage>
@@ -183,14 +190,23 @@ export function ApplySuccessContent() {
           </DetailRow>
           <DetailRow>
             <dt>만료일</dt>
-            <dd>{isFirstKey ? "발급일부터 60일" : "키 만료일 그대로"}</dd>
+            <dd>
+              {isResultLost
+                ? "마이페이지에서 확인"
+                : isFirstKey
+                  ? "발급일부터 60일"
+                  : "키 만료일 그대로"}
+            </dd>
           </DetailRow>
         </ApplicationDetails>
 
         <section aria-label="발급된 API 키">
           <KeyPanel>
             <ApiKey>
-              {apiKey ?? "기존 프로젝트의 API 키를 사용합니다."}
+              {apiKey ??
+                (isResultLost
+                  ? "API 키는 마이페이지에서 관리할 수 있습니다."
+                  : "기존 프로젝트의 API 키를 사용합니다.")}
             </ApiKey>
             {apiKey && (
               <CopyButton type="button" onClick={copyKey}>
@@ -201,7 +217,9 @@ export function ApplySuccessContent() {
           <KeyNotice>
             {apiKey
               ? "이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관하고, 서버에서만 쓰세요(프론트엔드 코드에 넣지 마세요). 이 프로젝트에서 다른 분야를 신청해도 이 키로 호출합니다."
-              : `새 키는 발급되지 않습니다. 이 프로젝트의 키로 ${label} API를 바로 호출할 수 있습니다. 키를 잃어버렸다면 마이페이지에서 재발급하세요.`}
+              : isResultLost
+                ? "새로고침하거나 다시 들어온 화면에서는 이번 신청의 키 발급 결과를 다시 볼 수 없습니다. 마이페이지에서 이 프로젝트의 API 키를 확인하고, 키를 모르면 재발급하세요."
+                : `새 키는 발급되지 않습니다. 이 프로젝트의 키로 ${label} API를 바로 호출할 수 있습니다. 키를 잃어버렸다면 마이페이지에서 재발급하세요.`}
           </KeyNotice>
         </section>
 

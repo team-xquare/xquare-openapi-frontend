@@ -25,6 +25,8 @@ export function MealApplySuccessContent() {
   // 프로젝트 첫 신청이면 서버가 새 키를 한 번만 내려 준다. 없으면 기존 키에 추가된 것
   const apiKey = applicationResult?.apiKey ?? null;
   const isFirstKey = apiKey !== null;
+  // 결과는 신청 직후 한 번만 받으므로 새로고침 · 뒤로 가기로 다시 열면 없다. 이때는 키 발급 여부를 단정하지 않음
+  const isResultLost = applicationResult === null;
   const appliedAt = applicationResult?.appliedAt
     ? applicationResult.appliedAt.slice(0, 16).replace("T", " ")
     : "-";
@@ -56,8 +58,13 @@ export function MealApplySuccessContent() {
     <MealSuccessPage>
       <header>
         <SuccessTitle>활용신청이 접수되었습니다</SuccessTitle>
-        <SuccessLead>급식 분야 · 공개 · 바로 사용 ·{" "}
-          {isFirstKey ? "프로젝트 첫 신청 · API 키 발급" : "기존 키에 추가"}
+        <SuccessLead>
+          급식 분야 · 공개 · 바로 사용
+          {isResultLost
+            ? ""
+            : isFirstKey
+              ? " · 프로젝트 첫 신청 · API 키 발급"
+              : " · 기존 키에 추가"}
         </SuccessLead>
       </header>
 
@@ -85,7 +92,9 @@ export function MealApplySuccessContent() {
         <DetailRow>
           <dt>만료일</dt>
           <dd>
-            {!isFirstKey
+            {isResultLost
+              ? "마이페이지에서 확인"
+              : !isFirstKey
               ? "키 만료일 그대로"
               : expiresAt
                 ? `${expiresAt} (발급일부터 60일)`
@@ -96,7 +105,10 @@ export function MealApplySuccessContent() {
 
       <ApiKeyPanel>
         <ApiKeyValue>
-          {apiKey ?? "기존 프로젝트의 API 키를 사용합니다."}
+          {apiKey ??
+            (isResultLost
+              ? "API 키는 마이페이지에서 관리할 수 있습니다."
+              : "기존 프로젝트의 API 키를 사용합니다.")}
         </ApiKeyValue>
         {apiKey && (
           <CopyButton type="button" onClick={copyKey}>
@@ -107,7 +119,9 @@ export function MealApplySuccessContent() {
       <KeyNotice>
         {apiKey
           ? "이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관하고, 서버에서만 쓰세요(프론트엔드 코드에 넣지 마세요). 이 프로젝트에서 다른 분야를 신청해도 이 키로 호출합니다."
-          : "새 키는 발급되지 않습니다. 이메일 인증이나 승인 없이 이 프로젝트의 기존 키로 급식 API를 바로 호출할 수 있습니다."}
+          : isResultLost
+            ? "새로고침하거나 다시 들어온 화면에서는 이번 신청의 키 발급 결과를 다시 볼 수 없습니다. 마이페이지에서 이 프로젝트의 API 키를 확인하고, 키를 모르면 재발급하세요."
+            : "새 키는 발급되지 않습니다. 이메일 인증이나 승인 없이 이 프로젝트의 기존 키로 급식 API를 바로 호출할 수 있습니다."}
       </KeyNotice>
       <KeyNotice role="status">
         {copyStatus === "error"
