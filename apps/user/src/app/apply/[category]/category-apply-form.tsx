@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Modal } from "../../../components/modal";
 import { EmailVerificationModal } from "../email-verification-modal";
+import { ResendButton } from "../email-verification-modal-style";
 import {
   ApplyContainer,
   ApplyForm,
@@ -98,10 +99,12 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
     project.trim().length > 0 &&
     projectId !== undefined &&
     purpose.trim().length > 0;
+  // 인증 코드를 보낼 학교 이메일을 불러온 뒤에만 인증 창을 엶
+  const canOpenVerification = canSubmit && myInfo.kind === "loaded";
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!canSubmit) return;
+    if (!canOpenVerification) return;
     // 다시 신청은 서비스 URL을 보내지 않으므로 확인하지 않음
     const nextUrlError = isReapply ? "" : serviceUrlError(serviceUrl);
     setUrlError(nextUrlError);
@@ -188,12 +191,23 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
           />
         </FormCard>
         <ApplyFormFooter
-          canSubmit={canSubmit}
-          warn={config.restricted && !canSubmit}
+          canSubmit={canOpenVerification}
+          warn={(config.restricted && !canSubmit) || myInfo.kind === "error"}
           hint={
-            config.restricted && !canSubmit
-              ? "사용 목적을 입력하면 신청할 수 있어요."
-              : "신청하면 학교 이메일로 인증 코드를 보내요."
+            config.restricted && !canSubmit ? (
+              "사용 목적을 입력하면 신청할 수 있어요."
+            ) : myInfo.kind === "error" ? (
+              <>
+                학교 이메일 정보를 불러오지 못했어요.{" "}
+                <ResendButton type="button" onClick={myInfo.retry}>
+                  다시 시도
+                </ResendButton>
+              </>
+            ) : canSubmit && myInfo.kind === "loading" ? (
+              "학교 이메일 정보를 불러오는 중이에요."
+            ) : (
+              "신청하면 학교 이메일로 인증 코드를 보내요."
+            )
           }
         />
       </ApplyForm>

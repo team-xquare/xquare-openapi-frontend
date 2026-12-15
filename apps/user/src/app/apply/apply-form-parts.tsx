@@ -206,7 +206,7 @@ export function ApplyFormFooter({
   canSubmit,
   children = "신청하기",
 }: {
-  hint: string;
+  hint: ReactNode;
   warn?: boolean;
   canSubmit: boolean;
   children?: ReactNode;
