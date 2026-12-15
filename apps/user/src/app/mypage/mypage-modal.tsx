@@ -95,11 +95,13 @@ const ADD_FIELD_OPTIONS: Array<{
 
 export function AddFieldModal({
   projectName,
+  hasApiKey,
   areas,
   onClose,
   onApply,
 }: {
   projectName: string;
+  hasApiKey: boolean;
   areas: AddFieldArea[];
   onClose: () => void;
   onApply: (field: string) => void;
@@ -128,8 +130,10 @@ export function AddFieldModal({
     >
       <ModalTitle id="add-field-title">{projectName}에 분야 추가</ModalTitle>
       <ModalDescription align="left">
-        추가할 분야를 하나 고르면 그 분야의 신청서로 이동합니다. 새 키는
-        발급되지 않고, 승인되면 지금 키로 바로 호출할 수 있습니다.
+        추가할 분야를 하나 고르면 그 분야의 신청서로 이동합니다.{" "}
+        {hasApiKey
+          ? "새 키는 발급되지 않고, 승인되면 지금 키로 바로 호출할 수 있습니다."
+          : "이 프로젝트는 아직 키가 없어서, 분야를 신청하면 API 키가 처음 발급됩니다."}
       </ModalDescription>
       <AddFieldOptions>
         {ADD_FIELD_OPTIONS.map((option) => {

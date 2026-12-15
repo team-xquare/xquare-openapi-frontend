@@ -506,6 +506,7 @@ export default function MyPage() {
         {addFieldProject && (
           <AddFieldModal
             projectName={addFieldProject.name}
+            hasApiKey={Boolean(addFieldProject.apiKey)}
             areas={addFieldProject.areas.map((area) => ({
               field: area.field,
               status: area.status,
