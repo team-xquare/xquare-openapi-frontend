@@ -304,3 +304,10 @@ export const ModalApproveButton = styled.button`
   border: 0;
   color: ${Xquare_colors.white};
 `;
+
+export const ModalRejectButton = styled.button`
+  ${MODAL_BUTTON}
+  background: ${Xquare_colors.red[600]};
+  border: 0;
+  color: ${Xquare_colors.white};
+`;
