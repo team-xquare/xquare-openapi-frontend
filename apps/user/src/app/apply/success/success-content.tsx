@@ -54,7 +54,7 @@ export function ApplySuccessContent() {
       },
       teacher: {
         label: "교직원",
-        api: "교직원 조회 API",
+        api: "교직원 (GET /teachers, GET /teachers/{teacherId})",
         document: "/teacher",
       },
     }[category as "student" | "teacher"];
@@ -146,7 +146,7 @@ export function ApplySuccessContent() {
       ? "자습감독 (GET /study-supervisors, GET /study-supervisors/day)"
       : isClub
         ? "동아리 (GET /clubs, GET /clubs/{clubId})"
-        : "일정 (학교 통합 일정 조회)";
+        : "일정 (GET /schedules, GET /schedules/{scheduleId})";
     // 이번에 승인된 분야만 표시 (프로젝트의 다른 승인 분야는 서버 연동 후)
     const availableAreas = label;
     const lead = `${label} 분야 · 교내 · 자동 승인 · ${isFirstKey ? "프로젝트 첫 신청 · API 키 발급" : "기존 키에 추가"}`;
