@@ -13,6 +13,8 @@ import {
   useMyInfo,
 } from "../lib/my-info";
 import { Xquare_colors } from "../styles/colors";
+import { SIDEBAR_COLLAPSED_SELECTOR } from "../lib/sidebar-collapse";
+import { DESKTOP } from "../components/sidebar/sidebar-style";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지. 로그인 · 권한 확인 없이 열 수 있음
 const FULL_SCREEN_PATHS = ["/login", "/forbidden"];
@@ -108,7 +110,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       {/* Page 위치가 바뀌면 보존 중인 페이지 상태가 초기화되므로 사이드바만 조건부로 렌더링 */}
       {!isFullScreen && canAccess && <Sidebar />}
       {/* 권한 확인이 끝나기 전에는 페이지를 그리지 않아 관리자 화면이 잠깐 보이지 않게 함 */}
-      <Page>{content}</Page>
+      <Page $withSidebar={!isFullScreen && canAccess}>{content}</Page>
     </Shell>
   );
 }
@@ -119,9 +121,26 @@ const Shell = styled.div`
   min-height: 100vh;
 `;
 
-const Page = styled.div`
+const Page = styled.div<{ $withSidebar: boolean }>`
   flex: 1 1 0;
   min-width: 0;
+
+  /* 사이드바를 접었을 때 맨 위에 펼치기 버튼 자리(56px) 흰 줄을 붙여 둬서,
+     스크롤해도 내용이 버튼 밑으로 지나가지 않고 이 줄 밑으로 지나감 */
+  ${({ $withSidebar }) =>
+    $withSidebar
+      ? `${DESKTOP} {
+          ${SIDEBAR_COLLAPSED_SELECTOR} &::before {
+            background: ${Xquare_colors.white};
+            content: "";
+            display: block;
+            height: 56px;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+          }
+        }`
+      : ""}
 `;
 
 // 권한 확인 중 · 실패 문구

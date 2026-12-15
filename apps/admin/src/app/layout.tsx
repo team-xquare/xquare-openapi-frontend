@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import EmotionRegistry from "./EmotionRegistry";
 import AppLayout from "./AppLayout";
+import { SIDEBAR_COLLAPSE_SCRIPT } from "../lib/sidebar-collapse";
 
 const pretendard = localFont({
   src: [
@@ -22,7 +23,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ko" className={pretendard.variable}>
+    <html lang="ko" className={pretendard.variable} suppressHydrationWarning>
+      <head>
+        {/* 사이드바를 접어 뒀으면 첫 화면부터 접힌 모양으로 그림 */}
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_COLLAPSE_SCRIPT }} />
+      </head>
       <body suppressHydrationWarning>
         <EmotionRegistry>
           <AppLayout>{children}</AppLayout>

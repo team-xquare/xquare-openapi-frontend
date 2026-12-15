@@ -6,6 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar";
 import { api, TOKEN_STORAGE_KEY } from "@/lib/api";
 import { currentPath, withReturnPath } from "@/lib/return-path";
+import { SIDEBAR_COLLAPSED_SELECTOR } from "@/lib/sidebar-collapse";
+import { DESKTOP } from "../components/sidebar/sidebar-style";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지
 const FULL_SCREEN_PATHS = ["/login", "/signup", "/forgot-password"];
@@ -105,6 +107,18 @@ const Page = styled.div<{ isFullScreen: boolean }>`
   background-color: #fff;
   margin-left: ${(props) => (props.isFullScreen ? "0" : "280px")};
   width: ${(props) => (props.isFullScreen ? "100%" : "calc(100% - 280px)")};
+  /* 접었을 때는 왼쪽 위 펼치기 버튼 줄(56px)을 비워 두고 그 아래만 스크롤해서 내용이 버튼에 가리지 않게 함 */
+  ${(props) =>
+    props.isFullScreen
+      ? ""
+      : `${DESKTOP} {
+          ${SIDEBAR_COLLAPSED_SELECTOR} & {
+            height: calc(100vh - 56px);
+            margin-left: 0;
+            margin-top: 56px;
+            width: 100%;
+          }
+        }`}
   height: 100vh;
   overflow-y: auto;
   cursor: default;
