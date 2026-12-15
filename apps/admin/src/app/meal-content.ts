@@ -27,6 +27,14 @@ export const isWeekend = (date: string) => {
   return day === 0 || day === 6;
 };
 
+// 목록 연도 선택지. 지난 자료도 찾아볼 수 있게 2020년부터 내년까지
+const FIRST_LIST_YEAR = 2020;
+export const getListYears = (currentYear: number) =>
+  Array.from(
+    { length: Math.max(currentYear + 2 - FIRST_LIST_YEAR, 1) },
+    (_, index) => FIRST_LIST_YEAR + index,
+  );
+
 export const formatDate = (year: number, month: number, day: number) =>
   `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
