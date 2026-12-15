@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import { ApiError } from "@xquare/api";
@@ -25,10 +25,13 @@ import { applyFormPath } from "../category-switcher";
 import { useApplyLoginGate } from "../login-gate";
 import { applyProjectFields } from "../../mypage/project-api";
 import { setApplySuccessResult } from "../success/result";
+import { setApplyDraftSource } from "@/lib/apply-draft";
+import { useInitialPurpose } from "../use-initial-purpose";
 
 export default function MealApplyPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const initialPurpose = useInitialPurpose();
   const [project, setProject] = useState(
     () => searchParams.get("project")?.trim() ?? "",
   );
@@ -37,9 +40,7 @@ export default function MealApplyPage() {
     // 값이 없으면 Number(null)이 0이 되므로 양의 정수만 받음
     return Number.isInteger(value) && value > 0 ? value : undefined;
   });
-  const [purpose, setPurpose] = useState(
-    () => (searchParams.get("purpose") ?? "").slice(0, 200),
-  );
+  const [purpose, setPurpose] = useState(initialPurpose);
   const [serviceUrl, setServiceUrl] = useState(
     () => searchParams.get("serviceUrl") ?? "",
   );
@@ -50,7 +51,13 @@ export default function MealApplyPage() {
   const values = { project, projectId, purpose, serviceUrl };
   const { openLoginModal, loginModal } = useApplyLoginGate(() =>
     applyFormPath("meal", values, window.location.search),
+    purpose,
   );
+  // 세션이 끝나 로그인 화면으로 가기 전에 쓰던 사용 목적을 임시 저장하는 데 씀
+  useEffect(() => {
+    setApplyDraftSource(() => purpose);
+    return () => setApplyDraftSource(null);
+  }, [purpose]);
 
   const canSubmit =
     project.trim().length > 0 &&

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ApiError } from "@xquare/api";
 import { Modal } from "../../../components/modal";
 import { EmailVerificationModal } from "../email-verification-modal";
 import { ResendButton } from "../email-verification-modal-style";
@@ -32,6 +33,8 @@ import {
   applyProjectFields,
   fetchProjectDetail,
 } from "../../mypage/project-api";
+import { setApplyDraftSource } from "@/lib/apply-draft";
+import { useInitialPurpose } from "../use-initial-purpose";
 import { saveAppliedPurpose, setApplySuccessResult } from "../success/result";
 import { useMyInfo } from "../../mypage/my-info";
 import {
@@ -50,6 +53,7 @@ import {
  */
 export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
   const searchParams = useSearchParams();
+  const initialPurpose = useInitialPurpose();
   const router = useRouter();
   // 로그아웃 상태면 로그인 화면으로 바로 보내지 않고 로그인 안내 모달을 띄움
   const myInfo = useMyInfo({ redirectToLogin: false });
@@ -75,10 +79,7 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
       ? queryProjectId
       : undefined,
   );
-  // 다른 분야 칩 · 로그인 복귀가 입력 중인 목적을 쿼리로 넘김 (다시 신청의 이전 목적은 주소에 없음)
-  const [purpose, setPurpose] = useState(
-    (searchParams.get("purpose") ?? "").slice(0, 200),
-  );
+  const [purpose, setPurpose] = useState(initialPurpose);
   const [isReapplyLoadFailed, setIsReapplyLoadFailed] = useState(false);
   const [serviceUrl, setServiceUrl] = useState(
     searchParams.get("serviceUrl") ?? "",
@@ -91,7 +92,13 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
   const values = { project, projectId, purpose, serviceUrl };
   const { openLoginModal, loginModal } = useApplyLoginGate(() =>
     applyFormPath(category, values, window.location.search),
+    purpose,
   );
+  // 세션이 끝나 로그인 화면으로 가기 전에 쓰던 사용 목적을 임시 저장하는 데 씀
+  useEffect(() => {
+    setApplyDraftSource(() => purpose);
+    return () => setApplyDraftSource(null);
+  }, [purpose]);
 
   // 다시 신청이면 서버의 프로젝트 정보에서 이전 사용 목적과 반려 사유를 받아 옴 (새로고침해도 같음)
   const reapplyProjectId = isReapply ? projectId : undefined;
@@ -109,8 +116,11 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
         if (previousPurpose)
           setPurpose((current) => current || previousPurpose);
       })
-      .catch(() => {
-        if (!request.signal.aborted) setIsReapplyLoadFailed(true);
+      .catch((error: unknown) => {
+        // 로그아웃 상태(401)면 로그인 안내 모달이 따로 뜨므로 사유 문구는 숨김
+        if (request.signal.aborted) return;
+        if (error instanceof ApiError && error.status === 401) return;
+        setIsReapplyLoadFailed(true);
       });
     return () => request.abort();
   }, [reapplyProjectId, category]);
