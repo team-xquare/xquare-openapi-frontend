@@ -26,7 +26,7 @@ import {
   AuthTitle,
   KeepReturnPath,
 } from "../../components/auth";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 import { VerifyInputWrap } from "./page-style";
 import {
   INITIAL_SIGNUP_FORM,
@@ -38,8 +38,8 @@ import {
 
 const LAST_STEP = 4;
 const FADE_DURATION = 180;
-const ERROR_COLOR = String(Xquare_colors.red[500]);
-const NOTICE_COLOR = String(Xquare_colors.gray[600]);
+const ERROR_COLOR = Xquare_theme.dangerLabel;
+const NOTICE_COLOR = Xquare_theme.textGray;
 
 const DEFAULT_ERROR_MESSAGE =
   "요청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.";

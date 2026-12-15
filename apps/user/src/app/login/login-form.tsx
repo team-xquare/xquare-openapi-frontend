@@ -13,7 +13,7 @@ import { api } from "@/lib/api";
 import { returnPathFromLocation } from "@/lib/return-path";
 import { Button_square } from "../../components/button";
 import { Input_text } from "../../components/input";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 import {
   AuthFormActions,
   AuthFormCard,
@@ -28,7 +28,7 @@ import {
   PasswordHelpLink,
 } from "../../components/auth";
 
-const ERROR_COLOR = String(Xquare_colors.red[500]);
+const ERROR_COLOR = Xquare_theme.dangerLabel;
 
 // 비밀번호를 바꾼 뒤 /login?reset=done 으로 들어오면 안내를 보여줌
 // useSearchParams는 Suspense 안에서만 써야 해서 따로 뺌

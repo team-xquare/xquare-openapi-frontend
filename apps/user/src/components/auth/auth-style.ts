@@ -1,15 +1,15 @@
 import styled from "@emotion/styled";
 import Image from "next/image";
 import Link from "next/link";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_colors, Xquare_theme } from "../../styles/colors";
 import { AUTH_FONT_FAMILY } from "./auth-font";
 
 // XQUARE 인프라 서비스의 링크 색이 공통 색상 토큰에 없어 따로 지정
-const LINK_COLOR = "#5050FF";
+const LINK_COLOR = Xquare_theme.authLink;
 const MOBILE = "@media (max-width: 650px)";
 
 export const AuthContainer = styled.div`
-  background-color: ${Xquare_colors.white};
+  background-color: ${Xquare_theme.bg};
   display: flex;
   flex-direction: row;
   min-height: 100%;
@@ -22,7 +22,7 @@ export const AuthContainer = styled.div`
 
 export const AuthIntro = styled.div`
   align-items: center;
-  background-color: ${Xquare_colors.purple[500]};
+  background-color: ${Xquare_theme.accent};
   box-shadow: inset -4px 0 10px ${Xquare_colors.black}59;
   display: flex;
   flex: 1 1 65%;
@@ -69,7 +69,7 @@ export const AuthFormCard = styled.form`
 `;
 
 export const AuthTitle = styled.h1`
-  color: ${Xquare_colors.black};
+  color: ${Xquare_theme.textBlack};
   font-family: ${AUTH_FONT_FAMILY};
   font-size: 35px;
   font-weight: 800;
@@ -99,10 +99,10 @@ export const AuthInputs = styled.div<{ isFading?: boolean }>`
 
 // 비밀번호 변경 완료처럼 폼 위에 보여 줄 안내. 연한 초록 바탕에 진한 글자로 대비를 확보함
 export const AuthNotice = styled.p`
-  background: ${Xquare_colors.green[100]};
+  background: ${Xquare_theme.authNoticeBg};
   border-radius: 8px;
   box-sizing: border-box;
-  color: ${Xquare_colors.gray[700]};
+  color: ${Xquare_theme.textDeep};
   font-family: ${AUTH_FONT_FAMILY};
   font-size: 13px;
   line-height: 1.5;
@@ -123,7 +123,7 @@ export const AuthFormActions = styled.div`
 
 export const AuthLinkRow = styled.p`
   align-items: center;
-  color: ${Xquare_colors.black};
+  color: ${Xquare_theme.textBlack};
   display: flex;
   font-size: 12px;
   gap: 0.6rem;
@@ -152,14 +152,14 @@ export const AuthLinkButton = styled.button`
 
   /* 요청을 보내는 동안 누를 수 없게 함 */
   &:disabled {
-    color: ${Xquare_colors.gray[500]};
+    color: ${Xquare_theme.textQuiet};
     cursor: default;
   }
 `;
 
 // 비밀번호 입력칸 오른쪽 아래의 비밀번호 찾기 링크
 export const PasswordHelpLink = styled(Link)`
-  color: ${Xquare_colors.gray[500]};
+  color: ${Xquare_theme.textQuiet};
   display: block;
   font-family: ${AUTH_FONT_FAMILY};
   font-size: 0.8rem;

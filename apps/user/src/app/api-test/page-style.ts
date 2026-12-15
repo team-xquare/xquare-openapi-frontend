@@ -1,11 +1,11 @@
 import styled from "@emotion/styled";
-import { Xquare_colors, Xquare_fonts } from "../../index";
+import { Xquare_colors, Xquare_theme, Xquare_fonts } from "../../index";
 
-const BORDER = `1px solid ${Xquare_colors.slate[400]}`;
-const ACCENT_COLOR = Xquare_colors.blue[400];
-const PLACEHOLDER_COLOR = "#8C9199";
+const BORDER = `1px solid ${Xquare_theme.borderStrong}`;
+const ACCENT_COLOR = Xquare_theme.primaryBright;
+const PLACEHOLDER_COLOR = Xquare_theme.textPlaceholder;
 const DISABLED_FIELD = `
-  background: ${Xquare_colors.slate[50]};
+  background: ${Xquare_theme.surface};
   cursor: not-allowed;
 `;
 // 사이드바(280px)를 뺀 본문이 좁아 요청 바에 기본 URL이 다 안 보이는 폭
@@ -31,7 +31,7 @@ export const ApiTestHeader = styled.header`
 `;
 
 export const ApiTestTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 28px;
   font-weight: 700;
   line-height: normal;
@@ -39,7 +39,7 @@ export const ApiTestTitle = styled.h1`
 `;
 
 export const ApiTestLead = styled.p`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: 16px;
   line-height: normal;
   margin: 0;
@@ -62,7 +62,7 @@ export const MethodSelectWrap = styled.label`
   position: relative;
 
   &::after {
-    color: ${Xquare_colors.gray[600]};
+    color: ${Xquare_theme.textGray};
     content: "▾";
     font-size: 14px;
     pointer-events: none;
@@ -75,10 +75,10 @@ export const MethodSelectWrap = styled.label`
 
 export const MethodSelect = styled.select`
   appearance: none;
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER};
   border-radius: 8px;
-  color: ${ACCENT_COLOR};
+  color: ${Xquare_theme.linkBright};
   cursor: pointer;
   field-sizing: content;
   font: inherit;
@@ -100,7 +100,7 @@ export const MethodSelect = styled.select`
 export const UrlInput = styled.input`
   border: ${BORDER};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   flex: 1;
   font: inherit;
   font-size: 16px;
@@ -118,7 +118,7 @@ export const SendButton = styled.button`
   background: ${ACCENT_COLOR};
   border: 0;
   border-radius: 8px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   cursor: pointer;
   flex: 0 0 auto;
   font-size: 16px;
@@ -129,10 +129,10 @@ export const SendButton = styled.button`
 
 // 보내는 중에만 나오는 취소 버튼 (보내기 버튼과 같은 크기)
 export const CancelButton = styled.button`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   flex: 0 0 auto;
   font-size: 16px;
@@ -167,7 +167,7 @@ export const ApiTestPanel = styled.div`
 `;
 
 export const Card = styled.section`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER};
   border-radius: 12px;
   display: flex;
@@ -188,7 +188,7 @@ export const CardHead = styled.header`
   padding: 16px 20px;
 
   h2 {
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     font-size: 18px;
     font-weight: 700;
     line-height: normal;
@@ -210,7 +210,7 @@ export const Field = styled.label`
 `;
 
 export const FieldLabel = styled.label`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 15px;
   font-weight: 700;
   line-height: normal;
@@ -219,7 +219,7 @@ export const FieldLabel = styled.label`
 export const TextInput = styled.input`
   border: ${BORDER};
   border-radius: 6px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font: inherit;
   font-size: 15px;
   line-height: normal;
@@ -243,7 +243,7 @@ export const TextInput = styled.input`
 export const BodyInput = styled.textarea`
   border: ${BORDER};
   border-radius: 6px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-family: ${Xquare_fonts.mono};
   font-size: 15px;
   line-height: normal;
@@ -267,7 +267,7 @@ export const BodyInput = styled.textarea`
 `;
 
 export const FieldHint = styled.p`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: 14px;
   line-height: normal;
   margin: 0;
@@ -284,7 +284,7 @@ export const TabButton = styled.button`
   background: transparent;
   border: 0;
   border-bottom: 2px solid transparent;
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   cursor: pointer;
   font-size: 15px;
   line-height: normal;
@@ -292,7 +292,7 @@ export const TabButton = styled.button`
 
   &[aria-pressed="true"] {
     border-bottom-color: ${ACCENT_COLOR};
-    color: ${ACCENT_COLOR};
+    color: ${Xquare_theme.linkBright};
     font-weight: 700;
   }
 `;
@@ -300,7 +300,7 @@ export const TabButton = styled.button`
 export const CodePanel = styled.pre`
   background: ${Xquare_colors.gray[700]};
   border-radius: 10px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onCode};
   font-family: ${Xquare_fonts.mono};
   font-size: 15px;
   line-height: normal;
@@ -331,10 +331,10 @@ export const ActionList = styled.div`
 `;
 
 export const ActionButton = styled.button`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   font-size: 14px;
   font-weight: 700;
@@ -353,13 +353,13 @@ export const HeadActionButton = styled(ActionButton)`
   padding: 6px 12px;
 
   &:disabled {
-    color: ${Xquare_colors.gray[600]};
+    color: ${Xquare_theme.textGray};
     cursor: not-allowed;
   }
 `;
 
 export const ResponseMeta = styled.span`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: 14px;
   line-height: normal;
   white-space: nowrap;
@@ -381,7 +381,7 @@ export const HistoryItem = styled.li`
 `;
 
 export const HistoryPath = styled.span`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 15px;
   line-height: normal;
   margin-right: auto;
@@ -393,14 +393,14 @@ export const HistoryPath = styled.span`
 
 export const HistoryStatus = styled.span<{ isError: boolean }>`
   color: ${(props) =>
-    props.isError ? Xquare_colors.red[600] : Xquare_colors.green[500]};
+    props.isError ? Xquare_theme.danger : Xquare_theme.success};
   font-size: 14px;
   font-weight: 700;
   line-height: normal;
 `;
 
 export const HistoryTime = styled.time`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: 14px;
   line-height: normal;
 `;

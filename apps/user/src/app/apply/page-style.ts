@@ -1,14 +1,14 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../index";
+import { Xquare_theme, Xquare_tones } from "../../index";
 
 // 신청서 공통 색 (Figma 초안 기준)
-const INK = "#111111";
-const TEXT = "#3F3F46";
-const MUTED = "#71717A";
-const BORDER = "#D4D4D8";
-const LINE = "#E4E4E7";
-const WARN = "#B86105";
+const INK = Xquare_theme.textInk;
+const TEXT = Xquare_theme.textBody;
+const MUTED = Xquare_theme.textSubZinc;
+const BORDER = Xquare_theme.borderInput;
+const LINE = Xquare_theme.borderZinc;
+const WARN = Xquare_tones.restricted.text;
 
 export const ApplyContainer = styled.main`
   box-sizing: border-box;
@@ -47,7 +47,7 @@ export const ApplyTitle = styled.h1`
 `;
 
 export const ApplySubtitle = styled.p`
-  color: #52525b;
+  color: ${Xquare_theme.textSubStrong};
   font-size: 15px;
   line-height: 1.5;
   margin: 0;
@@ -61,7 +61,7 @@ export const CategoryChips = styled.nav`
 `;
 
 export const CategoryChip = styled(Link)`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: 1px solid ${BORDER};
   border-radius: 999px;
   color: ${TEXT};
@@ -77,20 +77,23 @@ export const CategoryChip = styled(Link)`
   &[aria-current="page"] {
     background: ${INK};
     border-color: ${INK};
-    color: ${Xquare_colors.white};
+    color: ${Xquare_theme.bg};
   }
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[500]};
+    outline: 2px solid ${Xquare_theme.accent};
     outline-offset: 2px;
   }
 `;
 
 // 분야 등급별 안내 카드 색 (카드 배경 / 카드 테두리). 등급 태그 색은 공용 Tag가 맡음
 export const TIER_COLORS = {
-  public: { bg: "#F5F8FF", border: "#D5E0FA" },
-  school: { bg: "#F4FBF6", border: "#CFE8D8" },
-  restricted: { bg: "#FFFAF3", border: "#F6D7B5" },
+  public: { bg: Xquare_tones.public.bg, border: Xquare_tones.public.line },
+  school: { bg: Xquare_tones.school.bg, border: Xquare_tones.school.line },
+  restricted: {
+    bg: Xquare_tones.restricted.bg,
+    border: Xquare_tones.restricted.line,
+  },
 } as const;
 
 export type TierColor = (typeof TIER_COLORS)[keyof typeof TIER_COLORS];
@@ -129,8 +132,8 @@ export const CategoryInfoDescription = styled.p`
 `;
 
 export const RejectNotice = styled.div`
-  background: #fff2f2;
-  border: 1px solid #f5bfbf;
+  background: ${Xquare_tones.danger.bg};
+  border: 1px solid ${Xquare_tones.danger.line};
   border-radius: 12px;
   box-sizing: border-box;
   display: flex;
@@ -140,14 +143,14 @@ export const RejectNotice = styled.div`
 `;
 
 export const RejectNoticeTitle = styled.p`
-  color: #cc2929;
+  color: ${Xquare_theme.dangerStrong};
   font-size: 15px;
   font-weight: 700;
   margin: 0;
 `;
 
 export const RejectNoticeReason = styled.p`
-  color: #33333d;
+  color: ${Xquare_theme.textNotice};
   font-size: 14px;
   line-height: 1.5;
   margin: 0;
@@ -162,7 +165,7 @@ export const ApplyForm = styled.form`
 
 // 입력칸을 담는 카드
 export const FormCard = styled.div`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: 1px solid ${LINE};
   border-radius: 12px;
   box-sizing: border-box;
@@ -218,7 +221,7 @@ export const FieldHint = styled.p<{ warn?: boolean }>`
 `;
 
 const fieldBox = `
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: 1px solid ${BORDER};
   border-radius: 8px;
   box-sizing: border-box;
@@ -232,12 +235,12 @@ const fieldBox = `
   width: 100%;
 
   &::placeholder {
-    color: #a1a1aa;
+    color: ${Xquare_theme.textMuted};
     opacity: 1;
   }
 
   &:focus-visible {
-    border-color: ${Xquare_colors.purple[500]};
+    border-color: ${Xquare_theme.accent};
   }
 `;
 
@@ -255,13 +258,13 @@ export const FieldTextarea = styled.textarea`
 // 다시 신청에서 바꿀 수 없는 값
 export const FixedFieldValue = styled.input`
   ${fieldBox}
-  background: #f4f4f5;
+  background: ${Xquare_theme.surfaceStrong};
   color: ${TEXT};
 `;
 
 export const FieldCounter = styled.span`
   align-self: flex-end;
-  color: #a1a1aa;
+  color: ${Xquare_theme.textMuted};
   font-size: 12px;
 `;
 
@@ -282,10 +285,10 @@ export const ApplyFooterHint = styled.p<{ warn?: boolean }>`
 `;
 
 export const SubmitButton = styled.button`
-  background: ${Xquare_colors.purple[500]};
+  background: ${Xquare_theme.accent};
   border: 0;
   border-radius: 8px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   cursor: pointer;
   font: inherit;
   font-size: 14px;
@@ -295,13 +298,13 @@ export const SubmitButton = styled.button`
   padding: 0 20px;
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[500]};
+    outline: 2px solid ${Xquare_theme.accent};
     outline-offset: 2px;
   }
 
   &:disabled {
     background: ${LINE};
-    color: #a1a1aa;
+    color: ${Xquare_theme.textMuted};
     cursor: not-allowed;
   }
 `;

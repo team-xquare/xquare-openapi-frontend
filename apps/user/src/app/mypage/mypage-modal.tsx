@@ -12,7 +12,7 @@ import {
   PrimaryButton,
   SecondaryButton,
 } from "../../components/modal/modal-style";
-import { Xquare_colors } from "../../index";
+import { Xquare_colors, Xquare_theme } from "../../index";
 import {
   PROJECT_NAME_MAX_LENGTH,
   SERVICE_URL_MAX_LENGTH,
@@ -671,9 +671,11 @@ export function RenewSuccessModal({
 }
 
 const SuccessDialog = styled.dialog`
+  background: ${Xquare_theme.bg};
   border: 0;
   border-radius: 14px;
-  color: ${Xquare_colors.slate[900]};
+  box-shadow: 0 0 0 1px ${Xquare_theme.edge};
+  color: ${Xquare_theme.text};
   margin: auto;
   padding: 32px;
   text-align: left;
@@ -688,13 +690,13 @@ const SuccessDialog = styled.dialog`
   }
 
   p {
-    color: ${Xquare_colors.gray[600]};
+    color: ${Xquare_theme.textGray};
     font-size: 13px;
     margin: 0 0 14px;
   }
 
   small {
-    color: ${Xquare_colors.red[500]};
+    color: ${Xquare_theme.dangerLabel};
     display: block;
     font-size: 11px;
     margin: 10px 0 22px;
@@ -711,7 +713,7 @@ const KeyRow = styled.div`
   padding: 12px 14px;
 
   code {
-    color: ${Xquare_colors.white};
+    color: ${Xquare_theme.onCode};
     font-size: 12px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -720,10 +722,10 @@ const KeyRow = styled.div`
 `;
 
 const CopyButton = styled.button`
-  background: ${Xquare_colors.blue[500]};
+  background: ${Xquare_theme.primary};
   border: 0;
   border-radius: 6px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   cursor: pointer;
   font-weight: 700;
   padding: 10px 16px;
@@ -737,8 +739,8 @@ const DeleteModalButtons = styled.div`
 `;
 
 const DeleteConfirmButton = styled(PrimaryButton)`
-  background: ${Xquare_colors.red[500]};
-  border-color: ${Xquare_colors.red[500]};
+  background: ${Xquare_theme.dangerFill};
+  border-color: ${Xquare_theme.dangerFill};
   font-size: 15px;
   font-weight: 600;
   min-height: 44px;
@@ -746,10 +748,10 @@ const DeleteConfirmButton = styled(PrimaryButton)`
 `;
 
 const ProjectNameInput = styled.input`
-  border: 1px solid ${Xquare_colors.slate[400]};
+  border: 1px solid ${Xquare_theme.borderStrong};
   border-radius: 8px;
   box-sizing: border-box;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font: inherit;
   font-size: 16px;
   outline: none;
@@ -757,7 +759,7 @@ const ProjectNameInput = styled.input`
   width: 100%;
 
   &:focus {
-    border-color: ${Xquare_colors.blue[500]};
+    border-color: ${Xquare_theme.primary};
   }
 `;
 
@@ -768,7 +770,7 @@ const ModalButtons = styled.div`
 `;
 
 const ModalError = styled.p`
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
   font-size: 14px;
   margin: 12px 0 0;
 `;
@@ -782,12 +784,12 @@ const AddFieldOptions = styled.div`
 
 const AddFieldOption = styled.label<{ selected: boolean; $disabled: boolean }>`
   align-items: center;
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: 1px solid
     ${(props) =>
-      props.selected ? Xquare_colors.blue[500] : Xquare_colors.slate[400]};
+      props.selected ? Xquare_theme.primary : Xquare_theme.borderStrong};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   display: flex;
   gap: 10px;
@@ -796,8 +798,8 @@ const AddFieldOption = styled.label<{ selected: boolean; $disabled: boolean }>`
   text-align: left;
 
   ${(props) => props.$disabled && `
-    background: ${Xquare_colors.slate[50]};
-    color: ${Xquare_colors.gray[500]};
+    background: ${Xquare_theme.surface};
+    color: ${Xquare_theme.textQuiet};
     cursor: not-allowed;
     opacity: 0.72;
   `}
@@ -809,7 +811,7 @@ const AddFieldOption = styled.label<{ selected: boolean; $disabled: boolean }>`
   }
 
   small {
-    color: ${Xquare_colors.gray[600]};
+    color: ${Xquare_theme.textGray};
     font-size: 12px;
   }
 `;
@@ -819,15 +821,15 @@ const AddFieldLevelTag = styled(Tag)`
 `;
 
 const AddFieldRadio = styled.input`
-  accent-color: ${Xquare_colors.blue[500]};
+  accent-color: ${Xquare_theme.primary};
   flex: 0 0 auto;
 `;
 
 const ConfirmButton = styled.button`
-  background: ${Xquare_colors.blue[500]};
+  background: ${Xquare_theme.primary};
   border: 0;
   border-radius: 8px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   cursor: pointer;
   font-weight: 600;
   min-height: 44px;

@@ -1,10 +1,10 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../index";
+import { Xquare_theme } from "../../index";
 
 export const CategoryBackLink = styled(Link)`
   align-self: flex-start;
-  color: ${Xquare_colors.purple[500]};
+  color: ${Xquare_theme.accentText};
   font-size: 14px;
   font-weight: 500;
 
@@ -41,7 +41,7 @@ export const CategoryTitleGroup = styled.div`
 `;
 
 export const CategoryTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 32px;
   font-weight: 700;
   line-height: 1.4;
@@ -49,9 +49,9 @@ export const CategoryTitle = styled.h1`
 `;
 
 export const CategoryApplyLink = styled(Link)`
-  background-color: ${Xquare_colors.purple[500]};
+  background-color: ${Xquare_theme.accent};
   border-radius: 8px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   flex-shrink: 0;
   font-size: 15px;
   font-weight: 600;
@@ -62,7 +62,7 @@ export const CategoryApplyLink = styled(Link)`
 `;
 
 export const CategoryLead = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 16px;
   line-height: 1.5;
   margin: 0;
@@ -81,12 +81,12 @@ export const CategoryFacts = styled.dl`
   }
 
   dt {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-size: 13px;
   }
 
   dd {
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     font-size: 16px;
     font-weight: 600;
     margin: 0;
@@ -94,7 +94,7 @@ export const CategoryFacts = styled.dl`
 `;
 
 export const CategorySectionTitle = styled.h2`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 20px;
   font-weight: 600;
   line-height: 1.4;
@@ -113,7 +113,7 @@ export const CategoryEndpointLink = styled(Link)`
 `;
 
 export const CategoryEndpointCard = styled.article`
-  border: 1px solid #e5e8eb;
+  border: 1px solid ${Xquare_theme.border};
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -133,7 +133,7 @@ export const CategoryEndpointMeta = styled.div`
   min-width: 0;
 
   code {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-family: inherit;
     font-size: 15px;
     font-weight: 500;
@@ -142,20 +142,20 @@ export const CategoryEndpointMeta = styled.div`
 `;
 
 export const CategoryEndpointMethod = styled.span`
-  color: ${Xquare_colors.purple[500]};
+  color: ${Xquare_theme.accentText};
   font-size: 13px;
   font-weight: 600;
 `;
 
 export const CategoryEndpointChevron = styled.span`
-  color: ${Xquare_colors.slate[500]};
+  color: ${Xquare_theme.textFaint};
   font-size: 20px;
   line-height: 1;
   margin-left: auto;
 `;
 
 export const CategoryEndpointTitle = styled.h3`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 22px;
   font-weight: 600;
   line-height: 1.4;
@@ -163,7 +163,7 @@ export const CategoryEndpointTitle = styled.h3`
 `;
 
 export const CategoryEndpointDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 15px;
   line-height: 1.5;
   margin: 0;
