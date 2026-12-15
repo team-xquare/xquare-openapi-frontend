@@ -85,20 +85,27 @@ export async function fetchAllNotices(signal?: AbortSignal) {
   }
 }
 
-// 공지 한 페이지(최신순)와 전체 건수. 홈의 최근 공지 · 공지 현황에 씀
-export async function fetchNoticePage(
-  page: number,
-  size: number,
-  signal?: AbortSignal,
-) {
-  const response = await api.get<NoticeListResponse>(
-    `/notices?page=${page}&size=${size}`,
-    { signal },
-  );
-  return {
-    notices: response.notices.map(toNoticeSummary),
-    totalCount: response.totalCount,
-  };
+// 홈의 최근 공지 · 공지 현황. 최신순 첫 페이지와 전체 건수, 작성 일시가 month("2026-09")인 건수.
+// 최신순이라 그 달보다 오래된 공지가 나올 때까지만 다음 페이지를 받아 셈
+export async function fetchNoticeOverview(month: string, signal?: AbortSignal) {
+  const fetchPage = (page: number) =>
+    api.get<NoticeListResponse>(
+      `/notices?page=${page}&size=${LIST_FETCH_SIZE}`,
+      { signal },
+    );
+  const first = await fetchPage(0);
+  const notices = first.notices.map(toNoticeSummary);
+  let monthCount = 0;
+  for (let page = 0, response = first; ; page += 1) {
+    const inMonth = response.notices.filter((notice) =>
+      notice.createdAt.startsWith(month),
+    ).length;
+    monthCount += inMonth;
+    if (inMonth < response.notices.length || page + 1 >= response.totalPage) {
+      return { notices, totalCount: first.totalCount, monthCount };
+    }
+    response = await fetchPage(page + 1);
+  }
 }
 
 export async function fetchNotice(id: string, signal?: AbortSignal): Promise<Notice> {
