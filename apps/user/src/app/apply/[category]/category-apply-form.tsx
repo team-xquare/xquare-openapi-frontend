@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Modal } from "../../../components/modal";
+import { failureMessage } from "../../error-content";
 import { EmailVerificationModal } from "../email-verification-modal";
 import { ResendButton } from "../email-verification-modal-style";
 import {
@@ -267,7 +268,10 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
               );
             } catch (error) {
               setSubmitError(
-                "프로젝트와 분야 신청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.",
+                failureMessage(
+                  error,
+                  "프로젝트와 분야 신청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.",
+                ),
               );
               throw error;
             }

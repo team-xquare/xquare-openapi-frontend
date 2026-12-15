@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ApiError } from "@xquare/api";
+import { failureMessage } from "../error-content";
 import { api } from "@/lib/api";
 import { currentPath, withReturnPath } from "@/lib/return-path";
 import { Tag } from "../../components/tag";
@@ -55,11 +55,7 @@ export function useMyInfo({ redirectToLogin = true } = {}): MyInfoState {
       })
       .catch((caught: unknown) => {
         if (request.signal.aborted) return;
-        setError(
-          caught instanceof ApiError
-            ? caught.message
-            : "계정 정보를 불러오지 못했습니다.",
-        );
+        setError(failureMessage(caught, "계정 정보를 불러오지 못했습니다."));
       });
     return () => request.abort();
   }, [router, reloadKey, redirectToLogin]);

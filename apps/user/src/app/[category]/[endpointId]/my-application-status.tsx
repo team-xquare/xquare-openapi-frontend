@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ApiError } from "@xquare/api";
+import { failureMessage } from "../../error-content";
 import { api } from "@/lib/api";
 import { currentPath, withReturnPath } from "@/lib/return-path";
 import {
@@ -84,10 +84,7 @@ export function MyApplicationStatus({ field }: { field: ApiField }) {
         if (request.signal.aborted) return;
         setState({
           kind: "error",
-          message:
-            error instanceof ApiError
-              ? error.message
-              : "신청 상태를 불러오지 못했습니다.",
+          message: failureMessage(error, "신청 상태를 불러오지 못했습니다."),
         });
       });
     return () => request.abort();
