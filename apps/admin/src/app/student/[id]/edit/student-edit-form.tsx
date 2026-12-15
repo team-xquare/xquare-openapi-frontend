@@ -25,6 +25,7 @@ import { DeleteStudentModal } from "../../delete-student-modal";
 import {
   parseStudentNumber,
   STUDENT_EMAIL_INPUT_PATTERN,
+  toBirthdayInput,
   toStudentRequest,
   validateStudentForm,
   type StudentFormField,
@@ -239,7 +240,6 @@ function StudentForm({ student }: { student: StudentResponse }) {
             required
             type="text"
             inputMode="numeric"
-            maxLength={10}
             pattern="\d{4}-\d{2}-\d{2}"
             ref={(node) => {
               if (node) inputRefs.current.birthday = node;
@@ -253,9 +253,7 @@ function StudentForm({ student }: { student: StudentResponse }) {
             value={birthday}
             disabled={submitting}
             onChange={(event) => {
-              setBirthday(
-                event.target.value.replace(/[^\d-]/g, "").slice(0, 10),
-              );
+              setBirthday(toBirthdayInput(event.target.value));
               setFieldError(null);
             }}
           />
