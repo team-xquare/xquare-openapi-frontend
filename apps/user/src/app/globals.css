@@ -1,3 +1,180 @@
+/* 화면 색. 스타일 파일은 styles/colors.ts 의 Xquare_theme 으로 이 변수를 씀.
+   라이트 값은 원래 화면 색 그대로이고, 다크 값만 새로 정함 */
+:root {
+  color-scheme: light;
+  --color-bg: #ffffff;
+  --color-surface: #f9f9fb;
+  --color-surface-alt: #f6f7f9;
+  --color-surface-zinc: #fafafa;
+  --color-surface-cool: #f8f9fa;
+  --color-surface-strong: #f4f4f5;
+  --color-auth-notice-bg: #dcefe6;
+  --color-border: #e5e8eb;
+  --color-border-zinc: #e4e4e7;
+  --color-border-cool: #e1e4e8;
+  --color-border-divider: #dedede;
+  --color-divider: #f4f4f5;
+  --color-border-input: #d4d4d8;
+  --color-border-strong: #b1b8be;
+  --color-border-quiet: #ababab;
+  --color-border-disabled: #eaeaea;
+  --color-line-strong: #222222;
+  --color-text: #1e2124;
+  --color-text-black: #000000;
+  --color-text-ink: #111111;
+  --color-text-zinc: #18181b;
+  --color-text-body: #3f3f46;
+  --color-text-deep: #323232;
+  --color-text-notice: #33333d;
+  --color-text-sub: #5c646b;
+  --color-text-gray: #6b737a;
+  --color-text-cool: #7b8494;
+  --color-text-sub-zinc: #71717a;
+  --color-text-sub-strong: #52525b;
+  --color-text-status: #6b7280;
+  --color-text-faint: #8c8c94;
+  --color-text-quiet: #ababab;
+  --color-text-muted: #a1a1aa;
+  --color-text-hint: #b1b8be;
+  --color-text-placeholder: #8c9199;
+  --color-text-disabled: #eaeaea;
+  --color-text-disabled-alt: #bebebe;
+  --color-accent: #9650fa;
+  --color-accent-hover: #8a38f5;
+  --color-accent-text: #9650fa;
+  --color-accent-focus: #8a38f5;
+  --color-accent-strong: #6d28d9;
+  --color-accent-soft: #f2e9fe;
+  --color-accent-pressed-bg: #be9de8;
+  --color-accent-pressed: #433459;
+  --color-primary: #2563eb;
+  --color-primary-bright: #256ef4;
+  --color-link: #2563eb;
+  --color-link-bright: #256ef4;
+  --color-auth-link: #5050ff;
+  --color-danger: #d94040;
+  --color-danger-label: #ff5353;
+  --color-danger-strong: #cc2929;
+  --color-danger-fill: #ff5353;
+  --color-success: #0f9959;
+  --color-pending-text: #c46700;
+  --color-status-401-text: #d97706;
+  --color-status-401-bg: #fff7ed;
+  --color-status-403-text: #dc2626;
+  --color-status-403-bg: #fef2f2;
+  --color-status-503-text: #7c3aed;
+  --color-status-503-bg: #f5f3ff;
+  --color-shadow: #00000018;
+  --color-edge: transparent;
+
+  /* 등급 · 상태 태그. text 글씨, border 태그 테두리, bg 옅은 배경, line 옅은 카드 테두리 */
+  --tone-public-text: #2e54cc;
+  --tone-public-border: #a9bcf2;
+  --tone-public-bg: #f5f8ff;
+  --tone-public-line: #d5e0fa;
+  --tone-school-text: #17803d;
+  --tone-school-border: #9fd3b2;
+  --tone-school-bg: #f4fbf6;
+  --tone-school-line: #cfe8d8;
+  --tone-restricted-text: #b86105;
+  --tone-restricted-border: #f0b37a;
+  --tone-restricted-bg: #fffaf3;
+  --tone-restricted-line: #f6d7b5;
+  --tone-danger-text: #c62828;
+  --tone-danger-border: #f0a8a8;
+  --tone-danger-bg: #fff2f2;
+  --tone-danger-line: #f5bfbf;
+  --tone-neutral-text: #475467;
+  --tone-neutral-border: #d0d5dd;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #141519;
+  --color-surface: #1c1e23;
+  --color-surface-alt: #1c1e23;
+  --color-surface-zinc: #1c1e23;
+  --color-surface-cool: #1c1e23;
+  --color-surface-strong: #25282e;
+  --color-auth-notice-bg: #14261c;
+  --color-border: #33373e;
+  --color-border-zinc: #33373e;
+  --color-border-cool: #33373e;
+  --color-border-divider: #33373e;
+  --color-divider: #25282e;
+  --color-border-input: #4b515a;
+  --color-border-strong: #4b515a;
+  --color-border-quiet: #5a606a;
+  --color-border-disabled: #2a2d33;
+  --color-line-strong: #a4acb4;
+  --color-text: #e7e9ec;
+  --color-text-black: #e7e9ec;
+  --color-text-ink: #e7e9ec;
+  --color-text-zinc: #e7e9ec;
+  --color-text-body: #cdd1d6;
+  --color-text-deep: #d5d8dc;
+  --color-text-notice: #d5d8dc;
+  --color-text-sub: #a4acb4;
+  --color-text-gray: #a4acb4;
+  --color-text-cool: #a4acb4;
+  --color-text-sub-zinc: #a4acb4;
+  --color-text-sub-strong: #b4bbc2;
+  --color-text-status: #a4acb4;
+  --color-text-faint: #8a929b;
+  --color-text-quiet: #8a929b;
+  --color-text-muted: #767d86;
+  --color-text-hint: #767d86;
+  --color-text-placeholder: #767d86;
+  --color-text-disabled: #4b515a;
+  --color-text-disabled-alt: #4b515a;
+  --color-accent: #9650fa;
+  --color-accent-hover: #8a38f5;
+  --color-accent-text: #b794ff;
+  --color-accent-focus: #b794ff;
+  --color-accent-strong: #c4a5ff;
+  --color-accent-soft: #2a2140;
+  --color-accent-pressed-bg: #3a2a5c;
+  --color-accent-pressed: #d9c6ff;
+  --color-primary: #2563eb;
+  --color-primary-bright: #256ef4;
+  --color-link: #7da6ff;
+  --color-link-bright: #7da6ff;
+  --color-auth-link: #9a9aff;
+  --color-danger: #ff8a8a;
+  --color-danger-label: #ff8a8a;
+  --color-danger-strong: #ff8a8a;
+  --color-danger-fill: #e04848;
+  --color-success: #4cc38a;
+  --color-pending-text: #f0a45c;
+  --color-status-401-text: #f0a45c;
+  --color-status-401-bg: #2a1e12;
+  --color-status-403-text: #ff8a8a;
+  --color-status-403-bg: #2c1616;
+  --color-status-503-text: #c4a5ff;
+  --color-status-503-bg: #2a2140;
+  --color-shadow: #00000066;
+  --color-edge: #33373e;
+
+  --tone-public-text: #8ea8ff;
+  --tone-public-border: #3d4f8a;
+  --tone-public-bg: #19203a;
+  --tone-public-line: #2a3760;
+  --tone-school-text: #5fcb8a;
+  --tone-school-border: #2f6b48;
+  --tone-school-bg: #14261c;
+  --tone-school-line: #22452f;
+  --tone-restricted-text: #f0a45c;
+  --tone-restricted-border: #7a4a1c;
+  --tone-restricted-bg: #2a1e12;
+  --tone-restricted-line: #4d3419;
+  --tone-danger-text: #ff8a8a;
+  --tone-danger-border: #7a3333;
+  --tone-danger-bg: #2c1616;
+  --tone-danger-line: #5a2626;
+  --tone-neutral-text: #a9b4c2;
+  --tone-neutral-border: #4b515a;
+}
+
 *,
 *::before,
 *::after {
@@ -6,9 +183,8 @@
 
 html,
 body {
-  background: #fff;
-  color: #111;
-  color-scheme: light;
+  background: var(--color-bg);
+  color: var(--color-text-ink);
   width: 100%;
   min-height: 100%;
   margin: 0;

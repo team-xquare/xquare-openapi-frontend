@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar";
 import { api, TOKEN_STORAGE_KEY } from "@/lib/api";
 import { currentPath, withReturnPath } from "@/lib/return-path";
+import { Xquare_theme } from "@/styles/colors";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지
 const FULL_SCREEN_PATHS = ["/login", "/signup", "/forgot-password"];
@@ -102,7 +103,7 @@ const Container = styled.div`
 `;
 
 const Page = styled.div<{ isFullScreen: boolean }>`
-  background-color: #fff;
+  background-color: ${Xquare_theme.bg};
   margin-left: ${(props) => (props.isFullScreen ? "0" : "280px")};
   width: ${(props) => (props.isFullScreen ? "100%" : "calc(100% - 280px)")};
   height: 100vh;
