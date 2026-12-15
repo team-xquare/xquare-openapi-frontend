@@ -138,8 +138,7 @@ export default function NoticeListPage() {
           <tr>
             <th scope="col">제목</th>
             <th scope="col">작성자</th>
-            <th scope="col">작성일시</th>
-            <th scope="col">최종 수정</th>
+            <th scope="col">최종 수정 일시</th>
             <th scope="col">
               <VisuallyHidden>관리</VisuallyHidden>
             </th>
@@ -150,8 +149,8 @@ export default function NoticeListPage() {
             <tr key={notice.id}>
               <td title={notice.title}>{notice.title}</td>
               <td>{notice.author}</td>
-              <td>{notice.createdAt}</td>
-              <td>{notice.updatedAt ?? "—"}</td>
+              {/* 수정한 적이 없으면 작성 일시가 마지막으로 바뀐 때 */}
+              <td>{notice.updatedAt ?? notice.createdAt}</td>
               <td>
                 <RowActions>
                   <RowEditLink
@@ -173,7 +172,7 @@ export default function NoticeListPage() {
           ))}
           {rows.length === 0 && (
             <tr>
-              <EmptyCell colSpan={5}>
+              <EmptyCell colSpan={4}>
                 {loadError ? (
                   <CellStatus role="alert">
                     {loadError}
