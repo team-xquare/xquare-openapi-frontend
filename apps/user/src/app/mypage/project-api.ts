@@ -154,7 +154,8 @@ export async function deleteProject(projectId: number): Promise<void> {
 // 서버가 받는 길이 · 형식 (CreateProjectRequest)
 export const PROJECT_NAME_MAX_LENGTH = 30;
 export const SERVICE_URL_MAX_LENGTH = 255;
-export const SERVICE_URL_PATTERN = /^https?:\/\/\S+$/;
+// 서버 형식 ^https?://[!-~]+$ (공백 · 한글 없이 출력 가능한 ASCII만)
+export const SERVICE_URL_PATTERN = /^https?:\/\/[!-~]+$/;
 
 export async function fetchProjectDetail(
   projectId: number,

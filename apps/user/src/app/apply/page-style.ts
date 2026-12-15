@@ -210,8 +210,8 @@ export const FieldMark = styled.span<{ required?: boolean }>`
   font-weight: 400;
 `;
 
-export const FieldHint = styled.p`
-  color: ${MUTED};
+export const FieldHint = styled.p<{ warn?: boolean }>`
+  color: ${({ warn }) => (warn ? WARN : MUTED)};
   font-size: 12px;
   line-height: 1.5;
   margin: 0;

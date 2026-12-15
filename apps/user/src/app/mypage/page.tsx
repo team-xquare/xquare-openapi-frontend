@@ -309,12 +309,24 @@ export default function MyPage() {
                         <>
                           <ActionButton
                             type="button"
+                            disabled={myInfo.kind !== "loaded"}
+                            title={
+                              myInfo.kind === "loaded"
+                                ? undefined
+                                : "계정 정보를 불러온 뒤 쓸 수 있습니다."
+                            }
                             onClick={() => setRenewProject(project)}
                           >
                             키 갱신
                           </ActionButton>
                           <ActionButton
                             type="button"
+                            disabled={myInfo.kind !== "loaded"}
+                            title={
+                              myInfo.kind === "loaded"
+                                ? undefined
+                                : "계정 정보를 불러온 뒤 쓸 수 있습니다."
+                            }
                             onClick={() => setReissueProject(project)}
                           >
                             키 재발급
