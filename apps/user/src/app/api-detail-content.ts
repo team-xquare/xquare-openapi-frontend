@@ -57,7 +57,9 @@ const accessInfoFor = (
 ): InfoListItem[] => {
   const [stage, approval, unit] = {
     public: [
-      "공개 API — 활용신청하면 승인 없이 바로 호출할 수 있습니다.",
+      hasApplyPage
+        ? "공개 API — 활용신청하면 승인 없이 바로 호출할 수 있습니다."
+        : "공개 API — 활용신청 화면이 준비되면 승인 없이 신청해 호출할 수 있습니다.",
       "승인 없음",
       `${name} 분야 (공개) — 프로젝트에서 ${name} 분야를 신청하면 이 API를 그 프로젝트의 API 키로 바로 호출할 수 있습니다.`,
     ],

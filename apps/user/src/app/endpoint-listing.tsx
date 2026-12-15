@@ -65,6 +65,7 @@ export function EndpointListing({ groups }: { groups: EndpointGroup[] }) {
                 </EndpointGroupTitleRow>
                 <EndpointGroupMeta>
                   {group.access &&
+                    APPLY_PATHS[group.id] &&
                     `${ENDPOINT_ACCESS_DESCRIPTIONS[group.access]} · `}
                   API {group.endpoints.length}개
                 </EndpointGroupMeta>
