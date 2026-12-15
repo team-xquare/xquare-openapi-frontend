@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import {
   DEFAULT_REQUEST,
   readPrefilledRequest,
-  HTTP_METHODS,
   displayPath,
   pathPlaceholders,
   queryFieldsFor,
@@ -22,7 +21,6 @@ import {
   ApiTestLead,
   ApiTestPanel,
   ApiTestTitle,
-  BodyInput,
   CancelButton,
   Card,
   CardBody,
@@ -38,8 +36,7 @@ import {
   HistoryPath,
   HistoryStatus,
   HistoryTime,
-  MethodSelect,
-  MethodSelectWrap,
+  MethodBadge,
   RequestBar,
   ResponseCodePanel,
   ResponseMeta,
@@ -51,7 +48,7 @@ import {
   UrlInput,
 } from "./page-style";
 
-const REQUEST_TABS = ["Params", "Headers", "Body"];
+const REQUEST_TABS = ["Params", "Headers"];
 const RESPONSE_TABS = ["Body", "Headers", "cURL"];
 // 서버가 이 시간 안에 응답하지 않으면 요청을 멈춤
 const REQUEST_TIMEOUT_MS = 30000;
@@ -100,25 +97,16 @@ function quoteShell(value: string) {
   return `'${value.replace(/'/g, "'\\''")}'`;
 }
 
-// 키를 입력하지 않았으면 X-API-KEY 헤더는 보내지 않음
-function getHeaders(apiKey: string, hasBody: boolean) {
-  return [
-    ...(apiKey ? [`X-API-KEY: ${apiKey}`] : []),
-    ...(hasBody ? ["Content-Type: application/json"] : []),
-  ];
+// 키를 입력하지 않았으면 X-API-Key 헤더는 보내지 않음
+function getHeaders(apiKey: string) {
+  return apiKey ? [`X-API-Key: ${apiKey}`] : [];
 }
 
-function getCurlLines(
-  method: HttpMethod,
-  url: string,
-  headers: string[],
-  body?: string,
-) {
+function getCurlLines(method: HttpMethod, url: string, headers: string[]) {
   const lines = [
     `curl -X ${method} ${quoteShell(url)}`,
     ...headers.map((header) => `  -H ${quoteShell(header)}`),
   ];
-  if (body) lines.push(`  -d ${quoteShell(body)}`);
 
   return lines.map((line, index) =>
     index < lines.length - 1 ? `${line} \\` : line,
@@ -166,11 +154,11 @@ function Tabs({
 }
 
 export default function ApiTestPage() {
-  const [method, setMethod] = useState(DEFAULT_REQUEST.method);
+  // 제공하는 API는 조회(GET)뿐이라 메서드는 고정
+  const method: HttpMethod = "GET";
   const [url, setUrl] = useState(DEFAULT_REQUEST.url);
   const fieldId = useId();
   const [apiKey, setApiKey] = useState("");
-  const [body, setBody] = useState("");
   const [requestTab, setRequestTab] = useState("Params");
   const [responseTab, setResponseTab] = useState("Body");
   const [response, setResponse] = useState<ApiResponse | null>(null);
@@ -185,7 +173,6 @@ export default function ApiTestPage() {
     const timer = window.setTimeout(() => {
       const prefilled = readPrefilledRequest(window.location.search);
       if (!prefilled) return;
-      setMethod(prefilled.method);
       setUrl(prefilled.url);
     }, 0);
     return () => window.clearTimeout(timer);
@@ -202,8 +189,6 @@ export default function ApiTestPage() {
     [],
   );
 
-  const hasBody = method !== "GET";
-  const requestBody = hasBody ? body : undefined;
   const parsedUrl = parseUrl(url);
   const queryFields = parsedUrl ? queryFieldsFor(parsedUrl) : [];
   const placeholders = parsedUrl ? pathPlaceholders(parsedUrl) : [];
@@ -213,14 +198,9 @@ export default function ApiTestPage() {
 
   // 화면에는 API 키를 가리고, 복사할 때만 실제 값을 사용
   const maskedApiKey = "•".repeat(apiKey.length);
-  const headers = getHeaders(maskedApiKey, Boolean(requestBody));
-  const curlLines = getCurlLines(method, url, headers, requestBody);
-  const copyCurlLines = getCurlLines(
-    method,
-    url,
-    getHeaders(apiKey, Boolean(requestBody)),
-    requestBody,
-  );
+  const headers = getHeaders(maskedApiKey);
+  const curlLines = getCurlLines(method, url, headers);
+  const copyCurlLines = getCurlLines(method, url, getHeaders(apiKey));
 
   // 쿼리 파라미터 입력값은 URL에 바로 반영해 요청 바와 항상 같게 유지
   const handleParamChange = (key: string, value: string) => {
@@ -246,8 +226,7 @@ export default function ApiTestPage() {
       }) satisfies ApiResponse;
 
     const requestHeaders: Record<string, string> = {};
-    if (apiKey) requestHeaders["X-API-KEY"] = apiKey;
-    if (requestBody) requestHeaders["Content-Type"] = "application/json";
+    if (apiKey) requestHeaders["X-API-Key"] = apiKey;
 
     // 한글·줄바꿈처럼 헤더에 쓸 수 없는 값은 보내기 전에 걸러 냄 (네트워크 오류와 구분)
     let fetchHeaders: Headers;
@@ -278,7 +257,6 @@ export default function ApiTestPage() {
       const res = await fetch(target.href, {
         method,
         headers: fetchHeaders,
-        body: requestBody || undefined,
         credentials: "omit",
         signal: controller.signal,
       });
@@ -359,19 +337,7 @@ export default function ApiTestPage() {
       </ApiTestHeader>
 
       <RequestBar>
-        <MethodSelectWrap>
-          <MethodSelect
-            aria-label="HTTP 메서드"
-            value={method}
-            onChange={(event) => setMethod(event.target.value as HttpMethod)}
-          >
-            {HTTP_METHODS.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </MethodSelect>
-        </MethodSelectWrap>
+        <MethodBadge>{method}</MethodBadge>
         <UrlInput
           type="url"
           aria-label="요청 URL"
@@ -400,7 +366,7 @@ export default function ApiTestPage() {
             </CardHead>
             <CardBody>
               <Field>
-                <FieldLabel htmlFor={`${fieldId}-api-key`}>X-API-KEY</FieldLabel>
+                <FieldLabel htmlFor={`${fieldId}-api-key`}>X-API-Key</FieldLabel>
                 <TextInput
                   id={`${fieldId}-api-key`}
                   type="password"
@@ -469,23 +435,6 @@ export default function ApiTestPage() {
               )}
               {requestTab === "Headers" && (
                 <CodePanel>{headers.join("\n")}</CodePanel>
-              )}
-              {requestTab === "Body" && (
-                <Field>
-                  <FieldLabel htmlFor={`${fieldId}-body`}>JSON</FieldLabel>
-                  <BodyInput
-                    id={`${fieldId}-body`}
-                    value={requestBody ?? ""}
-                    placeholder={
-                      hasBody
-                        ? '{ "key": "value" }'
-                        : "GET 요청은 본문을 보내지 않습니다."
-                    }
-                    disabled={!hasBody}
-                    spellCheck={false}
-                    onChange={(event) => setBody(event.target.value)}
-                  />
-                </Field>
               )}
             </CardBody>
           </FillCard>
