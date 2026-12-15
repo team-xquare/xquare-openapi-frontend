@@ -152,7 +152,7 @@ function StudentForm({ student }: { student: StudentResponse }) {
         </PageDescription>
       </PageHead>
 
-      <RegisterForm onSubmit={handleSubmit}>
+      <RegisterForm onSubmit={handleSubmit} noValidate>
         <NumberFields>
           <Field>
             <StudentFieldLabel htmlFor={`${id}-studentNumber`}>

@@ -155,7 +155,7 @@ export default function StudentRegisterPage() {
         </PageDescription>
       </PageHead>
 
-      <RegisterForm onSubmit={handleSubmit}>
+      <RegisterForm onSubmit={handleSubmit} noValidate>
         <NumberFields>
           <Field>
             <StudentFieldLabel htmlFor={`${id}-studentNumber`}>
