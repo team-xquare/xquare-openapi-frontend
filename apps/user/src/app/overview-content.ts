@@ -28,7 +28,7 @@ export const OVERVIEW_LEAD =
 export const HERO_INFO: InfoListItem[] = [
   // 앱이 실제로 부르는 서버 (NEXT_PUBLIC_API_BASE_URL, 없으면 스테이징)
   { label: "Base URL", value: API_BASE_URL, isCode: true },
-  { label: "요청 헤더", value: "X-API-KEY: {apiKey}", isCode: true },
+  { label: "요청 헤더", value: "X-API-Key: {apiKey}", isCode: true },
   { label: "키 유효기간", value: "발급일부터 60일" },
 ];
 
@@ -71,7 +71,7 @@ export const KEY_RENEW = {
 export const AUTH_INFO: InfoListItem[] = [
   {
     label: "인증 방식",
-    value: "공개: 신청하면 바로 사용 · 교내 · 제한: API 키 (X-API-KEY 헤더)",
+    value: "공개: 신청하면 바로 사용 · 교내 · 제한: API 키 (X-API-Key 헤더)",
   },
   {
     label: "키 발급",
