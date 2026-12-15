@@ -131,6 +131,7 @@ export function LoginForm() {
             disabled={submitting}
             title={error}
             titleColor={ERROR_COLOR}
+            invalid={Boolean(error)}
           />
           <KeepReturnPath path="/forgot-password">
             {(href) => (

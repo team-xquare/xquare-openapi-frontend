@@ -339,6 +339,7 @@ export function ForgotPasswordForm() {
               autoComplete="email"
               title={errorFor("email")}
               titleColor={ERROR_COLOR}
+              invalid={Boolean(errorFor("email"))}
               disabled={showVerifyInput}
             />
 
@@ -357,6 +358,7 @@ export function ForgotPasswordForm() {
                 disabled={!showVerifyInput}
                 title={verifyCodeError || notice}
                 titleColor={verifyCodeError ? ERROR_COLOR : NOTICE_COLOR}
+                invalid={Boolean(verifyCodeError)}
               />
             </VerifyInputWrap>
           </>
@@ -375,6 +377,7 @@ export function ForgotPasswordForm() {
               autoComplete="new-password"
               title={errorFor("password")}
               titleColor={ERROR_COLOR}
+              invalid={Boolean(errorFor("password"))}
             />
 
             <Input_text
@@ -386,6 +389,7 @@ export function ForgotPasswordForm() {
               autoComplete="new-password"
               title={passwordCheckError}
               titleColor={ERROR_COLOR}
+              invalid={Boolean(passwordCheckError)}
             />
           </>
         );

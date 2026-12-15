@@ -399,6 +399,7 @@ export function SignupForm() {
               autoComplete="email"
               title={errorFor("email")}
               titleColor={ERROR_COLOR}
+              invalid={Boolean(errorFor("email"))}
               disabled={showVerifyInput}
             />
 
@@ -417,6 +418,7 @@ export function SignupForm() {
                 disabled={!showVerifyInput}
                 title={verifyCodeError || notice}
                 titleColor={verifyCodeError ? ERROR_COLOR : NOTICE_COLOR}
+                invalid={Boolean(verifyCodeError)}
               />
             </VerifyInputWrap>
           </>
@@ -435,6 +437,7 @@ export function SignupForm() {
               autoComplete="off"
               title={errorFor("studentId")}
               titleColor={ERROR_COLOR}
+              invalid={Boolean(errorFor("studentId"))}
             />
 
             <Input_text
@@ -445,6 +448,7 @@ export function SignupForm() {
               autoComplete="name"
               title={errorFor("name")}
               titleColor={ERROR_COLOR}
+              invalid={Boolean(errorFor("name"))}
             />
           </>
         );
@@ -470,6 +474,7 @@ export function SignupForm() {
               autoComplete="username"
               title={errorFor("username")}
               titleColor={ERROR_COLOR}
+              invalid={Boolean(errorFor("username"))}
             />
           </>
         );
@@ -487,6 +492,7 @@ export function SignupForm() {
               autoComplete="new-password"
               title={errorFor("password")}
               titleColor={ERROR_COLOR}
+              invalid={Boolean(errorFor("password"))}
             />
 
             <KeepReturnPath path="/login">
@@ -500,6 +506,7 @@ export function SignupForm() {
                   autoComplete="new-password"
                   title={passwordCheckError}
                   titleColor={ERROR_COLOR}
+                  invalid={Boolean(passwordCheckError)}
                   titleHref={loginLinkShown ? loginHref : undefined}
                 />
               )}
