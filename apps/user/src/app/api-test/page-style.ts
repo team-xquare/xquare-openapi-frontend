@@ -209,7 +209,7 @@ export const Field = styled.label`
   gap: 8px;
 `;
 
-export const FieldLabel = styled.span`
+export const FieldLabel = styled.label`
   color: ${Xquare_colors.slate[900]};
   font-size: 15px;
   font-weight: 700;
