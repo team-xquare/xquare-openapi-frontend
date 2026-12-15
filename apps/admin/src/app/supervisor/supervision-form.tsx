@@ -49,6 +49,7 @@ import {
   RequiredMark,
   SecondaryButton,
 } from "../notice/page-style";
+import { ErrorLink } from "../meal/page-style";
 import { DeleteSupervisionModal } from "./delete-supervision-modal";
 import {
   ChoiceError,
@@ -95,6 +96,8 @@ export function SupervisionForm({
   const [date, setDate] = useState(startDate);
   const [teachers, setTeachers] = useState(initialTeachers);
   const [dateError, setDateError] = useState("");
+  // 이미 배정이 있어 막힌 날짜. 날짜를 바꾸면 링크가 사라짐
+  const [duplicateDate, setDuplicateDate] = useState("");
   const [floorsError, setFloorsError] = useState("");
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -198,6 +201,7 @@ export function SupervisionForm({
         if (existing.id !== null && existing.id !== supervision?.id) {
           if (!request.signal.aborted) {
             setDateError(`${date}에는 이미 등록된 배정이 있습니다.`);
+            setDuplicateDate(date);
           }
           return;
         }
@@ -278,6 +282,11 @@ export function SupervisionForm({
             {dateError && (
               <ErrorText id={`${id}-date-error`} role="alert">
                 {dateError}
+                {duplicateDate === date && (
+                  <ErrorLink href={`/supervisor/${date}/edit`}>
+                    그 날짜 수정하기
+                  </ErrorLink>
+                )}
               </ErrorText>
             )}
           </FormField>
