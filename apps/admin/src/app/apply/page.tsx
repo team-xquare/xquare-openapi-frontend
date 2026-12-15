@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
-import { errorMessage, isAbortError } from "../notice-content";
+import { errorMessage, isAbortError } from "@/lib/api-error";
 import {
   fieldLabel,
   FIELD_LABELS,

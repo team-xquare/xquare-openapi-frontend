@@ -2,7 +2,10 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { LoadStatus } from "@/components/request-status/request-status-style";
+import {
+  CellStatus,
+  LoadStatus,
+} from "@/components/request-status/request-status-style";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import { fetchMeals, type MealResponse } from "@/lib/meals-api";
@@ -182,6 +185,22 @@ function MealMonthList({ today }: { today: string }) {
         등록하지 않은 날짜는 미등록으로, 주말과 급식 없음으로 저장한 날은 급식 없음으로
         표시됩니다.
       </ListHint>
+
+      {/* 급식이 이미 보이는데 다시 불러오기가 실패하면 실패 문구 자리가 없어 날짜 목록 위에 알림 */}
+      {meals && error && (
+        <CellStatus role="alert">
+          {error} 지금 보이는 목록은 최신이 아닐 수 있습니다.
+          <SecondaryButton
+            type="button"
+            onClick={() => {
+              setLoadError(null);
+              setReloadKey((key) => key + 1);
+            }}
+          >
+            다시 시도
+          </SecondaryButton>
+        </CellStatus>
+      )}
 
       {/* 불러오기 전에는 모든 날이 미등록으로 보이지 않도록 날짜 카드 대신 상태 문구를 둠 */}
       {meals ? (

@@ -341,10 +341,12 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
         savedId = await createClub(body, request.signal);
         setCreatedId(savedId);
       }
+      // 등록은 됐지만 응답에서 새 번호를 읽지 못해 로고를 올리지 못함.
+      // 다시 저장하면 동아리가 하나 더 생기므로 다시 시도하게 두지 않고 폼을 비움
+      const logoSkipped = Boolean(logo?.file) && savedId === null;
       // 동아리를 저장한 뒤에 로고를 올리거나 지움. 실패해도 동아리는 이미 저장됐음을 알림
       try {
-        if (logo?.file) {
-          if (savedId === null) throw new Error("등록된 동아리 번호를 알 수 없습니다.");
+        if (logo?.file && savedId !== null) {
           await uploadClubLogo(savedId, logo.file, request.signal);
         } else if (club?.logoUrl && logo === null) {
           await deleteClubLogo(club.id, request.signal);
@@ -358,7 +360,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
       }
       if (!request.signal.aborted) {
         requestRef.current = null;
-        if (keepGoing) {
+        if (keepGoing || logoSkipped) {
           // 폼을 비우고 이어서 등록. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
           searchRef.current?.abort();
           searchRef.current = null;
@@ -399,6 +401,11 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
             setSearchError("");
             setSubmitting(false);
             setSaved(`${body.name} 동아리 등록됨`);
+            if (logoSkipped) {
+              setError(
+                `${body.name} 동아리는 등록했지만 로고는 올리지 못했습니다. 동아리 목록에서 ${body.name}을(를) 열어 로고를 올려 주세요.`,
+              );
+            }
           });
           setReloadKey((key) => key + 1);
           nameRef.current?.focus();
@@ -942,6 +949,12 @@ export function ClubEditForm({ id }: { id: string }) {
       });
     return () => request.abort();
   }, [id, isValidId, router, reloadKey]);
+
+  // 저장하고 목록으로 가도 이 화면은 숨겨진 채 상태가 남음. 돌아왔을 때 다시 불러오기 전에
+  // 이전 내용으로 저장해 서버의 새 내용을 덮어쓰지 않도록, 숨겨질 때 불러온 동아리를 비움
+  useLayoutEffect(() => {
+    return () => setLoaded(null);
+  }, []);
 
   const status = isValidId
     ? loadError

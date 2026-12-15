@@ -119,6 +119,11 @@ const ButtonBase = `
 
 export const ActionButton = styled.button`
   ${ButtonBase}
+
+  &:disabled {
+    color: ${Xquare_colors.slate[400]};
+    cursor: not-allowed;
+  }
 `;
 export const AddProjectButton = styled.button`
   ${ButtonBase}

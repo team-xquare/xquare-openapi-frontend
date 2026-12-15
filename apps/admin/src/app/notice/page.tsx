@@ -9,12 +9,8 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
-import {
-  errorMessage,
-  fetchAllNotices,
-  isAbortError,
-  type NoticeSummary,
-} from "../notice-content";
+import { fetchAllNotices, type NoticeSummary } from "../notice-content";
+import { errorMessage, isAbortError } from "@/lib/api-error";
 import { DeleteNoticeModal } from "./delete-notice-modal";
 import {
   CellStatus,

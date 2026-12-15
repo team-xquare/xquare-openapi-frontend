@@ -4,6 +4,10 @@ import type { ReactNode } from "react";
 import { Tag } from "../../components/tag";
 import { ENDPOINT_GROUPS } from "../all-content";
 import {
+  SERVICE_URL_MAX_LENGTH,
+  SERVICE_URL_PATTERN,
+} from "../mypage/project-api";
+import {
   CategorySwitcher,
   type ApplyFormCategory,
   type ApplyFormValues,
@@ -20,6 +24,7 @@ import {
   CategoryInfoTitle,
   Field,
   FieldCounter,
+  FieldHint,
   FieldInput,
   FieldLabel,
   FieldMark,
@@ -93,15 +98,30 @@ export function ApplyIntro({
   );
 }
 
+// 서버가 받지 않는 서비스 URL이면 안내 문구, 비었거나 맞으면 빈 문자열.
+// 서버에서 400이 나면 이미 쓴 인증 코드를 다시 받아야 하므로 인증 전에 막는다
+export function serviceUrlError(value: string) {
+  const url = value.trim();
+  if (
+    !url ||
+    (url.length <= SERVICE_URL_MAX_LENGTH && SERVICE_URL_PATTERN.test(url))
+  ) {
+    return "";
+  }
+  return `서비스 URL은 http:// 또는 https://로 시작하는 ${SERVICE_URL_MAX_LENGTH}자 이하 주소로 입력해주세요.`;
+}
+
 // 서비스 URL (선택). 다시 신청에서는 바꿀 수 없게 고정 표시
 export function ServiceUrlField({
   value,
   onChange,
   fixed = false,
+  error = "",
 }: {
   value: string;
   onChange: (value: string) => void;
   fixed?: boolean;
+  error?: string;
 }) {
   return (
     <Field>
@@ -121,7 +141,14 @@ export function ServiceUrlField({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="서비스 URL을 입력해주세요."
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "service-url-error" : undefined}
         />
+      )}
+      {error && (
+        <FieldHint id="service-url-error" role="alert" warn>
+          {error}
+        </FieldHint>
       )}
     </Field>
   );
@@ -179,7 +206,7 @@ export function ApplyFormFooter({
   canSubmit,
   children = "신청하기",
 }: {
-  hint: string;
+  hint: ReactNode;
   warn?: boolean;
   canSubmit: boolean;
   children?: ReactNode;

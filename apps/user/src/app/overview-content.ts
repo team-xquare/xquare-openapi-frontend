@@ -28,7 +28,7 @@ export const OVERVIEW_LEAD =
 export const HERO_INFO: InfoListItem[] = [
   // 앱이 실제로 부르는 서버 (NEXT_PUBLIC_API_BASE_URL, 없으면 스테이징)
   { label: "Base URL", value: API_BASE_URL, isCode: true },
-  { label: "요청 헤더", value: "X-API-KEY: {apiKey}", isCode: true },
+  { label: "요청 헤더", value: "X-API-Key: {apiKey}", isCode: true },
   { label: "키 유효기간", value: "발급일부터 60일" },
 ];
 
@@ -71,7 +71,7 @@ export const KEY_RENEW = {
 export const AUTH_INFO: InfoListItem[] = [
   {
     label: "인증 방식",
-    value: "공개: 신청하면 바로 사용 · 교내 · 제한: API 키 (X-API-KEY 헤더)",
+    value: "공개: 신청하면 바로 사용 · 교내 · 제한: API 키 (X-API-Key 헤더)",
   },
   {
     label: "키 발급",
@@ -250,6 +250,12 @@ export const ERROR_CODE_ROWS = [
       "조회 기간이 올바르지 않습니다. finishDate가 startDate보다 이르거나 기간이 92일을 넘는 경우입니다.",
   },
   {
+    code: "SCHEDULE_LIST_LIMIT_EXCEEDED",
+    status: "400",
+    description:
+      "조회 기간의 일정이 500건을 넘습니다. 하루에 500건을 넘는 날짜는 목록으로 조회할 수 없습니다. 기간을 나눠 조회해 주세요.",
+  },
+  {
     code: "INVALID_API_KEY",
     status: "401",
     description:
@@ -271,6 +277,12 @@ export const ERROR_CODE_ROWS = [
     code: "*_NOT_FOUND",
     status: "404",
     description: "요청한 데이터가 없습니다. 예: STUDENT_NOT_FOUND",
+  },
+  {
+    code: "INTERNAL_SERVER_ERROR",
+    status: "500",
+    description:
+      "서버 내부 오류입니다. 잠시 후 다시 시도해 주세요. 계속되면 문의해 주세요.",
   },
   {
     code: "TIMETABLE_UNAVAILABLE",

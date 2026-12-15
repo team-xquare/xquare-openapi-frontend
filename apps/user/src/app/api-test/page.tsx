@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   DEFAULT_REQUEST,
   readPrefilledRequest,
@@ -168,6 +168,7 @@ function Tabs({
 export default function ApiTestPage() {
   const [method, setMethod] = useState(DEFAULT_REQUEST.method);
   const [url, setUrl] = useState(DEFAULT_REQUEST.url);
+  const fieldId = useId();
   const [apiKey, setApiKey] = useState("");
   const [body, setBody] = useState("");
   const [requestTab, setRequestTab] = useState("Params");
@@ -399,8 +400,9 @@ export default function ApiTestPage() {
             </CardHead>
             <CardBody>
               <Field>
-                <FieldLabel>X-API-KEY</FieldLabel>
+                <FieldLabel htmlFor={`${fieldId}-api-key`}>X-API-KEY</FieldLabel>
                 <TextInput
+                  id={`${fieldId}-api-key`}
                   type="password"
                   value={apiKey}
                   placeholder="발급받은 API 키를 입력하세요"
@@ -431,8 +433,11 @@ export default function ApiTestPage() {
                 <>
                   {queryFields.map((field) => (
                     <Field key={field.key}>
-                      <FieldLabel>{field.key}</FieldLabel>
+                      <FieldLabel htmlFor={`${fieldId}-param-${field.key}`}>
+                        {field.key}
+                      </FieldLabel>
                       <TextInput
+                        id={`${fieldId}-param-${field.key}`}
                         value={parsedUrl?.searchParams.get(field.key) ?? ""}
                         placeholder={field.placeholder}
                         autoComplete="off"
@@ -467,8 +472,9 @@ export default function ApiTestPage() {
               )}
               {requestTab === "Body" && (
                 <Field>
-                  <FieldLabel>JSON</FieldLabel>
+                  <FieldLabel htmlFor={`${fieldId}-body`}>JSON</FieldLabel>
                   <BodyInput
+                    id={`${fieldId}-body`}
                     value={requestBody ?? ""}
                     placeholder={
                       hasBody

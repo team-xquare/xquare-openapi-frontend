@@ -285,15 +285,6 @@ export const LessonSubject = styled.span`
   }
 `;
 
-export const ChangedBadge = styled.span`
-  background: ${Xquare_colors.purple[100]};
-  border-radius: 999px;
-  color: ${Xquare_colors.purple[400]};
-  font-size: 12px;
-  font-weight: 700;
-  padding: 5px 10px;
-`;
-
 export const NoLesson = styled.span`
   color: ${Xquare_colors.slate[400]};
 `;

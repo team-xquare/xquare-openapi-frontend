@@ -21,7 +21,6 @@ export interface Project {
   projectId?: number;
   name: string;
   serviceUrl?: string | null;
-  purpose: string;
   apiKey: string;
   issuedAt: string;
   expiresAt: string;
@@ -47,7 +46,6 @@ interface ProjectSummaryResponse {
 }
 
 interface ProjectDetailResponse extends ProjectSummaryResponse {
-  purpose: string;
   serviceUrl: string | null;
   createdAt: string;
 }
@@ -69,9 +67,9 @@ const FIELD_LABELS: Record<string, string> = {
 
 const FIELD_API_LABELS: Record<string, string> = {
   CLUB: "GET /clubs · GET /clubs/{clubId}",
-  SCHEDULE: "학교 통합 일정 조회",
+  SCHEDULE: "GET /schedules · GET /schedules/{scheduleId}",
   STUDENT: "GET /students · GET /students/{studentId}",
-  TEACHER: "교직원 정보 조회 · 자습감독 선생님 조회",
+  TEACHER: "GET /teachers · GET /teachers/{teacherId}",
   MEAL: "GET /meals · GET /meals/{mealId}",
   TIMETABLE: "GET /timetables",
   STUDY_SUPERVISOR: "GET /study-supervisors · GET /study-supervisors/day",
@@ -79,7 +77,7 @@ const FIELD_API_LABELS: Record<string, string> = {
 
 const FIELD_API_COUNT: Record<string, number> = {
   CLUB: 2,
-  SCHEDULE: 1,
+  SCHEDULE: 2,
   STUDENT: 2,
   TEACHER: 2,
   MEAL: 2,
@@ -117,7 +115,6 @@ const toProject = (response: ProjectDetailResponse): Project => ({
   projectId: response.projectId,
   name: response.name,
   serviceUrl: response.serviceUrl,
-  purpose: response.purpose,
   apiKey: response.keyIssued ? "발급된 API 키" : "",
   issuedAt: formatDateTime(response.issuedAt),
   expiresAt: formatExpiresAt(response.expiresAt),
@@ -157,7 +154,8 @@ export async function deleteProject(projectId: number): Promise<void> {
 // 서버가 받는 길이 · 형식 (CreateProjectRequest)
 export const PROJECT_NAME_MAX_LENGTH = 30;
 export const SERVICE_URL_MAX_LENGTH = 255;
-export const SERVICE_URL_PATTERN = /^https?:\/\/\S+$/;
+// 서버 형식 ^https?://[!-~]+$ (공백 · 한글 없이 출력 가능한 ASCII만)
+export const SERVICE_URL_PATTERN = /^https?:\/\/[!-~]+$/;
 
 export async function fetchProjectDetail(
   projectId: number,

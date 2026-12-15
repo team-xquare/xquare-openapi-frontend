@@ -39,7 +39,6 @@ import {
 } from "./page-style";
 import { MyInfoDetails, myInfoLead, useMyInfo } from "./my-info";
 import { CreateProjectModal } from "../apply/project-selector";
-import { addStoredProject } from "../apply/project-storage";
 import { ApiError } from "@xquare/api";
 import { EmailVerificationModal } from "../apply/email-verification-modal";
 import {
@@ -93,7 +92,7 @@ const FIELD_CATEGORIES: Record<string, string> = {
 
 // 신청서가 있는 분야(FIELD_CATEGORIES)만 부름. 시간표처럼 없는 분야는 다시 신청 링크를 두지 않음
 const reapplyHref = (project: Project, area: Area) =>
-  `/apply/${FIELD_CATEGORIES[area.field]}?reapply=true&project=${encodeURIComponent(project.name)}&projectId=${String(project.projectId ?? "")}&serviceUrl=${encodeURIComponent(project.serviceUrl ?? "")}&purpose=${encodeURIComponent(area.purpose)}&rejectReason=${encodeURIComponent(area.rejectReason ?? "")}&rejectedAt=${encodeURIComponent(area.appliedAt)}`;
+  `/apply/${FIELD_CATEGORIES[area.field]}?reapply=true&project=${encodeURIComponent(project.name)}&projectId=${String(project.projectId ?? "")}&serviceUrl=${encodeURIComponent(project.serviceUrl ?? "")}&purpose=${encodeURIComponent(area.purpose)}&rejectReason=${encodeURIComponent(area.rejectReason ?? "")}`;
 
 const toExpiryDate = (value: string) => {
   const dateText = value.split(" (")[0].replace(" ", "T");
@@ -310,12 +309,24 @@ export default function MyPage() {
                         <>
                           <ActionButton
                             type="button"
+                            disabled={myInfo.kind !== "loaded"}
+                            title={
+                              myInfo.kind === "loaded"
+                                ? undefined
+                                : "계정 정보를 불러온 뒤 쓸 수 있습니다."
+                            }
                             onClick={() => setRenewProject(project)}
                           >
                             키 갱신
                           </ActionButton>
                           <ActionButton
                             type="button"
+                            disabled={myInfo.kind !== "loaded"}
+                            title={
+                              myInfo.kind === "loaded"
+                                ? undefined
+                                : "계정 정보를 불러온 뒤 쓸 수 있습니다."
+                            }
                             onClick={() => setReissueProject(project)}
                           >
                             키 재발급
@@ -465,13 +476,11 @@ export default function MyPage() {
             onClose={() => setIsCreateOpen(false)}
             onCreate={async (name) => {
               const created = await createProject({ name });
-              addStoredProject(name);
               setProjects((current) => [
                 {
                   projectId: created.projectId,
                   name: created.name,
                   serviceUrl: created.serviceUrl,
-                  purpose: "",
                   apiKey: "",
                   issuedAt: created.issuedAt ?? "",
                   expiresAt: created.expiresAt ?? "",

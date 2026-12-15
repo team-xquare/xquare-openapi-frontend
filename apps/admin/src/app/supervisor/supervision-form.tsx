@@ -80,12 +80,19 @@ const toFloorTeachers = (supervision?: Supervision): FloorTeachers => ({
 });
 
 // 등록과 수정이 같은 폼을 씀. supervision이 있으면 수정 화면
-export function SupervisionForm({ supervision }: { supervision?: Supervision }) {
+// 등록 화면은 홈의 `배정`에서 넘어온 날짜(initialDate)를 미리 채움
+export function SupervisionForm({
+  supervision,
+  initialDate = "",
+}: {
+  supervision?: Supervision;
+  initialDate?: string;
+}) {
   const router = useRouter();
   const id = useId();
-  const initialDate = supervision?.date ?? "";
+  const startDate = supervision?.date ?? initialDate;
   const initialTeachers = toFloorTeachers(supervision);
-  const [date, setDate] = useState(initialDate);
+  const [date, setDate] = useState(startDate);
   const [teachers, setTeachers] = useState(initialTeachers);
   const [dateError, setDateError] = useState("");
   const [floorsError, setFloorsError] = useState("");
@@ -110,7 +117,7 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
     return () => {
       requestRef.current?.abort();
       requestRef.current = null;
-      setDate(supervision?.date ?? "");
+      setDate(supervision?.date ?? initialDate);
       setTeachers(toFloorTeachers(supervision));
       setDateError("");
       setFloorsError("");
@@ -119,7 +126,7 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
       setError("");
       setSaved("");
     };
-  }, [supervision]);
+  }, [supervision, initialDate]);
 
   // 같은 날짜 문구가 뜨면 날짜 칸으로 포커스를 옮김.
   // 확인하는 동안은 칸이 막혀 있어서 저장 중 상태가 풀린 뒤에 옮김
@@ -135,7 +142,7 @@ export function SupervisionForm({ supervision }: { supervision?: Supervision }) 
 
   // 비워 둔 층은 미배정으로 저장되지만, 서버가 배정을 한 층 이상 요구해서 모두 비우면 저장하지 않음
   const isChanged =
-    date !== initialDate ||
+    date !== startDate ||
     FLOORS.some((floor) => teachers[floor] !== initialTeachers[floor]);
   // 서버는 한 선생님이 같은 날 두 층을 맡아도 받으므로 막지 않고 안내만 함
   const duplicateNames = [
@@ -455,6 +462,12 @@ export function SupervisionEditForm({ date }: { date: string }) {
       });
     return () => request.abort();
   }, [date, validDate, router, reloadKey]);
+
+  // 저장하고 목록으로 가도 이 화면은 숨겨진 채 상태가 남음. 돌아왔을 때 다시 불러오기 전에
+  // 이전 내용으로 저장해 서버의 새 내용을 덮어쓰지 않도록, 숨겨질 때 불러온 배정을 비움
+  useLayoutEffect(() => {
+    return () => setSupervision(null);
+  }, []);
 
   const status = validDate
     ? loadError

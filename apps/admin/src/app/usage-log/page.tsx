@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
-import { isAbortError } from "../notice-content";
+import { isAbortError } from "@/lib/api-error";
 import {
   API_SEARCH_MAX_LENGTH,
   MAX_PAGE_INDEX,
@@ -39,6 +39,14 @@ import {
 // 페이지 번호 버튼은 현재 페이지 앞뒤로 이만큼만 보여줌
 const PAGE_BUTTON_RANGE = 2;
 
+// 조회 기간의 길이(최근 1일 등)는 그대로 두고 끝을 지금 시각으로 옮김
+const withCurrentRange = (query: UsageLogQuery): UsageLogQuery => {
+  const to = new Date();
+  const length = Date.parse(query.to) - Date.parse(query.from);
+  const from = new Date(to.getTime() - length);
+  return { ...query, from: from.toISOString(), to: to.toISOString() };
+};
+
 export default function UsageLogPage() {
   const router = useRouter();
   const [periodFilter, setPeriodFilter] = useState("1d");
@@ -67,8 +75,6 @@ export default function UsageLogPage() {
     query: UsageLogQuery;
     message: string;
   } | null>(null);
-  // 바뀌면 다시 불러옴 (다시 시도)
-  const [reloadKey, setReloadKey] = useState(0);
 
   // 다른 화면에서 돌아와 다시 보일 때도 effect가 다시 돌아 받음 (조건은 그대로)
   useEffect(() => {
@@ -91,7 +97,13 @@ export default function UsageLogPage() {
         });
       });
     return () => request.abort();
-  }, [router, query, reloadKey]);
+  }, [router, query]);
+
+  // 기간은 처음 정한 시각에 묶여 있어, 다른 화면에 갔다 오면 그 사이 기록이 빠짐.
+  // 숨겨질 때 같은 길이의 기간을 지금 시각 기준으로 다시 잡아 돌아오면 최신 기록을 받음
+  useLayoutEffect(() => {
+    return () => setQuery(withCurrentRange);
+  }, []);
 
   // 지금 조건의 결과일 때만 표에 보여줌
   const isCurrent = loaded?.query === query;
@@ -117,9 +129,10 @@ export default function UsageLogPage() {
   const firstButton = Math.max(0, currentPage - PAGE_BUTTON_RANGE);
   const lastButton = Math.min(lastPage, currentPage + PAGE_BUTTON_RANGE);
 
+  // 다시 시도할 때도 기간을 지금 시각 기준으로 다시 잡음
   const retry = () => {
     setLoadError(null);
-    setReloadKey((key) => key + 1);
+    setQuery(withCurrentRange);
   };
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {

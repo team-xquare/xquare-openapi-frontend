@@ -4,7 +4,7 @@ import React, { type ReactNode } from "react";
 import styled from "@emotion/styled";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar";
-import { api } from "@/lib/api";
+import { api, TOKEN_STORAGE_KEY } from "@/lib/api";
 import { currentPath, withReturnPath } from "@/lib/return-path";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지
@@ -19,9 +19,7 @@ function AppLayout({ children }: { children: ReactNode }) {
 
   React.useEffect(() => {
     let isCancelled = false;
-    // 로그인 여부는 저장소를 읽어야 해서 effect에서 확인.
-    // 결과는 다음 틱에 넣어서 effect 안에서 바로 상태를 바꾸지 않음
-    Promise.resolve().then(() => {
+    const check = () => {
       if (isCancelled) return;
       if (isFullScreen || api.auth.isLoggedIn()) {
         setAllowed(true);
@@ -30,9 +28,18 @@ function AppLayout({ children }: { children: ReactNode }) {
       // 주소로 바로 들어와도 로그인 화면으로 보냄. 로그인하면 원래 보려던 화면으로 돌아옴
       setAllowed(false);
       router.replace(withReturnPath("/login", currentPath()));
-    });
+    };
+    // 로그인 여부는 저장소를 읽어야 해서 effect에서 확인.
+    // 결과는 다음 틱에 넣어서 effect 안에서 바로 상태를 바꾸지 않음
+    Promise.resolve().then(check);
+    // 다른 탭에서 로그아웃해도 이 탭이 토큰 없이 요청하지 않게 바로 다시 확인
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === TOKEN_STORAGE_KEY) check();
+    };
+    window.addEventListener("storage", onStorage);
     return () => {
       isCancelled = true;
+      window.removeEventListener("storage", onStorage);
     };
   }, [isFullScreen, pathname, router]);
 

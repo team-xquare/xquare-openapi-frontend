@@ -40,6 +40,7 @@ import {
   CancelLink,
   ClubRow,
   DeleteButton,
+  ErrorText,
   Note,
   PageDescription,
   PageHead,
@@ -88,9 +89,12 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [nameError, setNameError] = useState("");
+  const [officeError, setOfficeError] = useState("");
   // `저장하고 계속 등록`으로 방금 등록한 교직원 안내
   const [saved, setSaved] = useState("");
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const officeInputRef = useRef<HTMLInputElement>(null);
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
   const requestRef = useRef<AbortController | null>(null);
 
@@ -119,6 +123,8 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
       setIsDeleteOpen(false);
       setSubmitting(false);
       setError("");
+      setNameError("");
+      setOfficeError("");
       setSaved("");
     };
   }, [
@@ -140,7 +146,14 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
     // 어느 버튼으로 제출했는지로 `저장하고 계속 등록`을 알아봄. 수정 화면에는 그 버튼이 없음
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const keepGoing = !teacher && submitter?.dataset.continue === "true";
-    if (!name.trim() || !subject || !office.trim() || !position) return;
+    // 공백만 넣은 칸은 required를 통과하므로 직접 알림
+    if (!name.trim() || !office.trim()) {
+      setNameError(name.trim() ? "" : "이름을 입력하세요.");
+      setOfficeError(office.trim() ? "" : "교무실을 입력하세요.");
+      (name.trim() ? officeInputRef : nameInputRef).current?.focus();
+      return;
+    }
+    if (!subject || !position) return;
     // 서버는 학년 · 반이 둘 다 있거나 둘 다 없어야 받음
     if (isHomeroom && (!grade || !classNumber)) return;
 
@@ -261,12 +274,22 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
             ref={nameInputRef}
             id={`${id}-name`}
             required
+            aria-invalid={nameError ? true : undefined}
+            aria-describedby={nameError ? `${id}-name-error` : undefined}
             placeholder={teacher ? undefined : "홍길동"}
             maxLength={TEACHER_NAME_MAX_LENGTH}
             disabled={submitting}
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => {
+              setName(event.target.value);
+              setNameError("");
+            }}
           />
+          {nameError && (
+            <ErrorText id={`${id}-name-error`} role="alert">
+              {nameError}
+            </ErrorText>
+          )}
         </Field>
 
         <Field>
@@ -300,18 +323,32 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
             교무실<Required>*</Required>
           </FieldLabel>
           <input
+            ref={officeInputRef}
             id={`${id}-office`}
-            aria-describedby={`${id}-office-note`}
+            aria-describedby={
+              officeError
+                ? `${id}-office-note ${id}-office-error`
+                : `${id}-office-note`
+            }
+            aria-invalid={officeError ? true : undefined}
             required
             placeholder={teacher ? undefined : "3층 교무실"}
             maxLength={TEACHER_OFFICE_MAX_LENGTH}
             disabled={submitting}
             value={office}
-            onChange={(event) => setOffice(event.target.value)}
+            onChange={(event) => {
+              setOffice(event.target.value);
+              setOfficeError("");
+            }}
           />
           <SelectionNote id={`${id}-office-note`}>
             교직원 검색에서 교무실로도 찾을 수 있습니다.
           </SelectionNote>
+          {officeError && (
+            <ErrorText id={`${id}-office-error`} role="alert">
+              {officeError}
+            </ErrorText>
+          )}
         </Field>
 
         <Field>

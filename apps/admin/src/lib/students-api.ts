@@ -3,7 +3,7 @@ import type { ClubSummaryResponse, PageResponse } from "./api-types";
 import { withQuery } from "./query";
 
 // 학생 API (GET · POST /students, GET · PATCH · DELETE /students/{studentId})
-// 조회는 Swagger에 API 키(X-API-Key)만 적혀 있어, 관리자 로그인 토큰으로 되는지 서버 확인이 필요함
+// 조회는 관리자 로그인 토큰(ADMIN)으로 됨 (서버 명세로 확인)
 
 export interface StudentResponse {
   id: number;
