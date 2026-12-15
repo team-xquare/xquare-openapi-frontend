@@ -72,6 +72,17 @@ export const SidebarLink = styled(Link)`
   }
 `;
 
+// 활용신청 옆 승인 대기 건수. 테두리 태그 모양
+export const SidebarCount = styled.span`
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-left: 8px;
+  padding: 1px 8px;
+  vertical-align: 2px;
+`;
+
 export const SidebarSectionTitle = styled.h2`
   font-size: 16px;
   font-weight: 700;

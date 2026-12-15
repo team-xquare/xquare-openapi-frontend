@@ -11,6 +11,7 @@ import {
   approveApplication,
   fetchApplication,
   isAlreadyDecidedError,
+  PENDING_CHANGED_EVENT,
   rejectApplication,
   type ApplicationDetail,
 } from "../apply-content";
@@ -163,6 +164,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
           : await rejectApplication(id, trimmed);
       setApplication(updated);
       setReason("");
+      window.dispatchEvent(new Event(PENDING_CHANGED_EVENT));
       setActionMessage({
         id,
         text: action === "approve" ? "승인했습니다." : "반려했습니다.",
@@ -177,6 +179,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
           isError: true,
         });
         setReloadKey((key) => key + 1);
+        window.dispatchEvent(new Event(PENDING_CHANGED_EVENT));
       } else {
         setActionMessage({
           id,

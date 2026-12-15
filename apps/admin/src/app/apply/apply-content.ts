@@ -161,6 +161,18 @@ export async function fetchApplications(
   };
 }
 
+// 승인 대기 건수. 사이드바에 보여 줌 (홈의 승인 대기 조회와 같은 조건)
+export async function fetchPendingCount(signal?: AbortSignal) {
+  const page = await fetchApplications(
+    { status: "PENDING", field: "", level: "", type: "", keyword: "", page: 0 },
+    signal,
+  );
+  return page.totalCount;
+}
+
+// 승인 · 반려로 대기 건수가 바뀌었을 때 window에 보내는 이벤트. 사이드바가 받아 다시 셈
+export const PENDING_CHANGED_EVENT = "admin:pending-applications-changed";
+
 // 관리자 분야 신청 상세 API 응답 (GET /admin/api-applications/{applicationId}).
 // 승인 · 반려 API도 처리한 뒤의 상세를 같은 모양으로 돌려줌
 interface ApplicationDetailResponse {

@@ -1,6 +1,12 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import {
+  PENDING_CHANGED_EVENT,
+  fetchPendingCount,
+} from "../../app/apply/apply-content";
+import { isAbortError } from "../../lib/api-error";
 import { logout, useMyInfo } from "../../lib/my-info";
 import {
   SidebarContainer,
@@ -8,6 +14,7 @@ import {
   SidebarHeader,
   SidebarNav,
   SidebarLink,
+  SidebarCount,
   SidebarSectionTitle,
   SidebarFooter,
   LogoutButton,
@@ -34,6 +41,30 @@ export function Sidebar() {
   const router = useRouter();
   const myInfo = useMyInfo();
   const isAdmin = myInfo?.role === "ADMIN";
+  // 활용신청 승인 대기 건수. 못 불러왔으면 표시하지 않음
+  const [pendingCount, setPendingCount] = useState<number | null>(null);
+  // 바뀌면 대기 건수를 다시 셈 (승인 · 반려한 뒤)
+  const [pendingKey, setPendingKey] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => setPendingKey((key) => key + 1);
+    window.addEventListener(PENDING_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(PENDING_CHANGED_EVENT, refresh);
+  }, []);
+
+  // 화면을 옮길 때마다 다시 세서 다른 관리자가 처리한 것도 반영함
+  useEffect(() => {
+    if (!isAdmin) return;
+    const request = new AbortController();
+    fetchPendingCount(request.signal)
+      .then(setPendingCount)
+      .catch((error: unknown) => {
+        if (isAbortError(error) || request.signal.aborted) return;
+        setPendingCount(null);
+      });
+    return () => request.abort();
+  }, [isAdmin, pathname, pendingKey]);
+
   const renderItem = ({ label, href }: (typeof PRIMARY_ITEMS)[number]) => {
     const isActive =
       pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
@@ -46,6 +77,12 @@ export function Sidebar() {
         aria-current={isActive ? "page" : undefined}
       >
         {label}
+        {href === "/apply" && isAdmin && (pendingCount ?? 0) > 0 && (
+          <>
+            {" "}
+            <SidebarCount>대기 {pendingCount}</SidebarCount>
+          </>
+        )}
       </SidebarLink>
     );
   };
