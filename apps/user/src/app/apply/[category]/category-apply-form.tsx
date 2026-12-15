@@ -22,6 +22,7 @@ import {
   ApplyIntro,
   PurposeField,
   ServiceUrlField,
+  serviceUrlError,
 } from "../apply-form-parts";
 import { ProjectSelector } from "../project-selector";
 import { applyFormPath } from "../category-switcher";
@@ -83,6 +84,7 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
   const [hasApiKey, setHasApiKey] = useState(
     queryHasApiKey === null ? true : queryHasApiKey === "true",
   );
+  const [urlError, setUrlError] = useState("");
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isVerificationOpen, setIsVerificationOpen] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -100,6 +102,10 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSubmit) return;
+    // 다시 신청은 서비스 URL을 보내지 않으므로 확인하지 않음
+    const nextUrlError = isReapply ? "" : serviceUrlError(serviceUrl);
+    setUrlError(nextUrlError);
+    if (nextUrlError) return;
 
     if (config.restricted) {
       setIsConfirmOpen(true);
@@ -146,6 +152,7 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
                       (value !== project || !serviceUrl.trim())
                     ) {
                       setServiceUrl(selectedServiceUrl);
+                      setUrlError("");
                     }
                     setProject(value);
                     setHasApiKey(projectHasApiKey);
@@ -161,8 +168,12 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
             </Field>
             <ServiceUrlField
               value={serviceUrl}
-              onChange={setServiceUrl}
+              onChange={(value) => {
+                setServiceUrl(value);
+                setUrlError("");
+              }}
               fixed={isReapply}
+              error={urlError}
             />
           </FieldGrid>
           <PurposeField

@@ -17,6 +17,7 @@ import {
   ApplyIntro,
   PurposeField,
   ServiceUrlField,
+  serviceUrlError,
 } from "../apply-form-parts";
 import { ProjectSelector } from "../project-selector";
 import { applyFormPath } from "../category-switcher";
@@ -41,6 +42,7 @@ export default function MealApplyPage() {
   const [serviceUrl, setServiceUrl] = useState(
     () => searchParams.get("serviceUrl") ?? "",
   );
+  const [urlError, setUrlError] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   // 로그인 뒤에는 입력값을 쿼리에 담아 이 신청서로 돌아옴
@@ -56,7 +58,11 @@ export default function MealApplyPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (canSubmit && projectId !== undefined && !isSubmitting) {
+    if (!canSubmit || isSubmitting) return;
+    const nextUrlError = serviceUrlError(serviceUrl);
+    setUrlError(nextUrlError);
+    if (nextUrlError) return;
+    if (projectId !== undefined) {
       try {
         setSubmitError("");
         setIsSubmitting(true);
@@ -97,6 +103,7 @@ export default function MealApplyPage() {
                     (value !== project || !serviceUrl.trim())
                   ) {
                     setServiceUrl(selectedServiceUrl);
+                    setUrlError("");
                   }
                   setProject(value);
                   setProjectId(selectedProjectId);
@@ -104,7 +111,14 @@ export default function MealApplyPage() {
               />
               <FieldHint>새 프로젝트는 목록 맨 아래에서 만들 수 있어요.</FieldHint>
             </Field>
-            <ServiceUrlField value={serviceUrl} onChange={setServiceUrl} />
+            <ServiceUrlField
+              value={serviceUrl}
+              onChange={(value) => {
+                setServiceUrl(value);
+                setUrlError("");
+              }}
+              error={urlError}
+            />
           </FieldGrid>
           <PurposeField
             multiline={false}
