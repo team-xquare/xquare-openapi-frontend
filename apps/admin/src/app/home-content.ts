@@ -1,9 +1,3 @@
-import {
-  API_FIELD_LABELS,
-  API_FIELD_LEVEL_LABELS,
-  fetchApplication,
-  fetchApplications,
-} from "@/lib/api-applications-api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import { MAX_PAGE_SIZE } from "@/lib/api-types";
 import { fetchMeals } from "@/lib/meals-api";
@@ -14,6 +8,7 @@ import {
   fetchSupervisions,
   type StudySupervisorDayResponse,
 } from "@/lib/study-supervisors-api";
+import { fetchApplications, fieldLabel } from "./apply/apply-content";
 import { fetchAllClubs, fetchAllTeachers } from "./club-content";
 import { getMonthDates, getWeekday, isWeekend } from "./meal-content";
 import { fetchNoticePage, type NoticeSummary } from "./notice-content";
@@ -89,28 +84,25 @@ const failedStat = (label: string, error: string): HomeStat => ({
   isWarning: true,
 });
 
-// 가장 오래 기다린 승인 대기 신청과 전체 건수
+// 가장 오래 기다린 승인 대기 신청과 전체 건수.
+// 서버가 신청 시각 역순으로 주므로 마지막 페이지의 마지막 신청이 가장 오래됨
 async function fetchPendingApplications(signal: AbortSignal) {
-  const page = await fetchApplications(
-    { status: "PENDING", size: MAX_PAGE_SIZE },
-    signal,
-  );
-  const oldest = [...page.content].sort((a, b) =>
-    a.appliedAt.localeCompare(b.appliedAt),
-  )[0];
-  if (!oldest) return { total: page.totalCount, oldest: null, applicant: null };
-  // 신청자 이름은 상세에만 있어서 한 건만 더 받음. 못 받아도 나머지는 보여 줌
-  const detail = await fetchApplication(oldest.applicationId, signal).catch(
-    (error: unknown) => {
-      if (isAbortError(error)) throw error;
-      return null;
-    },
-  );
-  return {
-    total: page.totalCount,
-    oldest,
-    applicant: detail?.applicant?.name ?? null,
+  const filters = {
+    status: "PENDING",
+    field: "",
+    level: "",
+    type: "",
+    keyword: "",
   };
+  const first = await fetchApplications({ ...filters, page: 0 }, signal);
+  const last =
+    first.totalPage > 1
+      ? await fetchApplications(
+          { ...filters, page: first.totalPage - 1 },
+          signal,
+        )
+      : first;
+  return { total: first.totalCount, oldest: last.applications.at(-1) ?? null };
 }
 
 const supervisionText = (day: StudySupervisorDayResponse | undefined) => {
@@ -280,16 +272,16 @@ export async function loadHomeData(
   if ("error" in pending) {
     issueErrors.push(`활용신청: ${pending.error}`);
   } else if (pending.data.oldest) {
-    const { total, oldest, applicant } = pending.data;
-    const target = `${oldest.projectName} · ${API_FIELD_LABELS[oldest.field]} 분야 (${API_FIELD_LEVEL_LABELS[oldest.level]})`;
+    const { total, oldest } = pending.data;
+    const target = `${oldest.projectName} · ${fieldLabel(oldest.field)} 분야 (${oldest.tier})`;
     issues.push({
       title: `활용신청 승인 대기 ${total}건`,
       description:
-        [target, applicant].filter(Boolean).join(" · ") +
+        [target, oldest.applicantName].filter(Boolean).join(" · ") +
         (total > 1 ? ` 외 ${total - 1}건` : ""),
       actionLabel: "검토",
       // 한 건이면 바로 상세로, 여러 건이면 목록에서 고르게 함
-      href: total === 1 ? `/apply/${oldest.applicationId}` : "/apply",
+      href: total === 1 ? `/apply/${oldest.id}` : "/apply",
     });
   }
 
