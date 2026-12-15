@@ -503,7 +503,7 @@ export default function MyPage() {
                 return;
               }
               router.push(
-                `/apply/${category}?project=${encodeURIComponent(addFieldProject.name)}&projectId=${String(addFieldProject.projectId ?? "")}&serviceUrl=${encodeURIComponent(addFieldProject.serviceUrl ?? "")}&hasApiKey=${String(Boolean(addFieldProject.apiKey))}`,
+                `/apply/${category}?project=${encodeURIComponent(addFieldProject.name)}&projectId=${String(addFieldProject.projectId ?? "")}&serviceUrl=${encodeURIComponent(addFieldProject.serviceUrl ?? "")}`,
               );
             }}
           />

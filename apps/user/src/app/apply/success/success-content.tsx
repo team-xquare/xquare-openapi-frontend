@@ -25,8 +25,9 @@ export function ApplySuccessContent() {
   const serviceName = searchParams.get("serviceName")?.trim() || "-";
   const category = searchParams.get("category");
   const purpose = searchParams.get("purpose")?.trim() || "-";
-  const hasApiKey = searchParams.get("hasApiKey") === "true";
+  // 프로젝트 첫 신청이면 서버가 새 키를 한 번만 내려 준다. 없으면 기존 키에 추가된 것
   const apiKey = applicationResult?.apiKey ?? null;
+  const isFirstKey = apiKey !== null;
   const appliedAt = applicationResult?.appliedAt
     ? applicationResult.appliedAt.slice(0, 16).replace("T", " ")
     : "-";
@@ -148,7 +149,7 @@ export function ApplySuccessContent() {
         : "일정 (학교 통합 일정 조회)";
     // 이번에 승인된 분야만 표시 (프로젝트의 다른 승인 분야는 서버 연동 후)
     const availableAreas = label;
-    const lead = `${label} 분야 · 교내 · 자동 승인 · ${hasApiKey ? "기존 키에 추가" : "프로젝트 첫 신청 · API 키 발급"}`;
+    const lead = `${label} 분야 · 교내 · 자동 승인 · ${isFirstKey ? "프로젝트 첫 신청 · API 키 발급" : "기존 키에 추가"}`;
 
     return (
       <SuccessPage>
@@ -182,7 +183,7 @@ export function ApplySuccessContent() {
           </DetailRow>
           <DetailRow>
             <dt>만료일</dt>
-            <dd>{hasApiKey ? "키 만료일 그대로" : "발급일부터 60일"}</dd>
+            <dd>{isFirstKey ? "발급일부터 60일" : "키 만료일 그대로"}</dd>
           </DetailRow>
         </ApplicationDetails>
 

@@ -52,7 +52,6 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
   const config = CATEGORY_CONFIG[category];
   const queryProject = searchParams.get("project")?.trim() ?? "";
   const queryProjectId = Number(searchParams.get("projectId") || Number.NaN);
-  const queryHasApiKey = searchParams.get("hasApiKey");
   const isReapply =
     config.restricted &&
     searchParams.get("reapply") === "true" &&
@@ -79,9 +78,6 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
   );
   const [serviceUrl, setServiceUrl] = useState(
     searchParams.get("serviceUrl") ?? "",
-  );
-  const [hasApiKey, setHasApiKey] = useState(
-    queryHasApiKey === null ? true : queryHasApiKey === "true",
   );
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isVerificationOpen, setIsVerificationOpen] = useState(false);
@@ -135,7 +131,7 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
                   onLoginRequired={openLoginModal}
                   onChange={(
                     value,
-                    projectHasApiKey,
+                    _hasApiKey,
                     selectedProjectId,
                     selectedServiceUrl,
                   ) => {
@@ -148,7 +144,6 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
                       setServiceUrl(selectedServiceUrl);
                     }
                     setProject(value);
-                    setHasApiKey(projectHasApiKey);
                     setProjectId(selectedProjectId);
                   }}
                 />
@@ -243,7 +238,7 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
                 appliedAt: result.fields[0]?.appliedAt,
               });
               router.push(
-                `/apply/success?serviceName=${encodeURIComponent(project.trim())}&category=${category}&purpose=${encodeURIComponent(purpose.trim())}&hasApiKey=${String(hasApiKey)}`,
+                `/apply/success?serviceName=${encodeURIComponent(project.trim())}&category=${category}&purpose=${encodeURIComponent(purpose.trim())}`,
               );
             } catch (error) {
               setSubmitError(
