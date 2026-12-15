@@ -186,6 +186,8 @@ export function ProjectSelector({
 }: ProjectSelectorProps) {
   const [open, setOpen] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const valueRef = useRef(value);
   const onChangeRef = useRef(onChange);
   const [projects, setProjects] = useState<ProjectOptionData[]>([]);
@@ -196,6 +198,24 @@ export function ProjectSelector({
     valueRef.current = value;
     onChangeRef.current = onChange;
   }, [onChange, value]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
 
   useEffect(() => {
     // 로그아웃 상태면 목록 API가 401만 주므로 부르지 않음
@@ -238,10 +258,10 @@ export function ProjectSelector({
 
   return (
     <>
-      <ProjectSelectorWrap>
+      <ProjectSelectorWrap ref={wrapRef}>
         <ProjectTrigger
+          ref={triggerRef}
           type="button"
-          aria-haspopup="listbox"
           aria-expanded={open}
           onClick={() => {
             if (onLoginRequired && !api.auth.isLoggedIn()) {
@@ -255,7 +275,7 @@ export function ProjectSelector({
           <ProjectChevron open={open}>▾</ProjectChevron>
         </ProjectTrigger>
         {open && (
-          <ProjectMenu role="listbox" aria-label="프로젝트 목록">
+          <ProjectMenu role="group" aria-label="프로젝트 목록">
             {loadError && (
               <ProjectOption
                 type="button"
@@ -274,8 +294,7 @@ export function ProjectSelector({
               <ProjectOption
                 key={project.name}
                 type="button"
-                role="option"
-                aria-selected={value === project.name}
+                aria-current={value === project.name ? "true" : undefined}
                 selected={value === project.name}
                 onClick={() => {
                   onChange(
