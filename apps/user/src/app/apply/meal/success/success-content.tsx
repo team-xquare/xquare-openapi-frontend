@@ -15,7 +15,6 @@ import {
   SuccessTitle,
   PrimaryLink,
   SecondaryLink,
-  HistoryButton,
   KeyNotice,
 } from "./page-style";
 
@@ -120,9 +119,7 @@ export function MealApplySuccessContent() {
 
       <SuccessActions>
         <PrimaryLink href="/api-test">API 테스트 하러가기</PrimaryLink>
-        <HistoryButton type="button" disabled title="신청 내역 페이지 준비 중">
-          내 신청 내역
-        </HistoryButton>
+        <SecondaryLink href="/mypage">내 신청 내역</SecondaryLink>
         <SecondaryLink href="/meal">문서로 돌아가기</SecondaryLink>
       </SuccessActions>
     </MealSuccessPage>
