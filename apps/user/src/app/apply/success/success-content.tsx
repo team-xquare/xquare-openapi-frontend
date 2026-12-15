@@ -129,6 +129,13 @@ export function ApplySuccessContent() {
             오류가 납니다. 승인되면 새 키 없이 이 프로젝트의 키로 바로 호출할 수
             있습니다.
           </KeyNotice>
+          <KeyNotice role="status">
+            {copyStatus === "error"
+              ? "키를 복사하지 못했습니다. 키를 직접 선택해 복사해 주세요."
+              : copyStatus === "copied"
+                ? "API 키를 복사했습니다."
+                : ""}
+          </KeyNotice>
         </section>
 
         <SuccessActions>
@@ -220,6 +227,13 @@ export function ApplySuccessContent() {
               : isResultLost
                 ? "새로고침하거나 다시 들어온 화면에서는 이번 신청의 키 발급 결과를 다시 볼 수 없습니다. 키 값은 발급할 때만 보이므로, 키를 잃어버렸다면 마이페이지에서 재발급하세요."
                 : `새 키는 발급되지 않습니다. 이 프로젝트의 키로 ${label} API를 바로 호출할 수 있습니다. 키를 잃어버렸다면 마이페이지에서 재발급하세요.`}
+          </KeyNotice>
+          <KeyNotice role="status">
+            {copyStatus === "error"
+              ? "키를 복사하지 못했습니다. 키를 직접 선택해 복사해 주세요."
+              : copyStatus === "copied"
+                ? "API 키를 복사했습니다."
+                : ""}
           </KeyNotice>
         </section>
 
