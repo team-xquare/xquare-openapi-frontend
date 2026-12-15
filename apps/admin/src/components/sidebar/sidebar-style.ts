@@ -127,6 +127,13 @@ export const LogoutButton = styled.button`
   font-weight: 400;
   line-height: 1.4;
   padding: 0;
+
+  /* 글자는 그대로 두고 누르는 곳만 44px 높이로 넓힘 */
+  ${NARROW} {
+    margin: -13px -8px;
+    min-height: 44px;
+    padding: 0 8px;
+  }
 `;
 
 // 좁은 화면에서만 보이는 윗줄 (메뉴 버튼). 본문과 같이 흐르다 위에 붙음
