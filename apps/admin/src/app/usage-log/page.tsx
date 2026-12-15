@@ -261,7 +261,8 @@ export default function UsageLogPage() {
         <tbody>
           {rows.map((log) => (
             <tr key={log.id}>
-              <td>{log.calledAt}</td>
+              {/* 다른 목록처럼 분까지만. 초는 상세에서 봄 */}
+              <td>{log.calledAt.slice(0, 16)}</td>
               <td>{log.method}</td>
               <td title={log.route}>{log.route}</td>
               <td>
