@@ -217,6 +217,22 @@ export default function SupervisorListPage() {
         나타납니다.
       </ListHint>
 
+      {/* 목록이 이미 보이는데 다시 불러오기가 실패하면 빈 행 자리가 없어 표 위에 알림 */}
+      {loadError && rows.length > 0 && (
+        <CellStatus role="alert">
+          {loadError} 지금 보이는 목록은 최신이 아닐 수 있습니다.
+          <SecondaryButton
+            type="button"
+            onClick={() => {
+              setLoadError("");
+              setReloadKey((key) => key + 1);
+            }}
+          >
+            다시 시도
+          </SecondaryButton>
+        </CellStatus>
+      )}
+
       <SupervisionTable aria-label="자습감독 배정 목록">
         <thead>
           <tr>
