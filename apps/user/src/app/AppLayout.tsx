@@ -4,6 +4,7 @@ import React, { type ReactNode } from "react";
 import styled from "@emotion/styled";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar";
+import { NARROW, TOP_BAR_HEIGHT } from "../components/sidebar/sidebar-style";
 import { api, TOKEN_STORAGE_KEY } from "@/lib/api";
 import { currentPath, withReturnPath } from "@/lib/return-path";
 
@@ -108,6 +109,19 @@ const Page = styled.div<{ isFullScreen: boolean }>`
   height: 100vh;
   overflow-y: auto;
   cursor: default;
+
+  /* 좁은 화면에서는 사이드바가 덮개로 바뀌므로 본문이 전체 폭을 쓰고,
+     본문(스크롤 영역)은 메뉴 버튼 줄 아래에서 시작해 스크롤 막대가 줄에 가리지 않게 함 */
+  ${NARROW} {
+    margin-left: 0;
+    width: 100%;
+    ${(props) =>
+      props.isFullScreen
+        ? ""
+        : `height: calc(100vh - ${TOP_BAR_HEIGHT});
+           height: calc(100dvh - ${TOP_BAR_HEIGHT});
+           margin-top: ${TOP_BAR_HEIGHT};`}
+  }
 `;
 
 export default AppLayout;
