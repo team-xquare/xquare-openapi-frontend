@@ -59,6 +59,11 @@ const CreateProjectInput = styled.input<{ mypage?: boolean }>`
     border-color: ${Xquare_colors.blue[500]};
   }
 
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${Xquare_colors.blue[500]};
+  }
+
   &::placeholder {
     color: ${Xquare_colors.slate[400]};
   }

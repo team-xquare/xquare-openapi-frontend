@@ -21,7 +21,7 @@ const CONTROL = `
 
   &:focus-visible {
     border-color: ${Xquare_colors.purple[400]};
-    box-shadow: 0 0 0 2px ${Xquare_colors.purple[100]};
+    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
   }
 `;
 

@@ -93,6 +93,8 @@ export const MethodSelect = styled.select`
 
   &:focus-visible {
     border-color: ${ACCENT_COLOR};
+    /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
     outline: none;
   }
 `;
@@ -111,6 +113,11 @@ export const UrlInput = styled.input`
   &:focus {
     border-color: ${ACCENT_COLOR};
     outline: none;
+  }
+
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
   }
 `;
 
@@ -144,6 +151,11 @@ export const CancelButton = styled.button`
   &:focus-visible {
     border-color: ${ACCENT_COLOR};
     outline: none;
+  }
+
+  /* 마우스를 올렸을 때와 구분되게 키보드 포커스에는 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
   }
 `;
 
@@ -235,6 +247,11 @@ export const TextInput = styled.input`
     outline: none;
   }
 
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
+  }
+
   &:disabled {
     ${DISABLED_FIELD}
   }
@@ -259,6 +276,11 @@ export const BodyInput = styled.textarea`
   &:focus {
     border-color: ${ACCENT_COLOR};
     outline: none;
+  }
+
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
   }
 
   &:disabled {
@@ -345,6 +367,11 @@ export const ActionButton = styled.button`
   &:focus-visible {
     border-color: ${ACCENT_COLOR};
     outline: none;
+  }
+
+  /* 마우스를 올렸을 때와 구분되게 키보드 포커스에는 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
   }
 `;
 
