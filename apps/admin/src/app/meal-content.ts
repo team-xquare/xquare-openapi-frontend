@@ -15,10 +15,12 @@ const toDate = (date: string) => {
 
 export const getWeekday = (date: string) => WEEKDAYS[toDate(date).getDay()];
 
-// 다음 날. `저장하고 계속 등록`에서 이어서 쓸 날짜
+// 다음 평일. `저장하고 계속 등록`에서 이어서 쓸 날짜라 주말은 건너뜀
 export const getNextDate = (date: string) => {
   const next = toDate(date);
-  next.setDate(next.getDate() + 1);
+  do {
+    next.setDate(next.getDate() + 1);
+  } while (next.getDay() === 0 || next.getDay() === 6);
   return formatDate(next.getFullYear(), next.getMonth() + 1, next.getDate());
 };
 

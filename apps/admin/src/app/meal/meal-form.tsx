@@ -205,7 +205,7 @@ export function MealForm({
       if (!request.signal.aborted) {
         requestRef.current = null;
         if (keepGoing) {
-          // 메뉴를 비우고 다음 날로 넘김. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          // 메뉴를 비우고 다음 평일로 넘김. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
           flushSync(() => {
             setDate(getNextDate(date));
             setMenu(toMenuText());
