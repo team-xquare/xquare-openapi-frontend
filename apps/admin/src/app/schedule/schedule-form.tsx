@@ -162,8 +162,10 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
       if (!request.signal.aborted) {
         requestRef.current = null;
         if (keepGoing) {
-          // 날짜는 그대로 두고 제목 · 설명만 비움. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          // 시작일은 그대로 두고 제목 · 설명을 비움. 종료일이 남으면 다음 하루짜리 일정이
+          // 기간으로 저장될 수 있어 같이 비움. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
           flushSync(() => {
+            setEndDate("");
             setTitle("");
             setDescription("");
             setSubmitting(false);
