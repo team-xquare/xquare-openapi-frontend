@@ -78,6 +78,21 @@ const toLines = (text: string) =>
     .map((line) => line.replace(/\s+/g, " ").trim())
     .filter(Boolean);
 
+// 엑셀에서 여러 줄 셀을 복사하면 셀 전체가 큰따옴표로 감싸이고 안의 "는 ""로 와서 되돌림.
+// 줄바꿈이 있고 앞뒤가 "일 때만 엑셀 셀로 봄. 아니면 null
+const unquoteExcelCell = (text: string) => {
+  const trimmed = text.trim();
+  if (
+    !trimmed.includes("\n") ||
+    trimmed.length < 2 ||
+    !trimmed.startsWith('"') ||
+    !trimmed.endsWith('"')
+  ) {
+    return null;
+  }
+  return trimmed.slice(1, -1).replace(/""/g, '"');
+};
+
 // 서버가 끼니마다 메뉴 20개, 메뉴 하나는 50자까지만 받아서 저장 전에 막음
 const getMenuError = (lines: string[], label: string) => {
   if (lines.length > MEAL_MENU_MAX_COUNT) {
@@ -304,6 +319,20 @@ export function MealForm({
                 onChange={(event) =>
                   setMenu((prev) => ({ ...prev, [key]: event.target.value }))
                 }
+                onPaste={(event) => {
+                  const cell = unquoteExcelCell(
+                    event.clipboardData.getData("text/plain"),
+                  );
+                  if (cell === null) return;
+                  event.preventDefault();
+                  const { value, selectionStart, selectionEnd } =
+                    event.currentTarget;
+                  const next =
+                    value.slice(0, selectionStart) +
+                    cell +
+                    value.slice(selectionEnd);
+                  setMenu((prev) => ({ ...prev, [key]: next }));
+                }}
               />
               {/* 어떻게 나뉘어 저장될지 입력하면서 바로 보이게 함 */}
               {menuItems[key].length > 0 && (
