@@ -578,7 +578,16 @@ export function ApiKeySuccessModal({
     <SuccessDialog
       ref={dialogRef}
       onClose={onClose}
+      // 옛 키는 이미 폐기돼서 이 창을 놓치면 키를 잃음. 복사하기 전에는 Esc로 닫지 않고 [확인]으로만 닫음.
+      // cancel만 막으면 Esc를 두 번 누를 때 브라우저가 그냥 닫으므로 keydown도 막음
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !copied) event.preventDefault();
+      }}
+      onCancel={(event) => {
+        if (!copied) event.preventDefault();
+      }}
       aria-labelledby="api-key-success-title"
+      aria-describedby="api-key-success-warning"
     >
       <h2 id="api-key-success-title">새 API 키가 발급되었습니다</h2>
       <p>
@@ -593,8 +602,9 @@ export function ApiKeySuccessModal({
         </CopyButton>
       </KeyRow>
       {copyError && <ModalError role="alert">{copyError}</ModalError>}
-      <small>
-        이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관해 주세요.
+      <small id="api-key-success-warning">
+        이 키는 지금만 전체가 표시됩니다. 키를 복사한 뒤 [확인]으로 닫아
+        주세요.
       </small>
       <ConfirmButton type="button" onClick={() => dialogRef.current?.close()}>
         확인
