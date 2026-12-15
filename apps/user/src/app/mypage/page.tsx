@@ -535,6 +535,11 @@ export default function MyPage() {
             projectId={editingProject.projectId}
             projectName={editingProject.name}
             serviceUrl={editingProject.serviceUrl}
+            otherProjectNames={projects
+              .filter(
+                (project) => project.projectId !== editingProject.projectId,
+              )
+              .map((project) => project.name)}
             onClose={() => setEditingProject(null)}
             onSaved={() => void loadProjects()}
           />

@@ -197,11 +197,14 @@ export function ProjectNameEditModal({
   projectId,
   projectName,
   serviceUrl: initialServiceUrl,
+  otherProjectNames,
   onClose,
   onSaved,
 }: {
   projectId: number;
   projectName: string;
+  // 내 다른 프로젝트 이름. 목록 · 신청서 선택이 이름 기준이라 겹치지 않게 막음
+  otherProjectNames: string[];
   // 목록에서 받은 서비스 URL. 없으면(undefined) 상세를 불러와 채움
   serviceUrl?: string | null;
   onClose: () => void;
@@ -250,6 +253,10 @@ export function ProjectNameEditModal({
       setError(
         `프로젝트 이름은 ${PROJECT_NAME_MAX_LENGTH}자 이하로 입력해주세요.`,
       );
+      return;
+    }
+    if (otherProjectNames.some((other) => other.trim() === trimmedName)) {
+      setError("같은 이름의 프로젝트가 이미 있습니다. 다른 이름을 입력해주세요.");
       return;
     }
     if (
