@@ -210,13 +210,15 @@ export function SupervisionForm({
       if (!request.signal.aborted) {
         requestRef.current = null;
         if (keepGoing) {
-          // 배정을 비우고 다음 평일로 넘김. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          // 층별 교직원은 이어서 고치기 쉽게 그대로 두고 다음 평일로 넘김.
+          // 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
           flushSync(() => {
             setDate(getNextDate(date));
-            setTeachers(toFloorTeachers());
             setFloorsError("");
             setSubmitting(false);
-            setSaved(`${date} 자습감독 등록됨`);
+            setSaved(
+              `${date} 자습감독 등록됨. 층별 교직원은 그대로 남겨 둡니다.`,
+            );
           });
           dateInputRef.current?.focus();
         } else {
