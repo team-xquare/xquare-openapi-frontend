@@ -30,6 +30,7 @@ import {
   ProjectTableWrap,
   EmptyProjectNote,
   ExpiredText,
+  ExpiringText,
   SectionTitle,
   TableCell,
   TableHeader,
@@ -52,6 +53,7 @@ import {
   AddFieldModal,
 } from "./mypage-modal";
 import {
+  daysUntil,
   formatExpiry,
   renewErrorMessage,
   renewProjectApiKey,
@@ -104,6 +106,18 @@ const toExpiryDate = (value: string) => {
 const isExpired = (value: string, today: Date) => {
   const date = toExpiryDate(value);
   return date !== null && date.getTime() < today.getTime();
+};
+
+// 만료까지 이만큼 남으면 미리 알림
+const EXPIRY_WARNING_DAYS = 7;
+
+const isExpiringSoon = (value: string, today: Date) => {
+  const date = toExpiryDate(value);
+  return (
+    date !== null &&
+    date.getTime() >= today.getTime() &&
+    daysUntil(date, today) <= EXPIRY_WARNING_DAYS
+  );
 };
 
 const formatProjectExpiry = (value: string, today: Date) => {
@@ -370,6 +384,16 @@ export default function MyPage() {
                                 <InfoText $rejected>
                                   키가 만료됐어요. 키 갱신을 눌러 다시 쓸 수
                                   있어요
+                                </InfoText>
+                              </>
+                            ) : isExpiringSoon(project.expiresAt, today) ? (
+                              <>
+                                <ExpiringText>
+                                  {formatProjectExpiry(project.expiresAt, today)}
+                                </ExpiringText>
+                                <InfoText>
+                                  곧 만료돼요. 키 갱신을 누르면 오늘부터 60일로
+                                  늘어나요
                                 </InfoText>
                               </>
                             ) : (

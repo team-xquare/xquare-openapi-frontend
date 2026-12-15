@@ -58,14 +58,17 @@ const toDateText = (date: Date) =>
     String(date.getDate()).padStart(2, "0"),
   ].join("-");
 
-// 만료일을 "2026-12-20 (60일 남음)"처럼 보여 줌. 당일이면 "오늘 만료", 지났으면 "만료됨"
-export const formatExpiry = (expiresAt: Date, now = new Date()) => {
+// 날짜 기준 남은 일수. 당일이면 0, 지났으면 음수
+export const daysUntil = (expiresAt: Date, now = new Date()) => {
   const dayMs = 24 * 60 * 60 * 1000;
   const startOfDay = (date: Date) =>
     new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  const daysLeft = Math.round(
-    (startOfDay(expiresAt) - startOfDay(now)) / dayMs,
-  );
+  return Math.round((startOfDay(expiresAt) - startOfDay(now)) / dayMs);
+};
+
+// 만료일을 "2026-12-20 (60일 남음)"처럼 보여 줌. 당일이면 "오늘 만료", 지났으면 "만료됨"
+export const formatExpiry = (expiresAt: Date, now = new Date()) => {
+  const daysLeft = daysUntil(expiresAt, now);
   const left =
     daysLeft < 0
       ? "만료됨"
