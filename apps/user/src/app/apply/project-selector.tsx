@@ -22,7 +22,6 @@ import {
 } from "./project-selector-style";
 import styled from "@emotion/styled";
 import { Xquare_colors } from "../../styles/colors";
-import { addStoredProject } from "./project-storage";
 import { createProject, fetchProjects } from "../mypage/project-api";
 import { api } from "@/lib/api";
 
@@ -317,7 +316,6 @@ export function ProjectSelector({
           onCreate={(name) => {
             if (projects.some((project) => project.name === name)) return false;
             return createProject({ name }).then((created) => {
-              addStoredProject(name);
               setProjects((current) =>
                 current.some((project) => project.name === name)
                   ? current

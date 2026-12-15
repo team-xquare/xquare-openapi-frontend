@@ -39,7 +39,6 @@ import {
 } from "./page-style";
 import { MyInfoDetails, myInfoLead, useMyInfo } from "./my-info";
 import { CreateProjectModal } from "../apply/project-selector";
-import { addStoredProject } from "../apply/project-storage";
 import { ApiError } from "@xquare/api";
 import { EmailVerificationModal } from "../apply/email-verification-modal";
 import {
@@ -465,7 +464,6 @@ export default function MyPage() {
             onClose={() => setIsCreateOpen(false)}
             onCreate={async (name) => {
               const created = await createProject({ name });
-              addStoredProject(name);
               setProjects((current) => [
                 {
                   projectId: created.projectId,
