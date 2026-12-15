@@ -35,7 +35,7 @@ const schedulePath = (id: number | string) =>
   `/schedules/${encodeURIComponent(String(id))}`;
 
 // 시작일 ~ 종료일(포함, 최대 92일)과 겹치는 일정(여러 날 일정 포함). 나이스 일정과 학교 일정이 같이 옴.
-// Swagger에 API 키(X-API-Key)만 적혀 있어, 관리자 로그인 토큰으로 되는지 서버 확인이 필요함
+// 조회는 관리자(ADMIN)·SCHEDULE_MANAGER 로그인 토큰으로 됨 (서버 명세로 확인)
 export const fetchSchedules = (
   range: { startDate: string; finishDate: string },
   signal?: AbortSignal,
