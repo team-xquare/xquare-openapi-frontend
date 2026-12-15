@@ -29,7 +29,7 @@ import { ProjectSelector } from "../project-selector";
 import { applyFormPath } from "../category-switcher";
 import { useApplyLoginGate } from "../login-gate";
 import { applyProjectFields } from "../../mypage/project-api";
-import { setApplySuccessResult } from "../success/result";
+import { saveAppliedPurpose, setApplySuccessResult } from "../success/result";
 import { useMyInfo } from "../../mypage/my-info";
 import {
   CATEGORY_CONFIG,
@@ -262,8 +262,9 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
                 apiKey: result.apiKey,
                 appliedAt: result.fields[0]?.appliedAt,
               });
+              saveAppliedPurpose(project.trim(), category, purpose.trim());
               router.push(
-                `/apply/success?serviceName=${encodeURIComponent(project.trim())}&category=${category}&purpose=${encodeURIComponent(purpose.trim())}`,
+                `/apply/success?serviceName=${encodeURIComponent(project.trim())}&category=${category}`,
               );
             } catch (error) {
               setSubmitError(
