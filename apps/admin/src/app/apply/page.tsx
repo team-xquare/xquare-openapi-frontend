@@ -18,10 +18,15 @@ import {
   type ApplicationType,
 } from "./apply-content";
 import {
+  LinkRow,
+  RowLink,
+  followRowLink,
+  openRowLinkInNewTab,
+} from "@/components/row-link";
+import {
   ApplicationTable,
   ApplyPage,
   CellStatus,
-  DetailLink,
   EmptyCell,
   FilterBar,
   FilterSelect,
@@ -249,15 +254,22 @@ export default function ApplyListPage() {
             <th scope="col">신청자</th>
             <th scope="col">신청일시</th>
             <th scope="col">구분</th>
-            <th scope="col">상세</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((application) => {
             const title = `${application.projectName} · ${fieldLabel(application.field)}`;
             return (
-              <tr key={application.id}>
-                <td title={title}>{title}</td>
+              <LinkRow
+                key={application.id}
+                onClick={followRowLink}
+                onAuxClick={openRowLinkInNewTab}
+              >
+                <td title={title}>
+                  <RowLink href={`/apply/${application.id}`} data-row-link>
+                    {title}
+                  </RowLink>
+                </td>
                 <td>
                   <TierText $tier={application.tier}>
                     {application.tier}
@@ -275,17 +287,12 @@ export default function ApplyListPage() {
                     ? TYPE_LABELS[application.applicationType]
                     : "—"}
                 </td>
-                <td>
-                  <DetailLink href={`/apply/${application.id}`}>
-                    {application.status === "PENDING" ? "검토하기" : "상세"}
-                  </DetailLink>
-                </td>
-              </tr>
+              </LinkRow>
             );
           })}
           {rows.length === 0 && (
             <tr>
-              <EmptyCell colSpan={7}>
+              <EmptyCell colSpan={6}>
                 {errorHere ? (
                   <CellStatus role="alert">
                     {errorHere}

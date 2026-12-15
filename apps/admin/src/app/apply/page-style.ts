@@ -1,5 +1,4 @@
 import styled from "@emotion/styled";
-import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
 import type { AccessTier } from "./apply-content";
 
@@ -125,7 +124,7 @@ export const ApplicationTable = styled.table`
   }
 
   th:nth-of-type(1) {
-    width: 24%;
+    width: 34%;
   }
   th:nth-of-type(2) {
     width: 7%;
@@ -141,9 +140,6 @@ export const ApplicationTable = styled.table`
   }
   th:nth-of-type(6) {
     width: 18%;
-  }
-  th:nth-of-type(7) {
-    width: 10%;
   }
 
   td {
@@ -177,18 +173,6 @@ export const StatusText = styled.span<{
         ? Xquare_colors.green[700]
         : Xquare_colors.red[600]};
   font-weight: 700;
-`;
-
-export const DetailLink = styled(Link)`
-  color: ${Xquare_colors.purple[400]};
-  display: inline-block;
-  font-size: 15px;
-  padding: 8px 0;
-
-  &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
-    outline-offset: 3px;
-  }
 `;
 
 export const EmptyCell = styled.td`
@@ -240,4 +224,3 @@ export const PageButton = styled.button`
     cursor: not-allowed;
   }
 `;
-

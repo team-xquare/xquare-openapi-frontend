@@ -163,33 +163,6 @@ export const StudentTable = styled.table`
   }
 `;
 
-export const Actions = styled.div`
-  align-items: center;
-  display: flex;
-  gap: 12px;
-`;
-
-export const EditButton = styled.button`
-  appearance: none;
-  background: transparent;
-  border: 0;
-  color: ${Xquare_colors.purple[400]};
-  cursor: pointer;
-  font: inherit;
-  padding: 8px 0;
-`;
-
-export const EditLink = styled(Link)`
-  color: ${Xquare_colors.purple[400]};
-  display: inline-block;
-  font: inherit;
-  padding: 8px 0;
-`;
-
-export const DeleteButton = styled(EditButton)`
-  color: ${Xquare_colors.red[600]};
-`;
-
 export const EmptyCell = styled.td`
   height: 120px !important;
   text-align: center;

@@ -179,26 +179,6 @@ export const LeaderBadge = styled.span`
   padding: 6px 12px;
 `;
 
-export const RowActions = styled.div`
-  align-items: center;
-  display: flex;
-  gap: 14px;
-`;
-
-export const EditLink = styled(Link)`
-  color: ${Xquare_colors.purple[400]};
-  padding: 8px 0;
-`;
-
-export const DeleteButton = styled.button`
-  background: transparent;
-  border: 0;
-  color: ${Xquare_colors.red[600]};
-  cursor: pointer;
-  font: inherit;
-  padding: 8px 0;
-`;
-
 export const EmptyCell = styled.td`
   height: 120px !important;
   text-align: center;

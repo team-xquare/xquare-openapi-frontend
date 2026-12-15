@@ -11,6 +11,15 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { fetchAllNotices, type NoticeSummary } from "../notice-content";
 import { errorMessage, isAbortError } from "@/lib/api-error";
+import {
+  LinkRow,
+  RowActions,
+  RowDeleteButton,
+  RowEditLink,
+  RowLink,
+  followRowLink,
+  openRowLinkInNewTab,
+} from "@/components/row-link";
 import { DeleteNoticeModal } from "./delete-notice-modal";
 import {
   CellStatus,
@@ -26,9 +35,6 @@ import {
   Pager,
   PagerTotal,
   PrimaryLink,
-  RowActions,
-  RowDeleteButton,
-  RowEditLink,
   SearchBar,
   SearchInput,
   SecondaryButton,
@@ -147,8 +153,16 @@ export default function NoticeListPage() {
         </thead>
         <tbody>
           {rows.map((notice) => (
-            <tr key={notice.id}>
-              <td title={notice.title}>{notice.title}</td>
+            <LinkRow
+              key={notice.id}
+              onClick={followRowLink}
+              onAuxClick={openRowLinkInNewTab}
+            >
+              <td title={notice.title}>
+                <RowLink href={`/notice/${notice.id}/edit`} data-row-link>
+                  {notice.title}
+                </RowLink>
+              </td>
               <td>{notice.author}</td>
               <td>{notice.createdAt}</td>
               <td>{notice.updatedAt ?? "—"}</td>
@@ -169,7 +183,7 @@ export default function NoticeListPage() {
                   </RowDeleteButton>
                 </RowActions>
               </td>
-            </tr>
+            </LinkRow>
           ))}
           {rows.length === 0 && (
             <tr>

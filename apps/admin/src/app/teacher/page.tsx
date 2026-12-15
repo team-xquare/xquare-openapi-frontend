@@ -17,6 +17,15 @@ import {
   type TeacherResponse,
   type TeacherSubject,
 } from "@/lib/teachers-api";
+import {
+  LinkRow,
+  RowActions,
+  RowDeleteButton,
+  RowEditLink,
+  RowLink,
+  followRowLink,
+  openRowLinkInNewTab,
+} from "@/components/row-link";
 import { DeleteTeacherModal } from "./delete-teacher-modal";
 import {
   TEACHER_CLASS_NUMBERS,
@@ -26,8 +35,6 @@ import {
   formatHomeroom,
 } from "./teacher-content";
 import {
-  DeleteButton,
-  EditLink,
   EmptyCell,
   FilterBar,
   FilterSelect,
@@ -43,7 +50,6 @@ import {
   Pager,
   PrimaryLink,
   RetryButton,
-  RowActions,
   SearchButton,
   SearchInput,
   TeacherPage,
@@ -251,8 +257,16 @@ export default function TeacherListPage() {
         </thead>
         <tbody>
           {rows.map((teacher) => (
-            <tr key={teacher.id}>
-              <td>{teacher.name}</td>
+            <LinkRow
+              key={teacher.id}
+              onClick={followRowLink}
+              onAuxClick={openRowLinkInNewTab}
+            >
+              <td>
+                <RowLink href={`/teacher/${teacher.id}/edit`} data-row-link>
+                  {teacher.name}
+                </RowLink>
+              </td>
               <td>
                 {formatHomeroom(teacher) ?? <Unassigned>담임 아님</Unassigned>}
               </td>
@@ -281,16 +295,22 @@ export default function TeacherListPage() {
               <td>{teacher.isManager && <LeaderBadge>부장</LeaderBadge>}</td>
               <td>
                 <RowActions>
-                  <EditLink href={`/teacher/${teacher.id}/edit`}>수정</EditLink>
-                  <DeleteButton
+                  <RowEditLink
+                    href={`/teacher/${teacher.id}/edit`}
+                    aria-label={`${teacher.name} 수정`}
+                  >
+                    수정
+                  </RowEditLink>
+                  <RowDeleteButton
                     type="button"
+                    aria-label={`${teacher.name} 삭제`}
                     onClick={() => setDeleteTarget(teacher)}
                   >
                     삭제
-                  </DeleteButton>
+                  </RowDeleteButton>
                 </RowActions>
               </td>
-            </tr>
+            </LinkRow>
           ))}
           {rows.length === 0 && (
             <tr>

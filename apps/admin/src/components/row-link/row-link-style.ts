@@ -1,0 +1,50 @@
+import styled from "@emotion/styled";
+import Link from "next/link";
+import { Xquare_colors } from "../../styles/colors";
+
+// 누르면 그 행의 첫 칸 링크로 가는 표 행
+export const LinkRow = styled.tr`
+  cursor: pointer;
+
+  &:hover td {
+    background: ${Xquare_colors.slate[50]};
+  }
+`;
+
+// 행의 첫 칸 링크. 글자는 다른 칸과 같게 두고, 키보드로 왔을 때만 테두리를 보여 줌
+export const RowLink = styled(Link)`
+  color: inherit;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    border-radius: 2px;
+    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline-offset: 2px;
+  }
+`;
+
+// 행 오른쪽 끝의 수정 · 삭제. 모든 목록에서 같은 모양
+export const RowActions = styled.div`
+  align-items: center;
+  display: flex;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 12px;
+`;
+
+export const RowEditLink = styled(Link)`
+  color: ${Xquare_colors.purple[400]};
+`;
+
+export const RowDeleteButton = styled.button`
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: ${Xquare_colors.red[600]};
+  cursor: pointer;
+  font-weight: 500;
+  padding: 0;
+`;

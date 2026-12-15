@@ -1,5 +1,4 @@
 import styled from "@emotion/styled";
-import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
 
 // 활용신청 목록(apply/page-style.ts)과 같은 모양을 쓰되, 그쪽 파일이 따로 바뀌는 중이라 여기에 복사해 둡니다.
@@ -120,7 +119,7 @@ export const UsageTable = styled.table`
     width: 8%;
   }
   th:nth-of-type(3) {
-    width: 17%;
+    width: 26%;
   }
   th:nth-of-type(4) {
     width: 9%;
@@ -137,9 +136,6 @@ export const UsageTable = styled.table`
   th:nth-of-type(8) {
     width: 9%;
   }
-  th:nth-of-type(9) {
-    width: 9%;
-  }
 
   td {
     border-bottom: ${BORDER};
@@ -150,18 +146,6 @@ export const UsageTable = styled.table`
     padding: 0 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-`;
-
-export const DetailLink = styled(Link)`
-  color: ${Xquare_colors.purple[400]};
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-
-  &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
-    outline-offset: 3px;
   }
 `;
 

@@ -191,28 +191,6 @@ export const VisuallyHidden = styled.span`
   width: 1px;
 `;
 
-export const RowActions = styled.div`
-  align-items: center;
-  display: flex;
-  font-size: 14px;
-  font-weight: 500;
-  gap: 12px;
-`;
-
-export const RowEditLink = styled(Link)`
-  color: ${Xquare_colors.purple[400]};
-`;
-
-export const RowDeleteButton = styled.button`
-  appearance: none;
-  background: transparent;
-  border: 0;
-  color: ${Xquare_colors.red[600]};
-  cursor: pointer;
-  font-weight: 500;
-  padding: 0;
-`;
-
 // 전체 건수는 왼쪽, 페이지 버튼은 가운데
 export const Pager = styled.div`
   align-items: center;

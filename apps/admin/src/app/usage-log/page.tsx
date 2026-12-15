@@ -5,6 +5,12 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { isAbortError } from "@/lib/api-error";
 import {
+  LinkRow,
+  RowLink,
+  followRowLink,
+  openRowLinkInNewTab,
+} from "@/components/row-link";
+import {
   API_SEARCH_MAX_LENGTH,
   MAX_PAGE_INDEX,
   ACCESS_LEVEL_LABELS,
@@ -18,7 +24,6 @@ import {
 import {
   AlertBar,
   CellStatus,
-  DetailLink,
   EmptyCell,
   FilterBar,
   FilterSelect,
@@ -255,13 +260,20 @@ export default function UsageLogPage() {
             <th scope="col">프로젝트</th>
             <th scope="col">키</th>
             <th scope="col">신청자</th>
-            <th scope="col">상세</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((log) => (
-            <tr key={log.id}>
-              <td>{log.calledAt}</td>
+            <LinkRow
+              key={log.id}
+              onClick={followRowLink}
+              onAuxClick={openRowLinkInNewTab}
+            >
+              <td>
+                <RowLink href={`/usage-log/${log.id}`} data-row-link>
+                  {log.calledAt}
+                </RowLink>
+              </td>
               <td>{log.method}</td>
               <td title={log.route}>{log.route}</td>
               <td>
@@ -271,19 +283,11 @@ export default function UsageLogPage() {
               <td>{log.projectId ? `#${log.projectId}` : "—"}</td>
               <td>{log.keyPrefix ? `${log.keyPrefix}•••` : "—"}</td>
               <td>{log.userId ? `#${log.userId}` : "—"}</td>
-              <td>
-                <DetailLink
-                  href={`/usage-log/${log.id}`}
-                  aria-label={`${log.calledAt} 사용 기록 상세`}
-                >
-                  상세
-                </DetailLink>
-              </td>
-            </tr>
+            </LinkRow>
           ))}
           {rows.length === 0 && (
             <tr>
-              <EmptyCell colSpan={9}>
+              <EmptyCell colSpan={8}>
                 {errorText ? (
                   <CellStatus role="alert">
                     {errorText}
