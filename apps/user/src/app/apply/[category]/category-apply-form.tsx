@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ApiError } from "@xquare/api";
 import { Modal } from "../../../components/modal";
 import { EmailVerificationModal } from "../email-verification-modal";
 import { ResendButton } from "../email-verification-modal-style";
@@ -241,11 +242,13 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
           onClose={() => setIsVerificationOpen(false)}
           email={myInfo.kind === "loaded" ? myInfo.info.email : ""}
           onVerify={async (emailVerifiedToken) => {
+            setSubmitError("");
+            if (projectId === undefined) {
+              const message = "프로젝트를 다시 선택해 주세요.";
+              setSubmitError(message);
+              throw new Error(message);
+            }
             try {
-              setSubmitError("");
-              if (projectId === undefined) {
-                throw new Error("프로젝트 ID가 없습니다.");
-              }
               const result = await applyProjectFields(projectId, {
                 fields: [
                   {
@@ -266,15 +269,21 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
                 `/apply/success?serviceName=${encodeURIComponent(project.trim())}&category=${category}&purpose=${encodeURIComponent(purpose.trim())}`,
               );
             } catch (error) {
-              setSubmitError(
-                "프로젝트와 분야 신청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.",
-              );
-              throw error;
+              // 이미 신청했거나 대기 중인 경우 등은 서버가 준 사유를 그대로 보여 줌
+              const message =
+                error instanceof ApiError && error.message
+                  ? error.message
+                  : "분야 신청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.";
+              setSubmitError(message);
+              throw error instanceof ApiError ? error : new Error(message);
             }
           }}
         />
       )}
-      {submitError && <p role="alert">{submitError}</p>}
+      {/* 인증 창이 열려 있으면 창 안에 같은 오류가 보이므로 창을 닫은 뒤에만 보여 줌 */}
+      {submitError && !isVerificationOpen && (
+        <p role="alert">{submitError}</p>
+      )}
       {loginModal}
     </ApplyContainer>
   );
