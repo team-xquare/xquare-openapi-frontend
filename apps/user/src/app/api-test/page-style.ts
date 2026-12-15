@@ -325,6 +325,19 @@ export const ResponseToolbar = styled.div`
   justify-content: space-between;
 `;
 
+// 화면에는 안 보이고 스크린 리더만 읽는 복사 결과
+export const CopyStatus = styled.span`
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+`;
+
 export const ActionList = styled.div`
   display: flex;
   gap: 10px;
