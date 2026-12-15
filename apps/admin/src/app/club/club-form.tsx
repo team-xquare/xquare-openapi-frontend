@@ -45,6 +45,7 @@ import {
   formatClubRoom,
   formatStudentNumber,
   getClubMembers,
+  SEARCH_RESULTS_STEP,
   searchStudents,
   toClubRoom,
 } from "../club-content";
@@ -87,11 +88,13 @@ import {
   MemberSearchInput,
   MemberTable,
   MemberTableBox,
+  MoreButton,
   RemoveButton,
   ResultEmpty,
   ResultError,
   ResultItem,
   ResultList,
+  ResultMore,
   ResultStatus,
   ResultText,
   Select,
@@ -160,6 +163,10 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
   const [searchedQuery, setSearchedQuery] = useState("");
   // 검색 결과. 검색 중이면 null
   const [results, setResults] = useState<StudentResponse[] | null>(null);
+  // 보이는 결과 말고도 찾은 학생이 더 있는지. 있으면 `더 보기`를 보여 줌
+  const [hasMoreResults, setHasMoreResults] = useState(false);
+  // `더 보기`로 결과를 더 받아 오는 중
+  const [loadingMore, setLoadingMore] = useState(false);
   const [searchError, setSearchError] = useState("");
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -455,25 +462,36 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
     reader.readAsDataURL(file);
   };
 
-  const searchMembers = async () => {
-    const keyword = memberQuery.trim();
+  // append(`더 보기`)는 같은 검색어로 더 많이 받아 오며, 그동안 · 실패해도 지금 결과를 그대로 둠
+  const searchMembers = async (keyword: string, append = false) => {
     searchRef.current?.abort();
     searchRef.current = null;
     setSearchedQuery(keyword);
-    setResults(null);
     setSearchError("");
+    setLoadingMore(append);
+    if (!append) {
+      setResults(null);
+      setHasMoreResults(false);
+    }
     if (!keyword) return;
 
+    const limit = (append ? (results?.length ?? 0) : 0) + SEARCH_RESULTS_STEP;
     const request = new AbortController();
     searchRef.current = request;
     try {
-      const found = await searchStudents(keyword, request.signal);
-      if (!request.signal.aborted) setResults(found);
+      const found = await searchStudents(keyword, limit, request.signal);
+      if (!request.signal.aborted) {
+        setResults(found.students);
+        setHasMoreResults(found.hasMore);
+      }
     } catch (searchFailure) {
       if (isAbortError(searchFailure) || request.signal.aborted) return;
       setSearchError(errorMessage(searchFailure, "학생을 검색하지 못했습니다."));
     } finally {
-      if (searchRef.current === request) searchRef.current = null;
+      if (searchRef.current === request) {
+        searchRef.current = null;
+        setLoadingMore(false);
+      }
     }
   };
 
@@ -481,7 +499,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
   const handleMemberQueryKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
     event.preventDefault();
-    searchMembers();
+    searchMembers(memberQuery.trim());
   };
 
   const addMember = (student: StudentResponse) => {
@@ -738,7 +756,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
                 <SecondaryButton
                   type="button"
                   disabled={submitting}
-                  onClick={searchMembers}
+                  onClick={() => searchMembers(memberQuery.trim())}
                 >
                   검색
                 </SecondaryButton>
@@ -746,14 +764,31 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
 
               {searchedQuery && (
                 <ResultList aria-label="학생 검색 결과" aria-live="polite">
-                  {searchError ? (
-                    <ResultError>{searchError}</ResultError>
-                  ) : results === null ? (
-                    <ResultEmpty>학생을 검색하는 중입니다.</ResultEmpty>
+                  {results === null ? (
+                    searchError ? (
+                      <ResultError>{searchError}</ResultError>
+                    ) : (
+                      <ResultEmpty>학생을 검색하는 중입니다.</ResultEmpty>
+                    )
                   ) : results.length === 0 ? (
                     <ResultEmpty>검색 결과가 없습니다.</ResultEmpty>
                   ) : (
-                    results.map(renderResult)
+                    <>
+                      {results.map(renderResult)}
+                      {/* 더 보기에 실패해도 받아 둔 결과는 그대로 두고 아래에 알림 */}
+                      {searchError && <ResultError>{searchError}</ResultError>}
+                      {hasMoreResults && (
+                        <ResultMore>
+                          <MoreButton
+                            type="button"
+                            disabled={submitting || loadingMore}
+                            onClick={() => searchMembers(searchedQuery, true)}
+                          >
+                            {loadingMore ? "불러오는 중…" : "검색 결과 더 보기"}
+                          </MoreButton>
+                        </ResultMore>
+                      )}
+                    </>
                   )}
                 </ResultList>
               )}
