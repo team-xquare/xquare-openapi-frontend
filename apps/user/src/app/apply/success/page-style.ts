@@ -135,11 +135,3 @@ export const SecondaryLink = styled(Link)`
   border: 1px solid ${Xquare_colors.slate[400]};
   color: ${Xquare_colors.slate[900]};
 `;
-
-export const HistoryButton = styled.button`
-  ${ButtonStyle}
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.slate[400]};
-  color: ${Xquare_colors.slate[900]};
-  cursor: not-allowed;
-`;

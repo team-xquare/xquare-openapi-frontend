@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { notFound, useSearchParams } from "next/navigation";
 import { consumeApplySuccessResult } from "./result";
 import {
   SuccessPage,
@@ -16,7 +16,6 @@ import {
   SuccessActions,
   PrimaryLink,
   SecondaryLink,
-  HistoryButton,
   PendingStatus,
 } from "./page-style";
 
@@ -26,8 +25,11 @@ export function ApplySuccessContent() {
   const serviceName = searchParams.get("serviceName")?.trim() || "-";
   const category = searchParams.get("category");
   const purpose = searchParams.get("purpose")?.trim() || "-";
-  const hasApiKey = searchParams.get("hasApiKey") === "true";
+  // 프로젝트 첫 신청이면 서버가 새 키를 한 번만 내려 준다. 없으면 기존 키에 추가된 것
   const apiKey = applicationResult?.apiKey ?? null;
+  const isFirstKey = apiKey !== null;
+  // 결과는 신청 직후 한 번만 받으므로 새로고침 · 뒤로 가기로 다시 열면 없다. 이때는 키 발급 여부를 단정하지 않음
+  const isResultLost = applicationResult === null;
   const appliedAt = applicationResult?.appliedAt
     ? applicationResult.appliedAt.slice(0, 16).replace("T", " ")
     : "-";
@@ -54,7 +56,7 @@ export function ApplySuccessContent() {
       },
       teacher: {
         label: "교직원",
-        api: "교직원 조회 API",
+        api: "교직원 (GET /teachers, GET /teachers/{teacherId})",
         document: "/teacher",
       },
     }[category as "student" | "teacher"];
@@ -105,7 +107,10 @@ export function ApplySuccessContent() {
         <section aria-label="API 키">
           <KeyPanel>
             <ApiKey>
-              {apiKey ?? "기존 프로젝트의 API 키를 사용합니다."}
+              {apiKey ??
+                (isResultLost
+                  ? "API 키는 마이페이지에서 관리할 수 있습니다."
+                  : "기존 프로젝트의 API 키를 사용합니다.")}
             </ApiKey>
             {apiKey && (
               <CopyButton type="button" onClick={copyKey}>
@@ -116,7 +121,9 @@ export function ApplySuccessContent() {
           <KeyNotice>
             {apiKey
               ? "프로젝트의 첫 신청이라 키가 발급되었습니다. 이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관하고, 서버에서만 쓰세요(프론트엔드 코드에 넣지 마세요). "
-              : "새 키는 발급되지 않습니다. 이 프로젝트의 기존 키를 계속 사용합니다. "}
+              : isResultLost
+                ? "새로고침하거나 다시 들어온 화면에서는 이번 신청의 키 발급 결과를 다시 볼 수 없습니다. 마이페이지에서 이 프로젝트의 API 키를 확인하고, 키를 모르면 재발급하세요. "
+                : "새 키는 발급되지 않습니다. 이 프로젝트의 기존 키를 계속 사용합니다. "}
             하지만 {restrictedConfig.label} 분야는 관리자가 승인한 뒤에 호출할
             수 있습니다. 승인되기 전에 호출하면 403 API_KEY_FIELD_FORBIDDEN
             오류가 납니다. 승인되면 새 키 없이 이 프로젝트의 키로 바로 호출할 수
@@ -146,10 +153,10 @@ export function ApplySuccessContent() {
       ? "자습감독 (GET /study-supervisors, GET /study-supervisors/day)"
       : isClub
         ? "동아리 (GET /clubs, GET /clubs/{clubId})"
-        : "일정 (학교 통합 일정 조회)";
+        : "일정 (GET /schedules, GET /schedules/{scheduleId})";
     // 이번에 승인된 분야만 표시 (프로젝트의 다른 승인 분야는 서버 연동 후)
     const availableAreas = label;
-    const lead = `${label} 분야 · 교내 · 자동 승인 · ${hasApiKey ? "기존 키에 추가" : "프로젝트 첫 신청 · API 키 발급"}`;
+    const lead = `${label} 분야 · 교내 · 자동 승인${isResultLost ? "" : isFirstKey ? " · 프로젝트 첫 신청 · API 키 발급" : " · 기존 키에 추가"}`;
 
     return (
       <SuccessPage>
@@ -183,14 +190,23 @@ export function ApplySuccessContent() {
           </DetailRow>
           <DetailRow>
             <dt>만료일</dt>
-            <dd>{hasApiKey ? "키 만료일 그대로" : "발급일부터 60일"}</dd>
+            <dd>
+              {isResultLost
+                ? "마이페이지에서 확인"
+                : isFirstKey
+                  ? "발급일부터 60일"
+                  : "키 만료일 그대로"}
+            </dd>
           </DetailRow>
         </ApplicationDetails>
 
         <section aria-label="발급된 API 키">
           <KeyPanel>
             <ApiKey>
-              {apiKey ?? "기존 프로젝트의 API 키를 사용합니다."}
+              {apiKey ??
+                (isResultLost
+                  ? "API 키는 마이페이지에서 관리할 수 있습니다."
+                  : "기존 프로젝트의 API 키를 사용합니다.")}
             </ApiKey>
             {apiKey && (
               <CopyButton type="button" onClick={copyKey}>
@@ -201,7 +217,9 @@ export function ApplySuccessContent() {
           <KeyNotice>
             {apiKey
               ? "이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관하고, 서버에서만 쓰세요(프론트엔드 코드에 넣지 마세요). 이 프로젝트에서 다른 분야를 신청해도 이 키로 호출합니다."
-              : `새 키는 발급되지 않습니다. 이 프로젝트의 키로 ${label} API를 바로 호출할 수 있습니다. 키를 잃어버렸다면 마이페이지에서 재발급하세요.`}
+              : isResultLost
+                ? "새로고침하거나 다시 들어온 화면에서는 이번 신청의 키 발급 결과를 다시 볼 수 없습니다. 마이페이지에서 이 프로젝트의 API 키를 확인하고, 키를 모르면 재발급하세요."
+                : `새 키는 발급되지 않습니다. 이 프로젝트의 키로 ${label} API를 바로 호출할 수 있습니다. 키를 잃어버렸다면 마이페이지에서 재발급하세요.`}
           </KeyNotice>
         </section>
 
@@ -218,68 +236,6 @@ export function ApplySuccessContent() {
     );
   }
 
-  return (
-    <SuccessPage>
-      <header>
-        <SuccessTitle>활용신청이 접수되었습니다</SuccessTitle>
-        <SuccessLead>학생 정보 조회 API · 개발계정 · 자동승인 완료</SuccessLead>
-      </header>
-
-      <ApplicationDetails aria-label="활용신청 결과">
-        <DetailRow>
-          <dt>신청 API</dt>
-          <dd>학생 정보 조회 (GET /students)</dd>
-        </DetailRow>
-        <DetailRow>
-          <dt>서비스명</dt>
-          <dd>{serviceName}</dd>
-        </DetailRow>
-        <DetailRow>
-          <dt>계정 유형</dt>
-          <dd>개발계정 · 일 10,000회</dd>
-        </DetailRow>
-        <DetailRow>
-          <dt>상태</dt>
-          <dd>
-            <strong>승인 완료 — 바로 호출 가능</strong>
-          </dd>
-        </DetailRow>
-        <DetailRow>
-          <dt>신청일시</dt>
-          <dd>{appliedAt}</dd>
-        </DetailRow>
-      </ApplicationDetails>
-
-      <section aria-label="발급된 API 키">
-        <KeyPanel>
-          <ApiKey>{apiKey ?? "기존 프로젝트의 API 키를 사용합니다."}</ApiKey>
-          {apiKey && (
-            <CopyButton type="button" onClick={copyKey}>
-              {copyStatus === "copied" ? "복사 완료" : "키 복사"}
-            </CopyButton>
-          )}
-        </KeyPanel>
-        <KeyNotice>
-          {apiKey
-            ? "이 키는 지금만 전체가 표시됩니다. 복사 후 안전한 곳에 보관해 주세요. 분실 시 재발급이 필요합니다."
-            : "새 키는 발급되지 않았습니다. 기존 프로젝트의 키를 사용합니다."}
-        </KeyNotice>
-        <KeyNotice role="status">
-          {copyStatus === "error"
-            ? "키를 복사하지 못했습니다. 키를 직접 선택해 복사해 주세요."
-            : copyStatus === "copied"
-              ? "API 키를 복사했습니다."
-              : ""}
-        </KeyNotice>
-      </section>
-
-      <SuccessActions>
-        <PrimaryLink href="/api-test">API 테스트 하러가기</PrimaryLink>
-        <HistoryButton type="button" disabled title="신청 내역 페이지 준비 중">
-          내 신청 내역
-        </HistoryButton>
-        <SecondaryLink href="/student">문서로 돌아가기</SecondaryLink>
-      </SuccessActions>
-    </SuccessPage>
-  );
+  // 신청 결과 화면이 없는 분야 주소(category 없음 · 오타)는 다른 분야 결과를 지어내지 않고 404
+  notFound();
 }
