@@ -7,10 +7,10 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { useRouter } from "next/navigation";
 import { flushSync } from "react-dom";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import { createStudent, STUDENT_NAME_MAX_LENGTH } from "@/lib/students-api";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import {
   FormError,
   FormSuccess,
@@ -48,7 +48,6 @@ import {
 } from "./page-style";
 
 export default function StudentRegisterPage() {
-  const router = useRouter();
   const id = useId();
   const [studentNumber, setStudentNumber] = useState("");
   const [name, setName] = useState("");
@@ -70,6 +69,11 @@ export default function StudentRegisterPage() {
   const requestRef = useRef<AbortController | null>(null);
 
   const parsedNumber = parseStudentNumber(studentNumber);
+  // 취소는 링크라 따로 감싸지 않아도 확인 창이 뜸
+  const { leaveModal, leave, markSaved } = useLeaveGuard(
+    { studentNumber, name, birthday, email },
+    "/student",
+  );
 
   // 다른 페이지로 이동해도 화면이 숨겨진 채 상태가 남으므로,
   // 다시 들어오면 빈 폼으로 보이도록 숨겨질 때 초기화
@@ -130,9 +134,10 @@ export default function StudentRegisterPage() {
             setSaved(`${body.name}(${body.studentNumber}) 등록됨`);
           });
           inputRefs.current.studentNumber?.focus();
+          markSaved();
         } else {
           // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
-          router.push("/student");
+          leave("/student");
         }
       }
     } catch (saveError) {
@@ -351,6 +356,7 @@ export default function StudentRegisterPage() {
           </ActionGroup>
         </Actions>
       </RegisterForm>
+      {leaveModal}
     </RegisterPage>
   );
 }

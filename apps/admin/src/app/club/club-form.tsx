@@ -39,6 +39,7 @@ import {
 } from "@/lib/clubs-api";
 import type { StudentResponse } from "@/lib/students-api";
 import type { TeacherResponse } from "@/lib/teachers-api";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import {
   fetchAllClubs,
   fetchAllTeachers,
@@ -291,7 +292,11 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
   const canSave = (!club || isChanged) && !submitting;
   const hasLeader = members.some((member) => member.id === leaderId);
 
-  const goToList = () => router.push("/club");
+  const { leaveModal, confirmLeave, leave, markSaved } = useLeaveGuard(
+    isChanged,
+    "/club",
+  );
+  const goToList = () => leave("/club");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -409,6 +414,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
           });
           setReloadKey((key) => key + 1);
           nameRef.current?.focus();
+          markSaved();
         } else {
           // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
           goToList();
@@ -868,7 +874,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
             <SecondaryButton
               type="button"
               disabled={submitting}
-              onClick={goToList}
+              onClick={() => confirmLeave(goToList)}
             >
               취소
             </SecondaryButton>
@@ -901,6 +907,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
           onDeleted={goToList}
         />
       )}
+      {leaveModal}
     </ClubPage>
   );
 }

@@ -22,6 +22,7 @@ import {
   fetchSchedule,
   updateSchedule,
 } from "@/lib/schedules-api";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import {
   SCHEDULE_CONTENT_MAX_LENGTH,
   SCHEDULE_MAX_SPAN_DAYS,
@@ -54,7 +55,6 @@ import { DateInput, FieldHint, ScheduleFormBox } from "./page-style";
 
 // 등록과 수정이 같은 폼을 씀. schedule이 있으면 수정 화면
 export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
-  const router = useRouter();
   const id = useId();
   const initialDate = schedule?.date ?? "";
   // 하루짜리 일정은 종료일 칸을 비워 둠
@@ -109,10 +109,14 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
     };
   }, [initialDate, initialEndDate, initialTitle, initialDescription]);
 
-  const goToList = () => router.push("/schedule");
+  // 등록 화면은 `저장하고 계속 등록` 뒤에도 날짜가 남으므로 입력값 자체를 견줌
+  const { leaveModal, confirmLeave, leave, markSaved } = useLeaveGuard(
+    schedule ? isChanged : { date, endDate, title, description },
+    "/schedule",
+  );
+  const goToList = () => leave("/schedule");
   // 저장하면 그 일정이 있는 달의 목록을 열어 바로 확인할 수 있게 함
-  const goToSavedMonth = () =>
-    router.push(`/schedule?month=${date.slice(0, 7)}`);
+  const goToSavedMonth = () => leave(`/schedule?month=${date.slice(0, 7)}`);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -170,6 +174,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
             setSaved(`${body.title} 일정 등록됨`);
           });
           titleRef.current?.focus();
+          markSaved();
         } else {
           // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
           goToSavedMonth();
@@ -328,7 +333,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
             <SecondaryButton
               type="button"
               disabled={submitting}
-              onClick={goToList}
+              onClick={() => confirmLeave(goToList)}
             >
               취소
             </SecondaryButton>
@@ -363,6 +368,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
           onDeleted={goToList}
         />
       )}
+      {leaveModal}
     </SchedulePage>
   );
 }

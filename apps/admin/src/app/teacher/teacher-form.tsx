@@ -7,7 +7,6 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { useRouter } from "next/navigation";
 import { flushSync } from "react-dom";
 import {
   FormError,
@@ -26,6 +25,7 @@ import {
   type TeacherResponse,
   type TeacherSubject,
 } from "@/lib/teachers-api";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { DeleteTeacherModal } from "./delete-teacher-modal";
 import {
   TEACHER_CLASS_NUMBERS,
@@ -68,7 +68,6 @@ import {
 
 // 등록과 수정이 같은 폼을 씀. teacher가 있으면 수정 화면
 export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
-  const router = useRouter();
   const id = useId();
   const initialName = teacher?.name ?? "";
   const initialSubject: TeacherSubject | "" = teacher?.subject ?? "";
@@ -138,7 +137,21 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
     initialClassNumber,
   ]);
 
-  const goToList = () => router.push("/teacher");
+  // 앞뒤 공백만 바꾼 것은 바뀐 내용으로 보지 않음. 취소는 링크라 따로 감싸지 않아도 확인 창이 뜸
+  const { leaveModal, leave, markSaved } = useLeaveGuard(
+    {
+      name: name.trim(),
+      subject,
+      office: office.trim(),
+      position,
+      isLeader,
+      isHomeroom,
+      grade,
+      classNumber,
+    },
+    "/teacher",
+  );
+  const goToList = () => leave("/teacher");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -195,6 +208,7 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
             setSaved(`${body.name} 교직원 등록됨`);
           });
           nameInputRef.current?.focus();
+          markSaved();
         } else {
           // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
           goToList();
@@ -480,6 +494,7 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
           onDeleted={goToList}
         />
       )}
+      {leaveModal}
     </RegisterPage>
   );
 }
