@@ -159,7 +159,7 @@ export const AuthLinkButton = styled.button`
 
 // 비밀번호 입력칸 오른쪽 아래의 비밀번호 찾기 링크
 export const PasswordHelpLink = styled(Link)`
-  color: ${Xquare_colors.gray[500]};
+  color: ${Xquare_colors.gray[600]};
   display: block;
   font-family: ${AUTH_FONT_FAMILY};
   font-size: 0.8rem;
