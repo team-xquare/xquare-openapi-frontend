@@ -13,6 +13,22 @@ const FULL_SCREEN_PATHS = ["/login", "/signup", "/forgot-password"];
 // 건너뛰기 링크가 가리키는 본문
 const MAIN_ID = "main-content";
 
+// 보이는 첫 h1에 포커스. 숨겨 둔 이전 페이지의 제목은 건너뛰고, 제목이 없으면 본문에 포커스
+function focusMainHeading(main: HTMLElement | null) {
+  if (!main) return;
+  // 새 페이지가 입력칸 등에 스스로 포커스를 줬으면 그대로 둠
+  const active = document.activeElement;
+  if (main.contains(active) && active !== main) return;
+  const heading = Array.from(main.querySelectorAll<HTMLElement>("h1")).find(
+    (element) => element.getClientRects().length > 0,
+  );
+  const target = heading ?? main;
+  if (heading && !heading.hasAttribute("tabindex")) {
+    heading.setAttribute("tabindex", "-1");
+  }
+  target.focus({ preventScroll: true });
+}
+
 function AppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -45,6 +61,17 @@ function AppLayout({ children }: { children: ReactNode }) {
       window.removeEventListener("storage", onStorage);
     };
   }, [isFullScreen, pathname, router]);
+
+  // 페이지를 옮기면 포커스가 사이드바에 남지 않게 새 본문의 첫 제목으로 옮김 (첫 화면은 그대로)
+  const mainRef = React.useRef<HTMLElement>(null);
+  const prevPathRef = React.useRef(pathname);
+  React.useEffect(() => {
+    if (prevPathRef.current === pathname) return;
+    prevPathRef.current = pathname;
+    // 본문이 로그인 확인 뒤에 그려질 수 있어 한 프레임 뒤에 찾음
+    const frame = requestAnimationFrame(() => focusMainHeading(mainRef.current));
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
 
   const navItems = React.useMemo(
     () => [
@@ -105,7 +132,12 @@ function AppLayout({ children }: { children: ReactNode }) {
         <Sidebar navItems={navItems} onNavItemClick={handleNavItemClick} />
       )}
       {/* 로그인 여부를 확인하기 전에는 화면 내용을 그리지 않음 */}
-      <Page id={MAIN_ID} tabIndex={-1} isFullScreen={isFullScreen}>
+      <Page
+        ref={mainRef}
+        id={MAIN_ID}
+        tabIndex={-1}
+        isFullScreen={isFullScreen}
+      >
         {allowed ? children : null}
       </Page>
     </Container>
@@ -145,8 +177,9 @@ const Page = styled.main<{ isFullScreen: boolean }>`
   overflow-y: auto;
   cursor: default;
 
-  /* 건너뛰기 링크로 받은 포커스라 테두리를 그리지 않음 */
-  &:focus {
+  /* 페이지 이동 · 건너뛰기로 코드가 준 포커스라 테두리를 그리지 않음 */
+  &:focus,
+  h1[tabindex="-1"]:focus {
     outline: none;
   }
 `;
