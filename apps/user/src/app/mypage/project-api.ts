@@ -69,9 +69,9 @@ const FIELD_LABELS: Record<string, string> = {
 
 const FIELD_API_LABELS: Record<string, string> = {
   CLUB: "GET /clubs · GET /clubs/{clubId}",
-  SCHEDULE: "학교 통합 일정 조회",
+  SCHEDULE: "GET /schedules · GET /schedules/{scheduleId}",
   STUDENT: "GET /students · GET /students/{studentId}",
-  TEACHER: "교직원 정보 조회 · 자습감독 선생님 조회",
+  TEACHER: "GET /teachers · GET /teachers/{teacherId}",
   MEAL: "GET /meals · GET /meals/{mealId}",
   TIMETABLE: "GET /timetables",
   STUDY_SUPERVISOR: "GET /study-supervisors · GET /study-supervisors/day",
@@ -79,7 +79,7 @@ const FIELD_API_LABELS: Record<string, string> = {
 
 const FIELD_API_COUNT: Record<string, number> = {
   CLUB: 2,
-  SCHEDULE: 1,
+  SCHEDULE: 2,
   STUDENT: 2,
   TEACHER: 2,
   MEAL: 2,
