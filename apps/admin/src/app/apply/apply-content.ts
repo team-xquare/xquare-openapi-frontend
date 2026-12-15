@@ -161,13 +161,32 @@ export async function fetchApplications(
   };
 }
 
-// 승인 대기 건수. 사이드바에 보여 줌 (홈의 승인 대기 조회와 같은 조건)
+const PENDING_FILTERS: ApplicationFilters = {
+  status: "PENDING",
+  field: "",
+  level: "",
+  type: "",
+  keyword: "",
+};
+
+// 승인 대기 건수. 사이드바에 보여 줌
 export async function fetchPendingCount(signal?: AbortSignal) {
-  const page = await fetchApplications(
-    { status: "PENDING", field: "", level: "", type: "", keyword: "", page: 0 },
-    signal,
-  );
+  const page = await fetchApplications({ ...PENDING_FILTERS, page: 0 }, signal);
   return page.totalCount;
+}
+
+// 가장 오래 기다린 승인 대기 신청과 전체 건수.
+// 서버가 신청 시각 역순으로 주므로 마지막 페이지의 마지막 신청이 가장 오래됨
+export async function fetchPendingApplications(signal?: AbortSignal) {
+  const first = await fetchApplications({ ...PENDING_FILTERS, page: 0 }, signal);
+  const last =
+    first.totalPage > 1
+      ? await fetchApplications(
+          { ...PENDING_FILTERS, page: first.totalPage - 1 },
+          signal,
+        )
+      : first;
+  return { total: first.totalCount, oldest: last.applications.at(-1) ?? null };
 }
 
 // 승인 · 반려로 대기 건수가 바뀌었을 때 window에 보내는 이벤트. 사이드바가 받아 다시 셈

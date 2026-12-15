@@ -10,6 +10,7 @@ import {
   STATUS_LABELS,
   approveApplication,
   fetchApplication,
+  fetchPendingApplications,
   isAlreadyDecidedError,
   PENDING_CHANGED_EVENT,
   rejectApplication,
@@ -28,6 +29,8 @@ import {
   DetailRow,
   LoadButton,
   LoadStatus,
+  NextLink,
+  NextNote,
   PageDescription,
   PageHead,
   PageTitle,
@@ -76,6 +79,11 @@ export function ApplicationDetailContent({ id }: { id: string }) {
   const [confirming, setConfirming] = useState<"approve" | "reject" | null>(
     null,
   );
+  // 처리한 뒤 이어서 볼 승인 대기 신청. fromId에서 처리했을 때의 결과이고, 없으면 nextId가 null
+  const [next, setNext] = useState<{
+    fromId: string;
+    nextId: string | null;
+  } | null>(null);
   // 진행 중인 상세 조회. 승인 · 반려를 시작하면 취소해 늦게 온 조회 응답이 결과를 덮어쓰지 않게 함
   const loadRequest = useRef<AbortController | null>(null);
 
@@ -146,6 +154,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
   // 승인 · 반려는 제한 단계의 대기 신청만. 공개 · 교내는 자동 승인됨
   const isPending = tier === "제한" && shown.status === "PENDING";
   const messageHere = actionMessage?.id === id ? actionMessage : null;
+  const nextHere = next?.fromId === id ? next : null;
 
   const decide = async (action: "approve" | "reject") => {
     const trimmed = reason.trim();
@@ -165,6 +174,16 @@ export function ApplicationDetailContent({ id }: { id: string }) {
       setApplication(updated);
       setReason("");
       window.dispatchEvent(new Event(PENDING_CHANGED_EVENT));
+      // 목록으로 돌아가지 않고 이어서 처리하도록 가장 오래 기다린 대기 신청을 찾음.
+      // 찾지 못하면 목록으로 돌아가면 되므로 따로 알리지 않음
+      fetchPendingApplications()
+        .then(({ oldest }) =>
+          setNext({
+            fromId: id,
+            nextId: oldest && oldest.id !== id ? oldest.id : null,
+          }),
+        )
+        .catch(() => {});
       setActionMessage({
         id,
         text: action === "approve" ? "승인했습니다." : "반려했습니다.",
@@ -321,6 +340,13 @@ export function ApplicationDetailContent({ id }: { id: string }) {
 
       <ActionBar>
         <BackLink href="/apply">목록으로</BackLink>
+        {!isPending && nextHere && (
+          nextHere.nextId ? (
+            <NextLink href={`/apply/${nextHere.nextId}`}>다음 대기 신청</NextLink>
+          ) : (
+            <NextNote>남은 승인 대기 신청이 없습니다.</NextNote>
+          )
+        )}
         {isPending && (
           <ActionGroup>
             <RejectButton

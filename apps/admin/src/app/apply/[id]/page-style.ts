@@ -130,6 +130,24 @@ export const ApproveButton = styled.button`
   color: ${Xquare_colors.white};
 `;
 
+// 처리한 뒤 다음 승인 대기 신청으로 가는 링크. 승인 버튼과 같은 모양
+export const NextLink = styled(Link)`
+  ${ACTION_BUTTON}
+  background: ${Xquare_colors.purple[400]};
+  border: 1px solid ${Xquare_colors.purple[400]};
+  color: ${Xquare_colors.white};
+  display: inline-flex;
+  justify-content: center;
+  padding: 13px 20px;
+  width: auto;
+`;
+
+export const NextNote = styled.p`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 14px;
+  margin: 0;
+`;
+
 export const ReasonTextarea = styled.textarea`
   background: ${Xquare_colors.white};
   border: ${STRONG_BORDER};

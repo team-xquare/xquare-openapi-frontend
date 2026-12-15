@@ -8,7 +8,7 @@ import {
   fetchSupervisions,
   type StudySupervisorDayResponse,
 } from "@/lib/study-supervisors-api";
-import { fetchApplications, fieldLabel } from "./apply/apply-content";
+import { fetchPendingApplications, fieldLabel } from "./apply/apply-content";
 import { fetchAllClubs, fetchAllTeachers } from "./club-content";
 import { getMonthDates, getWeekday, isWeekend } from "./meal-content";
 import { fetchNoticePage, type NoticeSummary } from "./notice-content";
@@ -83,27 +83,6 @@ const failedStat = (label: string, error: string): HomeStat => ({
   caption: error,
   isWarning: true,
 });
-
-// 가장 오래 기다린 승인 대기 신청과 전체 건수.
-// 서버가 신청 시각 역순으로 주므로 마지막 페이지의 마지막 신청이 가장 오래됨
-async function fetchPendingApplications(signal: AbortSignal) {
-  const filters = {
-    status: "PENDING",
-    field: "",
-    level: "",
-    type: "",
-    keyword: "",
-  };
-  const first = await fetchApplications({ ...filters, page: 0 }, signal);
-  const last =
-    first.totalPage > 1
-      ? await fetchApplications(
-          { ...filters, page: first.totalPage - 1 },
-          signal,
-        )
-      : first;
-  return { total: first.totalCount, oldest: last.applications.at(-1) ?? null };
-}
 
 const supervisionText = (day: StudySupervisorDayResponse | undefined) => {
   if (!day || day.id === null) return "배정된 감독이 없습니다.";
