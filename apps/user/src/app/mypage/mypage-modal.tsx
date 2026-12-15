@@ -351,13 +351,13 @@ export function ProjectNameEditModal({
 
 export function ProjectDeleteModal({
   projectName,
-  apiKey,
+  hasApiKey,
   areas,
   onClose,
   onDelete,
 }: {
   projectName: string;
-  apiKey: string;
+  hasApiKey: boolean;
   areas: string[];
   onClose: () => void;
   onDelete: () => void | boolean | Promise<void | boolean>;
@@ -380,9 +380,13 @@ export function ProjectDeleteModal({
       <ModalDescription align="left">
         {projectName} 프로젝트와 API 키, 신청 분야(
         {areas.length > 0 ? areas.join(", ") : "없음"})가 모두 삭제됩니다.
-        <br />
-        지금 쓰는 키({apiKey || "아직 발급되지 않음"})는 바로 쓸 수 없게 되고,
-        다시 쓰려면 새 프로젝트로 신청해야 합니다.
+        {hasApiKey && (
+          <>
+            <br />
+            지금 쓰는 키는 바로 쓸 수 없게 되고, 다시 쓰려면 새 프로젝트로
+            신청해야 합니다.
+          </>
+        )}
       </ModalDescription>
       <DeleteModalButtons>
         <DeleteConfirmButton
@@ -494,13 +498,11 @@ export function FieldCancelModal({
 
 export function ReissueConfirmModal({
   projectName,
-  apiKey,
   areas,
   onClose,
   onConfirm,
 }: {
   projectName: string;
-  apiKey: string;
   areas: string[];
   onClose: () => void;
   onConfirm: () => void;
@@ -513,8 +515,8 @@ export function ReissueConfirmModal({
           재발급하면 {projectName}의 키 값만 바뀌고, 이 프로젝트의 신청 분야 (
           {areas.length > 0 ? areas.join(", ") : "없음"})는 그대로 유지됩니다.
           <br />
-          지금 쓰는 키({apiKey})는 바로 쓸 수 없게 되고, 이 키를 쓰는 서비스의
-          설정도 바꿔 주세요. 새 키는 재발급일부터 60일 동안 쓸 수 있고, 다른
+          지금 쓰는 키는 바로 쓸 수 없게 되고, 이 키를 쓰는 서비스의 설정도
+          바꿔 주세요. 새 키는 재발급일부터 60일 동안 쓸 수 있고, 다른
           프로젝트의 키는 바뀌지 않습니다.
           <br />
           재발급을 누르면 학교 이메일로 인증 코드를 보냅니다.
@@ -647,12 +649,10 @@ export function RenewConfirmModal({
 
 export function RenewSuccessModal({
   projectName,
-  apiKey,
   expiresAt,
   onClose,
 }: {
   projectName: string;
-  apiKey: string;
   expiresAt: string;
   onClose: () => void;
 }) {
@@ -670,8 +670,8 @@ export function RenewSuccessModal({
     >
       <h2 id="api-key-renew-title">키를 갱신했습니다</h2>
       <p>
-        {projectName} 키({apiKey})의 만료일이 {expiresAt}로 늘어났습니다. 키
-        값은 그대로라 지금 쓰는 서비스에서 계속 쓸 수 있습니다.
+        {projectName} 키의 만료일이 {expiresAt}로 늘어났습니다. 키 값은
+        그대로라 지금 쓰는 서비스에서 계속 쓸 수 있습니다.
       </p>
       <ConfirmButton type="button" onClick={() => dialogRef.current?.close()}>
         확인

@@ -6,7 +6,6 @@ import { Tag } from "../../components/tag";
 import {
   ActionButton,
   AddProjectButton,
-  ApiKeyCell,
   AreaName,
   CardActions,
   DangerButton,
@@ -346,11 +345,9 @@ export default function MyPage() {
                     <FieldMeta>
                       <dt>API 키</dt>
                       <dd>
-                        {project.apiKey ? (
-                          <ApiKeyCell>{project.apiKey}</ApiKeyCell>
-                        ) : (
-                          "아직 없음 — 분야를 처음 신청하면 발급됩니다"
-                        )}
+                        {project.apiKey
+                          ? "발급됨 · 키 값은 발급할 때만 보입니다 (잃어버리면 키 재발급)"
+                          : "아직 없음 — 분야를 처음 신청하면 발급됩니다"}
                       </dd>
                     </FieldMeta>
                     {project.apiKey && (
@@ -559,7 +556,7 @@ export default function MyPage() {
         {deletingProject && (
           <ProjectDeleteModal
             projectName={deletingProject.name}
-            apiKey={deletingProject.apiKey}
+            hasApiKey={Boolean(deletingProject.apiKey)}
             areas={deletingProject.areas.map((area) => area.name)}
             onClose={() => setDeletingProject(null)}
             onDelete={async () => {
@@ -587,7 +584,6 @@ export default function MyPage() {
         {reissueProject && (
           <ReissueConfirmModal
             projectName={reissueProject.name}
-            apiKey={reissueProject.apiKey}
             onClose={() => setReissueProject(null)}
             areas={reissueProject.areas.map((area) => area.name)}
             onConfirm={() => {
@@ -652,7 +648,6 @@ export default function MyPage() {
         {renewedProject && (
           <RenewSuccessModal
             projectName={renewedProject.name}
-            apiKey={renewedProject.apiKey}
             expiresAt={
               renewedProject.expiresAt
                 ? formatProjectExpiry(renewedProject.expiresAt, today)
