@@ -195,12 +195,9 @@ export default function AdminLoginPage() {
         </LoginButton>
 
         <LoginNote id={`${id}-note`}>
-          <p>
-            데이터 관리자(ADMIN) 또는 일정 관리자(SCHEDULE_MANAGER) 계정으로
-            로그인할 수 있습니다.
-          </p>
+          <p>데이터 관리자 또는 일정 관리자 계정으로 로그인할 수 있습니다.</p>
           <p>일정 관리자는 일정 메뉴만 이용할 수 있습니다.</p>
-          <p>5회 실패하면 계정이 잠깁니다.</p>
+          <p>5회 실패하면 계정이 잠깁니다. 잠기면 관리자에게 문의해 주세요.</p>
         </LoginNote>
       </LoginForm>
     </AuthLayout>
