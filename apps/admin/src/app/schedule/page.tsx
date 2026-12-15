@@ -80,13 +80,17 @@ const MONTH_PARAM = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 // useSearchParams는 미리 그릴 때 Suspense 안에 있어야 하므로, 제목과 안내는 밖에 두어 첫 화면에도 보이게 함
 export default function ScheduleListPage() {
+  // 자습 감독 · 시간표 카드는 데이터 관리자에게만 보여서 안내도 맞춤
+  const isAdmin = useMyInfo()?.role === "ADMIN";
   return (
     <SchedulePage>
       <PageHead>
         <PageHeading>
           <PageTitle>일정 관리</PageTitle>
           <PageDescription>
-            학사 일정을 관리하고, 자습 감독과 시간표는 여기서 함께 확인합니다.
+            {isAdmin
+              ? "학사 일정을 관리하고, 자습 감독과 시간표는 여기서 함께 확인합니다."
+              : "학사 일정을 관리합니다."}
           </PageDescription>
         </PageHeading>
         <PrimaryLink href="/schedule/new">학사 일정 등록</PrimaryLink>
