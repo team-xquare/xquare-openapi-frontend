@@ -133,6 +133,17 @@ export const SearchInput = styled.input`
   padding: 0 16px;
 `;
 
+export const NoticeSaved = styled.p`
+  color: ${Xquare_colors.green[700]};
+  font-size: 14px;
+  line-height: normal;
+  margin: 0 0 16px;
+
+  &:empty {
+    margin: 0;
+  }
+`;
+
 export const NoticeTable = styled.table`
   border-collapse: collapse;
   table-layout: fixed;

@@ -53,6 +53,22 @@ function toNoticeSummary(response: NoticeSummaryResponse): NoticeSummary {
   };
 }
 
+// 저장한 뒤 목록에 한 번 보여 줄 안내. 목록 화면이 다시 보일 때 꺼내 씀.
+// 목록 요청이 취소돼 꺼내지 못한 안내가 한참 뒤에 다시 보이지 않도록 잠깐만 유효함
+const SAVED_MESSAGE_TTL_MS = 5000;
+let saved: { message: string; at: number } | null = null;
+
+export function setSavedNoticeMessage(message: string) {
+  saved = { message, at: Date.now() };
+}
+
+export function takeSavedNoticeMessage() {
+  const message =
+    saved && Date.now() - saved.at < SAVED_MESSAGE_TTL_MS ? saved.message : "";
+  saved = null;
+  return message;
+}
+
 // 서버가 한 번에 주는 최대 건수
 const LIST_FETCH_SIZE = 100;
 
