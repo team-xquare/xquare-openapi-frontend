@@ -142,14 +142,15 @@ export function EmailVerificationModal({
     };
   }, [sendOtp]);
 
+  // 메일이 발송된 뒤(또는 앞서 보낸 코드가 있다고 확인된 뒤)부터 줄어듦
   useEffect(() => {
-    if (secondsLeft <= 0) return;
+    if (!isCodeSent || secondsLeft <= 0) return;
     const timer = window.setInterval(
       () => setSecondsLeft((seconds) => Math.max(0, seconds - 1)),
       1000,
     );
     return () => window.clearInterval(timer);
-  }, [secondsLeft]);
+  }, [isCodeSent, secondsLeft]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
