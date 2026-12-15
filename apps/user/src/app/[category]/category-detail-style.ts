@@ -1,0 +1,170 @@
+import styled from "@emotion/styled";
+import Link from "next/link";
+import { Xquare_colors } from "../../index";
+
+export const CategoryBackLink = styled(Link)`
+  align-self: flex-start;
+  color: ${Xquare_colors.purple[500]};
+  font-size: 14px;
+  font-weight: 500;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+`;
+
+export const CategoryHeader = styled.header`
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  word-break: keep-all;
+`;
+
+// 제목 + 단계 배지 왼쪽, 신청하기 버튼 오른쪽. 좁은 화면에서는 위아래로
+export const CategoryTitleRow = styled.div`
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+
+  @media (max-width: 640px) {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+`;
+
+export const CategoryTitleGroup = styled.div`
+  align-items: center;
+  display: flex;
+  gap: 10px;
+`;
+
+export const CategoryTitle = styled.h1`
+  color: ${Xquare_colors.slate[900]};
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0;
+`;
+
+export const CategoryApplyLink = styled(Link)`
+  background-color: ${Xquare_colors.purple[500]};
+  border-radius: 8px;
+  color: ${Xquare_colors.white};
+  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  padding: 11px 22px;
+  text-decoration: none;
+  white-space: nowrap;
+`;
+
+export const CategoryLead = styled.p`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0;
+`;
+
+export const CategoryFacts = styled.dl`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 48px;
+  margin: 8px 0 0;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  dt {
+    color: ${Xquare_colors.slate[600]};
+    font-size: 13px;
+  }
+
+  dd {
+    color: ${Xquare_colors.slate[900]};
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+  }
+`;
+
+export const CategorySectionTitle = styled.h2`
+  color: ${Xquare_colors.slate[900]};
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0 0 16px;
+`;
+
+export const CategoryEndpointList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+`;
+
+export const CategoryEndpointLink = styled(Link)`
+  border-radius: 12px;
+  display: block;
+`;
+
+export const CategoryEndpointCard = styled.article`
+  border: 1px solid #e5e8eb;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 28px;
+  word-break: keep-all;
+
+  @media (max-width: 520px) {
+    padding: 20px;
+  }
+`;
+
+export const CategoryEndpointMeta = styled.div`
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+
+  code {
+    color: ${Xquare_colors.slate[600]};
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+`;
+
+export const CategoryEndpointMethod = styled.span`
+  color: ${Xquare_colors.purple[500]};
+  font-size: 13px;
+  font-weight: 600;
+`;
+
+export const CategoryEndpointChevron = styled.span`
+  color: ${Xquare_colors.slate[500]};
+  font-size: 20px;
+  line-height: 1;
+  margin-left: auto;
+`;
+
+export const CategoryEndpointTitle = styled.h3`
+  color: ${Xquare_colors.slate[900]};
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0;
+`;
+
+export const CategoryEndpointDescription = styled.p`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+`;

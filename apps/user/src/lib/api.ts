@@ -1,0 +1,22 @@
+import { createApiClient, createLocalTokenStorage } from "@xquare/api";
+import { currentPath, withReturnPath } from "./return-path";
+
+// 서버 주소. 값이 없으면 스테이징 서버를 씀 (운영 서버는 아직 준비 중)
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://openapi-backend-stag.dsmhs.kr";
+
+// 로그인 토큰을 저장하는 localStorage 키 (다른 탭 로그인 · 로그아웃을 알아채는 데도 씀)
+export const TOKEN_STORAGE_KEY = "xquare-openapi.user.tokens";
+
+export const api = createApiClient({
+  baseUrl: API_BASE_URL,
+  storage: createLocalTokenStorage(TOKEN_STORAGE_KEY),
+  // 같은 앱을 연 탭끼리 토큰 재발급을 하나씩 하게 함
+  lockName: TOKEN_STORAGE_KEY,
+  // 토큰 재발급까지 실패하면 다시 로그인하도록 로그인 화면으로 보내고, 로그인하면 보던 화면으로 돌아오게 함
+  onSessionExpired: () => {
+    if (typeof window !== "undefined") {
+      window.location.replace(withReturnPath("/login", currentPath()));
+    }
+  },
+});

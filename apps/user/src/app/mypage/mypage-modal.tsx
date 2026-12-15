@@ -1,0 +1,835 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import styled from "@emotion/styled";
+import { ApiError } from "@xquare/api";
+import { Modal } from "../../components/modal";
+import { Tag, type TagTone } from "../../components/tag";
+import {
+  ModalDescription,
+  ModalDialog,
+  ModalTitle,
+  PrimaryButton,
+  SecondaryButton,
+} from "../../components/modal/modal-style";
+import { Xquare_colors } from "../../index";
+import {
+  PROJECT_NAME_MAX_LENGTH,
+  SERVICE_URL_MAX_LENGTH,
+  SERVICE_URL_PATTERN,
+  fetchProjectDetail,
+  updateProject,
+} from "./project-api";
+
+interface AddFieldArea {
+  field: string;
+  status: "approved" | "pending" | "rejected";
+}
+
+type AddFieldLevel = "공개" | "교내" | "제한";
+
+const LEVEL_TONES: Record<AddFieldLevel, TagTone> = {
+  공개: "public",
+  교내: "school",
+  제한: "restricted",
+};
+
+// 분야와 단계는 서버 ApiKeyField 기준. 신청서 화면이 없는 분야(시간표)는 고를 수 없게 둠
+const ADD_FIELD_OPTIONS: Array<{
+  field: string;
+  label: string;
+  level: AddFieldLevel;
+  description: string;
+  hasApplyPage: boolean;
+}> = [
+  {
+    field: "MEAL",
+    label: "급식",
+    level: "공개",
+    description: "신청하면 바로 사용",
+    hasApplyPage: true,
+  },
+  {
+    field: "TIMETABLE",
+    label: "시간표",
+    level: "공개",
+    description: "신청서 화면 준비 중",
+    hasApplyPage: false,
+  },
+  {
+    field: "CLUB",
+    label: "동아리",
+    level: "교내",
+    description: "이메일 인증 후 자동 승인",
+    hasApplyPage: true,
+  },
+  {
+    field: "SCHEDULE",
+    label: "일정",
+    level: "교내",
+    description: "이메일 인증 후 자동 승인",
+    hasApplyPage: true,
+  },
+  {
+    field: "STUDY_SUPERVISOR",
+    label: "자습감독",
+    level: "교내",
+    description: "이메일 인증 후 자동 승인",
+    hasApplyPage: true,
+  },
+  {
+    field: "TEACHER",
+    label: "교직원",
+    level: "제한",
+    description: "이메일 인증 후 관리자 승인",
+    hasApplyPage: true,
+  },
+  {
+    field: "STUDENT",
+    label: "학생",
+    level: "제한",
+    description: "이메일 인증 후 관리자 승인",
+    hasApplyPage: true,
+  },
+];
+
+export function AddFieldModal({
+  projectName,
+  areas,
+  onClose,
+  onApply,
+}: {
+  projectName: string;
+  areas: AddFieldArea[];
+  onClose: () => void;
+  onApply: (field: string) => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const existingAreas = new Map(areas.map((area) => [area.field, area.status]));
+  const isSelectable = (option: (typeof ADD_FIELD_OPTIONS)[number]) => {
+    const status = existingAreas.get(option.field);
+    return (
+      option.hasApplyPage && status !== "approved" && status !== "pending"
+    );
+  };
+  const [selectedField, setSelectedField] = useState<string | undefined>(
+    ADD_FIELD_OPTIONS.find(isSelectable)?.field,
+  );
+
+  useEffect(() => {
+    dialogRef.current?.showModal();
+  }, []);
+
+  return (
+    <ModalDialog
+      ref={dialogRef}
+      onClose={onClose}
+      aria-labelledby="add-field-title"
+    >
+      <ModalTitle id="add-field-title">{projectName}에 분야 추가</ModalTitle>
+      <ModalDescription align="left">
+        추가할 분야를 하나 고르면 그 분야의 신청서로 이동합니다. 새 키는
+        발급되지 않고, 승인되면 지금 키로 바로 호출할 수 있습니다.
+      </ModalDescription>
+      <AddFieldOptions>
+        {ADD_FIELD_OPTIONS.map((option) => {
+          const status = existingAreas.get(option.field);
+          const disabled = !isSelectable(option);
+          const statusText =
+            status === "approved"
+              ? "이미 신청함 · 승인 완료"
+              : status === "pending"
+                ? "이미 신청함 · 승인 대기"
+                : status === "rejected"
+                  ? "반려 · 다시 신청"
+                  : option.description;
+
+          return (
+            <AddFieldOption
+              key={option.field}
+              htmlFor={`add-field-${option.field}`}
+              $disabled={disabled}
+              selected={selectedField === option.field}
+            >
+              <AddFieldRadio
+                id={`add-field-${option.field}`}
+                type="radio"
+                name="add-field"
+                checked={selectedField === option.field}
+                disabled={disabled}
+                aria-label={option.label}
+                onChange={() => setSelectedField(option.field)}
+              />
+              <span>
+                <strong>{option.label}</strong>
+                <small>{statusText}</small>
+              </span>
+              <AddFieldLevelTag $tone={LEVEL_TONES[option.level]}>
+                {option.level}
+              </AddFieldLevelTag>
+            </AddFieldOption>
+          );
+        })}
+      </AddFieldOptions>
+      <ModalButtons>
+        <PrimaryButton
+          type="button"
+          disabled={!selectedField}
+          onClick={() => {
+            if (selectedField) onApply(selectedField);
+          }}
+        >
+          신청서 작성
+        </PrimaryButton>
+        <SecondaryButton type="button" onClick={onClose}>
+          취소
+        </SecondaryButton>
+      </ModalButtons>
+    </ModalDialog>
+  );
+}
+
+export function ProjectNameEditModal({
+  projectId,
+  projectName,
+  serviceUrl: initialServiceUrl,
+  onClose,
+  onSaved,
+}: {
+  projectId: number;
+  projectName: string;
+  // 목록에서 받은 서비스 URL. 없으면(undefined) 상세를 불러와 채움
+  serviceUrl?: string | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [name, setName] = useState(projectName);
+  // null이면 아직 못 불러온 것. 못 불러온 채로 저장하면 서비스 URL이 지워지므로 저장을 막음
+  const [serviceUrl, setServiceUrl] = useState<string | null>(
+    initialServiceUrl === undefined ? null : (initialServiceUrl ?? ""),
+  );
+  const [error, setError] = useState("");
+  // 상세를 불러오지 못한 오류. 입력할 때 지워지는 검증 오류와 따로 둠
+  const [loadError, setLoadError] = useState("");
+  const [saving, setSaving] = useState(false);
+  // 바뀌면 상세를 다시 불러옴 (다시 불러오기)
+  const [reloadKey, setReloadKey] = useState(0);
+  const loaded = serviceUrl !== null;
+
+  useEffect(() => {
+    dialogRef.current?.showModal();
+  }, []);
+
+  useEffect(() => {
+    if (loaded) return;
+    const controller = new AbortController();
+    fetchProjectDetail(projectId, controller.signal)
+      .then((detail) => setServiceUrl(detail.serviceUrl ?? ""))
+      .catch((caught: unknown) => {
+        if (controller.signal.aborted) return;
+        setLoadError(
+          caught instanceof ApiError
+            ? caught.message
+            : "프로젝트 정보를 불러오지 못했습니다.",
+        );
+      });
+    return () => controller.abort();
+  }, [loaded, projectId, reloadKey]);
+
+  const trimmedName = name.trim();
+  const trimmedUrl = (serviceUrl ?? "").trim();
+
+  const save = async () => {
+    if (!loaded || saving) return;
+    if (trimmedName.length > PROJECT_NAME_MAX_LENGTH) {
+      setError(
+        `프로젝트 이름은 ${PROJECT_NAME_MAX_LENGTH}자 이하로 입력해주세요.`,
+      );
+      return;
+    }
+    if (
+      trimmedUrl &&
+      (trimmedUrl.length > SERVICE_URL_MAX_LENGTH ||
+        !SERVICE_URL_PATTERN.test(trimmedUrl))
+    ) {
+      setError(
+        `서비스 URL은 http:// 또는 https://로 시작하는 ${SERVICE_URL_MAX_LENGTH}자 이하 주소로 입력해주세요.`,
+      );
+      return;
+    }
+    setSaving(true);
+    try {
+      // 불러온 뒤 일부러 비운 경우에만 null을 보내 서비스 URL을 지움
+      await updateProject(projectId, {
+        name: trimmedName,
+        serviceUrl: trimmedUrl || null,
+      });
+      onSaved();
+      dialogRef.current?.close();
+    } catch (caught: unknown) {
+      setError(
+        caught instanceof ApiError
+          ? caught.message
+          : "프로젝트를 저장하지 못했습니다.",
+      );
+      setSaving(false);
+    }
+  };
+
+  return (
+    <ModalDialog
+      ref={dialogRef}
+      onClose={onClose}
+      onCancel={(event) => {
+        if (saving) event.preventDefault();
+      }}
+      aria-labelledby="project-edit-title"
+    >
+      <ModalTitle id="project-edit-title">프로젝트 정보 수정</ModalTitle>
+      <ProjectNameInput
+        autoFocus
+        aria-label="프로젝트 이름"
+        maxLength={PROJECT_NAME_MAX_LENGTH}
+        value={name}
+        onChange={(event) => {
+          setName(event.target.value);
+          setError("");
+        }}
+      />
+      <ProjectNameInput
+        aria-label="서비스 URL (선택)"
+        placeholder={
+          loaded
+            ? "서비스 URL (선택, 예: https://example.com)"
+            : "서비스 URL을 불러오는 중입니다."
+        }
+        disabled={!loaded}
+        maxLength={SERVICE_URL_MAX_LENGTH}
+        value={serviceUrl ?? ""}
+        onChange={(event) => {
+          setServiceUrl(event.target.value);
+          setError("");
+        }}
+      />
+      {(loadError || error) && (
+        <ModalError role="alert">{loadError || error}</ModalError>
+      )}
+      {!loaded && loadError && (
+        <SecondaryButton
+          type="button"
+          onClick={() => {
+            setLoadError("");
+            setReloadKey((key) => key + 1);
+          }}
+        >
+          다시 불러오기
+        </SecondaryButton>
+      )}
+      <ModalDescription align="left">
+        이름과 서비스 URL만 바뀌고 API 키와 신청 분야는 그대로입니다.
+      </ModalDescription>
+      <ModalButtons>
+        <PrimaryButton
+          type="button"
+          disabled={!trimmedName || !loaded || saving}
+          onClick={save}
+        >
+          {saving ? "저장 중..." : "저장"}
+        </PrimaryButton>
+        <SecondaryButton
+          type="button"
+          disabled={saving}
+          onClick={() => dialogRef.current?.close()}
+        >
+          취소
+        </SecondaryButton>
+      </ModalButtons>
+    </ModalDialog>
+  );
+}
+
+export function ProjectDeleteModal({
+  projectName,
+  apiKey,
+  areas,
+  onClose,
+  onDelete,
+}: {
+  projectName: string;
+  apiKey: string;
+  areas: string[];
+  onClose: () => void;
+  onDelete: () => void | boolean | Promise<void | boolean>;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [error, setError] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    dialogRef.current?.showModal();
+  }, []);
+
+  return (
+    <ModalDialog
+      ref={dialogRef}
+      onClose={onClose}
+      aria-labelledby="project-delete-title"
+    >
+      <ModalTitle id="project-delete-title">프로젝트를 삭제할까요?</ModalTitle>
+      <ModalDescription align="left">
+        {projectName} 프로젝트와 API 키, 신청 분야(
+        {areas.length > 0 ? areas.join(", ") : "없음"})가 모두 삭제됩니다.
+        <br />
+        지금 쓰는 키({apiKey || "아직 발급되지 않음"})는 바로 쓸 수 없게 되고,
+        다시 쓰려면 새 프로젝트로 신청해야 합니다.
+      </ModalDescription>
+      <DeleteModalButtons>
+        <DeleteConfirmButton
+          type="button"
+          disabled={isDeleting}
+          onClick={async () => {
+            if (isDeleting) return;
+            setIsDeleting(true);
+            try {
+              const result = await onDelete();
+              if (result === false) {
+                setError("프로젝트를 삭제하지 못했습니다.");
+                return;
+              }
+              dialogRef.current?.close();
+            } catch {
+              setError("프로젝트를 삭제하지 못했습니다.");
+            } finally {
+              setIsDeleting(false);
+            }
+          }}
+        >
+          {isDeleting ? "삭제 중..." : "삭제"}
+        </DeleteConfirmButton>
+        <SecondaryButton
+          type="button"
+          onClick={() => dialogRef.current?.close()}
+        >
+          취소
+        </SecondaryButton>
+      </DeleteModalButtons>
+      {error && <ModalError role="alert">{error}</ModalError>}
+    </ModalDialog>
+  );
+}
+
+export function FieldCancelModal({
+  projectName,
+  fieldName,
+  onClose,
+  onConfirm,
+}: {
+  projectName: string;
+  fieldName: string;
+  onClose: () => void;
+  onConfirm: () => Promise<void>;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    dialogRef.current?.showModal();
+  }, []);
+
+  const handleConfirm = async () => {
+    if (pending) return;
+    setPending(true);
+    setError("");
+    try {
+      await onConfirm();
+      dialogRef.current?.close();
+    } catch (caught: unknown) {
+      setError(
+        caught instanceof ApiError
+          ? caught.message
+          : "신청을 취소하지 못했습니다.",
+      );
+      setPending(false);
+    }
+  };
+
+  return (
+    <ModalDialog
+      ref={dialogRef}
+      onClose={onClose}
+      onCancel={(event) => {
+        if (pending) event.preventDefault();
+      }}
+      aria-labelledby="field-cancel-title"
+    >
+      <ModalTitle id="field-cancel-title">
+        이 분야 신청을 취소할까요?
+      </ModalTitle>
+      <ModalDescription align="left">
+        {projectName} · {fieldName} 신청이 취소됩니다. 다시 쓰려면 새로 신청해야
+        합니다.
+      </ModalDescription>
+      <DeleteModalButtons>
+        <DeleteConfirmButton
+          type="button"
+          disabled={pending}
+          onClick={handleConfirm}
+        >
+          신청 취소
+        </DeleteConfirmButton>
+        <SecondaryButton
+          type="button"
+          disabled={pending}
+          onClick={() => dialogRef.current?.close()}
+        >
+          닫기
+        </SecondaryButton>
+      </DeleteModalButtons>
+      {error && <ModalError role="alert">{error}</ModalError>}
+    </ModalDialog>
+  );
+}
+
+export function ReissueConfirmModal({
+  projectName,
+  apiKey,
+  areas,
+  onClose,
+  onConfirm,
+}: {
+  projectName: string;
+  apiKey: string;
+  areas: string[];
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Modal
+      title={`${projectName} 키를 재발급할까요?`}
+      description={
+        <>
+          재발급하면 {projectName}의 키 값만 바뀌고, 이 프로젝트의 신청 분야 (
+          {areas.length > 0 ? areas.join(", ") : "없음"})는 그대로 유지됩니다.
+          <br />
+          지금 쓰는 키({apiKey})는 바로 쓸 수 없게 되고, 이 키를 쓰는 서비스의
+          설정도 바꿔 주세요. 새 키는 재발급일부터 60일 동안 쓸 수 있고, 다른
+          프로젝트의 키는 바뀌지 않습니다.
+          <br />
+          재발급을 누르면 학교 이메일로 인증 코드를 보냅니다.
+        </>
+      }
+      confirmLabel="재발급"
+      cancelLabel="취소"
+      descriptionAlign="left"
+      onClose={onClose}
+      onConfirm={onConfirm}
+    />
+  );
+}
+
+export function ApiKeySuccessModal({
+  projectName,
+  areas,
+  apiKey,
+  expiresAt,
+  onClose,
+}: {
+  projectName: string;
+  areas: string[];
+  apiKey: string;
+  expiresAt: string;
+  onClose: () => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const keyRef = useRef<HTMLElement>(null);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState("");
+
+  useEffect(() => {
+    dialogRef.current?.showModal();
+  }, []);
+
+  const handleCopy = async () => {
+    try {
+      if (!navigator.clipboard) throw new Error("clipboard unavailable");
+      await navigator.clipboard.writeText(apiKey);
+      setCopied(true);
+      setCopyError("");
+    } catch {
+      // 복사에 실패하면 키 전체를 선택해 두어 직접 복사할 수 있게 함
+      setCopied(false);
+      setCopyError(
+        "자동 복사에 실패했습니다. 선택된 키를 직접 복사해 주세요.",
+      );
+      const key = keyRef.current;
+      if (key) {
+        const range = document.createRange();
+        range.selectNodeContents(key);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+    }
+  };
+
+  return (
+    <SuccessDialog
+      ref={dialogRef}
+      onClose={onClose}
+      aria-labelledby="api-key-success-title"
+    >
+      <h2 id="api-key-success-title">새 API 키가 발급되었습니다</h2>
+      <p>
+        {projectName} · 신청 분야:{" "}
+        {areas.length > 0 ? areas.join(", ") : "없음"} (그대로) · 만료일{" "}
+        {expiresAt}
+      </p>
+      <KeyRow>
+        <code ref={keyRef}>{apiKey}</code>
+        <CopyButton type="button" onClick={handleCopy}>
+          {copied ? "복사됨" : "키 복사"}
+        </CopyButton>
+      </KeyRow>
+      {copyError && <ModalError role="alert">{copyError}</ModalError>}
+      <small>
+        이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관해 주세요.
+      </small>
+      <ConfirmButton type="button" onClick={() => dialogRef.current?.close()}>
+        확인
+      </ConfirmButton>
+    </SuccessDialog>
+  );
+}
+
+export function RenewConfirmModal({
+  projectName,
+  expiresAt,
+  onClose,
+  onConfirm,
+}: {
+  projectName: string;
+  expiresAt: string;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Modal
+      title={`${projectName} 키를 갱신할까요?`}
+      description={
+        <>
+          갱신하면 {projectName} 키의 만료일(지금 {expiresAt})이 오늘부터
+          60일로 늘어납니다. 키 값과 신청 분야는 그대로라 서비스 설정을 바꾸지
+          않아도 되고, 다른 프로젝트의 키는 바뀌지 않습니다.
+          <br />
+          갱신을 누르면 학교 이메일로 인증 코드를 보냅니다.
+        </>
+      }
+      confirmLabel="갱신"
+      cancelLabel="취소"
+      descriptionAlign="left"
+      onClose={onClose}
+      onConfirm={onConfirm}
+    />
+  );
+}
+
+export function RenewSuccessModal({
+  projectName,
+  apiKey,
+  expiresAt,
+  onClose,
+}: {
+  projectName: string;
+  apiKey: string;
+  expiresAt: string;
+  onClose: () => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    dialogRef.current?.showModal();
+  }, []);
+
+  return (
+    <SuccessDialog
+      ref={dialogRef}
+      onClose={onClose}
+      aria-labelledby="api-key-renew-title"
+    >
+      <h2 id="api-key-renew-title">키를 갱신했습니다</h2>
+      <p>
+        {projectName} 키({apiKey})의 만료일이 {expiresAt}로 늘어났습니다. 키
+        값은 그대로라 지금 쓰는 서비스에서 계속 쓸 수 있습니다.
+      </p>
+      <ConfirmButton type="button" onClick={() => dialogRef.current?.close()}>
+        확인
+      </ConfirmButton>
+    </SuccessDialog>
+  );
+}
+
+const SuccessDialog = styled.dialog`
+  border: 0;
+  border-radius: 14px;
+  color: ${Xquare_colors.slate[900]};
+  margin: auto;
+  padding: 32px;
+  text-align: left;
+  width: 430px;
+  &::backdrop {
+    background: ${Xquare_colors.black}80;
+  }
+
+  h2 {
+    font-size: 21px;
+    margin: 0 0 12px;
+  }
+
+  p {
+    color: ${Xquare_colors.gray[600]};
+    font-size: 13px;
+    margin: 0 0 14px;
+  }
+
+  small {
+    color: ${Xquare_colors.red[500]};
+    display: block;
+    font-size: 11px;
+    margin: 10px 0 22px;
+  }
+`;
+
+const KeyRow = styled.div`
+  align-items: center;
+  background: ${Xquare_colors.gray[700]};
+  border-radius: 6px;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 12px 14px;
+
+  code {
+    color: ${Xquare_colors.white};
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    user-select: all;
+  }
+`;
+
+const CopyButton = styled.button`
+  background: ${Xquare_colors.blue[500]};
+  border: 0;
+  border-radius: 6px;
+  color: ${Xquare_colors.white};
+  cursor: pointer;
+  font-weight: 700;
+  padding: 10px 16px;
+  white-space: nowrap;
+`;
+
+const DeleteModalButtons = styled.div`
+  display: flex;
+  gap: 12px;
+  margin-top: 30px;
+`;
+
+const DeleteConfirmButton = styled(PrimaryButton)`
+  background: ${Xquare_colors.red[500]};
+  border-color: ${Xquare_colors.red[500]};
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 10px 24px;
+`;
+
+const ProjectNameInput = styled.input`
+  border: 1px solid ${Xquare_colors.slate[400]};
+  border-radius: 8px;
+  box-sizing: border-box;
+  color: ${Xquare_colors.slate[900]};
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+  padding: 12px 14px;
+  width: 100%;
+
+  &:focus {
+    border-color: ${Xquare_colors.blue[500]};
+  }
+`;
+
+const ModalButtons = styled.div`
+  display: flex;
+  gap: 12px;
+  margin-top: 30px;
+`;
+
+const ModalError = styled.p`
+  color: ${Xquare_colors.red[600]};
+  font-size: 14px;
+  margin: 12px 0 0;
+`;
+
+const AddFieldOptions = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+`;
+
+const AddFieldOption = styled.label<{ selected: boolean; $disabled: boolean }>`
+  align-items: center;
+  background: ${Xquare_colors.white};
+  border: 1px solid
+    ${(props) =>
+      props.selected ? Xquare_colors.blue[500] : Xquare_colors.slate[400]};
+  border-radius: 8px;
+  color: ${Xquare_colors.slate[900]};
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 12px;
+  text-align: left;
+
+  ${(props) => props.$disabled && `
+    background: ${Xquare_colors.slate[50]};
+    color: ${Xquare_colors.gray[500]};
+    cursor: not-allowed;
+    opacity: 0.72;
+  `}
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  small {
+    color: ${Xquare_colors.gray[600]};
+    font-size: 12px;
+  }
+`;
+
+const AddFieldLevelTag = styled(Tag)`
+  margin-left: auto;
+`;
+
+const AddFieldRadio = styled.input`
+  accent-color: ${Xquare_colors.blue[500]};
+  flex: 0 0 auto;
+`;
+
+const ConfirmButton = styled.button`
+  background: ${Xquare_colors.blue[500]};
+  border: 0;
+  border-radius: 8px;
+  color: ${Xquare_colors.white};
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 10px 24px;
+`;
