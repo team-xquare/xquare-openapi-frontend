@@ -200,9 +200,7 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
               </>
             ) : canSubmit && myInfo.kind === "loading" ? (
               "학교 이메일 정보를 불러오는 중이에요."
-            ) : (
-              "신청하면 학교 이메일로 인증 코드를 보내요."
-            )
+            ) : null
           }
         />
       </ApplyForm>
