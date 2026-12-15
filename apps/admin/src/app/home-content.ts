@@ -328,7 +328,7 @@ export async function loadHomeData(
         href:
           day && day.id !== null
             ? `/supervisor/${date}/edit`
-            : "/supervisor/new",
+            : `/supervisor/new?date=${date}`,
       });
     }
   }
