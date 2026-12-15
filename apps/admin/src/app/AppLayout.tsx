@@ -35,7 +35,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isFullScreen || canAccess) return;
     if (home) {
-      router.replace("/forbidden");
+      // 일정 관리자가 첫 화면(/)으로 오면 403 대신 자기 첫 화면(일정)으로 보냄
+      router.replace(pathname === "/" ? home : "/forbidden");
       return;
     }
     if (!api.auth.isLoggedIn()) {
@@ -61,7 +62,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [isFullScreen, canAccess, home, attempt, router]);
+  }, [isFullScreen, canAccess, home, pathname, attempt, router]);
 
   // 다른 탭에서 로그아웃하면 이 탭도 확인부터 다시 함.
   // 다른 탭이 로그인하거나 토큰을 재발급했으면 화면은 그대로 두고 내 정보만 새로 받음 (계정이 바뀌었을 수 있음)
