@@ -439,9 +439,15 @@ export default function MyPage() {
                                 </InfoText>
                               </TableCell>
                               <TableCell>
-                                <Tag $tone={area.status}>
-                                  {STATUS_LABELS[area.status]}
-                                </Tag>
+                                {/* 승인됐어도 키가 만료되면 호출할 수 없음. 갱신은 카드 위 [키 갱신]으로 */}
+                                {area.status === "approved" &&
+                                isExpired(project.expiresAt, today) ? (
+                                  <Tag $tone="rejected">키 만료</Tag>
+                                ) : (
+                                  <Tag $tone={area.status}>
+                                    {STATUS_LABELS[area.status]}
+                                  </Tag>
+                                )}
                               </TableCell>
                               <TableCell>
                                 <code>{area.api}</code>
@@ -449,9 +455,12 @@ export default function MyPage() {
                               <TableCell>{area.appliedAt}</TableCell>
                               <TableCell>
                                 {area.status === "approved" ? (
-                                  <TextLink href="/api-test">
-                                    API 테스트
-                                  </TextLink>
+                                  // 키가 만료되면 호출할 수 없어 API 테스트 링크를 숨김
+                                  !isExpired(project.expiresAt, today) && (
+                                    <TextLink href="/api-test">
+                                      API 테스트
+                                    </TextLink>
+                                  )
                                 ) : area.status === "pending" ? (
                                   <TextButton
                                     type="button"
