@@ -19,6 +19,7 @@ const FOCUS_RING = `
 export const FilterBar = styled.form`
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 12px;
 `;
@@ -30,6 +31,7 @@ export const SelectBox = styled("span", {
 })<{ width: number }>`
   display: inline-flex;
   flex: 0 0 auto;
+  max-width: 100%;
   position: relative;
   width: ${({ width }) => width}px;
 
@@ -107,6 +109,7 @@ export const Card = styled.section`
 export const CardHead = styled.div`
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   justify-content: space-between;
 `;
@@ -226,7 +229,8 @@ export const Unassigned = styled.span`
 
 export const TimetableControls = styled.div`
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   gap: 8px;
 `;
 

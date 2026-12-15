@@ -31,6 +31,7 @@ export const SelectBox = styled("span", {
 })<{ width: number }>`
   display: inline-flex;
   flex: 0 0 auto;
+  max-width: 100%;
   position: relative;
   width: ${({ width }) => width}px;
 

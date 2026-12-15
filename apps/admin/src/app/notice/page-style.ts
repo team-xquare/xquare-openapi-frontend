@@ -123,6 +123,7 @@ export const DangerOutlineButton = styled.button`
 export const SearchBar = styled.form`
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 20px;
 `;

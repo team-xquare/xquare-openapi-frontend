@@ -48,7 +48,7 @@ export const FilterBar = styled.form`
 `;
 
 export const KeywordInput = styled(SearchInput)`
-  max-width: none;
+  max-width: 100%;
   width: 280px;
 `;
 

@@ -17,6 +17,8 @@ const CONTROL = `
   font: inherit;
   font-size: 15px;
   height: 48px;
+  /* 고정 폭 칸도 좁은 화면에서는 본문 폭을 넘지 않음 */
+  max-width: 100%;
   outline: none;
 
   &:focus-visible {

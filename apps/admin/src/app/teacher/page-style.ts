@@ -13,6 +13,8 @@ const CONTROL = `
   font: inherit;
   font-size: 14px;
   height: 48px;
+  /* 고정 폭 칸도 좁은 화면에서는 본문 폭을 넘지 않음 */
+  max-width: 100%;
   padding: 0 16px;
   &:focus-visible {
     border-color: ${Xquare_colors.purple[400]};
@@ -76,6 +78,7 @@ export const PrimaryLink = styled(Link)`
 export const FilterBar = styled.form`
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 12px;
 `;
