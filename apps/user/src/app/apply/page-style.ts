@@ -283,8 +283,9 @@ export const ApplyFooterHint = styled.p<{ warn?: boolean }>`
   margin: 0;
 `;
 
+// 흰 글씨 대비가 4.5:1 이상이 되도록 purple[500]보다 진한 400을 씀
 export const SubmitButton = styled.button`
-  background: ${Xquare_colors.purple[500]};
+  background: ${Xquare_colors.purple[400]};
   border: 0;
   border-radius: 8px;
   color: ${Xquare_colors.white};
