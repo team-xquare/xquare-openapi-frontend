@@ -101,11 +101,19 @@ function StudentForm({ student }: { student: StudentResponse }) {
     };
   }, [initialStudentNumber, initialName, initialBirthday, initialEmail]);
 
+  // 앞뒤 공백만 바꾼 것은 바뀐 내용으로 보지 않음
+  const isChanged =
+    studentNumber !== initialStudentNumber ||
+    name.trim() !== initialName ||
+    birthday !== initialBirthday ||
+    email.trim() !== initialEmail;
+  const canSave = isChanged && !submitting;
+
   const goToList = () => router.push("/student");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (submitting) return;
+    if (!canSave) return;
     const invalid = validateStudentForm({
       studentNumber,
       name,
@@ -314,6 +322,10 @@ function StudentForm({ student }: { student: StudentResponse }) {
           </Note>
         </Field>
 
+        {!isChanged && !submitting && (
+          <Note id={`${id}-unchanged`}>바꾼 내용이 없어 저장할 수 없습니다.</Note>
+        )}
+
         {error && <FormError role="alert">{error}</FormError>}
 
         <Actions>
@@ -335,7 +347,13 @@ function StudentForm({ student }: { student: StudentResponse }) {
             >
               취소
             </CancelLink>
-            <SaveButton type="submit" disabled={submitting}>
+            <SaveButton
+              type="submit"
+              disabled={!canSave}
+              aria-describedby={
+                !isChanged && !submitting ? `${id}-unchanged` : undefined
+              }
+            >
               {submitting ? "저장 중…" : "저장"}
             </SaveButton>
           </ActionGroup>
