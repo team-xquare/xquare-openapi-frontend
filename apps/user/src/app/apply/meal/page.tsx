@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import { ApiError } from "@xquare/api";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import {
   ApplyContainer,
   ApplyForm,
@@ -27,7 +27,6 @@ import { applyProjectFields } from "../../mypage/project-api";
 import { setApplySuccessResult } from "../success/result";
 
 export default function MealApplyPage() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [project, setProject] = useState(
     () => searchParams.get("project")?.trim() ?? "",
@@ -50,6 +49,12 @@ export default function MealApplyPage() {
   const values = { project, projectId, purpose, serviceUrl };
   const { openLoginModal, loginModal } = useApplyLoginGate(() =>
     applyFormPath("meal", values, window.location.search),
+  );
+
+  // 사용 목적을 처음(주소로 넘어온 값)과 다르게 적었을 때만 떠날 때 물음
+  const { leaveModal, leave } = useLeaveGuard(
+    purpose.trim() !== (searchParams.get("purpose") ?? "").slice(0, 200).trim(),
+    "/",
   );
 
   const canSubmit =
@@ -75,7 +80,8 @@ export default function MealApplyPage() {
           apiKey: result.apiKey,
           appliedAt: result.fields[0]?.appliedAt,
         });
-        router.push(`/apply/meal/success?project=${encodeURIComponent(project.trim())}`);
+        // 신청을 마쳤으니 묻지 않고 넘어감
+        leave(`/apply/meal/success?project=${encodeURIComponent(project.trim())}`);
       } catch (error) {
         setSubmitError(
           error instanceof ApiError
@@ -142,6 +148,7 @@ export default function MealApplyPage() {
       </ApplyForm>
       {submitError && <p role="alert">{submitError}</p>}
       {loginModal}
+      {leaveModal}
     </ApplyContainer>
   );
 }

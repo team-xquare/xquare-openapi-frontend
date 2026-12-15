@@ -56,6 +56,8 @@ export function CategorySwitcher({
           href={applyFormPath(group.id as ApplyFormCategory, values)}
           aria-current={group.id === category ? "page" : undefined}
           prefetch={false}
+          // 입력값을 쿼리로 들고 가므로 작성 중 이탈 확인을 띄우지 않음
+          data-keeps-input=""
         >
           {group.title}
         </CategoryChip>

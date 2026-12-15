@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar";
 import { api, TOKEN_STORAGE_KEY } from "@/lib/api";
 import { currentPath, withReturnPath } from "@/lib/return-path";
+import { guardedNavigate } from "@/lib/use-leave-guard";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지
 const FULL_SCREEN_PATHS = ["/login", "/signup", "/forgot-password"];
@@ -80,7 +81,8 @@ function AppLayout({ children }: { children: ReactNode }) {
 
     const path = routeMap[itemId];
     if (!path) return;
-    router.push(path);
+    // 작성 중인 신청서가 있으면 떠나기 전에 확인함
+    guardedNavigate(path, (href) => router.push(href));
   };
 
   return (
