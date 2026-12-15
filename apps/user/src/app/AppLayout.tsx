@@ -18,14 +18,24 @@ function AppLayout({ children }: { children: ReactNode }) {
   const [allowed, setAllowed] = React.useState<boolean | null>(null);
 
   React.useEffect(() => {
-    if (isFullScreen || api.auth.isLoggedIn()) {
-      setAllowed(true);
-      return;
-    }
-    // 주소로 바로 들어와도 로그인 화면으로 보냄. 로그인하면 원래 보려던 화면으로 돌아옴
-    setAllowed(false);
-    router.replace(withReturnPath("/login", currentPath()));
+    let isCancelled = false;
+    // 로그인 여부는 저장소를 읽어야 해서 effect에서 확인.
+    // 결과는 다음 틱에 넣어서 effect 안에서 바로 상태를 바꾸지 않음
+    Promise.resolve().then(() => {
+      if (isCancelled) return;
+      if (isFullScreen || api.auth.isLoggedIn()) {
+        setAllowed(true);
+        return;
+      }
+      // 주소로 바로 들어와도 로그인 화면으로 보냄. 로그인하면 원래 보려던 화면으로 돌아옴
+      setAllowed(false);
+      router.replace(withReturnPath("/login", currentPath()));
+    });
+    return () => {
+      isCancelled = true;
+    };
   }, [isFullScreen, pathname, router]);
+
   const navItems = React.useMemo(
     () => [
       // path 별 경로 지정 및 색 변경

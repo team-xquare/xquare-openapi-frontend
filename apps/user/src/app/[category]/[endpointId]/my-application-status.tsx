@@ -32,9 +32,13 @@ type LoadState =
   | { kind: "error"; message: string }
   | { kind: "loaded"; applications: FieldApplication[] };
 
-const statusText = ({ status, rejectReason }: ProjectFieldResponse) => {
+const statusText = ({ level, status, rejectReason }: ProjectFieldResponse) => {
   if (status === "PENDING") return "승인 대기 (관리자 승인 후 호출 가능)";
-  if (status === "APPROVED") return "승인 (이 프로젝트의 API 키로 호출 가능)";
+  if (status === "APPROVED") {
+    // 공개 분야는 승인 절차가 없어 '승인'이라고 하지 않음
+    const label = level === "PUBLIC" ? "이용 가능" : "승인";
+    return `${label} (이 프로젝트의 API 키로 호출 가능)`;
+  }
   return rejectReason ? `반려 (사유: ${rejectReason})` : "반려";
 };
 
