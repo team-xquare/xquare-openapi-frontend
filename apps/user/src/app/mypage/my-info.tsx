@@ -15,8 +15,14 @@ export interface MyInfo {
   name: string;
   studentNumber: number | null;
   email: string;
-  role: "USER" | "ADMIN";
+  role: "USER" | "ADMIN" | "SCHEDULE_MANAGER";
 }
+
+const ROLE_LABELS: Record<MyInfo["role"], string> = {
+  USER: "사용자",
+  ADMIN: "관리자",
+  SCHEDULE_MANAGER: "일정 관리자",
+};
 
 export type MyInfoState =
   | { kind: "loading" }
@@ -98,7 +104,7 @@ export function MyInfoDetails({ state }: { state: MyInfoState }) {
     ["아이디", info?.username],
     ["이름", info?.name],
     ["학교 이메일", info?.email],
-    ["권한", info?.role],
+    ["권한", info && ROLE_LABELS[info.role]],
   ] as const;
 
   return (
