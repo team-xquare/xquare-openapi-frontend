@@ -553,11 +553,12 @@ export const API_DETAILS: ApiDetail[] = [
     title: "자습 감독 정보 일별로 조회",
     subCategory: "자습감독 정보",
     description: "하루의 층별 자습 감독 배정을 조회합니다.",
-    constraint: "배정이 없는 층의 teacher는 null",
+    constraint: "배정이 없는 날은 id가 null, 배정이 없는 층의 teacher는 null",
     parameters: [
       query("date", "DATE", "필수. 조회할 날짜입니다. 예: 2026-11-30"),
     ],
-    fields: "id, date, supervisors(floor, teacher)를 반환합니다.",
+    fields:
+      "id, date, supervisors(floor, teacher)를 반환합니다. 해당 날짜에 배정이 없으면 id는 null이고 supervisors는 빈 배열입니다.",
     example: SUPERVISION_EXAMPLE,
     errors: [INVALID_INPUT],
     path: "/study-supervisors/day",
