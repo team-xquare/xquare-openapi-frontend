@@ -94,6 +94,8 @@ export const PageDescription = styled.p`
   font-size: 15px;
   line-height: normal;
   margin: 0;
+  /* 공지 수정 화면은 제목을 보여 줌. 띄어쓰기 없는 긴 제목도 줄을 바꿔 화면을 밀지 않게 함 */
+  overflow-wrap: anywhere;
 `;
 
 export const PrimaryButton = styled.button`
