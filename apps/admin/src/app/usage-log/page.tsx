@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { isAbortError } from "@/lib/api-error";
+import { Pager } from "@/components/pager";
 import {
   API_SEARCH_MAX_LENGTH,
   MAX_PAGE_INDEX,
@@ -22,22 +23,15 @@ import {
   EmptyCell,
   FilterBar,
   FilterSelect,
-  PageButton,
   PageDescription,
   PageHead,
-  PageList,
   PageTitle,
-  Pager,
   SearchButton,
   SearchInput,
   Status,
-  Total,
   UsagePage,
   UsageTable,
 } from "./page-style";
-
-// 페이지 번호 버튼은 현재 페이지 앞뒤로 이만큼만 보여줌
-const PAGE_BUTTON_RANGE = 2;
 
 // 조회 기간의 길이(최근 1일 등)는 그대로 두고 끝을 지금 시각으로 옮김
 const withCurrentRange = (query: UsageLogQuery): UsageLogQuery => {
@@ -126,8 +120,6 @@ export default function UsageLogPage() {
     Math.max(0, (data?.totalPage ?? 1) - 1),
     MAX_PAGE_INDEX,
   );
-  const firstButton = Math.max(0, currentPage - PAGE_BUTTON_RANGE);
-  const lastButton = Math.min(lastPage, currentPage + PAGE_BUTTON_RANGE);
 
   // 다시 시도할 때도 기간을 지금 시각 기준으로 다시 잡음
   const retry = () => {
@@ -310,41 +302,12 @@ export default function UsageLogPage() {
         </tbody>
       </UsageTable>
 
-      <Pager>
-        <Total role="status">
-          {data ? `전체 ${data.totalCount}건` : "불러오는 중"}
-        </Total>
-        <PageList aria-label="페이지">
-          <PageButton
-            type="button"
-            disabled={currentPage === 0}
-            onClick={() => goPage(currentPage - 1)}
-          >
-            이전
-          </PageButton>
-          {Array.from(
-            { length: lastButton - firstButton + 1 },
-            (_, index) => firstButton + index,
-          ).map((pageIndex) => (
-            <PageButton
-              key={pageIndex}
-              type="button"
-              aria-label={`${pageIndex + 1}페이지`}
-              aria-current={pageIndex === currentPage ? "page" : undefined}
-              onClick={() => goPage(pageIndex)}
-            >
-              {pageIndex + 1}
-            </PageButton>
-          ))}
-          <PageButton
-            type="button"
-            disabled={currentPage >= lastPage}
-            onClick={() => goPage(currentPage + 1)}
-          >
-            다음
-          </PageButton>
-        </PageList>
-      </Pager>
+      <Pager
+        page={currentPage + 1}
+        pageCount={lastPage + 1}
+        total={data ? `전체 ${data.totalCount}건` : "불러오는 중"}
+        onPageChange={(pageNumber) => goPage(pageNumber - 1)}
+      />
     </UsagePage>
   );
 }
