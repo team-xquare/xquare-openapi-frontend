@@ -340,6 +340,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
           projectName={shown.projectName}
           fieldName={fieldLabel(shown.field)}
           tier={tier}
+          purpose={shown.purpose}
           onClose={() => setConfirmingApprove(false)}
           onConfirm={() => decide("approve")}
         />

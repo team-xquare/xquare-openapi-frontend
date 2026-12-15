@@ -255,6 +255,14 @@ export const ModalSummary = styled.dl`
   }
 `;
 
+// 사용 목적 · 반려 사유처럼 길 수 있는 글. 줄바꿈은 그대로, 너무 길면 이 칸 안에서 스크롤
+export const ModalLongText = styled.dd`
+  max-height: 160px;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  white-space: pre-wrap;
+`;
+
 export const ModalActions = styled.form`
   display: flex;
   gap: 8px;

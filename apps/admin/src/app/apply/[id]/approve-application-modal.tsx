@@ -7,6 +7,7 @@ import {
   ModalCancelButton,
   ModalDescription,
   ModalDialog,
+  ModalLongText,
   ModalSummary,
   ModalTitle,
 } from "./page-style";
@@ -16,12 +17,14 @@ export function ApproveApplicationModal({
   projectName,
   fieldName,
   tier,
+  purpose,
   onClose,
   onConfirm,
 }: {
   projectName: string;
   fieldName: string;
   tier: string;
+  purpose: string;
   onClose: () => void;
   onConfirm: () => void;
 }) {
@@ -57,6 +60,8 @@ export function ApproveApplicationModal({
         <dd>{fieldName}</dd>
         <dt>접근 단계</dt>
         <dd>{tier}</dd>
+        <dt>사용 목적</dt>
+        <ModalLongText>{purpose}</ModalLongText>
       </ModalSummary>
       <ModalActions method="dialog">
         {/* 승인은 되돌릴 수 없는 동작이라 취소에 먼저 포커스를 둠 */}
