@@ -87,12 +87,19 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   if (isFullScreen || canAccess) content = children;
   else if (!home && failed) {
     content = (
-      <CheckFailed role="alert">
+      <CheckStatus role="alert">
         <p>관리자 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</p>
         <RetryButton type="button" onClick={retry}>
           다시 시도
         </RetryButton>
-      </CheckFailed>
+      </CheckStatus>
+    );
+  } else {
+    // 확인하는 동안 빈 화면만 보이지 않도록 상태 문구를 둠
+    content = (
+      <CheckStatus role="status">
+        <p>관리자 정보를 확인하는 중입니다.</p>
+      </CheckStatus>
     );
   }
 
@@ -117,7 +124,8 @@ const Page = styled.div`
   min-width: 0;
 `;
 
-const CheckFailed = styled.div`
+// 권한 확인 중 · 실패 문구
+const CheckStatus = styled.div`
   align-items: center;
   color: ${Xquare_colors.slate[600]};
   display: flex;
