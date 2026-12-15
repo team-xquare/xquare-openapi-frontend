@@ -272,6 +272,15 @@ export const InfoText = styled.p<{ $rejected?: boolean; $noMargin?: boolean }>`
   margin: ${(props) => (props.$noMargin ? 0 : "4px 0 0")};
 `;
 
+// 반려 사유는 두 줄까지만 보여 줌 (전체는 다시 신청 화면에서)
+export const RejectReasonText = styled(InfoText)`
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+`;
+
 export const ExpiredText = styled.span`
   color: ${Xquare_colors.red[600]};
   font-weight: 700;

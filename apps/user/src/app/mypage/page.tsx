@@ -28,6 +28,7 @@ import {
   ProjectStack,
   ProjectTable,
   ProjectTableWrap,
+  RejectReasonText,
   EmptyProjectNote,
   ExpiredText,
   SectionTitle,
@@ -406,13 +407,23 @@ export default function MyPage() {
                                     </Tag>
                                   )}
                                 </AreaName>
-                                <InfoText
-                                  $rejected={area.status === "rejected"}
-                                >
-                                  {area.status === "rejected"
-                                    ? "반려 · 사용 목적 보완 필요"
-                                    : area.description}
-                                </InfoText>
+                                {area.status === "rejected" &&
+                                area.rejectReason ? (
+                                  <RejectReasonText
+                                    $rejected
+                                    title={area.rejectReason}
+                                  >
+                                    반려 사유: {area.rejectReason}
+                                  </RejectReasonText>
+                                ) : (
+                                  <InfoText
+                                    $rejected={area.status === "rejected"}
+                                  >
+                                    {area.status === "rejected"
+                                      ? "반려 · 사용 목적 보완 필요"
+                                      : area.description}
+                                  </InfoText>
+                                )}
                               </TableCell>
                               <TableCell>
                                 <Tag $tone={area.status}>

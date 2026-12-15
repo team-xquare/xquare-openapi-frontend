@@ -67,7 +67,7 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
     : rawRejectedAt;
   // 서버 API가 신청 id로 반려 사유를 내려줄 때까지 임시로 URL에서 받는다.
   const rejectReason = isReapply
-    ? (searchParams.get("rejectReason")?.trim().slice(0, 300) ?? "")
+    ? (searchParams.get("rejectReason")?.trim() ?? "")
     : "";
   const [project, setProject] = useState(queryProject);
   const [projectId, setProjectId] = useState<number | undefined>(
