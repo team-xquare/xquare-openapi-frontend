@@ -16,6 +16,8 @@ import { Xquare_colors } from "../styles/colors";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지. 로그인 · 권한 확인 없이 열 수 있음
 const FULL_SCREEN_PATHS = ["/login", "/forbidden"];
+// 건너뛰기 링크가 가리키는 본문
+const MAIN_ID = "main-content";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -105,10 +107,24 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <Shell>
+      {!isFullScreen && canAccess && (
+        <SkipLink
+          href={`#${MAIN_ID}`}
+          onClick={(event) => {
+            // 주소에 #이 붙지 않게 이동 없이 포커스만 옮김
+            event.preventDefault();
+            document.getElementById(MAIN_ID)?.focus();
+          }}
+        >
+          본문으로 건너뛰기
+        </SkipLink>
+      )}
       {/* Page 위치가 바뀌면 보존 중인 페이지 상태가 초기화되므로 사이드바만 조건부로 렌더링 */}
       {!isFullScreen && canAccess && <Sidebar />}
       {/* 권한 확인이 끝나기 전에는 페이지를 그리지 않아 관리자 화면이 잠깐 보이지 않게 함 */}
-      <Page>{content}</Page>
+      <Page id={MAIN_ID} tabIndex={-1}>
+        {content}
+      </Page>
     </Shell>
   );
 }
@@ -119,9 +135,33 @@ const Shell = styled.div`
   min-height: 100vh;
 `;
 
-const Page = styled.div`
+// 화면 밖에 있다가 Tab으로 포커스를 받으면 왼쪽 위에 나타남
+const SkipLink = styled.a`
+  background: ${Xquare_colors.white};
+  border: 2px solid ${Xquare_colors.purple[400]};
+  border-radius: 8px;
+  color: ${Xquare_colors.slate[900]};
+  font-size: 14px;
+  font-weight: 600;
+  left: 8px;
+  padding: 8px 16px;
+  position: fixed;
+  top: -100px;
+  z-index: 1000;
+
+  &:focus {
+    top: 8px;
+  }
+`;
+
+const Page = styled.main`
   flex: 1 1 0;
   min-width: 0;
+
+  /* 건너뛰기 링크로 받은 포커스라 테두리를 그리지 않음 */
+  &:focus {
+    outline: none;
+  }
 `;
 
 // 권한 확인 중 · 실패 문구

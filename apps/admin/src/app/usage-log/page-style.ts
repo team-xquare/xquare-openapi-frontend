@@ -25,7 +25,7 @@ const CONTROL = `
   }
 `;
 
-export const UsagePage = styled.main`
+export const UsagePage = styled.div`
   display: flex;
   flex-direction: column;
   min-height: 100vh;

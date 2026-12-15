@@ -2,7 +2,7 @@ import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
 
-export const MyPageContainer = styled.main`
+export const MyPageContainer = styled.div`
   color: ${Xquare_colors.slate[900]};
   display: flex;
   flex-direction: column;

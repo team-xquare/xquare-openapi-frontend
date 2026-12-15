@@ -46,7 +46,7 @@ export const AuthLogo = styled(Image)`
   }
 `;
 
-export const AuthPanel = styled.main`
+export const AuthPanel = styled.div`
   align-items: center;
   display: flex;
   flex: 1 1 35%;

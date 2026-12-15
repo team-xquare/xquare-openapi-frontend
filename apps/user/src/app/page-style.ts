@@ -26,7 +26,7 @@ export const OverviewLayout = styled.div`
   width: 100%;
 `;
 
-export const OverviewContainer = styled.main`
+export const OverviewContainer = styled.div`
   display: flex;
   flex: 1;
   flex-direction: column;

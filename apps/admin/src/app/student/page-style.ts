@@ -33,7 +33,7 @@ const BUTTON = `
   white-space: nowrap;
 `;
 
-export const StudentPage = styled.main`
+export const StudentPage = styled.div`
   display: flex;
   flex-direction: column;
   padding: 48px 58px 64px;

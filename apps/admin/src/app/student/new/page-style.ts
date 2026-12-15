@@ -38,7 +38,7 @@ const ACTION_BUTTON = `
   }
 `;
 
-export const RegisterPage = styled.main`
+export const RegisterPage = styled.div`
   display: flex;
   flex-direction: column;
   padding: 48px 58px 64px;

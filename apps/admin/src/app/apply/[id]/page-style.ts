@@ -6,7 +6,7 @@ import type { AccessTier } from "../apply-content";
 const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
 const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
 
-export const DetailPage = styled.main`
+export const DetailPage = styled.div`
   display: flex;
   flex-direction: column;
   padding: 48px 58px 64px;

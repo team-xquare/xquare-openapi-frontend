@@ -2,7 +2,7 @@ import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
 
-export const ErrorPageContainer = styled.main`
+export const ErrorPageContainer = styled.div`
   align-items: center;
   display: flex;
   flex-direction: column;

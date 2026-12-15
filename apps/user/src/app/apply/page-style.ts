@@ -10,7 +10,7 @@ const BORDER = "#D4D4D8";
 const LINE = "#E4E4E7";
 const WARN = "#B86105";
 
-export const ApplyContainer = styled.main`
+export const ApplyContainer = styled.div`
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

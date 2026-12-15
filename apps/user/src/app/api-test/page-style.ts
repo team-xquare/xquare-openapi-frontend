@@ -11,7 +11,7 @@ const DISABLED_FIELD = `
 // 사이드바(280px)를 뺀 본문이 좁아 요청 바에 기본 URL이 다 안 보이는 폭
 const REQUEST_BAR_NARROW = "@media (max-width: 900px)";
 
-export const ApiTestContainer = styled.main`
+export const ApiTestContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 28px;

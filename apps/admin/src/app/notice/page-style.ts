@@ -59,7 +59,7 @@ const FIELD = `
   }
 `;
 
-export const NoticePage = styled.main`
+export const NoticePage = styled.div`
   display: flex;
   flex-direction: column;
   padding: 48px 58px 64px;

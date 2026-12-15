@@ -22,7 +22,7 @@ const CONTROL = `
   }
 `;
 
-export const ApplyPage = styled.main`
+export const ApplyPage = styled.div`
   display: flex;
   flex-direction: column;
   min-height: 100vh;

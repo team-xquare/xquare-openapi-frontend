@@ -2,7 +2,7 @@ import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../index";
 
-export const EndpointPage = styled.main`
+export const EndpointPage = styled.div`
   margin: 0 auto;
   max-width: 1480px;
   min-height: 100%;

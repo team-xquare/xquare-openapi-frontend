@@ -6,9 +6,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar";
 import { api, TOKEN_STORAGE_KEY } from "@/lib/api";
 import { currentPath, withReturnPath } from "@/lib/return-path";
+import { Xquare_colors } from "../styles/colors";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지
 const FULL_SCREEN_PATHS = ["/login", "/signup", "/forgot-password"];
+// 건너뛰기 링크가 가리키는 본문
+const MAIN_ID = "main-content";
 
 function AppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -85,12 +88,26 @@ function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <Container>
+      {!isFullScreen && (
+        <SkipLink
+          href={`#${MAIN_ID}`}
+          onClick={(event) => {
+            // 주소 #이 바뀌면 /all 사이드바의 현재 항목 표시가 풀려서 이동 없이 포커스만 옮김
+            event.preventDefault();
+            document.getElementById(MAIN_ID)?.focus();
+          }}
+        >
+          본문으로 건너뛰기
+        </SkipLink>
+      )}
       {/* Page 위치가 바뀌면 보존 중인 페이지 상태가 초기화되므로 사이드바만 조건부로 렌더링 */}
       {!isFullScreen && (
         <Sidebar navItems={navItems} onNavItemClick={handleNavItemClick} />
       )}
       {/* 로그인 여부를 확인하기 전에는 화면 내용을 그리지 않음 */}
-      <Page isFullScreen={isFullScreen}>{allowed ? children : null}</Page>
+      <Page id={MAIN_ID} tabIndex={-1} isFullScreen={isFullScreen}>
+        {allowed ? children : null}
+      </Page>
     </Container>
   );
 }
@@ -101,13 +118,37 @@ const Container = styled.div`
   cursor: default;
 `;
 
-const Page = styled.div<{ isFullScreen: boolean }>`
+// 화면 밖에 있다가 Tab으로 포커스를 받으면 왼쪽 위에 나타남
+const SkipLink = styled.a`
+  background: ${Xquare_colors.white};
+  border: 2px solid ${Xquare_colors.purple[400]};
+  border-radius: 8px;
+  color: ${Xquare_colors.slate[900]};
+  font-size: 14px;
+  font-weight: 600;
+  left: 8px;
+  padding: 8px 16px;
+  position: fixed;
+  top: -100px;
+  z-index: 1000;
+
+  &:focus {
+    top: 8px;
+  }
+`;
+
+const Page = styled.main<{ isFullScreen: boolean }>`
   background-color: #fff;
   margin-left: ${(props) => (props.isFullScreen ? "0" : "280px")};
   width: ${(props) => (props.isFullScreen ? "100%" : "calc(100% - 280px)")};
   height: 100vh;
   overflow-y: auto;
   cursor: default;
+
+  /* 건너뛰기 링크로 받은 포커스라 테두리를 그리지 않음 */
+  &:focus {
+    outline: none;
+  }
 `;
 
 export default AppLayout;
