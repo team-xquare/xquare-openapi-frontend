@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Modal } from "../../../components/modal";
 import { EmailVerificationModal } from "../email-verification-modal";
@@ -28,7 +28,10 @@ import {
 import { ProjectSelector } from "../project-selector";
 import { applyFormPath } from "../category-switcher";
 import { useApplyLoginGate } from "../login-gate";
-import { applyProjectFields } from "../../mypage/project-api";
+import {
+  applyProjectFields,
+  fetchProjectDetail,
+} from "../../mypage/project-api";
 import { saveAppliedPurpose, setApplySuccessResult } from "../success/result";
 import { useMyInfo } from "../../mypage/my-info";
 import {
@@ -39,11 +42,10 @@ import {
 
 /*
  * 제한 분야 "다시 신청" 진입 계약 (마이페이지 [다시 신청] 링크가 이 형식으로 연결)
- *   /apply/{category}?reapply=true&project={프로젝트}&projectId={id}&serviceUrl={URL}
- *                    &purpose={이전 사용 목적}&rejectReason={반려 사유}&rejectedAt={반려 일시}
+ *   /apply/{category}?reapply=true&project={프로젝트}&projectId={id}&serviceUrl={URL}&rejectedAt={반려 일시}
  * reapply=true 이고 project가 있을 때만 다시 신청 모드 (제한 분야 한정).
- * 프로젝트 · 서비스 URL은 고정되고, purpose는 입력칸에 채워지며,
- * rejectReason · rejectedAt은 안내 박스에 보인다.
+ * 프로젝트 · 서비스 URL은 고정된다. 이전 사용 목적과 반려 사유는 주소에 싣지 않고
+ * GET /projects/{projectId}에서 다시 받아 목적은 입력칸에 채우고 반려 사유는 안내 박스에 보인다.
  * useSearchParams를 쓰므로 page.tsx의 Suspense 안에서 그림.
  */
 export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
@@ -65,19 +67,19 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
   const rejectedAt = Number.isNaN(Date.parse(rawRejectedAt))
     ? ""
     : rawRejectedAt;
-  // 서버 API가 신청 id로 반려 사유를 내려줄 때까지 임시로 URL에서 받는다.
-  const rejectReason = isReapply
-    ? (searchParams.get("rejectReason")?.trim().slice(0, 300) ?? "")
-    : "";
+  // 반려 사유는 주소가 아니라 프로젝트 상세에서 받아 옴
+  const [rejectReason, setRejectReason] = useState("");
   const [project, setProject] = useState(queryProject);
   const [projectId, setProjectId] = useState<number | undefined>(
     Number.isInteger(queryProjectId) && queryProjectId > 0
       ? queryProjectId
       : undefined,
   );
+  // 다른 분야 칩 · 로그인 복귀가 입력 중인 목적을 쿼리로 넘김 (다시 신청의 이전 목적은 주소에 없음)
   const [purpose, setPurpose] = useState(
     (searchParams.get("purpose") ?? "").slice(0, 200),
   );
+  const [isReapplyLoadFailed, setIsReapplyLoadFailed] = useState(false);
   const [serviceUrl, setServiceUrl] = useState(
     searchParams.get("serviceUrl") ?? "",
   );
@@ -90,6 +92,28 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
   const { openLoginModal, loginModal } = useApplyLoginGate(() =>
     applyFormPath(category, values, window.location.search),
   );
+
+  // 다시 신청이면 서버의 프로젝트 정보에서 이전 사용 목적과 반려 사유를 받아 옴 (새로고침해도 같음)
+  const reapplyProjectId = isReapply ? projectId : undefined;
+  useEffect(() => {
+    if (reapplyProjectId === undefined) return;
+    const request = new AbortController();
+    fetchProjectDetail(reapplyProjectId, request.signal)
+      .then((detail) => {
+        const field = detail.fields.find(
+          (item) => item.field === CATEGORY_FIELDS[category],
+        );
+        setRejectReason(field?.rejectReason?.trim().slice(0, 300) ?? "");
+        // 사용자가 이미 적기 시작했으면 덮어쓰지 않음
+        const previousPurpose = field?.purpose?.slice(0, 200) ?? "";
+        if (previousPurpose)
+          setPurpose((current) => current || previousPurpose);
+      })
+      .catch(() => {
+        if (!request.signal.aborted) setIsReapplyLoadFailed(true);
+      });
+    return () => request.abort();
+  }, [reapplyProjectId, category]);
 
   const canSubmit =
     project.trim().length > 0 &&
@@ -123,6 +147,11 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
           </RejectNoticeTitle>
           {rejectReason && (
             <RejectNoticeReason>반려 사유: {rejectReason}</RejectNoticeReason>
+          )}
+          {isReapplyLoadFailed && (
+            <RejectNoticeReason>
+              반려 사유를 불러오지 못했어요. 새로고침하면 다시 불러와요.
+            </RejectNoticeReason>
           )}
         </RejectNotice>
       )}
