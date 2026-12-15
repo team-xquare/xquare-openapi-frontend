@@ -181,18 +181,17 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
       if (!request.signal.aborted) {
         requestRef.current = null;
         if (keepGoing) {
-          // 폼을 비우고 이어서 등록. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          // 같은 교무실 · 부서 교직원을 이어서 넣는 경우가 많아 과목 · 교무실 · 부서 ·
+          // 담임 여부 · 학년은 남기고, 사람마다 다른 이름 · 부장 여부 · 반만 비움.
+          // 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
           flushSync(() => {
             setName("");
-            setSubject("");
-            setOffice("");
-            setPosition("");
             setIsLeader(false);
-            setIsHomeroom(false);
-            setGrade("");
             setClassNumber("");
             setSubmitting(false);
-            setSaved(`${body.name} 교직원 등록됨`);
+            setSaved(
+              `${body.name} 교직원 등록됨. 과목 · 교무실 · 부서는 그대로 남겨 둡니다.`,
+            );
           });
           nameInputRef.current?.focus();
         } else {
