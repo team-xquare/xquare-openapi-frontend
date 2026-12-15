@@ -113,6 +113,13 @@ const INVALID_DATE_RANGE = errorResponse(
   "종료일이 시작일보다 이르거나 조회 기간이 92일을 넘습니다. 날짜가 없거나 형식이 틀리면 INVALID_INPUT입니다.",
 );
 
+const INVALID_DATE_INPUT = errorResponse(
+  "400",
+  "INVALID_INPUT",
+  "요청 값이 올바르지 않습니다.",
+  "날짜가 없거나 형식이 올바르지 않거나 1000-01-01~9999-12-31 범위 밖입니다.",
+);
+
 const keyErrors = (name: string, level: Level): ApiResponseExample[] => [
   {
     code: "401",
@@ -320,7 +327,15 @@ export const API_DETAILS: ApiDetail[] = [
       meals: [MEAL_EXAMPLE],
       totalCount: 1,
     },
-    errors: [INVALID_DATE_RANGE],
+    errors: [
+      INVALID_DATE_RANGE,
+      errorResponse(
+        "400",
+        "INVALID_INPUT",
+        "요청 값이 올바르지 않습니다.",
+        "날짜 형식이 올바르지 않거나 1000-01-01~9999-12-31 범위 밖입니다.",
+      ),
+    ],
     path: "/meals",
   }),
   createDetail({
@@ -394,6 +409,7 @@ export const API_DETAILS: ApiDetail[] = [
     example: [SCHEDULE_EXAMPLE],
     errors: [
       INVALID_DATE_RANGE,
+      INVALID_DATE_INPUT,
       errorResponse(
         "400",
         "SCHEDULE_LIST_LIMIT_EXCEEDED",
@@ -526,7 +542,7 @@ export const API_DETAILS: ApiDetail[] = [
       finishDate: "2026-11-30",
       supervisions: [SUPERVISION_EXAMPLE],
     },
-    errors: [INVALID_DATE_RANGE],
+    errors: [INVALID_DATE_RANGE, INVALID_DATE_INPUT],
     path: "/study-supervisors",
   }),
   createDetail({
