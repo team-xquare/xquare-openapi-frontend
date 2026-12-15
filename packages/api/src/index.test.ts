@@ -283,6 +283,68 @@ test("재발급 뒤에도 401이면 더 반복하지 않고 에러를 던짐", a
   assert.equal(expired, 0);
 });
 
+test("X-API-Key 없이 Bearer 토큰만 보냈는데 401 INVALID_API_KEY면 재발급하고 한 번 다시 요청함", async () => {
+  const { storage, current } = memoryStorage(OLD);
+  const { fetchFn, calls } = fakeFetch((call) => {
+    if (call.path === "/auth/reissue") return json(200, NEW);
+    if (call.authorization === "Bearer access-new") return json(200, { ok: true });
+    return json(401, { code: "INVALID_API_KEY", message: "API 키가 유효하지 않습니다." });
+  });
+  const api = createApiClient({ baseUrl: BASE, storage, fetch: fetchFn });
+
+  const data = await api.get("/students");
+
+  assert.deepEqual(data, { ok: true });
+  assert.deepEqual(
+    calls.map((call) => call.path),
+    ["/students", "/auth/reissue", "/students"],
+  );
+  assert.deepEqual(current(), NEW);
+});
+
+test("X-API-Key를 보냈는데 401 INVALID_API_KEY면 재발급하지 않고 그대로 던짐", async () => {
+  const { storage, current } = memoryStorage(OLD);
+  const { fetchFn, calls } = fakeFetch(() =>
+    json(401, { code: "INVALID_API_KEY", message: "API 키가 유효하지 않습니다." }),
+  );
+  const api = createApiClient({ baseUrl: BASE, storage, fetch: fetchFn });
+
+  await assert.rejects(
+    api.get("/students", { headers: { "x-api-key": "key-1" } }),
+    (error: unknown) => error instanceof ApiError && error.code === "INVALID_API_KEY",
+  );
+  assert.equal(calls.length, 1);
+  assert.deepEqual(current(), OLD);
+});
+
+test("재발급 뒤에도 401 INVALID_API_KEY면 더 반복하지 않고 에러를 던짐", async () => {
+  const { storage, current } = memoryStorage(OLD);
+  let expired = 0;
+  const { fetchFn, calls } = fakeFetch((call) => {
+    if (call.path === "/auth/reissue") return json(200, NEW);
+    return json(401, { code: "INVALID_API_KEY", message: "API 키가 유효하지 않습니다." });
+  });
+  const api = createApiClient({
+    baseUrl: BASE,
+    storage,
+    fetch: fetchFn,
+    onSessionExpired: () => {
+      expired += 1;
+    },
+  });
+
+  await assert.rejects(
+    api.get("/students"),
+    (error: unknown) => error instanceof ApiError && error.code === "INVALID_API_KEY",
+  );
+  assert.deepEqual(
+    calls.map((call) => call.path),
+    ["/students", "/auth/reissue", "/students"],
+  );
+  assert.deepEqual(current(), NEW);
+  assert.equal(expired, 0);
+});
+
 test("서버에 닿지 못하면 status 0 NETWORK_ERROR, 재발급 중이어도 토큰은 지우지 않음", async () => {
   const { storage, current } = memoryStorage(OLD);
   let expired = 0;
