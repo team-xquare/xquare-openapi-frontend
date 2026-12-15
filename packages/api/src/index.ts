@@ -1,6 +1,7 @@
 // user · admin 앱이 같이 쓰는 API 클라이언트
 // - 로그인 토큰(액세스 · 리프레시)을 저장하고 요청에 붙임
 // - 액세스 토큰이 만료돼 401 INVALID_TOKEN이 오면 /auth/reissue로 재발급하고 한 번 다시 요청
+//   (API 키도 받는 데이터 API는 만료된 Bearer 토큰에 INVALID_API_KEY를 줘서 이것도 같이 처리)
 // - 서버 에러는 { code, message } 형식이라 ApiError 하나로 통일
 // 앱마다 createApiClient로 인스턴스를 만들어 씀 (apps/*/src/lib/api.ts)
 
@@ -52,6 +53,8 @@ export const NETWORK_ERROR = "NETWORK_ERROR";
 // 액세스 토큰이 없거나 만료 · 위조됐을 때 서버가 주는 코드.
 // 로그인 실패(INVALID_CREDENTIALS)나 리프레시 토큰 만료(INVALID_REFRESH_TOKEN)도 401이라 코드로 구분함
 const INVALID_TOKEN = "INVALID_TOKEN";
+// API 키도 받는 데이터 API(/students 등)는 만료된 Bearer 토큰에도 이 코드를 줌
+const INVALID_API_KEY = "INVALID_API_KEY";
 const NETWORK_ERROR_MESSAGE =
   "서버에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.";
 const UNKNOWN_ERROR_MESSAGE = "요청을 처리하지 못했습니다.";
@@ -418,7 +421,11 @@ export function createApiClient(options: ApiClientOptions) {
 
     if (useAuth && usedToken && response.status === 401) {
       const error = await toError(response);
-      if (error.code !== INVALID_TOKEN) throw error;
+      // X-API-Key 없이 Bearer 토큰만 보냈는데 INVALID_API_KEY면 토큰이 만료된 것
+      const expiredToken =
+        error.code === INVALID_TOKEN ||
+        (error.code === INVALID_API_KEY && !prepared.headers.has("X-API-Key"));
+      if (!expiredToken) throw error;
 
       // 다른 요청이 그사이 재발급했으면 새 토큰으로 바로 다시 보냄
       if (options.storage.get()?.accessToken === usedToken) {
