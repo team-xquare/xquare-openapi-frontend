@@ -32,6 +32,7 @@ import {
   TimetableDate,
   TimetableTable,
 } from "./page-style";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 
 // 불러온 학급 · 주와 함께 둬서, 고른 값을 바꾼 직후 이전 시간표가 잠깐 보이지 않게 함
 interface Loaded {
@@ -160,74 +161,77 @@ export function TimetableCard() {
         </TimetableControls>
       </CardHead>
 
-      <TimetableTable aria-labelledby={`${id}-title`}>
-        <thead>
-          <tr>
-            <th scope="col">교시</th>
-            {TIMETABLE_DAYS.map((day, dayIndex) => {
-              const date = week?.dates[dayIndex];
-              const isToday = date !== undefined && date === today;
+      {/* 칸 안에 누를 것이 없어 키보드로도 가로 스크롤할 수 있게 포커스를 받음. 이름은 표가 가짐 */}
+      <TableScroll tabIndex={0}>
+        <TimetableTable aria-labelledby={`${id}-title`}>
+          <thead>
+            <tr>
+              <th scope="col">교시</th>
+              {TIMETABLE_DAYS.map((day, dayIndex) => {
+                const date = week?.dates[dayIndex];
+                const isToday = date !== undefined && date === today;
 
-              return (
-                <th key={day} scope="col" data-today={isToday || undefined}>
-                  {/* 화면 읽기 프로그램이 요일과 날짜를 붙여 읽지 않도록 사이에 공백을 둠 */}
-                  {day}{" "}
-                  {date && (
-                    <TimetableDate>
-                      {date.slice(5)}
-                      {isToday && " 오늘"}
-                    </TimetableDate>
-                  )}
-                </th>
-              );
-            })}
-          </tr>
-        </thead>
-        <tbody>
-          {rows ? (
-            periods.map(({ period, startsAt }, periodIndex) => (
-              <tr key={period}>
-                <th scope="row">
-                  <CellStack>
-                    <span>{period}교시</span>
-                    {startsAt && <CellSub>{startsAt}</CellSub>}
-                  </CellStack>
-                </th>
-                {TIMETABLE_DAYS.map((day, dayIndex) => {
-                  // 시간표 API는 과목만 줘서 선생님 · 변경 표시는 없음
-                  const subject = rows[periodIndex]?.[dayIndex];
+                return (
+                  <th key={day} scope="col" data-today={isToday || undefined}>
+                    {/* 화면 읽기 프로그램이 요일과 날짜를 붙여 읽지 않도록 사이에 공백을 둠 */}
+                    {day}{" "}
+                    {date && (
+                      <TimetableDate>
+                        {date.slice(5)}
+                        {isToday && " 오늘"}
+                      </TimetableDate>
+                    )}
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {rows ? (
+              periods.map(({ period, startsAt }, periodIndex) => (
+                <tr key={period}>
+                  <th scope="row">
+                    <CellStack>
+                      <span>{period}교시</span>
+                      {startsAt && <CellSub>{startsAt}</CellSub>}
+                    </CellStack>
+                  </th>
+                  {TIMETABLE_DAYS.map((day, dayIndex) => {
+                    // 시간표 API는 과목만 줘서 선생님 · 변경 표시는 없음
+                    const subject = rows[periodIndex]?.[dayIndex];
 
-                  return (
-                    <td key={day}>
-                      {subject ? (
-                        <LessonSubject>{subject}</LessonSubject>
-                      ) : (
-                        <NoLesson>
-                          <span aria-hidden="true">—</span>
-                          <VisuallyHidden>수업 없음</VisuallyHidden>
-                        </NoLesson>
-                      )}
-                    </td>
-                  );
-                })}
+                    return (
+                      <td key={day}>
+                        {subject ? (
+                          <LessonSubject>{subject}</LessonSubject>
+                        ) : (
+                          <NoLesson>
+                            <span aria-hidden="true">—</span>
+                            <VisuallyHidden>수업 없음</VisuallyHidden>
+                          </NoLesson>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <EmptyCell colSpan={TIMETABLE_DAYS.length + 1}>
+                  {errorStatus ?? "시간표를 불러오는 중입니다."}
+                </EmptyCell>
               </tr>
-            ))
-          ) : (
-            <tr>
-              <EmptyCell colSpan={TIMETABLE_DAYS.length + 1}>
-                {errorStatus ?? "시간표를 불러오는 중입니다."}
-              </EmptyCell>
-            </tr>
-          )}
-          {rows && errorStatus && (
-            <tr>
-              <EmptyCell colSpan={TIMETABLE_DAYS.length + 1}>
-                {errorStatus}
-              </EmptyCell>
-            </tr>
-          )}
-        </tbody>
-      </TimetableTable>
+            )}
+            {rows && errorStatus && (
+              <tr>
+                <EmptyCell colSpan={TIMETABLE_DAYS.length + 1}>
+                  {errorStatus}
+                </EmptyCell>
+              </tr>
+            )}
+          </tbody>
+        </TimetableTable>
+      </TableScroll>
     </Card>
   );
 }

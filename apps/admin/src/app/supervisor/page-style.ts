@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import { Xquare_colors } from "../../styles/colors";
+import { NARROW } from "../../components/sidebar/sidebar-style";
 import { FormActions, NoticeTable, TitleInput } from "../notice/page-style";
 
 // 머리말, 버튼, 입력칸, 폼 카드, 삭제 모달은 공지 화면 스타일(../notice/page-style)을 같이 씀
@@ -95,6 +96,11 @@ export const FilterChoiceError = styled(ChoiceError)`
 
 // 열 너비는 Figma 자습감독 목록 기준. 마지막(수정·삭제) 열이 남는 폭을 가짐
 export const SupervisionTable = styled(NoticeTable)`
+  /* 좁은 화면에서는 고정 폭 칸을 뺀 관리 칸이 120px은 남게 하고 표만 가로로 스크롤 */
+  ${NARROW} {
+    min-width: 1040px;
+  }
+
   /* 겹친 테두리 표에서는 높이에 아래 구분선 1px이 들어가므로 Figma 높이 + 1px */
   th {
     height: 49px;

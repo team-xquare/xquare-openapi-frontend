@@ -5,6 +5,10 @@ import { Xquare_colors } from "../../styles/colors";
 // user 앱의 기존 사이드바 너비, 색상과 헤더·메뉴·푸터 스타일을 재사용합니다.
 export const SIDEBAR_WIDTH = "280px";
 
+// 이 폭부터 사이드바를 본문 옆에 두고, 더 좁으면 메뉴 버튼으로 여는 덮개로 씀
+export const DESKTOP = "@media (min-width: 1024px)";
+export const NARROW = "@media (max-width: 1023.98px)";
+
 // 사이드바 열은 페이지 높이만큼 늘어나서, 긴 화면을 전체 캡처해도 끝까지 이어짐
 // 가로로 스크롤해도 왼쪽에 남고, 본문이 아래로 지나가도록 위에 그림
 export const SidebarContainer = styled.aside`

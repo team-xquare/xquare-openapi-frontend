@@ -34,6 +34,7 @@ import {
   SecondaryButton,
   VisuallyHidden,
 } from "./page-style";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 
 const PAGE_SIZE = 10;
 
@@ -133,72 +134,74 @@ export default function NoticeListPage() {
         </CellStatus>
       )}
 
-      <NoticeTable aria-label="공지 목록">
-        <thead>
-          <tr>
-            <th scope="col">제목</th>
-            <th scope="col">작성자</th>
-            <th scope="col">작성일시</th>
-            <th scope="col">최종 수정</th>
-            <th scope="col">
-              <VisuallyHidden>관리</VisuallyHidden>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((notice) => (
-            <tr key={notice.id}>
-              <td title={notice.title}>{notice.title}</td>
-              <td>{notice.author}</td>
-              <td>{notice.createdAt}</td>
-              <td>{notice.updatedAt ?? "—"}</td>
-              <td>
-                <RowActions>
-                  <RowEditLink
-                    href={`/notice/${notice.id}/edit`}
-                    aria-label={`${notice.title} 수정`}
-                  >
-                    수정
-                  </RowEditLink>
-                  <RowDeleteButton
-                    type="button"
-                    aria-label={`${notice.title} 삭제`}
-                    onClick={() => setDeleteTarget(notice)}
-                  >
-                    삭제
-                  </RowDeleteButton>
-                </RowActions>
-              </td>
-            </tr>
-          ))}
-          {rows.length === 0 && (
+      <TableScroll>
+        <NoticeTable aria-label="공지 목록">
+          <thead>
             <tr>
-              <EmptyCell colSpan={5}>
-                {loadError ? (
-                  <CellStatus role="alert">
-                    {loadError}
-                    <SecondaryButton
-                      type="button"
-                      onClick={() => {
-                        setLoadError("");
-                        setReloadKey((key) => key + 1);
-                      }}
-                    >
-                      다시 시도
-                    </SecondaryButton>
-                  </CellStatus>
-                ) : notices === null ? (
-                  "공지 목록을 불러오는 중입니다."
-                ) : query ? (
-                  "검색 결과가 없습니다."
-                ) : (
-                  "등록된 공지가 없습니다."
-                )}
-              </EmptyCell>
+              <th scope="col">제목</th>
+              <th scope="col">작성자</th>
+              <th scope="col">작성일시</th>
+              <th scope="col">최종 수정</th>
+              <th scope="col">
+                <VisuallyHidden>관리</VisuallyHidden>
+              </th>
             </tr>
-          )}
-        </tbody>
-      </NoticeTable>
+          </thead>
+          <tbody>
+            {rows.map((notice) => (
+              <tr key={notice.id}>
+                <td title={notice.title}>{notice.title}</td>
+                <td>{notice.author}</td>
+                <td>{notice.createdAt}</td>
+                <td>{notice.updatedAt ?? "—"}</td>
+                <td>
+                  <RowActions>
+                    <RowEditLink
+                      href={`/notice/${notice.id}/edit`}
+                      aria-label={`${notice.title} 수정`}
+                    >
+                      수정
+                    </RowEditLink>
+                    <RowDeleteButton
+                      type="button"
+                      aria-label={`${notice.title} 삭제`}
+                      onClick={() => setDeleteTarget(notice)}
+                    >
+                      삭제
+                    </RowDeleteButton>
+                  </RowActions>
+                </td>
+              </tr>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <EmptyCell colSpan={5}>
+                  {loadError ? (
+                    <CellStatus role="alert">
+                      {loadError}
+                      <SecondaryButton
+                        type="button"
+                        onClick={() => {
+                          setLoadError("");
+                          setReloadKey((key) => key + 1);
+                        }}
+                      >
+                        다시 시도
+                      </SecondaryButton>
+                    </CellStatus>
+                  ) : notices === null ? (
+                    "공지 목록을 불러오는 중입니다."
+                  ) : query ? (
+                    "검색 결과가 없습니다."
+                  ) : (
+                    "등록된 공지가 없습니다."
+                  )}
+                </EmptyCell>
+              </tr>
+            )}
+          </tbody>
+        </NoticeTable>
+      </TableScroll>
 
       <Pager>
         <PagerTotal role="status">전체 {filtered.length}건</PagerTotal>

@@ -51,6 +51,7 @@ import {
   Total,
   Unassigned,
 } from "./page-style";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 
 const PAGE_SIZE = 20;
 
@@ -236,88 +237,90 @@ export default function TeacherListPage() {
         여기에 반영됩니다.
       </Notice>
 
-      <TeacherTable aria-label="교직원 목록">
-        <thead>
-          <tr>
-            <th>이름</th>
-            <th>담당 학년·반</th>
-            <th>담당 과목</th>
-            <th>교무실</th>
-            <th>직책</th>
-            <th>담당 동아리</th>
-            <th>부장</th>
-            <th>관리</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((teacher) => (
-            <tr key={teacher.id}>
-              <td>{teacher.name}</td>
-              <td>
-                {formatHomeroom(teacher) ?? <Unassigned>담임 아님</Unassigned>}
-              </td>
-              <td>
-                {teacher.subject ? (
-                  TEACHER_SUBJECT_LABELS[teacher.subject]
-                ) : (
-                  <Unassigned>없음</Unassigned>
-                )}
-              </td>
-              <td>{teacher.office}</td>
-              <td>
-                {teacher.position ? (
-                  TEACHER_POSITION_LABELS[teacher.position]
-                ) : (
-                  <Unassigned>없음</Unassigned>
-                )}
-              </td>
-              <td>
-                {teacher.club ? (
-                  teacher.club.name
-                ) : (
-                  <Unassigned>없음</Unassigned>
-                )}
-              </td>
-              <td>{teacher.isManager && <LeaderBadge>부장</LeaderBadge>}</td>
-              <td>
-                <RowActions>
-                  <EditLink href={`/teacher/${teacher.id}/edit`}>수정</EditLink>
-                  <DeleteButton
-                    type="button"
-                    onClick={() => setDeleteTarget(teacher)}
-                  >
-                    삭제
-                  </DeleteButton>
-                </RowActions>
-              </td>
-            </tr>
-          ))}
-          {rows.length === 0 && (
+      <TableScroll>
+        <TeacherTable aria-label="교직원 목록">
+          <thead>
             <tr>
-              <EmptyCell colSpan={8}>
-                {loadError ? (
-                  <CellStatus role="alert">
-                    {loadError}
-                    <RetryButton
-                      type="button"
-                      onClick={() => {
-                        setLoadError("");
-                        setReloadKey((key) => key + 1);
-                      }}
-                    >
-                      다시 시도
-                    </RetryButton>
-                  </CellStatus>
-                ) : data === null ? (
-                  "교직원 목록을 불러오는 중입니다."
-                ) : (
-                  "검색 결과가 없습니다."
-                )}
-              </EmptyCell>
+              <th>이름</th>
+              <th>담당 학년·반</th>
+              <th>담당 과목</th>
+              <th>교무실</th>
+              <th>직책</th>
+              <th>담당 동아리</th>
+              <th>부장</th>
+              <th>관리</th>
             </tr>
-          )}
-        </tbody>
-      </TeacherTable>
+          </thead>
+          <tbody>
+            {rows.map((teacher) => (
+              <tr key={teacher.id}>
+                <td>{teacher.name}</td>
+                <td>
+                  {formatHomeroom(teacher) ?? <Unassigned>담임 아님</Unassigned>}
+                </td>
+                <td>
+                  {teacher.subject ? (
+                    TEACHER_SUBJECT_LABELS[teacher.subject]
+                  ) : (
+                    <Unassigned>없음</Unassigned>
+                  )}
+                </td>
+                <td>{teacher.office}</td>
+                <td>
+                  {teacher.position ? (
+                    TEACHER_POSITION_LABELS[teacher.position]
+                  ) : (
+                    <Unassigned>없음</Unassigned>
+                  )}
+                </td>
+                <td>
+                  {teacher.club ? (
+                    teacher.club.name
+                  ) : (
+                    <Unassigned>없음</Unassigned>
+                  )}
+                </td>
+                <td>{teacher.isManager && <LeaderBadge>부장</LeaderBadge>}</td>
+                <td>
+                  <RowActions>
+                    <EditLink href={`/teacher/${teacher.id}/edit`}>수정</EditLink>
+                    <DeleteButton
+                      type="button"
+                      onClick={() => setDeleteTarget(teacher)}
+                    >
+                      삭제
+                    </DeleteButton>
+                  </RowActions>
+                </td>
+              </tr>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <EmptyCell colSpan={8}>
+                  {loadError ? (
+                    <CellStatus role="alert">
+                      {loadError}
+                      <RetryButton
+                        type="button"
+                        onClick={() => {
+                          setLoadError("");
+                          setReloadKey((key) => key + 1);
+                        }}
+                      >
+                        다시 시도
+                      </RetryButton>
+                    </CellStatus>
+                  ) : data === null ? (
+                    "교직원 목록을 불러오는 중입니다."
+                  ) : (
+                    "검색 결과가 없습니다."
+                  )}
+                </EmptyCell>
+              </tr>
+            )}
+          </tbody>
+        </TeacherTable>
+      </TableScroll>
 
       <Pager>
         <Total role="status">전체 {data?.totalCount ?? 0}명</Total>

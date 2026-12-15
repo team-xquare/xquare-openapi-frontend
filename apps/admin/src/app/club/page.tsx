@@ -41,6 +41,7 @@ import {
   Select,
   SelectBox,
 } from "./page-style";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 
 // 담당 선생님 필터에서 '미지정'만 고르는 값 (교직원 id와 겹치지 않게)
 const NO_TEACHER = "__none__";
@@ -191,74 +192,76 @@ export default function ClubListPage() {
         </CellStatus>
       )}
 
-      <ClubTable aria-label="동아리 목록">
-        <thead>
-          <tr>
-            <th scope="col">동아리명</th>
-            <th scope="col">사용 교실</th>
-            <th scope="col">팀장</th>
-            <th scope="col">구성원</th>
-            <th scope="col">담당 선생님</th>
-            <th scope="col">
-              <VisuallyHidden>관리</VisuallyHidden>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((club) => (
-            <tr key={club.id}>
-              <td title={club.name}>{club.name}</td>
-              <td>{club.room ? formatClubRoom(club.room) : "—"}</td>
-              <td>{club.manager?.name ?? "—"}</td>
-              <td>{getClubMembers(club).length}명</td>
-              <td>{club.teacher?.name ?? <Muted>미지정</Muted>}</td>
-              <td>
-                <RowActions>
-                  <RowEditLink
-                    href={`/club/${club.id}/edit`}
-                    aria-label={`${club.name} 수정`}
-                  >
-                    수정
-                  </RowEditLink>
-                  <RowDeleteButton
-                    type="button"
-                    aria-label={`${club.name} 삭제`}
-                    onClick={() => setDeleteTarget(club)}
-                  >
-                    삭제
-                  </RowDeleteButton>
-                </RowActions>
-              </td>
-            </tr>
-          ))}
-          {rows.length === 0 && (
+      <TableScroll>
+        <ClubTable aria-label="동아리 목록">
+          <thead>
             <tr>
-              <EmptyCell colSpan={6}>
-                {loadError ? (
-                  <CellStatus role="alert">
-                    {loadError}
-                    <SecondaryButton
-                      type="button"
-                      onClick={() => {
-                        setLoadError("");
-                        setReloadKey((key) => key + 1);
-                      }}
-                    >
-                      다시 시도
-                    </SecondaryButton>
-                  </CellStatus>
-                ) : clubs === null ? (
-                  "동아리 목록을 불러오는 중입니다."
-                ) : isFiltered ? (
-                  "검색 결과가 없습니다."
-                ) : (
-                  "등록된 동아리가 없습니다."
-                )}
-              </EmptyCell>
+              <th scope="col">동아리명</th>
+              <th scope="col">사용 교실</th>
+              <th scope="col">팀장</th>
+              <th scope="col">구성원</th>
+              <th scope="col">담당 선생님</th>
+              <th scope="col">
+                <VisuallyHidden>관리</VisuallyHidden>
+              </th>
             </tr>
-          )}
-        </tbody>
-      </ClubTable>
+          </thead>
+          <tbody>
+            {rows.map((club) => (
+              <tr key={club.id}>
+                <td title={club.name}>{club.name}</td>
+                <td>{club.room ? formatClubRoom(club.room) : "—"}</td>
+                <td>{club.manager?.name ?? "—"}</td>
+                <td>{getClubMembers(club).length}명</td>
+                <td>{club.teacher?.name ?? <Muted>미지정</Muted>}</td>
+                <td>
+                  <RowActions>
+                    <RowEditLink
+                      href={`/club/${club.id}/edit`}
+                      aria-label={`${club.name} 수정`}
+                    >
+                      수정
+                    </RowEditLink>
+                    <RowDeleteButton
+                      type="button"
+                      aria-label={`${club.name} 삭제`}
+                      onClick={() => setDeleteTarget(club)}
+                    >
+                      삭제
+                    </RowDeleteButton>
+                  </RowActions>
+                </td>
+              </tr>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <EmptyCell colSpan={6}>
+                  {loadError ? (
+                    <CellStatus role="alert">
+                      {loadError}
+                      <SecondaryButton
+                        type="button"
+                        onClick={() => {
+                          setLoadError("");
+                          setReloadKey((key) => key + 1);
+                        }}
+                      >
+                        다시 시도
+                      </SecondaryButton>
+                    </CellStatus>
+                  ) : clubs === null ? (
+                    "동아리 목록을 불러오는 중입니다."
+                  ) : isFiltered ? (
+                    "검색 결과가 없습니다."
+                  ) : (
+                    "등록된 동아리가 없습니다."
+                  )}
+                </EmptyCell>
+              </tr>
+            )}
+          </tbody>
+        </ClubTable>
+      </TableScroll>
 
       {deleteTarget && (
         <DeleteClubModal

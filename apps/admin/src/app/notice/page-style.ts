@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
+import { NARROW } from "../../components/sidebar/sidebar-style";
 
 const BORDER_STRONG = `1px solid ${Xquare_colors.slate[400]}`;
 const BORDER_DEFAULT = `1px solid ${Xquare_colors.slate[200]}`;
@@ -137,6 +138,11 @@ export const NoticeTable = styled.table`
   border-collapse: collapse;
   table-layout: fixed;
   width: 100%;
+
+  /* 좁은 화면에서는 고정 폭 칸을 뺀 제목 칸이 160px은 남게 하고 표만 가로로 스크롤 */
+  ${NARROW} {
+    min-width: 952px;
+  }
 
   th {
     background: ${Xquare_colors.slate[50]};

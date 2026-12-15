@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
+import { NARROW } from "../../components/sidebar/sidebar-style";
 
 const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
 const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
@@ -116,6 +117,11 @@ export const TeacherTable = styled.table`
   border-collapse: collapse;
   table-layout: fixed;
   width: 100%;
+
+  /* 좁은 화면에서만 표를 가로 스크롤로 넘기고, 칸이 말줄임으로 뭉개지지 않을 폭을 줌 */
+  ${NARROW} {
+    min-width: 960px;
+  }
 
   th {
     background: ${Xquare_colors.slate[50]};

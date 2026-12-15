@@ -61,6 +61,7 @@ import {
   Unassigned,
 } from "./page-style";
 import { TimetableCard } from "./timetable-card";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 
@@ -272,75 +273,77 @@ function ScheduleList() {
             </CardHeading>
           </CardHead>
 
-          <ScheduleTable aria-labelledby={`${id}-schedule`}>
-            <thead>
-              <tr>
-                <th scope="col">날짜</th>
-                <th scope="col">제목</th>
-                <th scope="col">설명</th>
-                <th scope="col">
-                  <VisuallyHidden>관리</VisuallyHidden>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {scheduleRows?.map((schedule) => (
-                <tr key={schedule.id}>
-                  <td>
-                    {schedule.endDate > schedule.date
-                      ? `${schedule.date} ~ ${schedule.endDate}`
-                      : schedule.date}
-                  </td>
-                  <td title={schedule.title}>{schedule.title}</td>
-                  <td title={schedule.description}>{schedule.description}</td>
-                  <td>
-                    <RowActions>
-                      <RowEditLink
-                        href={`/schedule/${schedule.id}/edit`}
-                        aria-label={`${schedule.title} 수정`}
-                      >
-                        수정
-                      </RowEditLink>
-                      <RowDeleteButton
-                        type="button"
-                        aria-label={`${schedule.title} 삭제`}
-                        onClick={() => setDeleteTarget(schedule)}
-                      >
-                        삭제
-                      </RowDeleteButton>
-                    </RowActions>
-                  </td>
-                </tr>
-              ))}
-              {/* 이미 보이는 행이 있어도 다시 불러오다 실패하면 알리고 다시 시도할 수 있게 함 */}
-              {(scheduleLoadError ||
-                scheduleRows === null ||
-                scheduleRows.length === 0) && (
+          <TableScroll>
+            <ScheduleTable aria-labelledby={`${id}-schedule`}>
+              <thead>
                 <tr>
-                  <EmptyCell colSpan={4}>
-                    {scheduleLoadError ? (
-                      <CellStatus role="alert">
-                        {scheduleLoadError}
-                        <SecondaryButton
-                          type="button"
-                          onClick={() => {
-                            setScheduleError(null);
-                            setScheduleReloadKey((key) => key + 1);
-                          }}
-                        >
-                          다시 시도
-                        </SecondaryButton>
-                      </CellStatus>
-                    ) : scheduleRows === null ? (
-                      "학사 일정을 불러오는 중입니다."
-                    ) : (
-                      `${filter?.month}월에 등록된 학사 일정이 없습니다.`
-                    )}
-                  </EmptyCell>
+                  <th scope="col">날짜</th>
+                  <th scope="col">제목</th>
+                  <th scope="col">설명</th>
+                  <th scope="col">
+                    <VisuallyHidden>관리</VisuallyHidden>
+                  </th>
                 </tr>
-              )}
-            </tbody>
-          </ScheduleTable>
+              </thead>
+              <tbody>
+                {scheduleRows?.map((schedule) => (
+                  <tr key={schedule.id}>
+                    <td>
+                      {schedule.endDate > schedule.date
+                        ? `${schedule.date} ~ ${schedule.endDate}`
+                        : schedule.date}
+                    </td>
+                    <td title={schedule.title}>{schedule.title}</td>
+                    <td title={schedule.description}>{schedule.description}</td>
+                    <td>
+                      <RowActions>
+                        <RowEditLink
+                          href={`/schedule/${schedule.id}/edit`}
+                          aria-label={`${schedule.title} 수정`}
+                        >
+                          수정
+                        </RowEditLink>
+                        <RowDeleteButton
+                          type="button"
+                          aria-label={`${schedule.title} 삭제`}
+                          onClick={() => setDeleteTarget(schedule)}
+                        >
+                          삭제
+                        </RowDeleteButton>
+                      </RowActions>
+                    </td>
+                  </tr>
+                ))}
+                {/* 이미 보이는 행이 있어도 다시 불러오다 실패하면 알리고 다시 시도할 수 있게 함 */}
+                {(scheduleLoadError ||
+                  scheduleRows === null ||
+                  scheduleRows.length === 0) && (
+                  <tr>
+                    <EmptyCell colSpan={4}>
+                      {scheduleLoadError ? (
+                        <CellStatus role="alert">
+                          {scheduleLoadError}
+                          <SecondaryButton
+                            type="button"
+                            onClick={() => {
+                              setScheduleError(null);
+                              setScheduleReloadKey((key) => key + 1);
+                            }}
+                          >
+                            다시 시도
+                          </SecondaryButton>
+                        </CellStatus>
+                      ) : scheduleRows === null ? (
+                        "학사 일정을 불러오는 중입니다."
+                      ) : (
+                        `${filter?.month}월에 등록된 학사 일정이 없습니다.`
+                      )}
+                    </EmptyCell>
+                  </tr>
+                )}
+              </tbody>
+            </ScheduleTable>
+          </TableScroll>
         </Card>
 
         {isAdmin && (
@@ -353,56 +356,59 @@ function ScheduleList() {
               <SmallLink href="/supervisor">자습감독에서 관리</SmallLink>
             </CardHead>
 
-            <SupervisionTable aria-labelledby={`${id}-supervision`}>
-              <thead>
-                <tr>
-                  <th scope="col">날짜</th>
-                  <th scope="col">2층</th>
-                  <th scope="col">3층</th>
-                  <th scope="col">4층</th>
-                </tr>
-              </thead>
-              <tbody>
-                {supervisionRows?.map((supervision) => (
-                  <tr key={supervision.date}>
-                    <td>{supervision.date}</td>
-                    {[supervision.floor2, supervision.floor3, supervision.floor4].map(
-                      (teacher, index) => (
-                        <td key={index}>
-                          {teacher ?? <Unassigned>미배정</Unassigned>}
-                        </td>
-                      ),
-                    )}
-                  </tr>
-                ))}
-                {(supervisionLoadError ||
-                  supervisionRows === null ||
-                  supervisionRows.length === 0) && (
+            {/* 칸 안에 누를 것이 없어 키보드로도 가로 스크롤할 수 있게 포커스를 받음. 이름은 표가 가짐 */}
+            <TableScroll tabIndex={0}>
+              <SupervisionTable aria-labelledby={`${id}-supervision`}>
+                <thead>
                   <tr>
-                    <EmptyCell colSpan={4}>
-                      {supervisionLoadError ? (
-                        <CellStatus role="alert">
-                          {supervisionLoadError}
-                          <SecondaryButton
-                            type="button"
-                            onClick={() => {
-                              setSupervisionError(null);
-                              setSupervisionReloadKey((key) => key + 1);
-                            }}
-                          >
-                            다시 시도
-                          </SecondaryButton>
-                        </CellStatus>
-                      ) : supervisionRows === null ? (
-                        "자습 감독을 불러오는 중입니다."
-                      ) : (
-                        `${filter?.month}월에 배정된 자습 감독이 없습니다.`
-                      )}
-                    </EmptyCell>
+                    <th scope="col">날짜</th>
+                    <th scope="col">2층</th>
+                    <th scope="col">3층</th>
+                    <th scope="col">4층</th>
                   </tr>
-                )}
-              </tbody>
-            </SupervisionTable>
+                </thead>
+                <tbody>
+                  {supervisionRows?.map((supervision) => (
+                    <tr key={supervision.date}>
+                      <td>{supervision.date}</td>
+                      {[supervision.floor2, supervision.floor3, supervision.floor4].map(
+                        (teacher, index) => (
+                          <td key={index}>
+                            {teacher ?? <Unassigned>미배정</Unassigned>}
+                          </td>
+                        ),
+                      )}
+                    </tr>
+                  ))}
+                  {(supervisionLoadError ||
+                    supervisionRows === null ||
+                    supervisionRows.length === 0) && (
+                    <tr>
+                      <EmptyCell colSpan={4}>
+                        {supervisionLoadError ? (
+                          <CellStatus role="alert">
+                            {supervisionLoadError}
+                            <SecondaryButton
+                              type="button"
+                              onClick={() => {
+                                setSupervisionError(null);
+                                setSupervisionReloadKey((key) => key + 1);
+                              }}
+                            >
+                              다시 시도
+                            </SecondaryButton>
+                          </CellStatus>
+                        ) : supervisionRows === null ? (
+                          "자습 감독을 불러오는 중입니다."
+                        ) : (
+                          `${filter?.month}월에 배정된 자습 감독이 없습니다.`
+                        )}
+                      </EmptyCell>
+                    </tr>
+                  )}
+                </tbody>
+              </SupervisionTable>
+            </TableScroll>
           </Card>
         )}
 
