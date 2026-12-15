@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
-import { isAbortError } from "../notice-content";
+import { isAbortError } from "@/lib/api-error";
 import {
   API_SEARCH_MAX_LENGTH,
   MAX_PAGE_INDEX,

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
-import { isAbortError, isNotFoundError } from "../../notice-content";
+import { isAbortError, isNotFoundError } from "@/lib/api-error";
 import {
   ACCESS_LEVEL_LABELS,
   fetchUsageLog,

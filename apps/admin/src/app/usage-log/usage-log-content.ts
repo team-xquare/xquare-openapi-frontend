@@ -1,6 +1,6 @@
 import { ApiError } from "@xquare/api";
 import { api } from "@/lib/api";
-import { errorMessage } from "../notice-content";
+import { errorMessage } from "@/lib/api-error";
 
 export interface UsageLog {
   id: string;

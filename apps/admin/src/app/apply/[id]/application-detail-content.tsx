@@ -3,11 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
-import {
-  errorMessage,
-  isAbortError,
-  isNotFoundError,
-} from "../../notice-content";
+import { errorMessage, isAbortError, isNotFoundError } from "@/lib/api-error";
 import {
   fieldLabel,
   REJECT_REASON_MAX_LENGTH,

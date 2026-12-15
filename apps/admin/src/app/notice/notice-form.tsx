@@ -13,12 +13,10 @@ import { api } from "@/lib/api";
 import {
   NOTICE_CONTENT_MAX_LENGTH,
   NOTICE_TITLE_MAX_LENGTH,
-  errorMessage,
   fetchNotice,
-  isAbortError,
-  isNotFoundError,
   type Notice,
 } from "../notice-content";
+import { errorMessage, isAbortError, isNotFoundError } from "@/lib/api-error";
 import { ErrorText } from "../meal/page-style";
 import { DeleteNoticeModal } from "./delete-notice-modal";
 import {

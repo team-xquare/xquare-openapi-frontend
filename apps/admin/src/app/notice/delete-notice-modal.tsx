@@ -2,12 +2,8 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import {
-  errorMessage,
-  isAbortError,
-  isNotFoundError,
-  type NoticeSummary,
-} from "../notice-content";
+import type { NoticeSummary } from "../notice-content";
+import { errorMessage, isAbortError, isNotFoundError } from "@/lib/api-error";
 import {
   ModalActions,
   ModalCancelButton,
