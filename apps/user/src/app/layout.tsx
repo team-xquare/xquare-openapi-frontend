@@ -6,6 +6,7 @@ import { Roboto_Mono } from "next/font/google";
 import "./globals.css";
 import AppLayout from "./AppLayout";
 import EmotionRegistry from "./EmotionRegistry";
+import { THEME_SCRIPT } from "@/lib/theme";
 
 const pretendard = localFont({
   src: [
@@ -31,7 +32,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ko" className={`${pretendard.variable} ${robotoMono.variable}`}>
+    // 테마 스크립트가 html에 data-theme을 먼저 넣으므로 그 차이는 경고하지 않음
+    <html
+      lang="ko"
+      className={`${pretendard.variable} ${robotoMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body suppressHydrationWarning>
         <EmotionRegistry>
           <Suspense fallback={null}>

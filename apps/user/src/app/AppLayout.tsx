@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar";
 import { api, TOKEN_STORAGE_KEY } from "@/lib/api";
 import { currentPath, withReturnPath } from "@/lib/return-path";
+import { applyTheme, readThemeChoice, subscribeTheme } from "@/lib/theme";
 import { Xquare_theme } from "@/styles/colors";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지
@@ -43,6 +44,14 @@ function AppLayout({ children }: { children: ReactNode }) {
       window.removeEventListener("storage", onStorage);
     };
   }, [isFullScreen, pathname, router]);
+
+  // 로그인 화면처럼 사이드바(테마 전환)가 없는 화면에서도 시스템 설정 · 다른 탭 변경을 따라감.
+  // 개발 모드에서 다시 마운트할 때 html의 data-theme이 지워지는 것도 여기서 다시 넣음
+  React.useLayoutEffect(() => {
+    const sync = () => applyTheme(readThemeChoice());
+    sync();
+    return subscribeTheme(sync);
+  }, []);
 
   const navItems = React.useMemo(
     () => [

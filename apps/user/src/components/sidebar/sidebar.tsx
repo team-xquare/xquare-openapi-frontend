@@ -3,6 +3,7 @@ import { usePathname } from "next/navigation";
 import { SidebarFooter } from "./index";
 import { SidebarHeader } from "./index";
 import { SidebarItem } from "./index";
+import { ThemeSwitch } from "./theme-switch/theme-switch";
 import {
   SidebarContainer,
   SidebarContent,
@@ -137,6 +138,7 @@ function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
           </SidebarNavContainer>
         </SidebarNavContent>
       </SidebarContent>
+      <ThemeSwitch />
       <SidebarFooter />
     </SidebarContainer>
   );
