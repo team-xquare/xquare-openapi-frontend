@@ -36,7 +36,7 @@ import {
 } from "../signup/signup-validation";
 
 const FADE_DURATION = 180;
-const ERROR_COLOR = String(Xquare_colors.red[500]);
+const ERROR_COLOR = String(Xquare_colors.red[600]);
 const NOTICE_COLOR = String(Xquare_colors.gray[600]);
 
 const DEFAULT_ERROR_MESSAGE =

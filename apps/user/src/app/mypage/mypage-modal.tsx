@@ -694,7 +694,7 @@ const SuccessDialog = styled.dialog`
   }
 
   small {
-    color: ${Xquare_colors.red[500]};
+    color: ${Xquare_colors.red[600]};
     display: block;
     font-size: 11px;
     margin: 10px 0 22px;
@@ -737,8 +737,8 @@ const DeleteModalButtons = styled.div`
 `;
 
 const DeleteConfirmButton = styled(PrimaryButton)`
-  background: ${Xquare_colors.red[500]};
-  border-color: ${Xquare_colors.red[500]};
+  background: ${Xquare_colors.red[600]};
+  border-color: ${Xquare_colors.red[600]};
   font-size: 15px;
   font-weight: 600;
   min-height: 44px;

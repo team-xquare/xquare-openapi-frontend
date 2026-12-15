@@ -18,7 +18,7 @@ export const Xquare_colors: ColorGroup = {
   red: {
     400: "#FF9090",
     500: "#FF5353",
-    600: "#D94040",
+    600: "#C62828",
   },
 
   green: {

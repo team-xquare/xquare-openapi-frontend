@@ -12,7 +12,7 @@ export const Xquare_colors: ColorGroup = {
 
   red: {
     500: "#FF5353",
-    600: "#D94040",
+    600: "#C62828",
   },
 
   // user 앱 green[500]은 #0F9959라 글자 대비가 모자라서, 같은 키를 쓰지 않고 새 키로 둠

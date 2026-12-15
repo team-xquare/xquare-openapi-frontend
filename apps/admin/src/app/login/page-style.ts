@@ -61,7 +61,7 @@ export const LoginButton = styled(PrimaryButton)`
 `;
 
 export const LoginError = styled.p`
-  color: ${Xquare_colors.red[500]};
+  color: ${Xquare_colors.red[600]};
   font-size: 13px;
   line-height: normal;
   margin: 0;
