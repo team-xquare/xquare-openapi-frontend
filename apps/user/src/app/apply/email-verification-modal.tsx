@@ -258,7 +258,7 @@ export function EmailVerificationModal({
           }}
           required
         />
-        <Timer aria-live="polite">
+        <Timer>
           {minutes}:{seconds}
         </Timer>
       </CodeInputWrap>
