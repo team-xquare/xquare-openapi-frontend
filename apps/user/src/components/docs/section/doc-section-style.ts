@@ -24,11 +24,3 @@ export const DocSectionDescription = styled.p`
   line-height: 26px;
   margin: 0;
 `;
-
-export const DocSectionNote = styled.p`
-  color: ${Xquare_colors.slate[600]};
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 24px;
-  margin: 0;
-`;

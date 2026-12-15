@@ -1,4 +1,3 @@
-import { ApiError } from "@xquare/api";
 import { api } from "@/lib/api";
 
 export interface NoticeSummary {
@@ -93,13 +92,3 @@ export async function fetchNotice(id: string, signal?: AbortSignal): Promise<Not
   );
   return { ...toNoticeSummary(response), content: response.content };
 }
-
-export const isAbortError = (error: unknown) =>
-  error instanceof Error && error.name === "AbortError";
-
-export const isNotFoundError = (error: unknown) =>
-  error instanceof ApiError && error.status === 404;
-
-// 서버 에러는 서버 문구 그대로, 그 밖의 예외는 기본 문구
-export const errorMessage = (error: unknown, fallback: string) =>
-  error instanceof ApiError ? error.message : fallback;

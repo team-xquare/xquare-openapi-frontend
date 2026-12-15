@@ -128,7 +128,7 @@ export interface ApplicationFilters {
   keyword: string;
 }
 
-// 빈 문자열인 조건은 보내지 않음. 검색어는 공백만 있어도 빼야 함(서버가 빈 검색어를 400으로 거절). page는 0부터
+// 빈 문자열인 조건은 보내지 않음. 검색어는 공백만 있으면 서버가 무시하지만 trim해서 보냄. page는 0부터
 export async function fetchApplications(
   params: ApplicationFilters & { page: number },
   signal?: AbortSignal,
