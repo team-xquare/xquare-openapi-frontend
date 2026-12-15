@@ -36,6 +36,7 @@ import {
   SearchInput,
   StatusText,
   TierText,
+  TitleCount,
   Total,
 } from "./page-style";
 
@@ -149,7 +150,15 @@ export default function ApplyListPage() {
   return (
     <ApplyPage>
       <PageHead>
-        <PageTitle>활용신청 내역</PageTitle>
+        <PageTitle>
+          활용신청 내역
+          {summary && (
+            <>
+              {" "}
+              <TitleCount>{summary.totalCount}건</TitleCount>
+            </>
+          )}
+        </PageTitle>
         <PageDescription>
           교내 분야(일정 · 자습 감독 · 동아리)는 신청하면 자동 승인되고, 제한 분야(학생 ·
           교직원 — 개인정보가 들어가거나 민감한 데이터)는 관리자가 사용
