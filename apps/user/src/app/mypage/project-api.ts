@@ -21,7 +21,6 @@ export interface Project {
   projectId?: number;
   name: string;
   serviceUrl?: string | null;
-  purpose: string;
   apiKey: string;
   issuedAt: string;
   expiresAt: string;
@@ -47,7 +46,6 @@ interface ProjectSummaryResponse {
 }
 
 interface ProjectDetailResponse extends ProjectSummaryResponse {
-  purpose: string;
   serviceUrl: string | null;
   createdAt: string;
 }
@@ -117,7 +115,6 @@ const toProject = (response: ProjectDetailResponse): Project => ({
   projectId: response.projectId,
   name: response.name,
   serviceUrl: response.serviceUrl,
-  purpose: response.purpose,
   apiKey: response.keyIssued ? "발급된 API 키" : "",
   issuedAt: formatDateTime(response.issuedAt),
   expiresAt: formatExpiresAt(response.expiresAt),
