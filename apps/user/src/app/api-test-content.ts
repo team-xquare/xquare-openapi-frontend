@@ -10,6 +10,19 @@ export const DEFAULT_REQUEST: { method: HttpMethod; url: string } = {
   url: `${API_BASE_URL.replace(/\/+$/, "")}/meals`,
 };
 
+// 401 · 403 응답이 왔을 때 원본 JSON 위에 붙이는 짧은 풀이.
+// 우리 API 서버로 보낸 요청일 때만 (다른 서버의 401 · 403에는 맞지 않는 말)
+export const responseHintFor = (status: number, requestUrl = "") => {
+  if (!requestUrl.startsWith(API_BASE_URL.replace(/\/+$/, ""))) return "";
+  if (status === 401) {
+    return "API 키가 없거나 올바르지 않거나 만료되었습니다. 키를 확인하거나 마이페이지에서 갱신해주세요.";
+  }
+  if (status === 403) {
+    return "이 키의 프로젝트가 이 API의 분야를 신청하지 않았거나 아직 승인되지 않았습니다. 활용신청 후 다시 호출해주세요.";
+  }
+  return "";
+};
+
 export interface QueryField {
   key: string;
   placeholder: string;
@@ -106,6 +119,8 @@ export interface ApiResponse {
   size: number;
   body: string;
   headers: string[];
+  // 요청을 보낸 주소 (응답 풀이가 우리 API 서버일 때만 나오게 함)
+  requestUrl?: string;
   errorMessage?: string;
   // 응답 칩에 보여줄 오류 이름 (없으면 "연결 실패")
   errorLabel?: string;
