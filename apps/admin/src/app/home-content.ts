@@ -214,9 +214,10 @@ export async function loadHomeData(
     "data" in notices
       ? {
           label: "공지",
-          value: `${notices.data.totalCount}건`,
+          // 이번 달 건수를 먼저 보도록 크게, 전체 건수는 아래에 작게
           // 최신순 100건 안에서 셈. 한 달에 100건 넘게 쓰지 않는다고 봄
-          caption: `이번 달 ${notices.data.notices.filter((notice) => notice.createdAt.startsWith(thisMonth)).length}건`,
+          value: `이번 달 ${notices.data.notices.filter((notice) => notice.createdAt.startsWith(thisMonth)).length}건`,
+          caption: `전체 ${notices.data.totalCount}건`,
         }
       : failedStat("공지", notices.error),
     (() => {
