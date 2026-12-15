@@ -70,7 +70,7 @@ export const SearchInput = styled.input`
   padding: 0 16px;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.slate[600]};
   }
 `;
 

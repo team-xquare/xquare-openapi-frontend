@@ -27,7 +27,7 @@ export const CodeInput = styled.input`
   padding: 16px 0;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.gray[600]};
   }
 `;
 

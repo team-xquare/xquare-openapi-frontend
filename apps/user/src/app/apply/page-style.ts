@@ -232,7 +232,7 @@ const fieldBox = `
   width: 100%;
 
   &::placeholder {
-    color: #a1a1aa;
+    color: ${Xquare_colors.gray[600]};
     opacity: 1;
   }
 

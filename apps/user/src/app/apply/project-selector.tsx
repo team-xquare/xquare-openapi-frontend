@@ -65,7 +65,7 @@ const CreateProjectInput = styled.input<{ mypage?: boolean }>`
   }
 
   &::placeholder {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.gray[600]};
   }
 `;
 

@@ -143,7 +143,7 @@ export const ReasonTextarea = styled.textarea`
   width: 100%;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.slate[600]};
   }
 
   &:focus-visible {

@@ -17,7 +17,7 @@ const CONTROL = `
   &:focus { border-color: ${Xquare_colors.purple[400]}; outline: none; }
   &:focus-visible { box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]}; }
   &[aria-invalid="true"] { border-color: ${Xquare_colors.red[500]}; }
-  &::placeholder { color: ${Xquare_colors.slate[400]}; }
+  &::placeholder { color: ${Xquare_colors.slate[600]}; }
 `;
 
 const ACTION_BUTTON = `

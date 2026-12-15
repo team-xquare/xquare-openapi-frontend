@@ -42,7 +42,7 @@ export const LoginInput = styled.input`
   width: 100%;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.slate[600]};
   }
 
   &:focus {

@@ -3,7 +3,8 @@ import { Xquare_colors, Xquare_fonts } from "../../index";
 
 const BORDER = `1px solid ${Xquare_colors.slate[400]}`;
 const ACCENT_COLOR = Xquare_colors.blue[400];
-const PLACEHOLDER_COLOR = "#8C9199";
+// 흰 배경 대비 4.5:1 이상이 되는 색
+const PLACEHOLDER_COLOR = Xquare_colors.gray[600];
 const DISABLED_FIELD = `
   background: ${Xquare_colors.slate[50]};
   cursor: not-allowed;

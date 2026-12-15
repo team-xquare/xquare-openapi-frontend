@@ -52,7 +52,7 @@ export const Select = styled.select`
   width: 100%;
 
   &[data-empty] {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.slate[600]};
   }
 
   option {

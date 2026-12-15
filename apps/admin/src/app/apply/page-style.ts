@@ -66,7 +66,7 @@ export const SearchInput = styled.input`
   width: min(100%, 420px);
 
   &::placeholder {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.slate[600]};
   }
 `;
 

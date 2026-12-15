@@ -310,6 +310,6 @@ export const FieldHint = styled.p`
 // 비어 있을 때 브라우저가 보여주는 "연도-월-일"을 placeholder처럼 흐리게
 export const DateInput = styled(TitleInput)`
   &[data-empty] {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.slate[600]};
   }
 `;

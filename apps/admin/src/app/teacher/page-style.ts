@@ -17,7 +17,7 @@ const CONTROL = `
     border-color: ${Xquare_colors.purple[400]};
     outline: 2px solid ${Xquare_colors.purple[100]};
   }
-  &::placeholder { color: ${Xquare_colors.slate[400]}; }
+  &::placeholder { color: ${Xquare_colors.slate[600]}; }
 `;
 
 const BUTTON = `
