@@ -130,19 +130,15 @@ export function UsageLogDetailContent({ id }: { id: string }) {
           <dd>{log.calledAt}</dd>
         </DetailRow>
         <DetailRow>
-          <dt>요청</dt>
-          <dd>{EMPTY_VALUE}</dd>
-        </DetailRow>
-        <DetailRow>
           <dt>API</dt>
           <dd>
             {log.method} {log.route}
           </dd>
         </DetailRow>
         <DetailRow>
-          <dt>분야 · 단계</dt>
+          {/* 응답에 분야가 없어 단계만 보여 줌 */}
+          <dt>단계</dt>
           <dd>
-            {EMPTY_VALUE} ·{" "}
             {log.accessLevel
               ? (ACCESS_LEVEL_LABELS[log.accessLevel] ?? log.accessLevel)
               : EMPTY_VALUE}
