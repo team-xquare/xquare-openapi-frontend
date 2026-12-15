@@ -403,6 +403,13 @@ export function MealEditForm({ date }: { date: string }) {
     return () => request.abort();
   }, [date, router, reloadKey]);
 
+  // 저장하고 목록으로 가도 이 화면은 숨겨진 채 상태가 남음. 돌아왔을 때 다시 불러오기 전에
+  // 이전 내용으로 저장해 서버의 새 내용을 덮어쓰지 않도록, 숨겨질 때 불러온 급식을 비움
+  // (undefined는 아직 불러오지 않은 상태)
+  useLayoutEffect(() => {
+    return () => setMeal(undefined);
+  }, []);
+
   if (meal && !loadError) {
     // 저장 뒤 다시 들어왔을 때 이전 내용이 남지 않도록 내용으로 폼을 구분
     return <MealForm key={JSON.stringify(meal)} meal={meal} />;

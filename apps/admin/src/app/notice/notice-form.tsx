@@ -119,6 +119,8 @@ export function NoticeForm({
         await api.post("/notices", body, { signal: request.signal });
       }
       if (!request.signal.aborted) {
+        // 목록으로 가는 동안 버튼이 다시 켜져 두 번 저장되지 않도록 저장 중 상태를 그대로 둠
+        requestRef.current = null;
         goToList();
         onSaved?.();
       }

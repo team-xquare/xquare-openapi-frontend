@@ -456,6 +456,12 @@ export function SupervisionEditForm({ date }: { date: string }) {
     return () => request.abort();
   }, [date, validDate, router, reloadKey]);
 
+  // 저장하고 목록으로 가도 이 화면은 숨겨진 채 상태가 남음. 돌아왔을 때 다시 불러오기 전에
+  // 이전 내용으로 저장해 서버의 새 내용을 덮어쓰지 않도록, 숨겨질 때 불러온 배정을 비움
+  useLayoutEffect(() => {
+    return () => setSupervision(null);
+  }, []);
+
   const status = validDate
     ? loadError
     : { message: "주소의 날짜가 올바르지 않습니다.", notFound: true };

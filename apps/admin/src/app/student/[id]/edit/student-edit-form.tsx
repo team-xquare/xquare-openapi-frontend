@@ -387,6 +387,12 @@ export function StudentEditForm({ id }: { id: string }) {
     return () => request.abort();
   }, [id, router, reloadKey]);
 
+  // 저장하고 목록으로 가도 이 화면은 숨겨진 채 상태가 남음. 돌아왔을 때 다시 불러오기 전에
+  // 이전 내용으로 저장해 서버의 새 내용을 덮어쓰지 않도록, 숨겨질 때 불러온 학생을 비움
+  useLayoutEffect(() => {
+    return () => setStudent(null);
+  }, []);
+
   // 같은 학생을 다시 불러와도 입력 중인 폼이 초기화되지 않도록 저장된 값으로 폼을 구분
   // (학생 응답에 수정일시가 없음). 소속 동아리는 폼 상태가 아니라 새 값이 바로 보임
   if (student && !loadError) {
