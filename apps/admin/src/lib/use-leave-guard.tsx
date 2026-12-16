@@ -125,10 +125,13 @@ export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
       ) {
         return;
       }
-      // Next Link가 받기 전에(window 캡처 단계) 이동을 멈추고 확인 창을 띄움
+      // Next Link는 defaultPrevented면 이동하지 않음. 전파는 막지 않아야 좁은 화면 메뉴의
+      // 닫기 처리가 돌고, 창은 메뉴가 닫히고 뒤 화면의 inert가 풀린 다음 프레임에 띄움
       event.preventDefault();
-      event.stopPropagation();
-      setPendingLeave(`${url.pathname}${url.search}${url.hash}`);
+      const href = `${url.pathname}${url.search}${url.hash}`;
+      requestAnimationFrame(() => {
+        if (!leavingRef.current) setPendingLeave(href);
+      });
     };
 
     window.addEventListener("beforeunload", handleBeforeUnload);
