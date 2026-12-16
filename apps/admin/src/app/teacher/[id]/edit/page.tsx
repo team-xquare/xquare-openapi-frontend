@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TeacherEditForm } from "./teacher-edit-form";
 
@@ -6,6 +7,10 @@ import { TeacherEditForm } from "./teacher-edit-form";
 export function generateStaticParams() {
   return [{ id: "0" }];
 }
+
+export const metadata: Metadata = {
+  title: "교직원 수정",
+};
 
 export default function TeacherEditPage({
   params,

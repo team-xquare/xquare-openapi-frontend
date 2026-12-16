@@ -95,11 +95,13 @@ const ADD_FIELD_OPTIONS: Array<{
 
 export function AddFieldModal({
   projectName,
+  hasApiKey,
   areas,
   onClose,
   onApply,
 }: {
   projectName: string;
+  hasApiKey: boolean;
   areas: AddFieldArea[];
   onClose: () => void;
   onApply: (field: string) => void;
@@ -128,8 +130,10 @@ export function AddFieldModal({
     >
       <ModalTitle id="add-field-title">{projectName}에 분야 추가</ModalTitle>
       <ModalDescription align="left">
-        추가할 분야를 하나 고르면 그 분야의 신청서로 이동합니다. 새 키는
-        발급되지 않고, 승인되면 지금 키로 바로 호출할 수 있습니다.
+        추가할 분야를 하나 고르면 그 분야의 신청서로 이동합니다.{" "}
+        {hasApiKey
+          ? "새 키는 발급되지 않고, 승인되면 지금 키로 바로 호출할 수 있습니다."
+          : "이 프로젝트는 아직 키가 없어서, 분야를 신청하면 API 키가 처음 발급됩니다."}
       </ModalDescription>
       <AddFieldOptions>
         {ADD_FIELD_OPTIONS.map((option) => {
@@ -193,11 +197,14 @@ export function ProjectNameEditModal({
   projectId,
   projectName,
   serviceUrl: initialServiceUrl,
+  otherProjectNames,
   onClose,
   onSaved,
 }: {
   projectId: number;
   projectName: string;
+  // 내 다른 프로젝트 이름. 목록 · 신청서 선택이 이름 기준이라 겹치지 않게 막음
+  otherProjectNames: string[];
   // 목록에서 받은 서비스 URL. 없으면(undefined) 상세를 불러와 채움
   serviceUrl?: string | null;
   onClose: () => void;
@@ -246,6 +253,10 @@ export function ProjectNameEditModal({
       setError(
         `프로젝트 이름은 ${PROJECT_NAME_MAX_LENGTH}자 이하로 입력해주세요.`,
       );
+      return;
+    }
+    if (otherProjectNames.some((other) => other.trim() === trimmedName)) {
+      setError("같은 이름의 프로젝트가 이미 있습니다. 다른 이름을 입력해주세요.");
       return;
     }
     if (

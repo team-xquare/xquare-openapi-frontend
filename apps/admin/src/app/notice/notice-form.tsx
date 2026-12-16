@@ -17,6 +17,7 @@ import {
   type Notice,
 } from "../notice-content";
 import { errorMessage, isAbortError, isNotFoundError } from "@/lib/api-error";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { ErrorText } from "../meal/page-style";
 import { DeleteNoticeModal } from "./delete-notice-modal";
 import {
@@ -53,7 +54,6 @@ export function NoticeForm({
   notice?: Notice;
   onSaved?: () => void;
 }) {
-  const router = useRouter();
   const id = useId();
   const initialTitle = notice?.title ?? "";
   const initialContent = notice?.content ?? "";
@@ -92,7 +92,11 @@ export function NoticeForm({
     };
   }, [initialTitle, initialContent]);
 
-  const goToList = () => router.push("/notice");
+  const { leaveModal, confirmLeave, leave } = useLeaveGuard(
+    isChanged,
+    "/notice",
+  );
+  const goToList = () => leave("/notice");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -248,7 +252,7 @@ export function NoticeForm({
             <SecondaryButton
               type="button"
               disabled={submitting}
-              onClick={goToList}
+              onClick={() => confirmLeave(goToList)}
             >
               취소
             </SecondaryButton>
@@ -270,6 +274,7 @@ export function NoticeForm({
           onDeleted={goToList}
         />
       )}
+      {leaveModal}
     </NoticePage>
   );
 }

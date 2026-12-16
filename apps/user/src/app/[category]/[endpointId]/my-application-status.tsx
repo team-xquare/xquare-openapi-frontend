@@ -145,6 +145,19 @@ export function MyApplicationStatus({ field }: { field: ApiField }) {
         <li key={application.projectId}>
           {application.projectName} · {API_FIELD_LABELS[field] ?? field} 분야{" "}
           {statusText(application.field)}
+          {/* 다시 신청 · 취소는 마이페이지에서 함 */}
+          {application.field.status === "REJECTED" && (
+            <>
+              {" "}
+              <StatusLink href="/mypage">마이페이지에서 다시 신청</StatusLink>
+            </>
+          )}
+          {application.field.status === "PENDING" && (
+            <>
+              {" "}
+              <StatusLink href="/mypage">마이페이지에서 확인</StatusLink>
+            </>
+          )}
         </li>
       ))}
     </StatusList>

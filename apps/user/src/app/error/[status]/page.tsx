@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ERROR_PAGES, type ErrorStatus } from "../../error-content";
@@ -11,6 +12,10 @@ const ROUTE_STATUSES = (
 export function generateStaticParams() {
   return ROUTE_STATUSES.map((status) => ({ status: String(status) }));
 }
+
+export const metadata: Metadata = {
+  title: "오류",
+};
 
 export default function ErrorStatusPage({
   params,

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { NoticeEditForm } from "../../notice-form";
 
@@ -6,6 +7,10 @@ import { NoticeEditForm } from "../../notice-form";
 export function generateStaticParams() {
   return [{ id: "0" }];
 }
+
+export const metadata: Metadata = {
+  title: "공지 수정",
+};
 
 export default function NoticeEditPage({
   params,

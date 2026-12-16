@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { notFound, useSearchParams } from "next/navigation";
-import { consumeApplySuccessResult } from "./result";
+import { consumeApplySuccessResult, readAppliedPurpose } from "./result";
 import {
   SuccessPage,
   SuccessTitle,
@@ -24,7 +24,13 @@ export function ApplySuccessContent() {
   const [applicationResult] = useState(() => consumeApplySuccessResult());
   const serviceName = searchParams.get("serviceName")?.trim() || "-";
   const category = searchParams.get("category");
-  const purpose = searchParams.get("purpose")?.trim() || "-";
+  // 서버 렌더에는 sessionStorage가 없으므로 서버 값은 빈 문자열로 두고 브라우저에서 읽음
+  const savedPurpose = useSyncExternalStore(
+    () => () => {},
+    () => readAppliedPurpose(serviceName, category ?? ""),
+    () => "",
+  );
+  const purpose = savedPurpose.trim() || "-";
   // 프로젝트 첫 신청이면 서버가 새 키를 한 번만 내려 준다. 없으면 기존 키에 추가된 것
   const apiKey = applicationResult?.apiKey ?? null;
   const isFirstKey = apiKey !== null;

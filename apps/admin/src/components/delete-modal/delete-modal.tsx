@@ -13,7 +13,10 @@ export type DeleteModalRelation = {
 type DeleteModalProps = {
   title: string;
   description?: string;
-  relations: DeleteModalRelation[];
+  // 함께 정리되는 연결. 없으면(삭제가 아닌 확인 창) 목록 칸을 그리지 않음
+  relations?: DeleteModalRelation[];
+  // 확인 버튼 문구. 삭제가 아닌 확인(작성 중 나가기 등)에도 같은 창을 씀
+  confirmLabel?: string;
   // 삭제 요청 중. 버튼을 막고 Esc · 바깥 클릭으로 닫지 않음
   pending?: boolean;
   // 삭제 실패 문구
@@ -26,6 +29,7 @@ export function DeleteModal({
   title,
   description = "삭제하면 되돌릴 수 없습니다. 아래 연결이 함께 정리됩니다.",
   relations,
+  confirmLabel = "삭제",
   pending = false,
   error,
   onCancel,
@@ -94,21 +98,23 @@ export function DeleteModal({
         <Panel ref={panelRef} tabIndex={-1}>
           <Heading id="delete-modal-title">{title}</Heading>
           <Description>{description}</Description>
-          <Relations>
-            {relations.map((relation) => (
-              <Relation key={relation.title}>
-                <strong>· {relation.title}</strong>
-                <span>{relation.description}</span>
-              </Relation>
-            ))}
-          </Relations>
+          {relations && (
+            <Relations>
+              {relations.map((relation) => (
+                <Relation key={relation.title}>
+                  <strong>· {relation.title}</strong>
+                  <span>{relation.description}</span>
+                </Relation>
+              ))}
+            </Relations>
+          )}
           {error && <ModalError role="alert">{error}</ModalError>}
           <Actions>
             <CancelButton type="button" disabled={pending} onClick={onCancel}>
               취소
             </CancelButton>
             <ConfirmButton type="button" disabled={pending} onClick={onConfirm}>
-              {pending ? "삭제 중…" : "삭제"}
+              {pending ? "삭제 중…" : confirmLabel}
             </ConfirmButton>
           </Actions>
         </Panel>

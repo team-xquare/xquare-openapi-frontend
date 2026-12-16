@@ -4,7 +4,9 @@ import React, { type ReactNode } from "react";
 import styled from "@emotion/styled";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar";
+import { NARROW, TOP_BAR_HEIGHT } from "../components/sidebar/sidebar-style";
 import { api, TOKEN_STORAGE_KEY } from "@/lib/api";
+import { markInAppNavigation } from "@/lib/back-link";
 import {
   currentPath,
   withReturnPath,
@@ -20,6 +22,12 @@ function AppLayout({ children }: { children: ReactNode }) {
   const isFullScreen = FULL_SCREEN_PATHS.includes(pathname);
   // 토큰은 브라우저 저장소에 있어 서버에서는 못 읽음. 화면에서 확인 (null = 아직 모름)
   const [allowed, setAllowed] = React.useState<boolean | null>(null);
+
+  // 처음 들어온 주소에서 바뀌면 앱 안에서 이동한 것으로 기록 (뒤로가기 링크가 참고)
+  const firstPathRef = React.useRef(pathname);
+  React.useEffect(() => {
+    if (pathname !== firstPathRef.current) markInAppNavigation();
+  }, [pathname]);
 
   React.useEffect(() => {
     let isCancelled = false;
@@ -68,32 +76,11 @@ function AppLayout({ children }: { children: ReactNode }) {
     [],
   );
 
-  const handleNavItemClick = (itemId: string) => {
-    const routeMap: Record<string, string> = {
-      overview: "/",
-      all: "/all",
-      meal: "/meal",
-      timetable: "/timetable",
-      schedule: "/schedule",
-      club: "/club",
-      teacher: "/teacher",
-      supervisor: "/supervisor",
-      student: "/student",
-      notice: "/notice",
-      "api-test": "/api-test",
-      apply: "/apply/meal",
-    };
-
-    const path = routeMap[itemId];
-    if (!path) return;
-    router.push(path);
-  };
-
   return (
     <Container>
       {/* Page 위치가 바뀌면 보존 중인 페이지 상태가 초기화되므로 사이드바만 조건부로 렌더링 */}
       {!isFullScreen && (
-        <Sidebar navItems={navItems} onNavItemClick={handleNavItemClick} />
+        <Sidebar navItems={navItems} />
       )}
       {/* 로그인 여부를 확인하기 전에는 화면 내용을 그리지 않음 */}
       <Page isFullScreen={isFullScreen}>{allowed ? children : null}</Page>
@@ -114,6 +101,19 @@ const Page = styled.div<{ isFullScreen: boolean }>`
   height: 100vh;
   overflow-y: auto;
   cursor: default;
+
+  /* 좁은 화면에서는 사이드바가 덮개로 바뀌므로 본문이 전체 폭을 쓰고,
+     본문(스크롤 영역)은 메뉴 버튼 줄 아래에서 시작해 스크롤 막대가 줄에 가리지 않게 함 */
+  ${NARROW} {
+    margin-left: 0;
+    width: 100%;
+    ${(props) =>
+      props.isFullScreen
+        ? ""
+        : `height: calc(100vh - ${TOP_BAR_HEIGHT});
+           height: calc(100dvh - ${TOP_BAR_HEIGHT});
+           margin-top: ${TOP_BAR_HEIGHT};`}
+  }
 `;
 
 export default AppLayout;
