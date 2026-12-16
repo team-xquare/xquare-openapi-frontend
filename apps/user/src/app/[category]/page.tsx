@@ -25,7 +25,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { category } = await params;
   const group = ENDPOINT_GROUPS.find((item) => item.id === category);
-  return { title: group ? `${group.title} API` : "API 목록" };
+  // 없는 분야 주소는 본문이 404 화면이므로 제목도 맞춤
+  return { title: group ? `${group.title} API` : "페이지를 찾을 수 없음" };
 }
 
 export default function CategoryPage({
