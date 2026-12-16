@@ -10,7 +10,10 @@ interface SideBarMenuItemLabelProps {
   $isActive?: boolean;
 }
 
-export const SideBarMenuItemLabel = styled(Link)<SideBarMenuItemLabelProps>`
+// $로 시작하는 값은 스타일에만 쓰고 a 태그 속성으로 넘기지 않음
+export const SideBarMenuItemLabel = styled(Link, {
+  shouldForwardProp: (prop) => !prop.startsWith("$"),
+})<SideBarMenuItemLabelProps>`
   color: ${(props) =>
     props.$isActive ? Xquare_colors.white : Xquare_colors.purple[500]};
   cursor: pointer;
