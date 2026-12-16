@@ -155,7 +155,7 @@ export function Sidebar() {
         <SidebarInner>
           <SidebarHeader>
             <span>XQUARE</span>
-            <span>{isAdmin ? "데이터 관리자" : "일정 관리자"}</span>
+            <span>{isAdmin ? "DSM Open API 관리자" : "DSM Open API 일정 관리자"}</span>
           </SidebarHeader>
           <SidebarNav ref={menuRef} aria-label="관리자 메뉴">
             {isAdmin && PRIMARY_ITEMS.map(renderItem)}

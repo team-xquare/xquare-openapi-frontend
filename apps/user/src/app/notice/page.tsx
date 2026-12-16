@@ -83,7 +83,7 @@ export default function NoticePage() {
 
       <NoticeHeading>공지사항</NoticeHeading>
       <NoticeDescription>
-        XQUARE Open API 운영과 학교 소식을 안내합니다.
+        XQUARE DSM Open API 운영과 학교 소식을 안내합니다.
       </NoticeDescription>
 
       <NoticeTable role="table" aria-label="공지사항 목록">
