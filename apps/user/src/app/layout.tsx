@@ -25,7 +25,10 @@ const robotoMono = Roboto_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "XQUARE DSM Open API",
+  title: {
+    default: "XQUARE DSM Open API",
+    template: "%s | XQUARE DSM Open API",
+  },
   description: "Xquare School-Information Access Module",
 };
 

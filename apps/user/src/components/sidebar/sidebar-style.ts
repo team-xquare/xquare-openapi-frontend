@@ -1,4 +1,5 @@
 import styled from "@emotion/styled";
+import Link from "next/link";
 import { Xquare_colors } from "../../index";
 
 const SIDEBAR_WIDTH = "280px";
@@ -54,7 +55,7 @@ export const SidebarContent = styled.div`
 `;
 
 // 위쪽 메뉴도 ENDPOINT 메뉴처럼 기본은 연보라, 지금 페이지만 흰색
-export const SidebarOverview = styled.button`
+export const SidebarOverview = styled(Link)`
   appearance: none;
   background: transparent;
   border: 0;
@@ -78,7 +79,7 @@ export const SidebarOverview = styled.button`
   }
 `;
 
-export const SidebarUtilityLink = styled.button`
+export const SidebarUtilityLink = styled(Link)`
   appearance: none;
   background: transparent;
   border: 0;

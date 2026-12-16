@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ForgotPasswordForm } from "./forgot-password-form";
 
 export const metadata: Metadata = {
-  title: "XQUARE DSM Open API | Forgot Password",
+  title: "비밀번호 찾기",
 };
 
 export default function ForgotPasswordPage() {

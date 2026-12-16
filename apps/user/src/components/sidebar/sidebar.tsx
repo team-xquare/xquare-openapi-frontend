@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import { usePathname } from "next/navigation";
 import { SidebarFooter } from "./index";
 import { SidebarHeader } from "./index";
@@ -25,15 +31,14 @@ interface SidebarNavItem {
   id: string;
   label: string;
   subItems?: SidebarNavItem[];
-  path?: string;
+  path: string;
 }
 
 interface SidebarProps {
   navItems: SidebarNavItem[];
-  onNavItemClick: (itemId: string) => void;
 }
 
-function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
+function Sidebar({ navItems }: SidebarProps) {
   const pathname = usePathname();
   const [activeAnchor, setActiveAnchor] = useState("");
   // 좁은 화면의 메뉴는 연 화면에서만 열린 것으로 봄. 다른 화면으로 옮기면 저절로 닫힘
@@ -90,12 +95,22 @@ function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
     [activeItemId, navItems],
   );
 
+  // 이동은 링크가 하고, 전체 메뉴는 주소의 # 위치 표시만 지움.
+  // 보조키 · 가운데 클릭은 새 탭으로 열려 이 화면이 그대로이므로 건드리지 않음
   const handleMainItemClick = useCallback(
-    (itemId: string) => {
+    (itemId: string, event: MouseEvent<HTMLAnchorElement>) => {
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
       if (itemId === "all") setActiveAnchor("");
-      onNavItemClick(itemId);
     },
-    [onNavItemClick],
+    [],
   );
 
   // 닫은 뒤 메뉴 버튼으로 포커스를 돌려줄지. 화면이 넓어져서 닫힐 때는 버튼이 없어 돌려주지 않음
@@ -188,8 +203,8 @@ function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
         <SidebarContent ref={menuRef}>
           {overviewItem && (
             <SidebarOverview
-              type="button"
-              onClick={() => handleMainItemClick(overviewItem.id)}
+              href={overviewItem.path}
+              onClick={(event) => handleMainItemClick(overviewItem.id, event)}
               aria-current={activeItemId === overviewItem.id ? "page" : undefined}
             >
               {overviewItem.label}
@@ -197,8 +212,8 @@ function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
           )}
           {noticeItem && (
             <SidebarUtilityLink
-              type="button"
-              onClick={() => handleMainItemClick(noticeItem.id)}
+              href={noticeItem.path}
+              onClick={(event) => handleMainItemClick(noticeItem.id, event)}
               aria-current={activeItemId === noticeItem.id ? "page" : undefined}
             >
               {noticeItem.label}
@@ -206,8 +221,8 @@ function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
           )}
           {apiTestItem && (
             <SidebarUtilityLink
-              type="button"
-              onClick={() => handleMainItemClick(apiTestItem.id)}
+              href={apiTestItem.path}
+              onClick={(event) => handleMainItemClick(apiTestItem.id, event)}
               aria-current={activeItemId === apiTestItem.id ? "page" : undefined}
             >
               {apiTestItem.label}
@@ -215,8 +230,8 @@ function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
           )}
           {applyItem && (
             <SidebarUtilityLink
-              type="button"
-              onClick={() => handleMainItemClick(applyItem.id)}
+              href={applyItem.path}
+              onClick={(event) => handleMainItemClick(applyItem.id, event)}
               aria-current={pathname.startsWith("/apply") ? "page" : undefined}
             >
               {applyItem.label}
@@ -229,8 +244,9 @@ function Sidebar({ navItems, onNavItemClick }: SidebarProps) {
                 <SidebarItem
                   key={item.id}
                   label={item.label}
+                  href={item.path}
                   isActive={isMainItemActive(item.id)}
-                  onClick={() => handleMainItemClick(item.id)}
+                  onClick={(event) => handleMainItemClick(item.id, event)}
                 />
               ))}
             </SidebarNavContainer>

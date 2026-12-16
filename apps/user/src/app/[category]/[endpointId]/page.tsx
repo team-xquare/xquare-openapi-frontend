@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { API_DETAILS } from "../../api-detail-content";
@@ -11,6 +12,18 @@ export function generateStaticParams() {
     category: detail.category,
     endpointId: detail.id,
   }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ category: string; endpointId: string }>;
+}): Promise<Metadata> {
+  const { category, endpointId } = await params;
+  const detail = API_DETAILS.find(
+    (item) => item.category === category && item.id === endpointId,
+  );
+  return { title: detail?.title ?? "API 상세" };
 }
 
 export default function ApiDetailPage({
