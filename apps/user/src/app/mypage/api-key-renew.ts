@@ -1,4 +1,5 @@
 import { ApiError } from "@xquare/api";
+import { failureMessage } from "../error-content";
 import { api } from "../../lib/api";
 
 export interface ApiKeyRenewResult {
@@ -44,9 +45,9 @@ export const renewErrorMessage = (
     case "API_KEY_NOT_ISSUED":
       return "아직 API 키가 발급되지 않은 프로젝트입니다. 분야를 처음 신청하면 키가 발급됩니다.";
     default:
-      return (
-        error.message ||
-        `키를 ${action}하지 못했습니다. 잠시 후 다시 시도해주세요.`
+      return failureMessage(
+        error,
+        `키를 ${action}하지 못했습니다. 잠시 후 다시 시도해주세요.`,
       );
   }
 };

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { ApiError } from "@xquare/api";
 import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { Modal } from "../../../components/modal";
+import { failureMessage } from "../../error-content";
 import { EmailVerificationModal } from "../email-verification-modal";
 import { ResendButton } from "../email-verification-modal-style";
 import {
@@ -317,11 +318,12 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
                 `/apply/success?serviceName=${encodeURIComponent(project.trim())}&category=${category}`,
               );
             } catch (error) {
-              // 이미 신청했거나 대기 중인 경우 등은 서버가 준 사유를 그대로 보여 줌
-              const message =
-                error instanceof ApiError && error.message
-                  ? error.message
-                  : "분야 신청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.";
+              // 이미 신청했거나 대기 중인 경우 등은 서버가 준 사유를 그대로 보여 줌.
+              // 429 · 서버 오류는 오류 화면의 상태별 문구를 보여 줌
+              const message = failureMessage(
+                error,
+                "분야 신청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.",
+              );
               setSubmitError(message);
               throw error instanceof ApiError ? error : new Error(message);
             }

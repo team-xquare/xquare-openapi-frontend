@@ -8,6 +8,7 @@ import {
   displayPath,
   pathPlaceholders,
   queryFieldsFor,
+  responseHintFor,
   type ApiResponse,
   type CallHistoryItem,
   type HttpMethod,
@@ -292,6 +293,7 @@ export default function ApiTestPage() {
         size: new TextEncoder().encode(text).length,
         body: formatBody(text),
         headers: resHeaders,
+        requestUrl: target.href,
       };
     } catch {
       if (isTimedOut) {
@@ -400,7 +402,9 @@ export default function ApiTestPage() {
             </CardHead>
             <CardBody>
               <Field>
-                <FieldLabel htmlFor={`${fieldId}-api-key`}>X-API-KEY</FieldLabel>
+                <FieldLabel htmlFor={`${fieldId}-api-key`}>
+                  X-API-KEY
+                </FieldLabel>
                 <TextInput
                   id={`${fieldId}-api-key`}
                   type="password"
@@ -538,6 +542,12 @@ export default function ApiTestPage() {
                   </ActionButton>
                 </ActionList>
               </ResponseToolbar>
+              {response &&
+                responseHintFor(response.status, response.requestUrl) && (
+                  <FieldHint role="status">
+                    {responseHintFor(response.status, response.requestUrl)}
+                  </FieldHint>
+                )}
               <ResponseCodePanel>{responseText}</ResponseCodePanel>
             </CardBody>
           </Card>

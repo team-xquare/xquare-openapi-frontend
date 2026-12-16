@@ -1,6 +1,6 @@
 import { createApiClient, createLocalTokenStorage } from "@xquare/api";
 import { saveOpenApplyDraft } from "./apply-draft";
-import { currentPath, withReturnPath } from "./return-path";
+import { currentPath, withReturnPath, withSessionExpired } from "./return-path";
 
 // 서버 주소. 값이 없으면 스테이징 서버를 씀 (운영 서버는 아직 준비 중)
 export const API_BASE_URL =
@@ -19,7 +19,9 @@ export const api = createApiClient({
     if (typeof window !== "undefined") {
       // 작성 중이던 신청서의 사용 목적은 로그인 뒤 다시 채울 수 있게 임시 저장
       saveOpenApplyDraft();
-      window.location.replace(withReturnPath("/login", currentPath()));
+      window.location.replace(
+        withSessionExpired(withReturnPath("/login", currentPath())),
+      );
     }
   },
 });

@@ -2,8 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
-import { ApiError } from "@xquare/api";
 import { useLeaveGuard } from "@/lib/use-leave-guard";
+import { failureMessage } from "../../error-content";
 import {
   ApplyContainer,
   ApplyForm,
@@ -91,9 +91,10 @@ export default function MealApplyPage() {
         leave(`/apply/meal/success?project=${encodeURIComponent(project.trim())}`);
       } catch (error) {
         setSubmitError(
-          error instanceof ApiError
-            ? error.message
-            : "급식 분야 신청에 실패했습니다. 잠시 후 다시 시도해주세요.",
+          failureMessage(
+            error,
+            "급식 분야 신청에 실패했습니다. 잠시 후 다시 시도해주세요.",
+          ),
         );
       } finally {
         setIsSubmitting(false);
