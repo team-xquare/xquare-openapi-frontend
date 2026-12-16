@@ -85,7 +85,8 @@ export const CardRow = styled.div`
   align-items: start;
   display: grid;
   gap: 20px;
-  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  /* 본문이 420px보다 좁으면 카드가 본문 폭에 맞춰 줄어듦 */
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
 `;
 
 export const Card = styled.section`
@@ -97,9 +98,11 @@ export const TodayCard = styled(Card)`
   gap: 16px;
 `;
 
+// 좁은 카드에서는 날짜 · 이동 링크가 카드 밖으로 넘치지 않고 다음 줄로 내려감
 export const CardHead = styled.div`
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   line-height: normal;
   white-space: nowrap;
