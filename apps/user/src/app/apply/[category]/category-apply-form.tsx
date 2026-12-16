@@ -26,6 +26,7 @@ import {
   ApplyIntro,
   PurposeField,
   ServiceUrlField,
+  applyBlockedReason,
   serviceUrlError,
 } from "../apply-form-parts";
 import { ProjectSelector } from "../project-selector";
@@ -136,10 +137,18 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
     "/",
   );
 
+  // 다시 신청은 프로젝트가 고정이라 프로젝트 선택 안내는 하지 않음
+  const blockedReason = applyBlockedReason(
+    isReapply || (project.trim().length > 0 && projectId !== undefined),
+    purpose.trim().length > 0,
+  );
   const canSubmit =
     project.trim().length > 0 &&
     projectId !== undefined &&
     purpose.trim().length > 0;
+  // 입력을 시작하기 전에는 기본 색으로, 시작한 뒤에도 못 누르면 경고 색으로
+  const hasStarted =
+    (!isReapply && project.trim().length > 0) || purpose.length > 0;
   // 인증 코드를 보낼 학교 이메일을 불러온 뒤에만 인증 창을 엶
   const canOpenVerification = canSubmit && myInfo.kind === "loaded";
 
@@ -237,10 +246,10 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
         </FormCard>
         <ApplyFormFooter
           canSubmit={canOpenVerification}
-          warn={(config.restricted && !canSubmit) || myInfo.kind === "error"}
+          warn={(!canSubmit && hasStarted) || myInfo.kind === "error"}
           hint={
-            config.restricted && !canSubmit ? (
-              "사용 목적을 입력하면 신청할 수 있어요."
+            !canSubmit && blockedReason ? (
+              blockedReason
             ) : myInfo.kind === "error" ? (
               <>
                 학교 이메일 정보를 불러오지 못했어요.{" "}

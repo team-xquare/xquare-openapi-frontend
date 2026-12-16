@@ -18,6 +18,7 @@ import {
   ApplyIntro,
   PurposeField,
   ServiceUrlField,
+  applyBlockedReason,
   serviceUrlError,
 } from "../apply-form-parts";
 import { ProjectSelector } from "../project-selector";
@@ -64,10 +65,13 @@ export default function MealApplyPage() {
     "/",
   );
 
-  const canSubmit =
-    project.trim().length > 0 &&
-    projectId !== undefined &&
-    purpose.trim().length > 0;
+  const blockedReason = applyBlockedReason(
+    project.trim().length > 0 && projectId !== undefined,
+    purpose.trim().length > 0,
+  );
+  const canSubmit = !blockedReason;
+  // 입력을 시작하기 전에는 기본 색으로, 시작한 뒤에도 못 누르면 경고 색으로
+  const hasStarted = project.trim().length > 0 || purpose.length > 0;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -149,7 +153,11 @@ export default function MealApplyPage() {
         {/* 급식은 이메일 인증 없이 바로 신청되므로 인증 코드 안내 대신 바로 사용 안내 */}
         <ApplyFormFooter
           canSubmit={canSubmit && !isSubmitting}
-          hint="신청하면 바로 이 프로젝트의 API 키로 호출할 수 있어요."
+          warn={!canSubmit && hasStarted}
+          hint={
+            blockedReason ||
+            "신청하면 바로 이 프로젝트의 API 키로 호출할 수 있어요."
+          }
         >
           {isSubmitting ? "신청 중..." : "신청하기"}
         </ApplyFormFooter>
