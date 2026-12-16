@@ -9,7 +9,11 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
-import { fetchAllNotices, type NoticeSummary } from "../notice-content";
+import {
+  fetchAllNotices,
+  takeSavedNoticeMessage,
+  type NoticeSummary,
+} from "../notice-content";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import {
   LinkRow,
@@ -26,6 +30,7 @@ import {
   CellStatus,
   EmptyCell,
   NoticePage,
+  NoticeSaved,
   NoticeTable,
   PageDescription,
   PageHead,
@@ -51,6 +56,8 @@ export default function NoticeListPage() {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<NoticeSummary | null>(null);
+  // 등록 · 수정 화면에서 저장하고 돌아왔을 때의 안내
+  const [savedMessage, setSavedMessage] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // 다른 화면에서 돌아와 다시 보일 때도 effect가 다시 돌아 최신 목록을 받음
@@ -61,14 +68,17 @@ export default function NoticeListPage() {
       return;
     }
     const request = new AbortController();
+    // 안내는 취소되지 않은 요청이 끝날 때 꺼냄. 다시 불러올 때(삭제 뒤 · 다시 시도)는 비어 있어 지난 안내가 지워짐
     fetchAllNotices(request.signal)
       .then((list) => {
         setNotices(list);
         setLoadError("");
+        setSavedMessage(takeSavedNoticeMessage());
       })
       .catch((error: unknown) => {
         if (isAbortError(error) || request.signal.aborted) return;
         setLoadError(errorMessage(error, "공지 목록을 불러오지 못했습니다."));
+        setSavedMessage(takeSavedNoticeMessage());
       });
     return () => request.abort();
   }, [router, reloadKey]);
@@ -76,7 +86,10 @@ export default function NoticeListPage() {
   // 다른 페이지로 이동해도 화면이 숨겨진 채 상태가 남으므로,
   // 열려 있던 삭제 모달이 돌아왔을 때 배경 없이 남지 않도록 숨겨질 때 닫음
   useLayoutEffect(() => {
-    return () => setDeleteTarget(null);
+    return () => {
+      setDeleteTarget(null);
+      setSavedMessage("");
+    };
   }, []);
 
   const filtered = (notices ?? []).filter((notice) => notice.title.includes(query));
@@ -118,6 +131,9 @@ export default function NoticeListPage() {
         />
         <SecondaryButton type="submit">검색</SecondaryButton>
       </SearchBar>
+
+      {/* 스크린 리더가 새 안내를 읽도록 자리는 늘 두고 글만 바꿈 */}
+      <NoticeSaved role="status">{savedMessage}</NoticeSaved>
 
       {/* 목록이 이미 보이는데 다시 불러오기(삭제 뒤 · 다시 들어올 때)가 실패하면
           빈 행 자리가 없어 알 수 없으므로 표 위에 알림 */}

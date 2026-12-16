@@ -10,16 +10,19 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { useMyInfo } from "@/lib/my-info";
 import {
   NOTICE_CONTENT_MAX_LENGTH,
   NOTICE_TITLE_MAX_LENGTH,
   fetchNotice,
+  setSavedNoticeMessage,
   type Notice,
 } from "../notice-content";
 import { errorMessage, isAbortError, isNotFoundError } from "@/lib/api-error";
 import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { ErrorText } from "../meal/page-style";
 import { DeleteNoticeModal } from "./delete-notice-modal";
+import { NoticePreviewModal } from "./notice-preview-modal";
 import {
   ActionGroup,
   ContentTextarea,
@@ -60,6 +63,8 @@ export function NoticeForm({
   const [title, setTitle] = useState(initialTitle);
   const [content, setContent] = useState(initialContent);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const myInfo = useMyInfo();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [titleError, setTitleError] = useState("");
@@ -85,6 +90,7 @@ export function NoticeForm({
       setTitle(initialTitle);
       setContent(initialContent);
       setIsDeleteOpen(false);
+      setIsPreviewOpen(false);
       setSubmitting(false);
       setError("");
       setTitleError("");
@@ -125,6 +131,7 @@ export function NoticeForm({
       if (!request.signal.aborted) {
         // 목록으로 가는 동안 버튼이 다시 켜져 두 번 저장되지 않도록 저장 중 상태를 그대로 둠
         requestRef.current = null;
+        setSavedNoticeMessage(`'${body.title}' 공지를 저장했습니다.`);
         goToList();
         onSaved?.();
       }
@@ -251,6 +258,14 @@ export function NoticeForm({
           <ActionGroup>
             <SecondaryButton
               type="button"
+              // 제목 · 본문이 모두 비었으면 볼 것이 없음
+              disabled={submitting || (!title.trim() && !content.trim())}
+              onClick={() => setIsPreviewOpen(true)}
+            >
+              미리보기
+            </SecondaryButton>
+            <SecondaryButton
+              type="button"
               disabled={submitting}
               onClick={() => confirmLeave(goToList)}
             >
@@ -266,6 +281,23 @@ export function NoticeForm({
           </ActionGroup>
         </FormActions>
       </NoticeFormBox>
+
+      {isPreviewOpen && (
+        <NoticePreviewModal
+          // 저장할 때처럼 앞뒤 공백을 빼고 보여 줌
+          title={title.trim()}
+          // 새 공지인데 내 정보를 아직 못 받았으면 작성자는 빼고 보여 줌
+          meta={
+            notice
+              ? `${notice.author} · ${notice.createdAt} 작성`
+              : myInfo
+                ? `${myInfo.name} 작성`
+                : ""
+          }
+          content={content.trim()}
+          onClose={() => setIsPreviewOpen(false)}
+        />
+      )}
 
       {notice && isDeleteOpen && (
         <DeleteNoticeModal

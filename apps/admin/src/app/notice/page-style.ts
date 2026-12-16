@@ -133,6 +133,17 @@ export const SearchInput = styled.input`
   padding: 0 16px;
 `;
 
+export const NoticeSaved = styled.p`
+  color: ${Xquare_colors.green[700]};
+  font-size: 14px;
+  line-height: normal;
+  margin: 0 0 16px;
+
+  &:empty {
+    margin: 0;
+  }
+`;
+
 export const NoticeTable = styled.table`
   border-collapse: collapse;
   table-layout: fixed;
@@ -324,6 +335,54 @@ export const ModalDangerButton = styled.button`
   color: ${Xquare_colors.white};
   font-size: 14px;
   font-weight: 500;
+`;
+
+// 공지 미리보기. 글자 크기 · 줄 간격은 user 공지 상세 화면과 같음
+export const PreviewDialog = styled(ModalDialog)`
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 80px);
+  width: 800px;
+  word-break: keep-all;
+
+  &:not([open]) {
+    display: none;
+  }
+`;
+
+export const PreviewLabel = styled.p`
+  color: ${Xquare_colors.purple[400]};
+  font-size: 13px;
+  font-weight: 700;
+  line-height: normal;
+  margin: 0 0 12px;
+`;
+
+export const PreviewTitle = styled.h2`
+  color: ${Xquare_colors.black};
+  font-size: 24px;
+  font-weight: 600;
+  line-height: normal;
+  margin: 0 0 10px;
+`;
+
+export const PreviewMeta = styled.p`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 14px;
+  line-height: normal;
+  margin: 0 0 20px;
+`;
+
+// 긴 본문은 창 안에서 스크롤
+export const PreviewBody = styled.div`
+  border-bottom: ${BORDER_DEFAULT};
+  border-top: ${BORDER_DEFAULT};
+  color: ${Xquare_colors.black};
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-y: auto;
+  padding: 24px 0;
+  white-space: pre-wrap;
 `;
 
 export const ModalError = styled.p`
