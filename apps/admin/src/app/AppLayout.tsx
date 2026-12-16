@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import styled from "@emotion/styled";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar/sidebar";
+import { NARROW } from "../components/sidebar/sidebar-style";
 import { api, TOKEN_STORAGE_KEY } from "../lib/api";
 import {
   getAdminHome,
@@ -119,6 +120,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 const Shell = styled.div`
   display: flex;
   min-height: 100vh;
+
+  /* 좁은 화면에서는 사이드바가 덮개로 바뀌므로 메뉴 버튼 줄 아래에 본문을 전체 폭으로 둠 */
+  ${NARROW} {
+    flex-direction: column;
+  }
 `;
 
 const Page = styled.div`

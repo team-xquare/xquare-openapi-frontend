@@ -226,11 +226,40 @@ export const MenuTextarea = styled(ContentTextarea)`
   padding: 12px 16px;
 `;
 
+// 입력한 메뉴가 나뉘는 모양을 보여 주는 테두리 태그
+export const MenuChips = styled.ul`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+`;
+
+export const MenuChip = styled.li`
+  border: 1px solid ${Xquare_colors.slate[400]};
+  border-radius: 999px;
+  color: ${Xquare_colors.slate[900]};
+  font-size: 13px;
+  line-height: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 4px 10px;
+`;
+
 export const ErrorText = styled.p`
   color: ${Xquare_colors.red[600]};
   font-size: 13px;
   line-height: normal;
   margin: 0;
+`;
+
+// 겹치는 날짜 오류 옆에서 그 날짜 수정 화면으로 보내는 링크
+export const ErrorLink = styled(Link)`
+  color: inherit;
+  font-weight: 700;
+  margin-left: 8px;
+  text-decoration: underline;
 `;
 
 // Figma에서 버튼은 입력 카드 아래 30px에 있음

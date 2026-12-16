@@ -16,7 +16,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
     <AuthContainer>
       <AuthIntro>
         <IntroLogo>XQUARE</IntroLogo>
-        <IntroSubtitle>데이터 관리자</IntroSubtitle>
+        <IntroSubtitle>DSM Open API 관리자</IntroSubtitle>
         <IntroDescription>
           교직원과 학생회·자치부 담당자가 학교 데이터와 일정을 관리하는 화면입니다.
         </IntroDescription>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SupervisionEditForm } from "../../supervision-form";
 
@@ -6,6 +7,10 @@ import { SupervisionEditForm } from "../../supervision-form";
 export function generateStaticParams() {
   return [{ date: "0000-00-00" }];
 }
+
+export const metadata: Metadata = {
+  title: "자습감독 수정",
+};
 
 export default function SupervisorEditPage({
   params,
