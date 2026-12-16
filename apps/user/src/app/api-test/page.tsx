@@ -27,6 +27,7 @@ import {
   CardBody,
   CardHead,
   CodePanel,
+  CopyStatus,
   Field,
   FieldHint,
   FieldLabel,
@@ -167,6 +168,16 @@ export default function ApiTestPage() {
   const [isSending, setIsSending] = useState(false);
   // 지금 진행 중인 요청 (취소·시간 초과·화면 이동 때 멈추고, 늦게 온 이전 응답을 가려내는 데 씀)
   const abortRef = useRef<AbortController | null>(null);
+  const [copyResult, setCopyResult] = useState<{
+    target: "response" | "curl";
+    ok: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!copyResult) return;
+    const timer = window.setTimeout(() => setCopyResult(null), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copyResult]);
 
   // API 상세의 [API 테스트에서 열기]로 들어오면 그 API로 요청 칸을 채움.
   // 주소는 렌더 중이 아니라 effect에서 읽어야 서버 렌더 결과와 같음
@@ -324,10 +335,24 @@ export default function ApiTestPage() {
           ? response.headers.join("\n")
           : response.body || "(본문 없음)";
 
-  const copyText = (text: string) => {
-    // 권한이 없거나 보안 컨텍스트가 아니면 복사를 건너뜀
-    navigator.clipboard?.writeText(text).catch(() => {});
+  // 권한이 없거나 보안 컨텍스트가 아니면 실패로 알림. 결과는 버튼 글자로 잠깐 보여 줌
+  const copyText = async (target: "response" | "curl", text: string) => {
+    let ok = true;
+    try {
+      if (!navigator.clipboard) throw new Error("clipboard unavailable");
+      await navigator.clipboard.writeText(text);
+    } catch {
+      ok = false;
+    }
+    setCopyResult({ target, ok });
   };
+
+  const copyLabel = (target: "response" | "curl", label: string) =>
+    copyResult?.target === target
+      ? copyResult.ok
+        ? "복사됨"
+        : "복사 실패"
+      : label;
 
   return (
     <ApiTestContainer>
@@ -477,17 +502,28 @@ export default function ApiTestPage() {
                   <ActionButton
                     type="button"
                     disabled={!response?.body}
-                    onClick={() => copyText(response?.body ?? "")}
+                    onClick={() =>
+                      void copyText("response", response?.body ?? "")
+                    }
                   >
-                    응답 복사
+                    {copyLabel("response", "응답 복사")}
                   </ActionButton>
                   <ActionButton
                     type="button"
-                    onClick={() => copyText(copyCurlLines.join("\n"))}
+                    onClick={() =>
+                      void copyText("curl", copyCurlLines.join("\n"))
+                    }
                   >
-                    cURL 복사
+                    {copyLabel("curl", "cURL 복사")}
                   </ActionButton>
                 </ActionList>
+                <CopyStatus role="status">
+                  {copyResult
+                    ? copyResult.ok
+                      ? "복사했습니다."
+                      : "복사하지 못했습니다."
+                    : ""}
+                </CopyStatus>
               </ResponseToolbar>
               {response &&
                 responseHintFor(response.status, response.requestUrl) && (

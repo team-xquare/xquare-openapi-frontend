@@ -201,14 +201,6 @@ export const FieldMeta = styled.div`
   }
 `;
 
-export const ApiKeyCell = styled.code`
-  background: ${Xquare_colors.slate[100]};
-  border-radius: 4px;
-  color: ${Xquare_colors.gray[700]};
-  font-size: 13px;
-  padding: 2px 8px;
-`;
-
 export const ProjectTableWrap = styled.div`
   margin-top: 14px;
   overflow-x: auto;

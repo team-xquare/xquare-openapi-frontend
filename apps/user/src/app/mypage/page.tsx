@@ -6,7 +6,6 @@ import { Tag } from "../../components/tag";
 import {
   ActionButton,
   AddProjectButton,
-  ApiKeyCell,
   AreaName,
   CardActions,
   DangerButton,
@@ -347,11 +346,9 @@ export default function MyPage() {
                     <FieldMeta>
                       <dt>API 키</dt>
                       <dd>
-                        {project.apiKey ? (
-                          <ApiKeyCell>{project.apiKey}</ApiKeyCell>
-                        ) : (
-                          "아직 없음 — 분야를 처음 신청하면 발급됩니다"
-                        )}
+                        {project.apiKey
+                          ? "발급됨 · 키 값은 발급할 때만 보입니다 (잃어버리면 키 재발급)"
+                          : "아직 없음 — 분야를 처음 신청하면 발급됩니다"}
                       </dd>
                     </FieldMeta>
                     {project.apiKey && (
@@ -576,7 +573,7 @@ export default function MyPage() {
         {deletingProject && (
           <ProjectDeleteModal
             projectName={deletingProject.name}
-            apiKey={deletingProject.apiKey}
+            hasApiKey={Boolean(deletingProject.apiKey)}
             areas={deletingProject.areas.map((area) => area.name)}
             onClose={() => setDeletingProject(null)}
             onDelete={async () => {
@@ -604,7 +601,6 @@ export default function MyPage() {
         {reissueProject && (
           <ReissueConfirmModal
             projectName={reissueProject.name}
-            apiKey={reissueProject.apiKey}
             onClose={() => setReissueProject(null)}
             areas={reissueProject.areas.map((area) => area.name)}
             onConfirm={() => {
@@ -669,7 +665,6 @@ export default function MyPage() {
         {renewedProject && (
           <RenewSuccessModal
             projectName={renewedProject.name}
-            apiKey={renewedProject.apiKey}
             expiresAt={
               renewedProject.expiresAt
                 ? formatProjectExpiry(renewedProject.expiresAt, today)
@@ -685,6 +680,7 @@ export default function MyPage() {
               API 키는 프로젝트마다 하나이고, 발급할 때 한 번만 전체가
               보입니다. 유효기간은 60일이며, [키 갱신]으로 학교 이메일을
               인증하면 키 값은 그대로 두고 오늘부터 60일로 늘어납니다.
+              [키 재발급]은 새 키로 바꾸고 지금 키는 바로 쓸 수 없게 합니다.
             </InfoText>
             <InfoText $noMargin>
               교내 분야는 이메일 인증 후 자동 승인되고, 제한 분야는 관리자
