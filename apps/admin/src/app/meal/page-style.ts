@@ -254,6 +254,14 @@ export const ErrorText = styled.p`
   margin: 0;
 `;
 
+// 겹치는 날짜 오류 옆에서 그 날짜 수정 화면으로 보내는 링크
+export const ErrorLink = styled(Link)`
+  color: inherit;
+  font-weight: 700;
+  margin-left: 8px;
+  text-decoration: underline;
+`;
+
 // Figma에서 버튼은 입력 카드 아래 30px에 있음
 export const MealFormActions = styled(FormActions)`
   padding-top: 30px;

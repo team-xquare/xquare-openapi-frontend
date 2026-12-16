@@ -51,6 +51,7 @@ import {
 import { DeleteMealModal } from "./delete-meal-modal";
 import {
   DateInput,
+  ErrorLink,
   ErrorText,
   Hint,
   MealFormActions,
@@ -126,6 +127,8 @@ export function MealForm({
   const [date, setDate] = useState(startDate);
   const [menu, setMenu] = useState(initialMenu);
   const [dateError, setDateError] = useState("");
+  // 이미 급식이 있어 막힌 날짜. 날짜를 바꾸면 링크가 사라짐
+  const [duplicateDate, setDuplicateDate] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   // `저장하고 계속 등록`으로 방금 등록한 급식 안내
@@ -208,6 +211,7 @@ export function MealForm({
           flushSync(() => {
             setSubmitting(false);
             setDateError(`${date}에는 이미 등록된 급식이 있습니다.`);
+            setDuplicateDate(date);
           });
           dateInputRef.current?.focus();
           return;
@@ -229,7 +233,7 @@ export function MealForm({
       if (!request.signal.aborted) {
         requestRef.current = null;
         if (keepGoing) {
-          // 메뉴를 비우고 다음 날로 넘김. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          // 메뉴를 비우고 다음 평일로 넘김. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
           flushSync(() => {
             setDate(getNextDate(date));
             setMenu(toMenuText());
@@ -294,6 +298,11 @@ export function MealForm({
             {dateError && (
               <ErrorText id={`${id}-date-error`} role="alert">
                 {dateError}
+                {duplicateDate === date && (
+                  <ErrorLink href={`/meal/${date}/edit`}>
+                    그 날짜 수정하기
+                  </ErrorLink>
+                )}
               </ErrorText>
             )}
           </FormField>

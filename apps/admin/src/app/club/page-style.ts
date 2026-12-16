@@ -305,6 +305,22 @@ export const AddButton = styled.button`
   font-weight: 700;
 `;
 
+// 찾은 학생이 더 있을 때 결과 맨 아래에 두는 `더 보기`
+export const ResultMore = styled.li`
+  border-top: 1px solid ${Xquare_colors.slate[200]};
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+  padding: 10px 12px 2px;
+`;
+
+export const MoreButton = styled.button`
+  ${TEXT_BUTTON}
+  color: ${Xquare_colors.slate[600]};
+  font-size: 14px;
+  font-weight: 700;
+`;
+
 export const ResultEmpty = styled.li`
   color: ${Xquare_colors.slate[600]};
   font-size: 14px;
