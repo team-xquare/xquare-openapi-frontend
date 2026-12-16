@@ -212,8 +212,9 @@ export async function loadHomeData(
     "data" in notices
       ? {
           label: "공지",
-          value: `${notices.data.totalCount}건`,
-          caption: `이번 달 ${notices.data.monthCount}건`,
+          // 이번 달 건수를 먼저 보도록 크게, 전체 건수는 아래에 작게
+          value: `이번 달 ${notices.data.monthCount}건`,
+          caption: `전체 ${notices.data.totalCount}건`,
         }
       : failedStat("공지", notices.error),
     (() => {
