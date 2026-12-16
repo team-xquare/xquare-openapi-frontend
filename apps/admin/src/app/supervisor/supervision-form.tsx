@@ -226,7 +226,7 @@ export function SupervisionForm({
             setFloorsError("");
             setSubmitting(false);
             setSaved(
-              `${date} 자습감독 등록됨. 층별 교직원은 그대로 남겨 둡니다.`,
+              `${date} 자습감독 등록됨. 층별 교직원은 다음 등록을 위해 입력칸에 남겨 둡니다.`,
             );
           });
           dateInputRef.current?.focus();
