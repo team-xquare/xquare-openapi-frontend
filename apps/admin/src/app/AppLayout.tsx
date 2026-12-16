@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import styled from "@emotion/styled";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar/sidebar";
-import { NARROW } from "../components/sidebar/sidebar-style";
+import { DESKTOP, NARROW } from "../components/sidebar/sidebar-style";
 import { api, TOKEN_STORAGE_KEY } from "../lib/api";
 import {
   getAdminHome,
@@ -16,7 +16,6 @@ import {
 } from "../lib/my-info";
 import { Xquare_colors } from "../styles/colors";
 import { SIDEBAR_COLLAPSED_SELECTOR } from "../lib/sidebar-collapse";
-import { DESKTOP } from "../components/sidebar/sidebar-style";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지. 로그인 · 권한 확인 없이 열 수 있음
 const FULL_SCREEN_PATHS = ["/login", "/forbidden"];
