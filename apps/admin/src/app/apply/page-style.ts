@@ -44,6 +44,13 @@ export const PageTitle = styled.h1`
   margin: 0;
 `;
 
+// 제목 옆 총건수. 지금 조건(필터 · 검색)에 맞는 신청 수
+export const TitleCount = styled.span`
+  color: ${Xquare_colors.purple[400]};
+  font-size: 20px;
+  margin-left: 10px;
+`;
+
 export const PageDescription = styled.p`
   color: ${Xquare_colors.slate[600]};
   font-size: 15px;

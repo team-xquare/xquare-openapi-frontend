@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
@@ -39,6 +39,7 @@ import {
   SearchInput,
   StatusText,
   TierText,
+  TitleCount,
 } from "./page-style";
 
 export default function ApplyListPage() {
@@ -137,6 +138,15 @@ export default function ApplyListPage() {
     setPage(0);
   };
 
+  // 드롭다운은 바로 적용됨. 입력해 둔 검색어가 적용 안 된 채 남지 않도록 함께 적용
+  const changeFilter =
+    (setFilter: (value: string) => void) =>
+    (event: ChangeEvent<HTMLSelectElement>) => {
+      setFilter(event.target.value);
+      setKeyword(keywordInput.trim());
+      setPage(0);
+    };
+
   const hasFilter = Boolean(
     statusFilter || fieldFilter || levelFilter || typeFilter || keyword,
   );
@@ -151,7 +161,15 @@ export default function ApplyListPage() {
   return (
     <ApplyPage>
       <PageHead>
-        <PageTitle>활용신청 내역</PageTitle>
+        <PageTitle>
+          활용신청 내역
+          {summary && (
+            <>
+              {" "}
+              <TitleCount>{summary.totalCount}건</TitleCount>
+            </>
+          )}
+        </PageTitle>
         <PageDescription>
           교내 분야(일정 · 자습 감독 · 동아리)는 신청하면 자동 승인되고, 제한 분야(학생 ·
           교직원 — 개인정보가 들어가거나 민감한 데이터)는 관리자가 사용
@@ -172,10 +190,7 @@ export default function ApplyListPage() {
         <FilterSelect
           aria-label="분야 필터"
           value={fieldFilter}
-          onChange={(event) => {
-            setFieldFilter(event.target.value);
-            setPage(0);
-          }}
+          onChange={changeFilter(setFieldFilter)}
         >
           <option value="">분야 전체</option>
           {(Object.keys(FIELD_LABELS) as ApplicationField[]).map((field) => (
@@ -187,10 +202,7 @@ export default function ApplyListPage() {
         <FilterSelect
           aria-label="구분 필터"
           value={typeFilter}
-          onChange={(event) => {
-            setTypeFilter(event.target.value);
-            setPage(0);
-          }}
+          onChange={changeFilter(setTypeFilter)}
         >
           <option value="">구분 전체</option>
           {(Object.keys(TYPE_LABELS) as ApplicationType[]).map((type) => (
@@ -202,10 +214,7 @@ export default function ApplyListPage() {
         <FilterSelect
           aria-label="상태 필터"
           value={statusFilter}
-          onChange={(event) => {
-            setStatusFilter(event.target.value);
-            setPage(0);
-          }}
+          onChange={changeFilter(setStatusFilter)}
         >
           <option value="">상태 전체</option>
           {(Object.keys(STATUS_LABELS) as ApplicationStatus[]).map((status) => (
@@ -217,10 +226,7 @@ export default function ApplyListPage() {
         <FilterSelect
           aria-label="단계 필터"
           value={levelFilter}
-          onChange={(event) => {
-            setLevelFilter(event.target.value);
-            setPage(0);
-          }}
+          onChange={changeFilter(setLevelFilter)}
         >
           <option value="">단계 전체</option>
           {(Object.keys(LEVEL_LABELS) as ApplicationLevel[]).map((level) => (
