@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { TITLE_TEMPLATE } from "@/lib/title";
 
 export const metadata: Metadata = {
-  title: "학생",
+  title: { default: "학생", template: TITLE_TEMPLATE },
 };
 
 export default function StudentLayout({ children }: { children: ReactNode }) {

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { TITLE_TEMPLATE } from "@/lib/title";
 
 export const metadata: Metadata = {
-  title: "급식",
+  title: { default: "급식", template: TITLE_TEMPLATE },
 };
 
 export default function MealLayout({ children }: { children: ReactNode }) {
