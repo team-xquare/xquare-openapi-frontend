@@ -36,7 +36,7 @@ export const QUICK_START_STEPS = [
   {
     title: "프로젝트를 만들고 분야를 신청해요",
     description:
-      "API 목록에서 쓸 분야의 [신청하기]를 눌러 프로젝트를 고르거나 새로 만드세요.",
+      "프로젝트는 API 키 하나를 같이 쓰는 단위예요. API 목록에서 쓸 분야의 [신청하기]를 눌러 프로젝트를 고르거나 새로 만드세요.",
   },
   {
     title: "API 키를 받아요",
@@ -45,15 +45,17 @@ export const QUICK_START_STEPS = [
   },
   {
     title: "키를 헤더에 담아 호출해요",
-    description: "교내 · 제한 분야는 승인된 뒤에 호출할 수 있어요.",
+    description:
+      "공개 분야는 신청하면 바로, 교내 · 제한 분야는 승인된 뒤에 호출할 수 있어요.",
   },
 ];
 
 export const QUICK_START_CODES = [
   {
-    label: "급식 조회 (공개 · 신청하면 바로 호출)",
+    label: "급식 조회 (공개 · 신청한 프로젝트의 키로 호출)",
     lines: [
-      `curl "${API_BASE_URL.replace(/\/+$/, "")}/meals?startDate=2026-09-01&finishDate=2026-09-03"`,
+      `curl "${API_BASE_URL.replace(/\/+$/, "")}/meals?startDate=2026-09-01&finishDate=2026-09-03" \\`,
+      `  -H "X-API-Key: {apiKey}"`,
     ],
   },
 ];
@@ -71,7 +73,8 @@ export const KEY_RENEW = {
 export const AUTH_INFO: InfoListItem[] = [
   {
     label: "인증 방식",
-    value: "공개: 신청하면 바로 사용 · 교내 · 제한: API 키 (X-API-Key 헤더)",
+    value:
+      "API 키 (X-API-Key 헤더) — 공개는 신청하면 바로, 교내 · 제한은 승인된 뒤에 호출할 수 있어요.",
   },
   {
     label: "키 발급",
@@ -297,7 +300,7 @@ const API_TIER_GUIDES: Record<
   { description: string; steps: string[] }
 > = {
   public: {
-    description: "인증 · 승인 없이 신청하면 바로 사용해요.",
+    description: "이메일 인증 · 승인 없이 신청하면 바로 키로 호출해요.",
     steps: ["활용신청", "바로 사용"],
   },
   school: {

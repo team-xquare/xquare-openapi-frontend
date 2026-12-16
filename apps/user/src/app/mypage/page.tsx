@@ -6,7 +6,6 @@ import { Tag } from "../../components/tag";
 import {
   ActionButton,
   AddProjectButton,
-  ApiKeyCell,
   AreaName,
   CardActions,
   DangerButton,
@@ -28,8 +27,10 @@ import {
   ProjectStack,
   ProjectTable,
   ProjectTableWrap,
+  RejectReasonText,
   EmptyProjectNote,
   ExpiredText,
+  ExpiringText,
   SectionTitle,
   TableCell,
   TableHeader,
@@ -52,6 +53,7 @@ import {
   AddFieldModal,
 } from "./mypage-modal";
 import {
+  daysUntil,
   formatExpiry,
   renewErrorMessage,
   renewProjectApiKey,
@@ -92,7 +94,7 @@ const FIELD_CATEGORIES: Record<string, string> = {
 
 // 신청서가 있는 분야(FIELD_CATEGORIES)만 부름. 시간표처럼 없는 분야는 다시 신청 링크를 두지 않음
 const reapplyHref = (project: Project, area: Area) =>
-  `/apply/${FIELD_CATEGORIES[area.field]}?reapply=true&project=${encodeURIComponent(project.name)}&projectId=${String(project.projectId ?? "")}&serviceUrl=${encodeURIComponent(project.serviceUrl ?? "")}&purpose=${encodeURIComponent(area.purpose)}&rejectReason=${encodeURIComponent(area.rejectReason ?? "")}`;
+  `/apply/${FIELD_CATEGORIES[area.field]}?reapply=true&project=${encodeURIComponent(project.name)}&projectId=${String(project.projectId ?? "")}&serviceUrl=${encodeURIComponent(project.serviceUrl ?? "")}`;
 
 const toExpiryDate = (value: string) => {
   const dateText = value.split(" (")[0].replace(" ", "T");
@@ -104,6 +106,18 @@ const toExpiryDate = (value: string) => {
 const isExpired = (value: string, today: Date) => {
   const date = toExpiryDate(value);
   return date !== null && date.getTime() < today.getTime();
+};
+
+// 만료까지 이만큼 남으면 미리 알림
+const EXPIRY_WARNING_DAYS = 7;
+
+const isExpiringSoon = (value: string, today: Date) => {
+  const date = toExpiryDate(value);
+  return (
+    date !== null &&
+    date.getTime() >= today.getTime() &&
+    daysUntil(date, today) <= EXPIRY_WARNING_DAYS
+  );
 };
 
 const formatProjectExpiry = (value: string, today: Date) => {
@@ -346,11 +360,9 @@ export default function MyPage() {
                     <FieldMeta>
                       <dt>API 키</dt>
                       <dd>
-                        {project.apiKey ? (
-                          <ApiKeyCell>{project.apiKey}</ApiKeyCell>
-                        ) : (
-                          "아직 없음 — 분야를 처음 신청하면 발급됩니다"
-                        )}
+                        {project.apiKey
+                          ? "발급됨 · 키 값은 발급할 때만 보입니다 (잃어버리면 키 재발급)"
+                          : "아직 없음 — 분야를 처음 신청하면 발급됩니다"}
                       </dd>
                     </FieldMeta>
                     {project.apiKey && (
@@ -370,6 +382,16 @@ export default function MyPage() {
                                 <InfoText $rejected>
                                   키가 만료됐어요. 키 갱신을 눌러 다시 쓸 수
                                   있어요
+                                </InfoText>
+                              </>
+                            ) : isExpiringSoon(project.expiresAt, today) ? (
+                              <>
+                                <ExpiringText>
+                                  {formatProjectExpiry(project.expiresAt, today)}
+                                </ExpiringText>
+                                <InfoText>
+                                  곧 만료돼요. 키 갱신을 누르면 오늘부터 60일로
+                                  늘어나요
                                 </InfoText>
                               </>
                             ) : (
@@ -406,18 +428,34 @@ export default function MyPage() {
                                     </Tag>
                                   )}
                                 </AreaName>
-                                <InfoText
-                                  $rejected={area.status === "rejected"}
-                                >
-                                  {area.status === "rejected"
-                                    ? "반려 · 사용 목적 보완 필요"
-                                    : area.description}
-                                </InfoText>
+                                {area.status === "rejected" &&
+                                area.rejectReason ? (
+                                  <RejectReasonText
+                                    $rejected
+                                    title={area.rejectReason}
+                                  >
+                                    반려 사유: {area.rejectReason}
+                                  </RejectReasonText>
+                                ) : (
+                                  <InfoText
+                                    $rejected={area.status === "rejected"}
+                                  >
+                                    {area.status === "rejected"
+                                      ? "반려 · 사용 목적 보완 필요"
+                                      : area.description}
+                                  </InfoText>
+                                )}
                               </TableCell>
                               <TableCell>
-                                <Tag $tone={area.status}>
-                                  {STATUS_LABELS[area.status]}
-                                </Tag>
+                                {/* 승인됐어도 키가 만료되면 호출할 수 없음. 갱신은 카드 위 [키 갱신]으로 */}
+                                {area.status === "approved" &&
+                                isExpired(project.expiresAt, today) ? (
+                                  <Tag $tone="rejected">키 만료</Tag>
+                                ) : (
+                                  <Tag $tone={area.status}>
+                                    {STATUS_LABELS[area.status]}
+                                  </Tag>
+                                )}
                               </TableCell>
                               <TableCell>
                                 <code>{area.api}</code>
@@ -425,9 +463,12 @@ export default function MyPage() {
                               <TableCell>{area.appliedAt}</TableCell>
                               <TableCell>
                                 {area.status === "approved" ? (
-                                  <TextLink href="/api-test">
-                                    API 테스트
-                                  </TextLink>
+                                  // 키가 만료되면 호출할 수 없어 API 테스트 링크를 숨김
+                                  !isExpired(project.expiresAt, today) && (
+                                    <TextLink href="/api-test">
+                                      API 테스트
+                                    </TextLink>
+                                  )
                                 ) : area.status === "pending" ? (
                                   <TextButton
                                     type="button"
@@ -495,6 +536,7 @@ export default function MyPage() {
         {addFieldProject && (
           <AddFieldModal
             projectName={addFieldProject.name}
+            hasApiKey={Boolean(addFieldProject.apiKey)}
             areas={addFieldProject.areas.map((area) => ({
               field: area.field,
               status: area.status,
@@ -523,6 +565,11 @@ export default function MyPage() {
             projectId={editingProject.projectId}
             projectName={editingProject.name}
             serviceUrl={editingProject.serviceUrl}
+            otherProjectNames={projects
+              .filter(
+                (project) => project.projectId !== editingProject.projectId,
+              )
+              .map((project) => project.name)}
             onClose={() => setEditingProject(null)}
             onSaved={() => void loadProjects()}
           />
@@ -559,7 +606,7 @@ export default function MyPage() {
         {deletingProject && (
           <ProjectDeleteModal
             projectName={deletingProject.name}
-            apiKey={deletingProject.apiKey}
+            hasApiKey={Boolean(deletingProject.apiKey)}
             areas={deletingProject.areas.map((area) => area.name)}
             onClose={() => setDeletingProject(null)}
             onDelete={async () => {
@@ -587,7 +634,6 @@ export default function MyPage() {
         {reissueProject && (
           <ReissueConfirmModal
             projectName={reissueProject.name}
-            apiKey={reissueProject.apiKey}
             onClose={() => setReissueProject(null)}
             areas={reissueProject.areas.map((area) => area.name)}
             onConfirm={() => {
@@ -652,7 +698,6 @@ export default function MyPage() {
         {renewedProject && (
           <RenewSuccessModal
             projectName={renewedProject.name}
-            apiKey={renewedProject.apiKey}
             expiresAt={
               renewedProject.expiresAt
                 ? formatProjectExpiry(renewedProject.expiresAt, today)
@@ -668,6 +713,7 @@ export default function MyPage() {
               API 키는 프로젝트마다 하나이고, 발급할 때 한 번만 전체가
               보입니다. 유효기간은 60일이며, [키 갱신]으로 학교 이메일을
               인증하면 키 값은 그대로 두고 오늘부터 60일로 늘어납니다.
+              [키 재발급]은 새 키로 바꾸고 지금 키는 바로 쓸 수 없게 합니다.
             </InfoText>
             <InfoText $noMargin>
               교내 분야는 이메일 인증 후 자동 승인되고, 제한 분야는 관리자

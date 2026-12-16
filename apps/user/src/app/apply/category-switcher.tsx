@@ -1,5 +1,6 @@
 "use client";
 
+import { saveApplyDraft } from "@/lib/apply-draft";
 import { ENDPOINT_GROUPS } from "../all-content";
 import { CategoryChips, CategoryChip } from "./page-style";
 import { isApplyCategory, type ApplyCategory } from "./[category]/apply-categories";
@@ -29,13 +30,14 @@ export function applyFormPath(
   const entries: [string, string][] = [
     ["project", values.project.trim()],
     ["projectId", values.projectId === undefined ? "" : String(values.projectId)],
-    ["purpose", values.purpose],
     ["serviceUrl", values.serviceUrl],
   ];
   for (const [key, value] of entries) {
     if (value) query.set(key, value);
     else query.delete(key);
   }
+  // 사용 목적은 주소에 싣지 않음 (옛 링크의 값도 지움). 임시 저장은 apply-draft
+  query.delete("purpose");
   const search = query.toString();
   return `/apply/${category}${search ? `?${search}` : ""}`;
 }
@@ -56,6 +58,9 @@ export function CategorySwitcher({
           href={applyFormPath(group.id as ApplyFormCategory, values)}
           aria-current={group.id === category ? "page" : undefined}
           prefetch={false}
+          onClick={() => saveApplyDraft(values.purpose)}
+          // 입력값을 들고 가므로(사용 목적은 임시 저장) 작성 중 이탈 확인을 띄우지 않음
+          data-keeps-input=""
         >
           {group.title}
         </CategoryChip>

@@ -163,33 +163,6 @@ export const StudentTable = styled.table`
   }
 `;
 
-export const Actions = styled.div`
-  align-items: center;
-  display: flex;
-  gap: 12px;
-`;
-
-export const EditButton = styled.button`
-  appearance: none;
-  background: transparent;
-  border: 0;
-  color: ${Xquare_colors.purple[400]};
-  cursor: pointer;
-  font: inherit;
-  padding: 8px 0;
-`;
-
-export const EditLink = styled(Link)`
-  color: ${Xquare_colors.purple[400]};
-  display: inline-block;
-  font: inherit;
-  padding: 8px 0;
-`;
-
-export const DeleteButton = styled(EditButton)`
-  color: ${Xquare_colors.red[600]};
-`;
-
 export const EmptyCell = styled.td`
   height: 120px !important;
   text-align: center;
@@ -197,46 +170,3 @@ export const EmptyCell = styled.td`
 
 // 목록을 불러오지 못했을 때의 다시 시도 버튼. 검색 버튼과 같은 모양
 export const RetryButton = styled(SearchButton)``;
-
-export const Pager = styled.div`
-  align-items: center;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  padding-top: 24px;
-`;
-
-export const Total = styled.p`
-  color: ${Xquare_colors.slate[600]};
-  font-size: 14px;
-  margin: 0;
-`;
-
-export const PageList = styled.nav`
-  align-items: center;
-  display: flex;
-  gap: 8px;
-`;
-
-export const PageButton = styled.button`
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  color: ${Xquare_colors.slate[600]};
-  cursor: pointer;
-  font: inherit;
-  height: 40px;
-  min-width: 40px;
-  padding: 0 12px;
-
-  &[aria-current="page"] {
-    background: ${Xquare_colors.purple[100]};
-    color: ${Xquare_colors.purple[400]};
-    font-weight: 700;
-  }
-
-  &:disabled {
-    border: ${STRONG_BORDER};
-    color: ${Xquare_colors.slate[900]};
-    cursor: not-allowed;
-  }
-`;

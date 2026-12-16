@@ -1,4 +1,5 @@
 import { ApiError } from "@xquare/api";
+import { failureMessage } from "../error-content";
 import { api } from "../../lib/api";
 
 export interface ApiKeyRenewResult {
@@ -44,9 +45,9 @@ export const renewErrorMessage = (
     case "API_KEY_NOT_ISSUED":
       return "아직 API 키가 발급되지 않은 프로젝트입니다. 분야를 처음 신청하면 키가 발급됩니다.";
     default:
-      return (
-        error.message ||
-        `키를 ${action}하지 못했습니다. 잠시 후 다시 시도해주세요.`
+      return failureMessage(
+        error,
+        `키를 ${action}하지 못했습니다. 잠시 후 다시 시도해주세요.`,
       );
   }
 };
@@ -58,14 +59,17 @@ const toDateText = (date: Date) =>
     String(date.getDate()).padStart(2, "0"),
   ].join("-");
 
-// 만료일을 "2026-12-20 (60일 남음)"처럼 보여 줌. 당일이면 "오늘 만료", 지났으면 "만료됨"
-export const formatExpiry = (expiresAt: Date, now = new Date()) => {
+// 날짜 기준 남은 일수. 당일이면 0, 지났으면 음수
+export const daysUntil = (expiresAt: Date, now = new Date()) => {
   const dayMs = 24 * 60 * 60 * 1000;
   const startOfDay = (date: Date) =>
     new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  const daysLeft = Math.round(
-    (startOfDay(expiresAt) - startOfDay(now)) / dayMs,
-  );
+  return Math.round((startOfDay(expiresAt) - startOfDay(now)) / dayMs);
+};
+
+// 만료일을 "2026-12-20 (60일 남음)"처럼 보여 줌. 당일이면 "오늘 만료", 지났으면 "만료됨"
+export const formatExpiry = (expiresAt: Date, now = new Date()) => {
+  const daysLeft = daysUntil(expiresAt, now);
   const left =
     daysLeft < 0
       ? "만료됨"

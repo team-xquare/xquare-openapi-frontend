@@ -4,6 +4,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
+import { Pager } from "@/components/pager";
 import {
   fieldLabel,
   FIELD_LABELS,
@@ -18,26 +19,27 @@ import {
   type ApplicationType,
 } from "./apply-content";
 import {
+  LinkRow,
+  RowLink,
+  followRowLink,
+  openRowLinkInNewTab,
+} from "@/components/row-link";
+import {
   ApplicationTable,
   ApplyPage,
   CellStatus,
-  DetailLink,
   EmptyCell,
   FilterBar,
   FilterSelect,
-  PageButton,
   PageDescription,
   PageHead,
-  PageList,
   PageTitle,
-  Pager,
   RetryButton,
   SearchButton,
   SearchInput,
   StatusText,
   TierText,
   TitleCount,
-  Total,
 } from "./page-style";
 
 export default function ApplyListPage() {
@@ -255,15 +257,22 @@ export default function ApplyListPage() {
             <th scope="col">신청자</th>
             <th scope="col">신청일시</th>
             <th scope="col">구분</th>
-            <th scope="col">상세</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((application) => {
             const title = `${application.projectName} · ${fieldLabel(application.field)}`;
             return (
-              <tr key={application.id}>
-                <td title={title}>{title}</td>
+              <LinkRow
+                key={application.id}
+                onClick={followRowLink}
+                onAuxClick={openRowLinkInNewTab}
+              >
+                <td title={title}>
+                  <RowLink href={`/apply/${application.id}`} data-row-link>
+                    {title}
+                  </RowLink>
+                </td>
                 <td>
                   <TierText $tier={application.tier}>
                     {application.tier}
@@ -281,17 +290,12 @@ export default function ApplyListPage() {
                     ? TYPE_LABELS[application.applicationType]
                     : "—"}
                 </td>
-                <td>
-                  <DetailLink href={`/apply/${application.id}`}>
-                    {application.status === "PENDING" ? "검토하기" : "상세"}
-                  </DetailLink>
-                </td>
-              </tr>
+              </LinkRow>
             );
           })}
           {rows.length === 0 && (
             <tr>
-              <EmptyCell colSpan={7}>
+              <EmptyCell colSpan={6}>
                 {errorHere ? (
                   <CellStatus role="alert">
                     {errorHere}
@@ -314,40 +318,12 @@ export default function ApplyListPage() {
         </tbody>
       </ApplicationTable>
 
-      <Pager>
-        <Total role="status">
-          {summary ? `전체 ${summary.totalCount}건` : ""}
-        </Total>
-        <PageList aria-label="페이지">
-          <PageButton
-            type="button"
-            disabled={currentPage === 0}
-            onClick={() => setPage(currentPage - 1)}
-          >
-            이전
-          </PageButton>
-          {Array.from({ length: pageCount }, (_, index) => index).map(
-            (pageIndex) => (
-              <PageButton
-                key={pageIndex}
-                type="button"
-                aria-label={`${pageIndex + 1}페이지`}
-                aria-current={pageIndex === currentPage ? "page" : undefined}
-                onClick={() => setPage(pageIndex)}
-              >
-                {pageIndex + 1}
-              </PageButton>
-            ),
-          )}
-          <PageButton
-            type="button"
-            disabled={currentPage >= pageCount - 1}
-            onClick={() => setPage(currentPage + 1)}
-          >
-            다음
-          </PageButton>
-        </PageList>
-      </Pager>
+      <Pager
+        page={currentPage + 1}
+        pageCount={pageCount}
+        total={summary ? `전체 ${summary.totalCount}건` : ""}
+        onPageChange={(pageNumber) => setPage(pageNumber - 1)}
+      />
     </ApplyPage>
   );
 }

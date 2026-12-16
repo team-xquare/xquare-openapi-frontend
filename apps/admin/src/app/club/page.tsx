@@ -9,6 +9,15 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { CellStatus } from "@/components/request-status/request-status-style";
+import {
+  LinkRow,
+  RowActions,
+  RowDeleteButton,
+  RowEditLink,
+  RowLink,
+  followRowLink,
+  openRowLinkInNewTab,
+} from "@/components/row-link";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import { CLUB_ROOMS, type ClubResponse } from "@/lib/clubs-api";
@@ -25,9 +34,6 @@ import {
   PageHeading,
   PageTitle,
   PrimaryLink,
-  RowActions,
-  RowDeleteButton,
-  RowEditLink,
   SecondaryButton,
   VisuallyHidden,
 } from "../notice/page-style";
@@ -206,8 +212,16 @@ export default function ClubListPage() {
         </thead>
         <tbody>
           {rows.map((club) => (
-            <tr key={club.id}>
-              <td title={club.name}>{club.name}</td>
+            <LinkRow
+              key={club.id}
+              onClick={followRowLink}
+              onAuxClick={openRowLinkInNewTab}
+            >
+              <td title={club.name}>
+                <RowLink href={`/club/${club.id}/edit`} data-row-link>
+                  {club.name}
+                </RowLink>
+              </td>
               <td>{club.room ? formatClubRoom(club.room) : "—"}</td>
               <td>{club.manager?.name ?? "—"}</td>
               <td>{getClubMembers(club).length}명</td>
@@ -229,7 +243,7 @@ export default function ClubListPage() {
                   </RowDeleteButton>
                 </RowActions>
               </td>
-            </tr>
+            </LinkRow>
           ))}
           {rows.length === 0 && (
             <tr>

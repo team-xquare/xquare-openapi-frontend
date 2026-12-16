@@ -9,6 +9,15 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { CellStatus } from "@/components/request-status/request-status-style";
+import {
+  LinkRow,
+  RowActions,
+  RowDeleteButton,
+  RowEditLink,
+  RowLink,
+  followRowLink,
+  openRowLinkInNewTab,
+} from "@/components/row-link";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import { useToday } from "@/lib/use-today";
@@ -27,12 +36,10 @@ import {
   PageHeading,
   PageTitle,
   PrimaryLink,
-  RowActions,
-  RowDeleteButton,
-  RowEditLink,
   SecondaryButton,
   VisuallyHidden,
 } from "../notice/page-style";
+import { getListYears } from "../meal-content";
 import { DeleteSupervisionModal } from "./delete-supervision-modal";
 import {
   ErrorText,
@@ -85,8 +92,7 @@ export default function SupervisorListPage() {
   const currentMonth = today ? Number(today.slice(5, 7)) : null;
   const pickedYear = year ?? currentYear;
   const pickedMonth = month ?? currentMonth;
-  const years =
-    currentYear === null ? [] : [currentYear - 1, currentYear, currentYear + 1];
+  const years = currentYear === null ? [] : getListYears(currentYear);
   const applied: Filter | null =
     filter ??
     (currentYear !== null && currentMonth !== null
@@ -250,8 +256,19 @@ export default function SupervisorListPage() {
         </thead>
         <tbody>
           {rows.map((supervision) => (
-            <tr key={supervision.id}>
-              <td>{supervision.date}</td>
+            <LinkRow
+              key={supervision.id}
+              onClick={followRowLink}
+              onAuxClick={openRowLinkInNewTab}
+            >
+              <td>
+                <RowLink
+                  href={`/supervisor/${supervision.date}/edit`}
+                  data-row-link
+                >
+                  {supervision.date}
+                </RowLink>
+              </td>
               <td>{getWeekday(supervision.date)}</td>
               {FLOORS.map((floor) => (
                 <td key={floor}>
@@ -275,7 +292,7 @@ export default function SupervisorListPage() {
                   </RowDeleteButton>
                 </RowActions>
               </td>
-            </tr>
+            </LinkRow>
           ))}
           {rows.length === 0 && (
             <tr>
