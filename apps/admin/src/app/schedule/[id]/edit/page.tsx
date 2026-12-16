@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ScheduleEditForm } from "../../schedule-form";
 
@@ -6,6 +7,10 @@ import { ScheduleEditForm } from "../../schedule-form";
 export function generateStaticParams() {
   return [{ id: "0" }];
 }
+
+export const metadata: Metadata = {
+  title: "일정 수정",
+};
 
 export default function ScheduleEditPage({
   params,

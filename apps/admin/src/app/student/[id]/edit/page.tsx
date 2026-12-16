@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { StudentEditForm } from "./student-edit-form";
 
@@ -6,6 +7,10 @@ import { StudentEditForm } from "./student-edit-form";
 export function generateStaticParams() {
   return [{ id: "0" }];
 }
+
+export const metadata: Metadata = {
+  title: "학생 수정",
+};
 
 export default async function StudentEditPage({
   params,

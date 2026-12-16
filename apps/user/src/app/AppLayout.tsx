@@ -4,8 +4,14 @@ import React, { type ReactNode } from "react";
 import styled from "@emotion/styled";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar";
+import { NARROW, TOP_BAR_HEIGHT } from "../components/sidebar/sidebar-style";
 import { api, TOKEN_STORAGE_KEY } from "@/lib/api";
-import { currentPath, withReturnPath } from "@/lib/return-path";
+import { markInAppNavigation } from "@/lib/back-link";
+import {
+  currentPath,
+  withReturnPath,
+  withSessionExpired,
+} from "@/lib/return-path";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지
 const FULL_SCREEN_PATHS = ["/login", "/signup", "/forgot-password"];
@@ -17,24 +23,32 @@ function AppLayout({ children }: { children: ReactNode }) {
   // 토큰은 브라우저 저장소에 있어 서버에서는 못 읽음. 화면에서 확인 (null = 아직 모름)
   const [allowed, setAllowed] = React.useState<boolean | null>(null);
 
+  // 처음 들어온 주소에서 바뀌면 앱 안에서 이동한 것으로 기록 (뒤로가기 링크가 참고)
+  const firstPathRef = React.useRef(pathname);
+  React.useEffect(() => {
+    if (pathname !== firstPathRef.current) markInAppNavigation();
+  }, [pathname]);
+
   React.useEffect(() => {
     let isCancelled = false;
-    const check = () => {
+    const check = (isSessionLost = false) => {
       if (isCancelled) return;
       if (isFullScreen || api.auth.isLoggedIn()) {
         setAllowed(true);
         return;
       }
       // 주소로 바로 들어와도 로그인 화면으로 보냄. 로그인하면 원래 보려던 화면으로 돌아옴
+      // 이 탭에서 쓰던 중 다른 탭 때문에 로그인이 풀린 경우에만 이유를 알림
       setAllowed(false);
-      router.replace(withReturnPath("/login", currentPath()));
+      const loginPath = withReturnPath("/login", currentPath());
+      router.replace(isSessionLost ? withSessionExpired(loginPath) : loginPath);
     };
     // 로그인 여부는 저장소를 읽어야 해서 effect에서 확인.
     // 결과는 다음 틱에 넣어서 effect 안에서 바로 상태를 바꾸지 않음
-    Promise.resolve().then(check);
+    Promise.resolve().then(() => check());
     // 다른 탭에서 로그아웃해도 이 탭이 토큰 없이 요청하지 않게 바로 다시 확인
     const onStorage = (event: StorageEvent) => {
-      if (event.key === null || event.key === TOKEN_STORAGE_KEY) check();
+      if (event.key === null || event.key === TOKEN_STORAGE_KEY) check(true);
     };
     window.addEventListener("storage", onStorage);
     return () => {
@@ -62,32 +76,11 @@ function AppLayout({ children }: { children: ReactNode }) {
     [],
   );
 
-  const handleNavItemClick = (itemId: string) => {
-    const routeMap: Record<string, string> = {
-      overview: "/",
-      all: "/all",
-      meal: "/meal",
-      timetable: "/timetable",
-      schedule: "/schedule",
-      club: "/club",
-      teacher: "/teacher",
-      supervisor: "/supervisor",
-      student: "/student",
-      notice: "/notice",
-      "api-test": "/api-test",
-      apply: "/apply/meal",
-    };
-
-    const path = routeMap[itemId];
-    if (!path) return;
-    router.push(path);
-  };
-
   return (
     <Container>
       {/* Page 위치가 바뀌면 보존 중인 페이지 상태가 초기화되므로 사이드바만 조건부로 렌더링 */}
       {!isFullScreen && (
-        <Sidebar navItems={navItems} onNavItemClick={handleNavItemClick} />
+        <Sidebar navItems={navItems} />
       )}
       {/* 로그인 여부를 확인하기 전에는 화면 내용을 그리지 않음 */}
       <Page isFullScreen={isFullScreen}>{allowed ? children : null}</Page>
@@ -108,6 +101,19 @@ const Page = styled.div<{ isFullScreen: boolean }>`
   height: 100vh;
   overflow-y: auto;
   cursor: default;
+
+  /* 좁은 화면에서는 사이드바가 덮개로 바뀌므로 본문이 전체 폭을 쓰고,
+     본문(스크롤 영역)은 메뉴 버튼 줄 아래에서 시작해 스크롤 막대가 줄에 가리지 않게 함 */
+  ${NARROW} {
+    margin-left: 0;
+    width: 100%;
+    ${(props) =>
+      props.isFullScreen
+        ? ""
+        : `height: calc(100vh - ${TOP_BAR_HEIGHT});
+           height: calc(100dvh - ${TOP_BAR_HEIGHT});
+           margin-top: ${TOP_BAR_HEIGHT};`}
+  }
 `;
 
 export default AppLayout;

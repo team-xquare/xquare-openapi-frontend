@@ -30,6 +30,23 @@ export type StudentFormValues = {
 
 export type StudentFormField = keyof StudentFormValues;
 
+// 생일 칸 입력값. 2009.07.28 · 2009/7/2 · 2009년 7월 28일 · 20090728을 붙여 넣어도
+// 2009-07-28로 맞춤. 하이픈이 아닌 구분자는 칸에 쳐 넣을 수 없어 붙여 넣은 값이라
+// 다 쓴 날짜로 봄. 하이픈으로 쓰는 중에는 일이 한 자리면 아직 입력 중일 수 있어
+// 일이 두 자리이거나 구분자로 끝날 때만 맞춤
+export function toBirthdayInput(value: string) {
+  const parts = value.trim().match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})(\D*)$/);
+  const pasted = /[^\d-]/.test(value.trim());
+  if (parts && (pasted || parts[3].length === 2 || parts[4])) {
+    return `${parts[1]}-${parts[2].padStart(2, "0")}-${parts[3].padStart(2, "0")}`;
+  }
+  if (/^\d{8}$/.test(value.trim())) {
+    const digits = value.trim();
+    return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
+  }
+  return value.replace(/[^\d-]/g, "").slice(0, 10);
+}
+
 // 2009-02-31처럼 달력에 없는 날짜는 false
 function isRealDate(value: string) {
   const [year, month, day] = value.split("-").map(Number);

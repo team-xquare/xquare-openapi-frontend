@@ -2,7 +2,7 @@ import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
 
-// Figma 소개 영역의 "데이터 관리자" 글자색. 색상 토큰에 없는 값이라 따로 둠
+// Figma 소개 영역의 "DSM Open API 관리자" 글자색. 색상 토큰에 없는 값이라 따로 둠
 const INTRO_SUBTITLE_COLOR = "#C4B5FD";
 const MOBILE = "@media (max-width: 760px)";
 
