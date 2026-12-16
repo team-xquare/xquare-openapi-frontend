@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { failureMessage } from "../error-content";
 import { api } from "@/lib/api";
 import { currentPath, withReturnPath } from "@/lib/return-path";
-import { Tag } from "../../components/tag";
 import { AccountDetails, AccountRow, ActionButton } from "./page-style";
 
 // GET /users/me 응답 (Swagger MyInfoResponse)
@@ -15,14 +14,7 @@ export interface MyInfo {
   name: string;
   studentNumber: number | null;
   email: string;
-  role: "USER" | "ADMIN" | "SCHEDULE_MANAGER";
 }
-
-const ROLE_LABELS: Record<MyInfo["role"], string> = {
-  USER: "사용자",
-  ADMIN: "관리자",
-  SCHEDULE_MANAGER: "일정 관리자",
-};
 
 export type MyInfoState =
   | { kind: "loading" }
@@ -100,7 +92,6 @@ export function MyInfoDetails({ state }: { state: MyInfoState }) {
     ["아이디", info?.username],
     ["이름", info?.name],
     ["학교 이메일", info?.email],
-    ["권한", info && ROLE_LABELS[info.role]],
   ] as const;
 
   return (
@@ -108,15 +99,7 @@ export function MyInfoDetails({ state }: { state: MyInfoState }) {
       {rows.map(([label, value]) => (
         <AccountRow key={label}>
           <dt>{label}</dt>
-          <dd>
-            {value === undefined ? (
-              "불러오는 중입니다."
-            ) : label === "권한" ? (
-              <Tag $tone="neutral">{value}</Tag>
-            ) : (
-              value
-            )}
-          </dd>
+          <dd>{value === undefined ? "불러오는 중입니다." : value}</dd>
         </AccountRow>
       ))}
     </AccountDetails>
