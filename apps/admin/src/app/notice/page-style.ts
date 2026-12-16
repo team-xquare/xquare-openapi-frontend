@@ -155,12 +155,11 @@ export const NoticeTable = styled.table`
     width: 150px;
   }
 
-  th:nth-of-type(3),
-  th:nth-of-type(4) {
+  th:nth-of-type(3) {
     width: 220px;
   }
 
-  th:nth-of-type(5) {
+  th:nth-of-type(4) {
     width: 202px;
   }
 
