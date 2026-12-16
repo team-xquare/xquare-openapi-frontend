@@ -138,11 +138,24 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
     initialClassNumber,
   ]);
 
+  // 앞뒤 공백만 바꾼 것은 바뀐 내용으로 보지 않음
+  const isChanged =
+    name.trim() !== initialName ||
+    subject !== initialSubject ||
+    office.trim() !== initialOffice ||
+    position !== initialPosition ||
+    isLeader !== initialLeader ||
+    isHomeroom !== initialHomeroom ||
+    grade !== initialGrade ||
+    classNumber !== initialClassNumber;
+  // 수정 화면의 `바뀐 것 없음`만 버튼을 막음
+  const canSave = (!teacher || isChanged) && !submitting;
+
   const goToList = () => router.push("/teacher");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (submitting) return;
+    if (!canSave) return;
     // 어느 버튼으로 제출했는지로 `저장하고 계속 등록`을 알아봄. 수정 화면에는 그 버튼이 없음
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const keepGoing = !teacher && submitter?.dataset.continue === "true";
@@ -231,7 +244,14 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
       >
         취소
       </CancelLink>
-      <SaveButton type="submit" form={formId} disabled={submitting}>
+      <SaveButton
+        type="submit"
+        form={formId}
+        disabled={!canSave}
+        aria-describedby={
+          teacher && !isChanged && !submitting ? `${id}-unchanged` : undefined
+        }
+      >
         {submitting ? "저장 중…" : "저장"}
       </SaveButton>
       {!teacher && (
@@ -453,6 +473,10 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
             나타납니다.
           </Note>
         </Field>
+
+        {teacher && !isChanged && !submitting && (
+          <Note id={`${id}-unchanged`}>바꾼 내용이 없어 저장할 수 없습니다.</Note>
+        )}
       </RegisterForm>
 
       {error && <FormError role="alert">{error}</FormError>}

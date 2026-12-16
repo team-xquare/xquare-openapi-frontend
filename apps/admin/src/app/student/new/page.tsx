@@ -18,6 +18,7 @@ import {
 import {
   parseStudentNumber,
   STUDENT_EMAIL_INPUT_PATTERN,
+  toBirthdayInput,
   toStudentRequest,
   validateStudentForm,
   type StudentFormField,
@@ -155,7 +156,7 @@ export default function StudentRegisterPage() {
         </PageDescription>
       </PageHead>
 
-      <RegisterForm onSubmit={handleSubmit}>
+      <RegisterForm onSubmit={handleSubmit} noValidate>
         <NumberFields>
           <Field>
             <StudentFieldLabel htmlFor={`${id}-studentNumber`}>
@@ -244,7 +245,6 @@ export default function StudentRegisterPage() {
             required
             type="text"
             inputMode="numeric"
-            maxLength={10}
             pattern="\d{4}-\d{2}-\d{2}"
             placeholder="2009-07-28"
             ref={(node) => {
@@ -259,9 +259,7 @@ export default function StudentRegisterPage() {
             value={birthday}
             disabled={submitting}
             onChange={(event) => {
-              setBirthday(
-                event.target.value.replace(/[^\d-]/g, "").slice(0, 10),
-              );
+              setBirthday(toBirthdayInput(event.target.value));
               setFieldError(null);
             }}
           />
