@@ -236,6 +236,14 @@ export const MemberSearch = styled.div`
   gap: 12px;
 `;
 
+export const MemberSearchLabel = styled.label`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 13px;
+  font-weight: 600;
+  line-height: normal;
+  margin-bottom: 8px;
+`;
+
 export const MemberSearchInput = styled(SearchInput)`
   flex: 0 1 560px;
   max-width: none;

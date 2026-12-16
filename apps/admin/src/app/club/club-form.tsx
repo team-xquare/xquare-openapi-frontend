@@ -85,6 +85,7 @@ import {
   MemberPicker,
   MemberSearch,
   MemberSearchInput,
+  MemberSearchLabel,
   MemberTable,
   MemberTableBox,
   RemoveButton,
@@ -718,13 +719,16 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
               구성원 · 팀장<RequiredMark aria-hidden="true">*</RequiredMark>
             </FieldLabel>
             <MemberPicker>
+              <MemberSearchLabel htmlFor={`${id}-member-search`}>
+                검색으로 추가하기
+              </MemberSearchLabel>
               <MemberSearch>
                 <MemberSearchInput
                   ref={memberSearchRef}
+                  id={`${id}-member-search`}
                   type="search"
                   value={memberQuery}
-                  placeholder="이름 또는 학번으로 학생 검색 (예: 홍길동, 2101)"
-                  aria-label="구성원으로 추가할 학생 검색"
+                  placeholder="이름이나 학번으로 검색해 추가 (예: 홍길동, 2101)"
                   aria-invalid={
                     membersError && members.length === 0 ? true : undefined
                   }
@@ -740,7 +744,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
                   disabled={submitting}
                   onClick={searchMembers}
                 >
-                  검색
+                  학생 검색
                 </SecondaryButton>
               </MemberSearch>
 
@@ -826,7 +830,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
                     {members.length === 0 && (
                       <tr>
                         <MemberEmpty colSpan={5}>
-                          학생을 검색해 구성원을 추가하세요.
+                          위 검색창에서 이름이나 학번으로 학생을 찾아 추가하세요.
                         </MemberEmpty>
                       </tr>
                     )}
@@ -840,9 +844,9 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
               </ErrorText>
             )}
             <Hint>
-              학생을 검색해 추가한 뒤 그중 한 명을 팀장으로 지정합니다. 한
-              학생은 한 동아리에만 들어갈 수 있어 다른 동아리 소속 학생은 추가할
-              수 없습니다.
+              이름이나 학번으로 검색한 뒤 결과의 추가 버튼을 눌러 구성원에
+              넣고, 그중 한 명을 팀장으로 지정합니다. 한 학생은 한 동아리에만
+              들어갈 수 있어 다른 동아리 소속 학생은 추가할 수 없습니다.
             </Hint>
           </FormField>
 
