@@ -5,7 +5,7 @@ import { Xquare_colors } from "../../../index";
 const CONTENT_WIDTH = "1180px";
 const CONTENT_SIDE_PADDING = "24px";
 
-export const ApiDetailContainer = styled.main`
+export const ApiDetailContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 48px;

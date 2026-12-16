@@ -5,7 +5,7 @@ import { Xquare_colors } from "../../styles/colors";
 
 // 삭제 확인 모달 안의 실패 문구
 export const ModalError = styled.p`
-  color: ${Xquare_colors.red[500]};
+  color: ${Xquare_colors.red[600]};
   font-size: 13px;
   line-height: normal;
   margin: 12px 0 0;
@@ -13,7 +13,7 @@ export const ModalError = styled.p`
 
 // 저장 실패 문구. 입력 카드와 버튼 사이에 둠
 export const FormError = styled.p`
-  color: ${Xquare_colors.red[500]};
+  color: ${Xquare_colors.red[600]};
   font-size: 13px;
   line-height: normal;
   margin: 16px 0 0;

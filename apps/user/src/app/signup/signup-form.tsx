@@ -39,7 +39,7 @@ import {
 
 const LAST_STEP = 4;
 const FADE_DURATION = 180;
-const ERROR_COLOR = String(Xquare_colors.red[500]);
+const ERROR_COLOR = String(Xquare_colors.red[600]);
 const NOTICE_COLOR = String(Xquare_colors.gray[600]);
 
 const DEFAULT_ERROR_MESSAGE =
@@ -407,6 +407,7 @@ export function SignupForm() {
               type="email"
               autoComplete="email"
               {...messageFor("email")}
+              invalid={Boolean(errorFor("email"))}
               disabled={showVerifyInput}
             />
 
@@ -425,6 +426,7 @@ export function SignupForm() {
                 disabled={!showVerifyInput}
                 title={verifyCodeError || notice}
                 titleColor={verifyCodeError ? ERROR_COLOR : NOTICE_COLOR}
+                invalid={Boolean(verifyCodeError)}
               />
             </VerifyInputWrap>
           </>
@@ -442,6 +444,7 @@ export function SignupForm() {
               inputMode="numeric"
               autoComplete="off"
               {...messageFor("studentId")}
+              invalid={Boolean(errorFor("studentId"))}
             />
 
             <Input_text
@@ -451,6 +454,7 @@ export function SignupForm() {
               placeholder="이름을 입력해주세요"
               autoComplete="name"
               {...messageFor("name")}
+              invalid={Boolean(errorFor("name"))}
             />
           </>
         );
@@ -475,6 +479,7 @@ export function SignupForm() {
               placeholder="사용할 아이디를 입력해주세요"
               autoComplete="username"
               {...messageFor("username")}
+              invalid={Boolean(errorFor("username"))}
             />
           </>
         );
@@ -491,6 +496,7 @@ export function SignupForm() {
               type="password"
               autoComplete="new-password"
               {...messageFor("password")}
+              invalid={Boolean(errorFor("password"))}
             />
 
             <KeepReturnPath path="/login">
@@ -504,6 +510,7 @@ export function SignupForm() {
                   autoComplete="new-password"
                   title={passwordCheckError}
                   titleColor={ERROR_COLOR}
+                  invalid={Boolean(passwordCheckError)}
                   titleHref={loginLinkShown ? loginHref : undefined}
                 />
               )}

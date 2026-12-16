@@ -31,7 +31,7 @@ import {
   PasswordHelpLink,
 } from "../../components/auth";
 
-const ERROR_COLOR = String(Xquare_colors.red[500]);
+const ERROR_COLOR = String(Xquare_colors.red[600]);
 
 // 비밀번호를 바꾼 뒤 /login?reset=done, 세션이 끝나 /login?expired=true 로 들어오면 안내를 보여줌
 // useSearchParams는 Suspense 안에서만 써야 해서 따로 뺌
@@ -141,6 +141,7 @@ export function LoginForm() {
             disabled={submitting}
             title={error}
             titleColor={ERROR_COLOR}
+            invalid={Boolean(error)}
           />
           <KeepReturnPath path="/forgot-password">
             {(href) => (

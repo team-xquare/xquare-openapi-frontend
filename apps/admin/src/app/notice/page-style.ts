@@ -47,7 +47,7 @@ const FIELD = `
   width: 100%;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.slate[600]};
   }
 
   &[aria-invalid="true"] {
@@ -58,9 +58,14 @@ const FIELD = `
     border-color: ${Xquare_colors.purple[400]};
     outline: none;
   }
+
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
+  }
 `;
 
-export const NoticePage = styled.main`
+export const NoticePage = styled.div`
   display: flex;
   flex-direction: column;
   padding: 48px 58px 64px;
@@ -395,7 +400,7 @@ export const PreviewBody = styled.div`
 `;
 
 export const ModalError = styled.p`
-  color: ${Xquare_colors.red[500]};
+  color: ${Xquare_colors.red[600]};
   font-size: 13px;
   line-height: normal;
   margin: 12px 0 0;
@@ -403,7 +408,7 @@ export const ModalError = styled.p`
 
 // 저장 실패 문구. 입력 카드와 버튼 사이에 둠
 export const FormError = styled.p`
-  color: ${Xquare_colors.red[500]};
+  color: ${Xquare_colors.red[600]};
   font-size: 13px;
   line-height: normal;
   margin: 16px 0 0;

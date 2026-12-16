@@ -36,7 +36,7 @@ import {
 } from "../signup/signup-validation";
 
 const FADE_DURATION = 180;
-const ERROR_COLOR = String(Xquare_colors.red[500]);
+const ERROR_COLOR = String(Xquare_colors.red[600]);
 // 서버가 이메일 인증 토큰을 받아 주는 시간
 const VERIFY_VALID_SECONDS = 600;
 const NOTICE_COLOR = String(Xquare_colors.gray[600]);
@@ -361,6 +361,7 @@ export function ForgotPasswordForm() {
               autoComplete="email"
               title={errorFor("email")}
               titleColor={ERROR_COLOR}
+              invalid={Boolean(errorFor("email"))}
               disabled={showVerifyInput}
             />
 
@@ -379,6 +380,7 @@ export function ForgotPasswordForm() {
                 disabled={!showVerifyInput}
                 title={verifyCodeError || notice}
                 titleColor={verifyCodeError ? ERROR_COLOR : NOTICE_COLOR}
+                invalid={Boolean(verifyCodeError)}
               />
             </VerifyInputWrap>
           </>
@@ -397,6 +399,7 @@ export function ForgotPasswordForm() {
               autoComplete="new-password"
               title={errorFor("password")}
               titleColor={ERROR_COLOR}
+              invalid={Boolean(errorFor("password"))}
             />
 
             <Input_text
@@ -408,6 +411,7 @@ export function ForgotPasswordForm() {
               autoComplete="new-password"
               title={passwordCheckError || verifyTimeNotice}
               titleColor={passwordCheckError ? ERROR_COLOR : NOTICE_COLOR}
+              invalid={Boolean(passwordCheckError)}
             />
           </>
         );

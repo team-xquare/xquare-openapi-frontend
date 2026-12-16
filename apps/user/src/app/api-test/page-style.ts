@@ -3,7 +3,8 @@ import { Xquare_colors, Xquare_fonts } from "../../index";
 
 const BORDER = `1px solid ${Xquare_colors.slate[400]}`;
 const ACCENT_COLOR = Xquare_colors.blue[400];
-const PLACEHOLDER_COLOR = "#8C9199";
+// 흰 배경 대비 4.5:1 이상이 되는 색
+const PLACEHOLDER_COLOR = Xquare_colors.gray[600];
 const DISABLED_FIELD = `
   background: ${Xquare_colors.slate[50]};
   cursor: not-allowed;
@@ -11,7 +12,7 @@ const DISABLED_FIELD = `
 // 사이드바(280px)를 뺀 본문이 좁아 요청 바에 기본 URL이 다 안 보이는 폭
 const REQUEST_BAR_NARROW = "@media (max-width: 900px)";
 
-export const ApiTestContainer = styled.main`
+export const ApiTestContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -89,6 +90,11 @@ export const UrlInput = styled.input`
     border-color: ${ACCENT_COLOR};
     outline: none;
   }
+
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
+  }
 `;
 
 export const SendButton = styled.button`
@@ -121,6 +127,11 @@ export const CancelButton = styled.button`
   &:focus-visible {
     border-color: ${ACCENT_COLOR};
     outline: none;
+  }
+
+  /* 마우스를 올렸을 때와 구분되게 키보드 포커스에는 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
   }
 `;
 
@@ -210,6 +221,11 @@ export const TextInput = styled.input`
   &:focus {
     border-color: ${ACCENT_COLOR};
     outline: none;
+  }
+
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
   }
 
   &:disabled {
@@ -309,6 +325,11 @@ export const ActionButton = styled.button`
   &:focus-visible {
     border-color: ${ACCENT_COLOR};
     outline: none;
+  }
+
+  /* 마우스를 올렸을 때와 구분되게 키보드 포커스에는 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
   }
 `;
 

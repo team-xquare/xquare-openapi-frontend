@@ -90,7 +90,7 @@ export const Select = styled.select`
   width: 100%;
 
   &[data-empty] {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.slate[600]};
   }
 
   option {
@@ -104,6 +104,11 @@ export const Select = styled.select`
   &:focus {
     border-color: ${Xquare_colors.purple[400]};
     outline: none;
+  }
+
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
   }
 
   &:disabled {

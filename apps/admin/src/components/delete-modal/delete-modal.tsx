@@ -41,6 +41,29 @@ export function DeleteModal({
     if (!pending) onCancel();
   });
 
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  // 창 밖 내용을 inert로 막아 스크린 리더 · 키보드가 창 뒤를 읽지 못하게 함.
+  // 닫을 때 포커스를 되돌리기 전에 풀리도록 포커스 effect보다 먼저 둠
+  useEffect(() => {
+    const blocked: HTMLElement[] = [];
+    for (
+      let node: HTMLElement | null = overlayRef.current;
+      node && node !== document.body;
+      node = node.parentElement
+    ) {
+      for (const sibling of Array.from(node.parentElement?.children ?? [])) {
+        if (sibling === node || !(sibling instanceof HTMLElement)) continue;
+        if (sibling.inert) continue;
+        sibling.inert = true;
+        blocked.push(sibling);
+      }
+    }
+    return () => {
+      for (const element of blocked) element.inert = false;
+    };
+  }, []);
+
   useEffect(() => {
     const previousFocus = document.activeElement as HTMLElement | null;
     const panel = panelRef.current;
@@ -85,7 +108,7 @@ export function DeleteModal({
   }, [pending]);
 
   return (
-    <Overlay>
+    <Overlay ref={overlayRef}>
       <Dialog
         role="dialog"
         aria-modal="true"

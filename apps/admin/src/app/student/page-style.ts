@@ -36,7 +36,7 @@ const BUTTON = `
   white-space: nowrap;
 `;
 
-export const StudentPage = styled.main`
+export const StudentPage = styled.div`
   display: flex;
   flex-direction: column;
   padding: 48px 58px 64px;
@@ -98,7 +98,7 @@ export const SearchInput = styled.input`
   width: 322px;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.slate[600]};
   }
 `;
 

@@ -12,7 +12,7 @@ interface SideBarMenuItemLabelProps {
 
 export const SideBarMenuItemLabel = styled(Link)<SideBarMenuItemLabelProps>`
   color: ${(props) =>
-    props.$isActive ? Xquare_colors.white : Xquare_colors.purple[400]};
+    props.$isActive ? Xquare_colors.white : Xquare_colors.purple[500]};
   cursor: pointer;
   display: block;
   font-size: ${LABEL_FONT_SIZE};

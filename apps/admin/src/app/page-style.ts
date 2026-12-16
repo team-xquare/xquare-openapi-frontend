@@ -4,7 +4,7 @@ import { Xquare_colors } from "../styles/colors";
 
 const BORDER_DEFAULT = `1px solid ${Xquare_colors.slate[200]}`;
 
-export const HomePage = styled.main`
+export const HomePage = styled.div`
   display: flex;
   flex-direction: column;
   gap: 20px;

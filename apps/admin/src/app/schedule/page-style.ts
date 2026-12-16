@@ -57,6 +57,11 @@ export const Select = styled.select`
     outline: none;
   }
 
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
+  }
+
   option {
     color: ${Xquare_colors.slate[900]};
   }
@@ -269,6 +274,6 @@ export const FieldHint = styled.p`
 // 비어 있을 때 브라우저가 보여주는 "연도-월-일"을 placeholder처럼 흐리게
 export const DateInput = styled(TitleInput)`
   &[data-empty] {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.slate[600]};
   }
 `;

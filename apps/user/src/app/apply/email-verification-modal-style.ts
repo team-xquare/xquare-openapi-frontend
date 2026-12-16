@@ -9,6 +9,12 @@ export const CodeInputWrap = styled.div`
   gap: 12px;
   margin-top: 24px;
   padding: 0 16px 0 20px;
+
+  /* 안의 입력칸은 테두리가 없어 감싼 상자에 포커스를 표시함 */
+  &:focus-within {
+    border-color: ${Xquare_colors.purple[400]};
+    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
+  }
 `;
 
 export const CodeInput = styled.input`
@@ -21,7 +27,7 @@ export const CodeInput = styled.input`
   padding: 16px 0;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.gray[600]};
   }
 `;
 

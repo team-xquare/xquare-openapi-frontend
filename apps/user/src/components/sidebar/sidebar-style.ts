@@ -133,7 +133,7 @@ export const SidebarOverview = styled(Link)`
   appearance: none;
   background: transparent;
   border: 0;
-  color: ${Xquare_colors.purple[400]};
+  color: ${Xquare_colors.purple[500]};
   cursor: pointer;
   font-family: inherit;
   font-size: 16px;
@@ -157,7 +157,7 @@ export const SidebarUtilityLink = styled(Link)`
   appearance: none;
   background: transparent;
   border: 0;
-  color: ${Xquare_colors.purple[400]};
+  color: ${Xquare_colors.purple[500]};
   cursor: pointer;
   font-family: inherit;
   font-size: 16px;

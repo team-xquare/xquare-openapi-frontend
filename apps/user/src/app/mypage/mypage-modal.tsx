@@ -715,7 +715,7 @@ const SuccessDialog = styled.dialog`
   }
 
   small {
-    color: ${Xquare_colors.red[500]};
+    color: ${Xquare_colors.red[600]};
     display: block;
     font-size: 11px;
     margin: 10px 0 22px;
@@ -758,8 +758,8 @@ const DeleteModalButtons = styled.div`
 `;
 
 const DeleteConfirmButton = styled(PrimaryButton)`
-  background: ${Xquare_colors.red[500]};
-  border-color: ${Xquare_colors.red[500]};
+  background: ${Xquare_colors.red[600]};
+  border-color: ${Xquare_colors.red[600]};
   font-size: 15px;
   font-weight: 600;
   min-height: 44px;
@@ -779,6 +779,11 @@ const ProjectNameInput = styled.input`
 
   &:focus {
     border-color: ${Xquare_colors.blue[500]};
+  }
+
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${Xquare_colors.blue[500]};
   }
 `;
 

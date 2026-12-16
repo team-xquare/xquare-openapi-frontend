@@ -19,11 +19,11 @@ const CONTROL = `
 
   &:focus-visible {
     border-color: ${Xquare_colors.purple[400]};
-    box-shadow: 0 0 0 2px ${Xquare_colors.purple[100]};
+    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
   }
 `;
 
-export const ApplyPage = styled.main`
+export const ApplyPage = styled.div`
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -74,7 +74,7 @@ export const SearchInput = styled.input`
   width: min(100%, 420px);
 
   &::placeholder {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.slate[600]};
   }
 `;
 

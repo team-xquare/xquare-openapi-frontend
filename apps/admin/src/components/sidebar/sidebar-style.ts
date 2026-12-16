@@ -154,7 +154,7 @@ export const SidebarNav = styled.nav`
 `;
 
 export const SidebarLink = styled(Link)`
-  color: ${Xquare_colors.purple[400]};
+  color: ${Xquare_colors.purple[500]};
   display: block;
   font-size: 16px;
   font-weight: 400;
@@ -211,7 +211,7 @@ export const LogoutButton = styled.button`
   appearance: none;
   background: transparent;
   border: 0;
-  color: ${Xquare_colors.purple[400]};
+  color: ${Xquare_colors.purple[500]};
   cursor: pointer;
   font-size: 13px;
   font-weight: 400;

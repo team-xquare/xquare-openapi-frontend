@@ -55,7 +55,7 @@ export const IntroDescription = styled.p`
   font-size: 15px;
 `;
 
-export const AuthPanel = styled.main`
+export const AuthPanel = styled.div`
   align-items: center;
   display: flex;
   flex: 1 1 0;

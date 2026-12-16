@@ -31,7 +31,7 @@ export const InputField = styled.input`
   width: 300px;
 
   &::placeholder {
-    color: ${Xquare_colors.gray[500]};
+    color: ${Xquare_colors.gray[600]};
   }
 
   &:focus {

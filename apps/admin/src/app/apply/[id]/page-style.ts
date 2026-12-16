@@ -6,7 +6,7 @@ import type { AccessTier } from "../apply-content";
 const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
 const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
 
-export const DetailPage = styled.main`
+export const DetailPage = styled.div`
   display: flex;
   flex-direction: column;
   padding: 48px 58px 64px;
@@ -164,12 +164,12 @@ export const ReasonTextarea = styled.textarea`
   width: 100%;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.slate[600]};
   }
 
   &:focus-visible {
     border-color: ${Xquare_colors.purple[400]};
-    box-shadow: 0 0 0 2px ${Xquare_colors.purple[100]};
+    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
     outline: none;
   }
 `;
