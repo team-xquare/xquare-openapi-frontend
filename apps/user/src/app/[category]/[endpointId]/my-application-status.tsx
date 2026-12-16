@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ApiError } from "@xquare/api";
+import { failureMessage } from "../../error-content";
 import { api } from "@/lib/api";
 import { currentPath, withReturnPath } from "@/lib/return-path";
 import {
@@ -84,10 +84,7 @@ export function MyApplicationStatus({ field }: { field: ApiField }) {
         if (request.signal.aborted) return;
         setState({
           kind: "error",
-          message:
-            error instanceof ApiError
-              ? error.message
-              : "신청 상태를 불러오지 못했습니다.",
+          message: failureMessage(error, "신청 상태를 불러오지 못했습니다."),
         });
       });
     return () => request.abort();
@@ -148,6 +145,19 @@ export function MyApplicationStatus({ field }: { field: ApiField }) {
         <li key={application.projectId}>
           {application.projectName} · {API_FIELD_LABELS[field] ?? field} 분야{" "}
           {statusText(application.field)}
+          {/* 다시 신청 · 취소는 마이페이지에서 함 */}
+          {application.field.status === "REJECTED" && (
+            <>
+              {" "}
+              <StatusLink href="/mypage">마이페이지에서 다시 신청</StatusLink>
+            </>
+          )}
+          {application.field.status === "PENDING" && (
+            <>
+              {" "}
+              <StatusLink href="/mypage">마이페이지에서 확인</StatusLink>
+            </>
+          )}
         </li>
       ))}
     </StatusList>

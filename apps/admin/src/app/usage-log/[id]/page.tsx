@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { UsageLogDetailContent } from "./usage-log-detail-content";
 
@@ -5,6 +6,10 @@ import { UsageLogDetailContent } from "./usage-log-detail-content";
 export function generateStaticParams() {
   return [{ id: "0" }];
 }
+
+export const metadata: Metadata = {
+  title: "사용 기록 상세",
+};
 
 export default function UsageLogDetailPage({
   params,

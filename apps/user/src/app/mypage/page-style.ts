@@ -201,14 +201,6 @@ export const FieldMeta = styled.div`
   }
 `;
 
-export const ApiKeyCell = styled.code`
-  background: ${Xquare_colors.slate[100]};
-  border-radius: 4px;
-  color: ${Xquare_colors.gray[700]};
-  font-size: 14px;
-  padding: 2px 8px;
-`;
-
 export const ProjectTableWrap = styled.div`
   margin-top: 14px;
   overflow-x: auto;
@@ -270,6 +262,15 @@ export const InfoText = styled.p<{ $rejected?: boolean; $noMargin?: boolean }>`
     props.$rejected ? Xquare_colors.red[600] : Xquare_colors.gray[600]};
   font-size: 16px;
   margin: ${(props) => (props.$noMargin ? 0 : "4px 0 0")};
+`;
+
+// 반려 사유는 두 줄까지만 보여 줌 (전체는 다시 신청 화면에서)
+export const RejectReasonText = styled(InfoText)`
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 `;
 
 export const ExpiredText = styled.span`
