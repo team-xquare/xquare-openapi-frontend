@@ -14,6 +14,7 @@ import {
 } from "../../app/apply/apply-content";
 import { isAbortError } from "../../lib/api-error";
 import { logout, useMyInfo } from "../../lib/my-info";
+import { guardedLeave } from "../../lib/use-leave-guard";
 import {
   isSidebarCollapsed,
   setSidebarCollapsed,
@@ -257,8 +258,12 @@ export function Sidebar() {
             <LogoutButton
               type="button"
               onClick={() => {
-                logout();
-                router.replace("/login");
+                if (isOpen) closeMenu();
+                // 작성 중인 폼이 있으면 확인을 받은 뒤 로그아웃
+                guardedLeave(() => {
+                  logout();
+                  router.replace("/login");
+                });
               }}
             >
               로그아웃

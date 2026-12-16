@@ -32,6 +32,16 @@ export function allowUnload() {
   unloadAllowed = true;
 }
 
+// 지금 작성 중인 화면이 있으면 그 화면의 확인 창을 띄우는 함수. 화면은 하나만 보임
+let activeGuard: ((action: () => void) => void) | null = null;
+
+// 링크가 아닌 이동(사이드바의 로그아웃 등)이 거치는 길. 작성 중이면 확인 창을 띄워
+// 나가기를 누를 때 action을 하고, 아니면 바로 함
+export function guardedLeave(action: () => void) {
+  if (activeGuard) activeGuard(action);
+  else action();
+}
+
 /**
  * 작성 중일 때 화면을 떠나려 하면 확인을 받음. snapshot은 입력값(비교할 수 있는 값)이고,
  * 처음 값이나 markSaved 뒤의 값과 다르면 작성 중으로 봄.
@@ -40,6 +50,7 @@ export function allowUnload() {
  * - 뒤로 가기: 같은 주소의 기록을 하나 덧붙여 두고, 거기서 빠져나오면 확인 창.
  *   앞에 화면이 없으면(새 탭) fallbackHref로 감
  * - 취소 버튼처럼 링크가 아닌 이동은 confirmLeave로 감쌈
+ * - 화면 밖(사이드바 로그아웃 등)의 링크가 아닌 이동은 guardedLeave를 거치면 같은 확인 창
  * - 저장 · 삭제 뒤 이동은 leave(href)로 해서 확인 없이 나가고 덧붙인 기록을 남기지 않음
  */
 export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
@@ -141,9 +152,22 @@ export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
       });
     };
 
+    // 좁은 화면 메뉴에서 불려도 메뉴가 닫히고 뒤 화면의 inert가 풀린 다음 프레임에 창을 띄움
+    const guard = (action: () => void) => {
+      requestAnimationFrame(() => {
+        if (leavingRef.current) return;
+        setPendingLeave(() => () => {
+          leavingRef.current = true;
+          action();
+        });
+      });
+    };
+    activeGuard = guard;
+
     window.addEventListener("beforeunload", handleBeforeUnload);
     window.addEventListener("click", handleClick, true);
     return () => {
+      if (activeGuard === guard) activeGuard = null;
       window.removeEventListener("beforeunload", handleBeforeUnload);
       window.removeEventListener("click", handleClick, true);
     };
