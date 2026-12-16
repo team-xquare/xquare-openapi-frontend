@@ -37,6 +37,8 @@ import {
 
 const FADE_DURATION = 180;
 const ERROR_COLOR = Xquare_theme.dangerLabel;
+// 서버가 이메일 인증 토큰을 받아 주는 시간
+const VERIFY_VALID_SECONDS = 600;
 const NOTICE_COLOR = Xquare_theme.textGray;
 
 const DEFAULT_ERROR_MESSAGE =
@@ -44,7 +46,8 @@ const DEFAULT_ERROR_MESSAGE =
 // 서버 메시지만으로는 왜 처음으로 돌아갔는지 알기 어려워 따로 씀
 const VERIFY_EXPIRED_MESSAGE =
   "이메일 인증 시간이 지났습니다. 인증코드를 다시 받아주세요.";
-const NOT_REGISTERED_MESSAGE = "가입되지 않은 이메일입니다. 회원가입 후 이용해주세요.";
+const NOT_REGISTERED_MESSAGE =
+  "가입되지 않은 이메일입니다. 회원가입 후 이용해주세요.";
 const RESENT_MESSAGE = "인증코드를 다시 보냈습니다.";
 
 type ValidatedField = "email" | "verifyCode" | "password";
@@ -72,6 +75,8 @@ export function ForgotPasswordForm() {
   const [form, setForm] = useState(INITIAL_SIGNUP_FORM);
   // 인증코드 검증으로 받은 토큰. 비밀번호 변경 요청에 같이 보냄 (서버에서 10분 동안 유효)
   const [emailVerifiedToken, setEmailVerifiedToken] = useState("");
+  // 인증 토큰이 남은 시간(초). 인증을 통과한 뒤부터 줄어듦
+  const [verifySecondsLeft, setVerifySecondsLeft] = useState(0);
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [serverErrors, setServerErrors] = useState<
     Partial<Record<ServerErrorField, string>>
@@ -116,6 +121,14 @@ export function ForgotPasswordForm() {
 
   const verifyCodeError = errorFor("verifyCode");
 
+  // 새 비밀번호 단계에서 보여 주는 이메일 인증 유효 시간
+  const verifyTimeNotice =
+    verifySecondsLeft > 0
+      ? `인증 유효 시간 ${String(Math.floor(verifySecondsLeft / 60)).padStart(2, "0")}:${String(verifySecondsLeft % 60).padStart(2, "0")}`
+      : isEmailVerified
+        ? "인증 시간이 지났습니다. 변경이 안 되면 처음부터 다시 인증해주세요."
+        : "";
+
   // 스크린 리더가 바로 읽어줄 서버 오류
   const liveError =
     Object.values(serverErrors).find(Boolean) ||
@@ -134,12 +147,19 @@ export function ForgotPasswordForm() {
       setIsFading(false);
       setForm(INITIAL_SIGNUP_FORM);
       setEmailVerifiedToken("");
+      setVerifySecondsLeft(0);
       setPending(null);
       setServerErrors({});
       setNotice("");
       setIsNotRegistered(false);
     };
   }, []);
+
+  useEffect(() => {
+    if (verifySecondsLeft <= 0) return;
+    const timer = setTimeout(() => setVerifySecondsLeft((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [verifySecondsLeft]);
 
   useEffect(() => {
     if (isFading || isPending) return;
@@ -246,6 +266,7 @@ export function ForgotPasswordForm() {
         );
         if (signal.aborted) return;
         setEmailVerifiedToken(token);
+        setVerifySecondsLeft(VERIFY_VALID_SECONDS);
         setIsEmailVerified(true);
         setNotice("");
         changeStepSmooth(2);
@@ -275,6 +296,7 @@ export function ForgotPasswordForm() {
           setShowVerifyInput(false);
           setIsEmailVerified(false);
           setEmailVerifiedToken("");
+          setVerifySecondsLeft(0);
           setForm((prev) => ({ ...prev, verifyCode: "" }));
           setServerErrors({ email: VERIFY_EXPIRED_MESSAGE });
           changeStepSmooth(1);
@@ -339,6 +361,7 @@ export function ForgotPasswordForm() {
               autoComplete="email"
               title={errorFor("email")}
               titleColor={ERROR_COLOR}
+              invalid={Boolean(errorFor("email"))}
               disabled={showVerifyInput}
             />
 
@@ -357,6 +380,7 @@ export function ForgotPasswordForm() {
                 disabled={!showVerifyInput}
                 title={verifyCodeError || notice}
                 titleColor={verifyCodeError ? ERROR_COLOR : NOTICE_COLOR}
+                invalid={Boolean(verifyCodeError)}
               />
             </VerifyInputWrap>
           </>
@@ -375,6 +399,7 @@ export function ForgotPasswordForm() {
               autoComplete="new-password"
               title={errorFor("password")}
               titleColor={ERROR_COLOR}
+              invalid={Boolean(errorFor("password"))}
             />
 
             <Input_text
@@ -384,8 +409,9 @@ export function ForgotPasswordForm() {
               placeholder="비밀번호를 다시 입력해주세요"
               type="password"
               autoComplete="new-password"
-              title={passwordCheckError}
-              titleColor={ERROR_COLOR}
+              title={passwordCheckError || verifyTimeNotice}
+              titleColor={passwordCheckError ? ERROR_COLOR : NOTICE_COLOR}
+              invalid={Boolean(passwordCheckError)}
             />
           </>
         );

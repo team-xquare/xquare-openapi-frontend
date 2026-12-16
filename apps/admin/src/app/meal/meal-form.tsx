@@ -26,6 +26,7 @@ import {
   type MealRequest,
   type MealResponse,
 } from "@/lib/meals-api";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import {
   MEAL_TIMES,
   getNextDate,
@@ -51,10 +52,13 @@ import {
 import { DeleteMealModal } from "./delete-meal-modal";
 import {
   DateInput,
+  ErrorLink,
   ErrorText,
   Hint,
   MealFormActions,
   MealFormBox,
+  MenuChip,
+  MenuChips,
   MenuTextarea,
   SecondaryLink,
 } from "./page-style";
@@ -67,20 +71,32 @@ const toMenuText = (meal?: MealResponse): MenuText => ({
   dinner: meal?.dinner.join("\n") ?? "",
 });
 
-// 빈 줄과 앞뒤 공백은 메뉴로 보지 않음.
-// 붙여 넣은 탭 같은 제어 문자는 서버가 받지 않아 연속 공백과 함께 한 칸으로 바꿈
+// 줄바꿈 · 쉼표 · 탭(엑셀에서 가로로 복사)으로 메뉴를 나눔. 닭강정(1,5,6)처럼
+// 괄호 안의 알레르기 번호 쉼표는 나누지 않음. 빈 칸과 앞뒤 공백은 메뉴로 보지 않고,
+// 붙여 넣은 제어 문자는 서버가 받지 않아 연속 공백과 함께 한 칸으로 바꿈
 const toLines = (text: string) =>
   text
-    .split("\n")
+    .split(/\n|\t|,(?![^(]*\))/)
     .map((line) => line.replace(/\s+/g, " ").trim())
     .filter(Boolean);
 
-const sameMenu = (a: string, b: string) =>
-  toLines(a).join("\n") === toLines(b).join("\n");
+// 엑셀에서 여러 줄 셀을 복사하면 셀 전체가 큰따옴표로 감싸이고 안의 "는 ""로 와서 되돌림.
+// 줄바꿈이 있고 앞뒤가 "일 때만 엑셀 셀로 봄. 아니면 null
+const unquoteExcelCell = (text: string) => {
+  const trimmed = text.trim();
+  if (
+    !trimmed.includes("\n") ||
+    trimmed.length < 2 ||
+    !trimmed.startsWith('"') ||
+    !trimmed.endsWith('"')
+  ) {
+    return null;
+  }
+  return trimmed.slice(1, -1).replace(/""/g, '"');
+};
 
 // 서버가 끼니마다 메뉴 20개, 메뉴 하나는 50자까지만 받아서 저장 전에 막음
-const getMenuError = (text: string, label: string) => {
-  const lines = toLines(text);
+const getMenuError = (lines: string[], label: string) => {
   if (lines.length > MEAL_MENU_MAX_COUNT) {
     return `${label} 메뉴는 ${MEAL_MENU_MAX_COUNT}개까지 입력할 수 있습니다.`;
   }
@@ -105,13 +121,14 @@ export function MealForm({
   meal?: MealResponse;
   initialDate?: string;
 }) {
-  const router = useRouter();
   const id = useId();
   const startDate = meal?.date ?? initialDate;
   const initialMenu = toMenuText(meal);
   const [date, setDate] = useState(startDate);
   const [menu, setMenu] = useState(initialMenu);
   const [dateError, setDateError] = useState("");
+  // 이미 급식이 있어 막힌 날짜. 날짜를 바꾸면 링크가 사라짐
+  const [duplicateDate, setDuplicateDate] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   // `저장하고 계속 등록`으로 방금 등록한 급식 안내
@@ -140,16 +157,31 @@ export function MealForm({
     };
   }, [meal, initialDate]);
 
+  // 끼니마다 나눈 메뉴. 태그 · 검사 · 저장이 모두 이 값을 씀
+  const menuItems = Object.fromEntries(
+    MEAL_TIMES.map(({ key }) => [key, toLines(menu[key])]),
+  ) as Record<MealTime, string[]>;
   const menuErrors = Object.fromEntries(
-    MEAL_TIMES.map(({ key, label }) => [key, getMenuError(menu[key], label)]),
+    MEAL_TIMES.map(({ key, label }) => [
+      key,
+      getMenuError(menuItems[key], label),
+    ]),
   ) as Record<MealTime, string>;
   const isChanged =
     date !== startDate ||
-    MEAL_TIMES.some(({ key }) => !sameMenu(menu[key], initialMenu[key]));
+    MEAL_TIMES.some(
+      ({ key }) =>
+        menuItems[key].join("\n") !== toLines(initialMenu[key]).join("\n"),
+    );
   // 수정 화면의 `바뀐 것 없음`만 버튼을 막음. 세 끼를 모두 비우면 급식 없음으로 저장됨
   const canSave = (!meal || isChanged) && !submitting;
 
-  const goToList = () => router.push("/meal");
+  // 등록 화면은 `저장하고 계속 등록` 뒤 다음 날짜로 넘어가므로 입력값 자체를 견줌
+  const { leaveModal, confirmLeave, leave, markSaved } = useLeaveGuard(
+    meal ? isChanged : { date, menu },
+    "/meal",
+  );
+  const goToList = () => leave("/meal");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -184,18 +216,19 @@ export function MealForm({
           flushSync(() => {
             setSubmitting(false);
             setDateError(`${date}에는 이미 등록된 급식이 있습니다.`);
+            setDuplicateDate(date);
           });
           dateInputRef.current?.focus();
           return;
         }
       }
 
-      // 한 줄에 하나씩 적은 메뉴를 끼니마다 배열로 보냄
+      // 나눈 메뉴를 끼니마다 배열로 보냄
       const body: MealRequest = {
         date,
-        breakfast: toLines(menu.breakfast),
-        lunch: toLines(menu.lunch),
-        dinner: toLines(menu.dinner),
+        breakfast: menuItems.breakfast,
+        lunch: menuItems.lunch,
+        dinner: menuItems.dinner,
       };
       if (meal) {
         await updateMeal(meal.id, body, request.signal);
@@ -205,7 +238,7 @@ export function MealForm({
       if (!request.signal.aborted) {
         requestRef.current = null;
         if (keepGoing) {
-          // 메뉴를 비우고 다음 날로 넘김. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          // 메뉴를 비우고 다음 평일로 넘김. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
           flushSync(() => {
             setDate(getNextDate(date));
             setMenu(toMenuText());
@@ -213,6 +246,7 @@ export function MealForm({
             setSaved(`${date} 급식 등록됨`);
           });
           dateInputRef.current?.focus();
+          markSaved();
         } else {
           // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
           goToList();
@@ -270,6 +304,11 @@ export function MealForm({
             {dateError && (
               <ErrorText id={`${id}-date-error`} role="alert">
                 {dateError}
+                {duplicateDate === date && (
+                  <ErrorLink href={`/meal/${date}/edit`}>
+                    그 날짜 수정하기
+                  </ErrorLink>
+                )}
               </ErrorText>
             )}
           </FormField>
@@ -284,7 +323,7 @@ export function MealForm({
                 id={`${id}-${key}`}
                 rows={7}
                 value={menu[key]}
-                placeholder="한 줄에 메뉴 하나씩 입력하세요"
+                placeholder="메뉴를 쉼표(,)나 줄바꿈으로 나눠 입력하세요"
                 disabled={submitting}
                 aria-invalid={menuErrors[key] ? true : undefined}
                 aria-describedby={
@@ -295,11 +334,34 @@ export function MealForm({
                 onChange={(event) =>
                   setMenu((prev) => ({ ...prev, [key]: event.target.value }))
                 }
+                onPaste={(event) => {
+                  const cell = unquoteExcelCell(
+                    event.clipboardData.getData("text/plain"),
+                  );
+                  if (cell === null) return;
+                  event.preventDefault();
+                  const { value, selectionStart, selectionEnd } =
+                    event.currentTarget;
+                  const next =
+                    value.slice(0, selectionStart) +
+                    cell +
+                    value.slice(selectionEnd);
+                  setMenu((prev) => ({ ...prev, [key]: next }));
+                }}
               />
+              {/* 어떻게 나뉘어 저장될지 입력하면서 바로 보이게 함 */}
+              {menuItems[key].length > 0 && (
+                <MenuChips aria-label={`${label} 메뉴`}>
+                  {menuItems[key].map((item, itemIndex) => (
+                    <MenuChip key={itemIndex}>{item}</MenuChip>
+                  ))}
+                </MenuChips>
+              )}
               {/* Figma처럼 안내는 첫 칸(조식) 아래에만 두고 세 칸이 같이 가리킴 */}
               {index === 0 && (
                 <Hint id={`${id}-menu-hint`}>
-                  한 줄에 하나씩 입력하면 메뉴 하나로 저장됩니다(끼니마다{" "}
+                  쉼표(,)나 줄바꿈으로 나눈 항목 하나하나가 메뉴 하나로
+                  저장됩니다(끼니마다{" "}
                   {MEAL_MENU_MAX_COUNT}개, 메뉴 하나는 {MEAL_MENU_MAX_LENGTH}자까지).
                   없는 끼니는 비워 두세요. 세 끼를 모두 비우면 그 날은 급식 없음으로
                   저장됩니다.
@@ -335,7 +397,7 @@ export function MealForm({
             <SecondaryButton
               type="button"
               disabled={submitting}
-              onClick={goToList}
+              onClick={() => confirmLeave(goToList)}
             >
               취소
             </SecondaryButton>
@@ -368,6 +430,7 @@ export function MealForm({
           onDeleted={goToList}
         />
       )}
+      {leaveModal}
     </MealPage>
   );
 }

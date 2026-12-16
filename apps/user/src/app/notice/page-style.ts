@@ -24,12 +24,14 @@ export const NoticeTable = styled.div`
 const TableGrid = `
   align-items: center;
   display: grid;
+  column-gap: 16px;
   grid-template-columns: minmax(0, 1fr) 140px 180px;
-  padding: 0 14px;
+  padding-inline: 14px;
 
   @media (max-width: 640px) {
+    column-gap: 12px;
     grid-template-columns: minmax(0, 1fr) 80px 104px;
-    padding: 0 10px;
+    padding-inline: 10px;
   }
 `;
 
@@ -52,11 +54,21 @@ export const NoticeTableRow = styled.div`
   color: ${Xquare_theme.textInk};
   font-size: 14px;
   min-height: 50px;
+  padding-block: 12px;
 
-  span:nth-child(2),
-  span:nth-child(3) {
+  /* 띄어쓰기 없는 긴 제목도 칸 안에서 줄바꿈 */
+  > span:first-child {
+    overflow-wrap: anywhere;
+  }
+
+  > span:nth-child(2),
+  > span:nth-child(3) {
     color: ${Xquare_theme.textCool};
     font-size: 12px;
+  }
+
+  > span:nth-child(2) {
+    overflow-wrap: anywhere;
   }
 `;
 

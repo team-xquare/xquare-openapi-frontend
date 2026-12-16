@@ -11,6 +11,9 @@ export interface MyInfo {
   role: "USER" | "ADMIN" | "SCHEDULE_MANAGER";
 }
 
+// 관리자 권한이 없는 계정을 거절하고 403 화면으로 보낼 때 붙이는 이유 (/forbidden?reason=not-admin)
+export const NOT_ADMIN_REASON = "not-admin";
+
 export function getAdminHome(role: MyInfo["role"] | undefined) {
   if (role === "ADMIN") return "/";
   if (role === "SCHEDULE_MANAGER") return "/schedule";

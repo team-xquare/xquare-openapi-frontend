@@ -4,7 +4,7 @@ import { Xquare_colors } from "../styles/colors";
 
 const BORDER_DEFAULT = `1px solid ${Xquare_colors.slate[200]}`;
 
-export const HomePage = styled.main`
+export const HomePage = styled.div`
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -177,6 +177,8 @@ export const TodayList = styled.dl`
     color: ${Xquare_colors.slate[900]};
     margin: 0;
     min-width: 0;
+    /* 띄어쓰기 없는 긴 글은 keep-all이어도 아무 데서나 줄을 바꿔 화면을 밀지 않게 함 */
+    overflow-wrap: anywhere;
   }
 `;
 

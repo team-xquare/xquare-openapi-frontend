@@ -12,7 +12,7 @@ export const Xquare_colors: ColorGroup = {
 
   red: {
     500: "#FF5353",
-    600: "#D94040",
+    600: "#C62828",
   },
 
   // user 앱 green[500]은 #0F9959라 글자 대비가 모자라서, 같은 키를 쓰지 않고 새 키로 둠
@@ -38,6 +38,8 @@ export const Xquare_colors: ColorGroup = {
   purple: {
     100: "#F2E9FE",
     400: "#8A38F5",
+    // 사이드바 메뉴 글씨. 어두운 사이드바 배경 대비가 400(3.9:1)보다 높음 (4.7:1)
+    500: "#9650FA",
     700: "#0B001A",
   },
 };

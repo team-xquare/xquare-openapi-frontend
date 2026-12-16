@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ENDPOINT_GROUPS } from "../all-content";
@@ -15,6 +16,16 @@ export const ensureStatic = "navigation";
 
 export function generateStaticParams() {
   return CATEGORY_IDS.map((category) => ({ category }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ category: string }>;
+}): Promise<Metadata> {
+  const { category } = await params;
+  const group = ENDPOINT_GROUPS.find((item) => item.id === category);
+  return { title: group ? `${group.title} API` : "API 목록" };
 }
 
 export default function CategoryPage({

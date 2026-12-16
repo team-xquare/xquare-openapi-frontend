@@ -31,6 +31,7 @@ import { VerifyInputWrap } from "./page-style";
 import {
   INITIAL_SIGNUP_FORM,
   SIGNUP_ERROR_MESSAGES,
+  SIGNUP_HINT_MESSAGES,
   sanitizeStudentId,
   validateSignupForm,
   type SignupFormValues,
@@ -121,6 +122,14 @@ export function SignupForm() {
   const errorFor = (key: ValidatedField) =>
     serverErrors[key] ||
     (form[key] && !validations[key] ? SIGNUP_ERROR_MESSAGES[key] : "");
+
+  // 오류가 없으면 입력 규칙을 안내 문구로 보여줌
+  const messageFor = (key: keyof typeof SIGNUP_HINT_MESSAGES) => {
+    const error = errorFor(key);
+    return error
+      ? { title: error, titleColor: ERROR_COLOR }
+      : { title: SIGNUP_HINT_MESSAGES[key], titleColor: NOTICE_COLOR };
+  };
 
   const passwordCheckError =
     serverErrors.passwordCheck ||
@@ -397,8 +406,8 @@ export function SignupForm() {
               placeholder="이메일을 입력해주세요"
               type="email"
               autoComplete="email"
-              title={errorFor("email")}
-              titleColor={ERROR_COLOR}
+              {...messageFor("email")}
+              invalid={Boolean(errorFor("email"))}
               disabled={showVerifyInput}
             />
 
@@ -417,6 +426,7 @@ export function SignupForm() {
                 disabled={!showVerifyInput}
                 title={verifyCodeError || notice}
                 titleColor={verifyCodeError ? ERROR_COLOR : NOTICE_COLOR}
+                invalid={Boolean(verifyCodeError)}
               />
             </VerifyInputWrap>
           </>
@@ -433,8 +443,8 @@ export function SignupForm() {
               placeholder="학번을 입력해주세요"
               inputMode="numeric"
               autoComplete="off"
-              title={errorFor("studentId")}
-              titleColor={ERROR_COLOR}
+              {...messageFor("studentId")}
+              invalid={Boolean(errorFor("studentId"))}
             />
 
             <Input_text
@@ -443,8 +453,8 @@ export function SignupForm() {
               label="이름"
               placeholder="이름을 입력해주세요"
               autoComplete="name"
-              title={errorFor("name")}
-              titleColor={ERROR_COLOR}
+              {...messageFor("name")}
+              invalid={Boolean(errorFor("name"))}
             />
           </>
         );
@@ -468,8 +478,8 @@ export function SignupForm() {
               label="아이디"
               placeholder="사용할 아이디를 입력해주세요"
               autoComplete="username"
-              title={errorFor("username")}
-              titleColor={ERROR_COLOR}
+              {...messageFor("username")}
+              invalid={Boolean(errorFor("username"))}
             />
           </>
         );
@@ -485,8 +495,8 @@ export function SignupForm() {
               placeholder="비밀번호를 입력해주세요"
               type="password"
               autoComplete="new-password"
-              title={errorFor("password")}
-              titleColor={ERROR_COLOR}
+              {...messageFor("password")}
+              invalid={Boolean(errorFor("password"))}
             />
 
             <KeepReturnPath path="/login">
@@ -500,6 +510,7 @@ export function SignupForm() {
                   autoComplete="new-password"
                   title={passwordCheckError}
                   titleColor={ERROR_COLOR}
+                  invalid={Boolean(passwordCheckError)}
                   titleHref={loginLinkShown ? loginHref : undefined}
                 />
               )}

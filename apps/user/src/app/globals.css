@@ -52,10 +52,11 @@
   --color-link: #2563eb;
   --color-link-bright: #256ef4;
   --color-auth-link: #5050ff;
-  --color-danger: #d94040;
-  --color-danger-label: #ff5353;
+  /* 오류 글씨 · 삭제 버튼은 흰 배경 · 흰 글씨 대비 4.5:1 이상이 되는 진한 빨강 (red[600]) */
+  --color-danger: #c62828;
+  --color-danger-label: #c62828;
   --color-danger-strong: #cc2929;
-  --color-danger-fill: #ff5353;
+  --color-danger-fill: #c62828;
   --color-success: #0f9959;
   --color-pending-text: #c46700;
   --color-status-401-text: #d97706;
@@ -66,6 +67,7 @@
   --color-status-503-bg: #f5f3ff;
   --color-shadow: #00000018;
   --color-edge: transparent;
+  --color-top-bar-text: #0b001a;
 
   /* 등급 · 상태 태그. text 글씨, border 태그 테두리, bg 옅은 배경, line 옅은 카드 테두리 */
   --tone-public-text: #2e54cc;
@@ -154,6 +156,7 @@
   --color-status-503-bg: #2a2140;
   --color-shadow: #00000066;
   --color-edge: #33373e;
+  --color-top-bar-text: #e7e9ec;
 
   --tone-public-text: #8ea8ff;
   --tone-public-border: #3d4f8a;

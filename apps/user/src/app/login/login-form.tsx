@@ -10,7 +10,10 @@ import {
 import { useRouter, useSearchParams } from "next/navigation";
 import { ApiError } from "@xquare/api";
 import { api } from "@/lib/api";
-import { returnPathFromLocation } from "@/lib/return-path";
+import {
+  returnPathFromLocation,
+  SESSION_EXPIRED_PARAM,
+} from "@/lib/return-path";
 import { Button_square } from "../../components/button";
 import { Input_text } from "../../components/input";
 import { Xquare_theme } from "../../styles/colors";
@@ -30,12 +33,19 @@ import {
 
 const ERROR_COLOR = Xquare_theme.dangerLabel;
 
-// 비밀번호를 바꾼 뒤 /login?reset=done 으로 들어오면 안내를 보여줌
+// 비밀번호를 바꾼 뒤 /login?reset=done, 세션이 끝나 /login?expired=true 로 들어오면 안내를 보여줌
 // useSearchParams는 Suspense 안에서만 써야 해서 따로 뺌
 // 눈으로 보이게 폼 위에 두고, 내용을 가진 채로 새로 생기는 영역이라 화면 읽기 프로그램이
 // 확실히 읽도록 role="alert"를 씀 (role="status"는 처음부터 내용이 있으면 읽지 않는 경우가 많음)
-function ResetDoneNotice() {
+function LoginNotice() {
   const searchParams = useSearchParams();
+  if (searchParams.get(SESSION_EXPIRED_PARAM) === "true") {
+    return (
+      <AuthNotice role="alert">
+        로그인이 풀렸습니다. 다시 로그인해주세요.
+      </AuthNotice>
+    );
+  }
   if (searchParams.get("reset") !== "done") return null;
   return (
     <AuthNotice role="alert">
@@ -103,7 +113,7 @@ export function LoginForm() {
       <AuthFormCard onSubmit={handleSubmit} aria-label="로그인 폼">
         <AuthTitle>XQUARE LOGIN</AuthTitle>
         <Suspense fallback={null}>
-          <ResetDoneNotice />
+          <LoginNotice />
         </Suspense>
 
         <AuthInputs>
@@ -131,6 +141,7 @@ export function LoginForm() {
             disabled={submitting}
             title={error}
             titleColor={ERROR_COLOR}
+            invalid={Boolean(error)}
           />
           <KeepReturnPath path="/forgot-password">
             {(href) => (

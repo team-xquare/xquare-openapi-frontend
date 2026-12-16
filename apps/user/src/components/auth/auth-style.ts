@@ -46,7 +46,7 @@ export const AuthLogo = styled(Image)`
   }
 `;
 
-export const AuthPanel = styled.main`
+export const AuthPanel = styled.div`
   align-items: center;
   display: flex;
   flex: 1 1 35%;
@@ -159,13 +159,23 @@ export const AuthLinkButton = styled.button`
 
 // 비밀번호 입력칸 오른쪽 아래의 비밀번호 찾기 링크
 export const PasswordHelpLink = styled(Link)`
-  color: ${Xquare_theme.textQuiet};
+  color: ${Xquare_theme.textGray};
   display: block;
   font-family: ${AUTH_FONT_FAMILY};
   font-size: 0.8rem;
   font-weight: 500;
   text-align: right;
   width: 300px;
+
+  /* 휴대폰에서 누르는 곳만 아래로 44px 높이까지 넓힘. 위쪽 입력칸과 겹치지 않게 글자는 제자리에 두고,
+     늘어난 만큼 아래 여백을 당겨서 그 아래 배치도 그대로 둠 */
+  ${MOBILE} {
+    align-items: flex-start;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: -29px;
+    min-height: 44px;
+  }
 `;
 
 // 화면에는 안 보이고 스크린 리더만 바로 읽어주는 안내 (로그인 실패 등)

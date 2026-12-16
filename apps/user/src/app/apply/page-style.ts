@@ -10,7 +10,7 @@ const BORDER = Xquare_theme.borderInput;
 const LINE = Xquare_theme.borderZinc;
 const WARN = Xquare_tones.restricted.text;
 
-export const ApplyContainer = styled.main`
+export const ApplyContainer = styled.div`
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -235,12 +235,14 @@ const fieldBox = `
   width: 100%;
 
   &::placeholder {
-    color: ${Xquare_theme.textMuted};
+    color: ${Xquare_theme.textGray};
     opacity: 1;
   }
 
   &:focus-visible {
     border-color: ${Xquare_theme.accent};
+    /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+    box-shadow: 0 0 0 1px ${Xquare_theme.accent};
   }
 `;
 
@@ -284,8 +286,9 @@ export const ApplyFooterHint = styled.p<{ warn?: boolean }>`
   margin: 0;
 `;
 
+// 흰 글씨 대비가 4.5:1 이상이 되도록 purple[500]보다 진한 400을 씀
 export const SubmitButton = styled.button`
-  background: ${Xquare_theme.accent};
+  background: ${Xquare_theme.accentHover};
   border: 0;
   border-radius: 8px;
   color: ${Xquare_theme.onAccent};

@@ -61,6 +61,20 @@ export const CategoryApplyLink = styled(Link)`
   white-space: nowrap;
 `;
 
+// 신청서가 아직 없는 분야: 신청하기와 같은 크기의 누를 수 없는 회색 칸
+export const CategoryApplyDisabled = styled.span`
+  background-color: ${Xquare_theme.borderDisabled};
+  border-radius: 8px;
+  color: ${Xquare_theme.textQuiet};
+  cursor: not-allowed;
+  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  padding: 11px 22px;
+  white-space: nowrap;
+`;
+
 export const CategoryLead = styled.p`
   color: ${Xquare_theme.textSub};
   font-size: 16px;

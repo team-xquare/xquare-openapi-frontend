@@ -11,11 +11,19 @@ import {
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CellStatus } from "@/components/request-status/request-status-style";
+import {
+  LinkRow,
+  RowActions,
+  RowDeleteButton,
+  RowEditLink,
+  RowLink,
+  followRowLink,
+  openRowLinkInNewTab,
+} from "@/components/row-link";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import { useMyInfo } from "@/lib/my-info";
 import { fetchSchedules } from "@/lib/schedules-api";
-import { fetchSupervisions } from "@/lib/study-supervisors-api";
 import { useToday } from "@/lib/use-today";
 import {
   dedupeSchedules,
@@ -24,10 +32,8 @@ import {
   monthOf,
   toMonthKey,
   toSchedule,
-  toSupervisions,
   type Month,
   type Schedule,
-  type Supervision,
 } from "../schedule-content";
 import {
   EmptyCell,
@@ -37,9 +43,6 @@ import {
   PageHeading,
   PageTitle,
   PrimaryLink,
-  RowActions,
-  RowDeleteButton,
-  RowEditLink,
   SecondaryButton,
   VisuallyHidden,
 } from "../notice/page-style";
@@ -56,10 +59,8 @@ import {
   ScheduleTable,
   Select,
   SelectBox,
-  SmallLink,
-  SupervisionTable,
-  Unassigned,
 } from "./page-style";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 import { TimetableCard } from "./timetable-card";
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
@@ -80,13 +81,17 @@ const MONTH_PARAM = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 // useSearchParams는 미리 그릴 때 Suspense 안에 있어야 하므로, 제목과 안내는 밖에 두어 첫 화면에도 보이게 함
 export default function ScheduleListPage() {
+  // 시간표 카드는 ADMIN에게만 보여서 안내도 그에 맞춤
+  const isAdmin = useMyInfo()?.role === "ADMIN";
   return (
     <SchedulePage>
       <PageHead>
         <PageHeading>
           <PageTitle>일정 관리</PageTitle>
           <PageDescription>
-            학사 일정을 관리하고, 자습 감독과 시간표는 여기서 함께 확인합니다.
+            {isAdmin
+              ? "학사 일정을 관리합니다. 시간표도 여기서 볼 수 있습니다."
+              : "학사 일정을 관리합니다."}
           </PageDescription>
         </PageHeading>
         <PrimaryLink href="/schedule/new">학사 일정 등록</PrimaryLink>
@@ -120,15 +125,8 @@ function ScheduleList() {
   }
   const [schedules, setSchedules] = useState<Loaded<Schedule[]> | null>(null);
   const [scheduleError, setScheduleError] = useState<LoadError | null>(null);
-  const [supervisions, setSupervisions] = useState<Loaded<
-    Supervision[]
-  > | null>(null);
-  const [supervisionError, setSupervisionError] = useState<LoadError | null>(
-    null,
-  );
-  // 바뀌면 그 표를 다시 불러옴 (다시 시도 · 삭제 후)
+  // 바뀌면 표를 다시 불러옴 (다시 시도 · 삭제 후)
   const [scheduleReloadKey, setScheduleReloadKey] = useState(0);
-  const [supervisionReloadKey, setSupervisionReloadKey] = useState(0);
   const [deleteTarget, setDeleteTarget] = useState<Schedule | null>(null);
   const yearSelectRef = useRef<HTMLSelectElement>(null);
 
@@ -170,28 +168,6 @@ function ScheduleList() {
     return () => request.abort();
   }, [monthKey, router, scheduleReloadKey]);
 
-  useEffect(() => {
-    // 로그인하지 않았으면 위 effect가 로그인 화면으로 보냄
-    if (!isAdmin || !monthKey || !api.auth.isLoggedIn()) return;
-    const request = new AbortController();
-    fetchSupervisions(getMonthRange(monthOf(monthKey)), request.signal)
-      .then((response) => {
-        setSupervisions({
-          monthKey,
-          items: toSupervisions(response.supervisions),
-        });
-        setSupervisionError(null);
-      })
-      .catch((error: unknown) => {
-        if (isAbortError(error) || request.signal.aborted) return;
-        setSupervisionError({
-          monthKey,
-          message: errorMessage(error, "자습 감독을 불러오지 못했습니다."),
-        });
-      });
-    return () => request.abort();
-  }, [isAdmin, monthKey, supervisionReloadKey]);
-
   // 다른 페이지로 이동해도 화면이 숨겨진 채 상태가 남으므로,
   // 열려 있던 삭제 모달이 돌아왔을 때 배경 없이 남지 않도록 숨겨질 때 닫음
   useLayoutEffect(() => {
@@ -203,10 +179,6 @@ function ScheduleList() {
     schedules?.monthKey === monthKey ? schedules.items : null;
   const scheduleLoadError =
     scheduleError?.monthKey === monthKey ? scheduleError.message : "";
-  const supervisionRows =
-    supervisions?.monthKey === monthKey ? supervisions.items : null;
-  const supervisionLoadError =
-    supervisionError?.monthKey === monthKey ? supervisionError.message : "";
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -272,139 +244,84 @@ function ScheduleList() {
             </CardHeading>
           </CardHead>
 
-          <ScheduleTable aria-labelledby={`${id}-schedule`}>
-            <thead>
-              <tr>
-                <th scope="col">날짜</th>
-                <th scope="col">제목</th>
-                <th scope="col">설명</th>
-                <th scope="col">
-                  <VisuallyHidden>관리</VisuallyHidden>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {scheduleRows?.map((schedule) => (
-                <tr key={schedule.id}>
-                  <td>
-                    {schedule.endDate > schedule.date
-                      ? `${schedule.date} ~ ${schedule.endDate}`
-                      : schedule.date}
-                  </td>
-                  <td title={schedule.title}>{schedule.title}</td>
-                  <td title={schedule.description}>{schedule.description}</td>
-                  <td>
-                    <RowActions>
-                      <RowEditLink
-                        href={`/schedule/${schedule.id}/edit`}
-                        aria-label={`${schedule.title} 수정`}
-                      >
-                        수정
-                      </RowEditLink>
-                      <RowDeleteButton
-                        type="button"
-                        aria-label={`${schedule.title} 삭제`}
-                        onClick={() => setDeleteTarget(schedule)}
-                      >
-                        삭제
-                      </RowDeleteButton>
-                    </RowActions>
-                  </td>
-                </tr>
-              ))}
-              {/* 이미 보이는 행이 있어도 다시 불러오다 실패하면 알리고 다시 시도할 수 있게 함 */}
-              {(scheduleLoadError ||
-                scheduleRows === null ||
-                scheduleRows.length === 0) && (
-                <tr>
-                  <EmptyCell colSpan={4}>
-                    {scheduleLoadError ? (
-                      <CellStatus role="alert">
-                        {scheduleLoadError}
-                        <SecondaryButton
-                          type="button"
-                          onClick={() => {
-                            setScheduleError(null);
-                            setScheduleReloadKey((key) => key + 1);
-                          }}
-                        >
-                          다시 시도
-                        </SecondaryButton>
-                      </CellStatus>
-                    ) : scheduleRows === null ? (
-                      "학사 일정을 불러오는 중입니다."
-                    ) : (
-                      `${filter?.month}월에 등록된 학사 일정이 없습니다.`
-                    )}
-                  </EmptyCell>
-                </tr>
-              )}
-            </tbody>
-          </ScheduleTable>
-        </Card>
-
-        {isAdmin && (
-          <Card aria-labelledby={`${id}-supervision`}>
-            <CardHead>
-              <CardHeading>
-                <CardTitle id={`${id}-supervision`}>자습 감독</CardTitle>
-                <CardMeta>학교 입력 · 읽기 전용</CardMeta>
-              </CardHeading>
-              <SmallLink href="/supervisor">자습감독에서 관리</SmallLink>
-            </CardHead>
-
-            <SupervisionTable aria-labelledby={`${id}-supervision`}>
+          <TableScroll>
+            <ScheduleTable aria-labelledby={`${id}-schedule`}>
               <thead>
                 <tr>
                   <th scope="col">날짜</th>
-                  <th scope="col">2층</th>
-                  <th scope="col">3층</th>
-                  <th scope="col">4층</th>
+                  <th scope="col">제목</th>
+                  <th scope="col">설명</th>
+                  <th scope="col">
+                    <VisuallyHidden>관리</VisuallyHidden>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {supervisionRows?.map((supervision) => (
-                  <tr key={supervision.date}>
-                    <td>{supervision.date}</td>
-                    {[supervision.floor2, supervision.floor3, supervision.floor4].map(
-                      (teacher, index) => (
-                        <td key={index}>
-                          {teacher ?? <Unassigned>미배정</Unassigned>}
-                        </td>
-                      ),
-                    )}
-                  </tr>
+                {scheduleRows?.map((schedule) => (
+                  <LinkRow
+                    key={schedule.id}
+                    onClick={followRowLink}
+                    onAuxClick={openRowLinkInNewTab}
+                  >
+                    <td>
+                      <RowLink href={`/schedule/${schedule.id}/edit`} data-row-link>
+                        {schedule.endDate > schedule.date
+                          ? `${schedule.date} ~ ${schedule.endDate}`
+                          : schedule.date}
+                      </RowLink>
+                    </td>
+                    <td title={schedule.title}>{schedule.title}</td>
+                    <td title={schedule.description}>{schedule.description}</td>
+                    <td>
+                      <RowActions>
+                        <RowEditLink
+                          href={`/schedule/${schedule.id}/edit`}
+                          aria-label={`${schedule.title} 수정`}
+                        >
+                          수정
+                        </RowEditLink>
+                        <RowDeleteButton
+                          type="button"
+                          aria-label={`${schedule.title} 삭제`}
+                          onClick={() => setDeleteTarget(schedule)}
+                        >
+                          삭제
+                        </RowDeleteButton>
+                      </RowActions>
+                    </td>
+                  </LinkRow>
                 ))}
-                {(supervisionLoadError ||
-                  supervisionRows === null ||
-                  supervisionRows.length === 0) && (
+                {/* 이미 보이는 행이 있어도 다시 불러오다 실패하면 알리고 다시 시도할 수 있게 함 */}
+                {(scheduleLoadError ||
+                  scheduleRows === null ||
+                  scheduleRows.length === 0) && (
                   <tr>
                     <EmptyCell colSpan={4}>
-                      {supervisionLoadError ? (
+                      {scheduleLoadError ? (
                         <CellStatus role="alert">
-                          {supervisionLoadError}
+                          {scheduleLoadError}
                           <SecondaryButton
                             type="button"
                             onClick={() => {
-                              setSupervisionError(null);
-                              setSupervisionReloadKey((key) => key + 1);
+                              setScheduleError(null);
+                              setScheduleReloadKey((key) => key + 1);
                             }}
                           >
                             다시 시도
                           </SecondaryButton>
                         </CellStatus>
-                      ) : supervisionRows === null ? (
-                        "자습 감독을 불러오는 중입니다."
+                      ) : scheduleRows === null ? (
+                        "학사 일정을 불러오는 중입니다."
                       ) : (
-                        `${filter?.month}월에 배정된 자습 감독이 없습니다.`
+                        `${filter?.month}월에 등록된 학사 일정이 없습니다.`
                       )}
                     </EmptyCell>
                   </tr>
                 )}
               </tbody>
-            </SupervisionTable>
-          </Card>
-        )}
+            </ScheduleTable>
+          </TableScroll>
+        </Card>
 
         {isAdmin && <TimetableCard />}
       </CardList>

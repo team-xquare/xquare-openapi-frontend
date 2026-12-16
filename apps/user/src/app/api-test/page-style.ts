@@ -3,7 +3,8 @@ import { Xquare_colors, Xquare_theme, Xquare_fonts } from "../../index";
 
 const BORDER = `1px solid ${Xquare_theme.borderStrong}`;
 const ACCENT_COLOR = Xquare_theme.primaryBright;
-const PLACEHOLDER_COLOR = Xquare_theme.textPlaceholder;
+// 배경 대비 4.5:1 이상이 되는 색
+const PLACEHOLDER_COLOR = Xquare_theme.textGray;
 const DISABLED_FIELD = `
   background: ${Xquare_theme.surface};
   cursor: not-allowed;
@@ -11,7 +12,7 @@ const DISABLED_FIELD = `
 // 사이드바(280px)를 뺀 본문이 좁아 요청 바에 기본 URL이 다 안 보이는 폭
 const REQUEST_BAR_NARROW = "@media (max-width: 900px)";
 
-export const ApiTestContainer = styled.main`
+export const ApiTestContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -57,43 +58,20 @@ export const RequestBar = styled.div`
   }
 `;
 
-export const MethodSelectWrap = styled.label`
-  flex: 0 0 auto;
-  position: relative;
-
-  &::after {
-    color: ${Xquare_theme.textGray};
-    content: "▾";
-    font-size: 14px;
-    pointer-events: none;
-    position: absolute;
-    right: 19px;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-`;
-
-export const MethodSelect = styled.select`
-  appearance: none;
+// GET 하나뿐이라 고를 수 없게 고정해 보여 줌
+export const MethodBadge = styled.span`
   background: ${Xquare_theme.bg};
   border: ${BORDER};
   border-radius: 8px;
   color: ${Xquare_theme.linkBright};
-  cursor: pointer;
-  field-sizing: content;
-  font: inherit;
+  flex: 0 0 auto;
   font-size: 16px;
   font-weight: 700;
   line-height: 20px;
-  padding: 14px 32px 14px 18px;
+  padding: 14px 18px;
 
   ${REQUEST_BAR_NARROW} {
     width: 100%;
-  }
-
-  &:focus-visible {
-    border-color: ${ACCENT_COLOR};
-    outline: none;
   }
 `;
 
@@ -111,6 +89,11 @@ export const UrlInput = styled.input`
   &:focus {
     border-color: ${ACCENT_COLOR};
     outline: none;
+  }
+
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
   }
 `;
 
@@ -144,6 +127,11 @@ export const CancelButton = styled.button`
   &:focus-visible {
     border-color: ${ACCENT_COLOR};
     outline: none;
+  }
+
+  /* 마우스를 올렸을 때와 구분되게 키보드 포커스에는 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
   }
 `;
 
@@ -235,30 +223,9 @@ export const TextInput = styled.input`
     outline: none;
   }
 
-  &:disabled {
-    ${DISABLED_FIELD}
-  }
-`;
-
-export const BodyInput = styled.textarea`
-  border: ${BORDER};
-  border-radius: 6px;
-  color: ${Xquare_theme.text};
-  font-family: ${Xquare_fonts.mono};
-  font-size: 15px;
-  line-height: normal;
-  min-height: 160px;
-  padding: 12px 14px;
-  resize: vertical;
-  width: 100%;
-
-  &::placeholder {
-    color: ${PLACEHOLDER_COLOR};
-  }
-
-  &:focus {
-    border-color: ${ACCENT_COLOR};
-    outline: none;
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
   }
 
   &:disabled {
@@ -325,6 +292,19 @@ export const ResponseToolbar = styled.div`
   justify-content: space-between;
 `;
 
+// 화면에는 안 보이고 스크린 리더만 읽는 복사 결과
+export const CopyStatus = styled.span`
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+`;
+
 export const ActionList = styled.div`
   display: flex;
   gap: 10px;
@@ -345,6 +325,11 @@ export const ActionButton = styled.button`
   &:focus-visible {
     border-color: ${ACCENT_COLOR};
     outline: none;
+  }
+
+  /* 마우스를 올렸을 때와 구분되게 키보드 포커스에는 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
   }
 `;
 

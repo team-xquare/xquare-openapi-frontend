@@ -1,5 +1,6 @@
 import { createApiClient, createLocalTokenStorage } from "@xquare/api";
-import { currentPath, withReturnPath } from "./return-path";
+import { saveOpenApplyDraft } from "./apply-draft";
+import { currentPath, withReturnPath, withSessionExpired } from "./return-path";
 
 // 서버 주소. 값이 없으면 스테이징 서버를 씀 (운영 서버는 아직 준비 중)
 export const API_BASE_URL =
@@ -16,7 +17,11 @@ export const api = createApiClient({
   // 토큰 재발급까지 실패하면 다시 로그인하도록 로그인 화면으로 보내고, 로그인하면 보던 화면으로 돌아오게 함
   onSessionExpired: () => {
     if (typeof window !== "undefined") {
-      window.location.replace(withReturnPath("/login", currentPath()));
+      // 작성 중이던 신청서의 사용 목적은 로그인 뒤 다시 채울 수 있게 임시 저장
+      saveOpenApplyDraft();
+      window.location.replace(
+        withSessionExpired(withReturnPath("/login", currentPath())),
+      );
     }
   },
 });

@@ -2,7 +2,7 @@ import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors, Xquare_theme } from "../../../styles/colors";
 
-export const SuccessPage = styled.main`
+export const SuccessPage = styled.div`
   color: ${Xquare_theme.text};
   min-height: 100%;
   padding: 56px 40px;

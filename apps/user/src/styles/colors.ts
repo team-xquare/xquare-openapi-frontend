@@ -18,7 +18,7 @@ export const Xquare_colors: ColorGroup = {
   red: {
     400: "#FF9090",
     500: "#FF5353",
-    600: "#D94040",
+    600: "#C62828",
   },
 
   green: {
@@ -123,6 +123,8 @@ export const Xquare_theme = {
   shadow: "var(--color-shadow)",
   // 다크에서 코드 블록 · 모달이 배경과 섞이지 않게 두르는 1px 선 (라이트는 투명)
   edge: "var(--color-edge)",
+  // 좁은 화면 윗줄 · 펼치기 버튼의 진한 글씨 (라이트는 사이드바 배경색)
+  topBarText: "var(--color-top-bar-text)",
   // 색 버튼 위 글씨와 늘 어두운 코드 · 키 상자 위 글씨는 두 모드 모두 흰색
   onAccent: "#FFFFFF",
   onCode: "#FFFFFF",

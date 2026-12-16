@@ -42,12 +42,17 @@ export const LoginInput = styled.input`
   width: 100%;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.slate[600]};
   }
 
   &:focus {
     border-color: ${Xquare_colors.purple[400]};
     outline: none;
+  }
+
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
   }
 `;
 
@@ -56,7 +61,7 @@ export const LoginButton = styled(PrimaryButton)`
 `;
 
 export const LoginError = styled.p`
-  color: ${Xquare_colors.red[500]};
+  color: ${Xquare_colors.red[600]};
   font-size: 13px;
   line-height: normal;
   margin: 0;

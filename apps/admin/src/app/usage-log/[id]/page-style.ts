@@ -6,7 +6,7 @@ const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
 const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
 
 // 활용신청 상세(apply/[id]/page-style.ts)와 같은 모양
-export const DetailPage = styled.main`
+export const DetailPage = styled.div`
   display: flex;
   flex-direction: column;
   padding: 48px 58px 64px;

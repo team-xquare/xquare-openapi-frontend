@@ -24,6 +24,8 @@ interface InputTextProps {
   title?: string;
   titleColor?: string;
   titleHref?: string;
+  // 값이 잘못됐을 때 스크린 리더에도 알림 (aria-invalid)
+  invalid?: boolean;
   ref?: Ref<HTMLInputElement>;
 }
 
@@ -39,6 +41,7 @@ export function Input_text({
   title,
   titleColor,
   titleHref,
+  invalid = false,
   ref,
 }: InputTextProps) {
   const titleId = useId();
@@ -52,6 +55,7 @@ export function Input_text({
         onChange={onChange}
         aria-label={label}
         aria-describedby={describesInput ? titleId : undefined}
+        aria-invalid={invalid || undefined}
         placeholder={placeholder}
         disabled={disabled}
         type={type}

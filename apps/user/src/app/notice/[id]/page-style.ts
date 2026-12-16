@@ -25,8 +25,10 @@ export const NoticeTitle = styled.h2`
   color: ${Xquare_theme.textBlack};
   font-size: 24px;
   font-weight: 600;
-  line-height: normal;
-  margin: 0 0 10px;
+  line-height: 1.4;
+  margin: 0 0 14px;
+  /* 띄어쓰기 없는 긴 제목도 넘치지 않게 */
+  overflow-wrap: anywhere;
 `;
 
 export const NoticeMeta = styled.p`

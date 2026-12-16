@@ -59,8 +59,13 @@ const CreateProjectInput = styled.input<{ mypage?: boolean }>`
     border-color: ${Xquare_theme.primary};
   }
 
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${Xquare_theme.primary};
+  }
+
   &::placeholder {
-    color: ${Xquare_theme.textHint};
+    color: ${Xquare_theme.textGray};
   }
 `;
 
@@ -187,6 +192,7 @@ export function ProjectSelector({
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const valueRef = useRef(value);
   const onChangeRef = useRef(onChange);
   const [projects, setProjects] = useState<ProjectOptionData[]>([]);
@@ -255,6 +261,26 @@ export function ProjectSelector({
     return () => controller.abort();
   }, [reloadKey]);
 
+  // 방향키 · Home · End로 목록 항목 사이를 옮겨 다님
+  const moveFocus = (key: string) => {
+    const options = Array.from(
+      menuRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? [],
+    );
+    if (options.length === 0) return;
+    const last = options.length - 1;
+    const index = options.indexOf(document.activeElement as HTMLButtonElement);
+    let next = key === "End" ? last : 0;
+    if (key === "ArrowDown" && index >= 0 && index < last) next = index + 1;
+    if (key === "ArrowUp") next = index > 0 ? index - 1 : last;
+    options[next].focus();
+  };
+
+  // 항목을 고르면 포커스를 다시 선택 버튼으로 돌려 문서 맨 앞으로 튀지 않게 함
+  const closeMenu = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
   return (
     <>
       <ProjectSelectorWrap ref={wrapRef}>
@@ -269,18 +295,42 @@ export function ProjectSelector({
             }
             setOpen((current) => !current);
           }}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+            if (onLoginRequired && !api.auth.isLoggedIn()) return;
+            event.preventDefault();
+            setOpen(true);
+            // 목록이 그려진 뒤 첫 항목(위 방향키면 마지막 항목)으로 옮김
+            const key = event.key === "ArrowDown" ? "Home" : "End";
+            requestAnimationFrame(() => moveFocus(key));
+          }}
         >
           <ProjectTriggerName>{value || "프로젝트를 선택해 주세요"}</ProjectTriggerName>
-          <ProjectChevron open={open}>▾</ProjectChevron>
+          <ProjectChevron open={open} aria-hidden="true">
+            ▾
+          </ProjectChevron>
         </ProjectTrigger>
         {open && (
-          <ProjectMenu role="group" aria-label="프로젝트 목록">
+          <ProjectMenu
+            ref={menuRef}
+            role="group"
+            aria-label="프로젝트 목록"
+            onKeyDown={(event) => {
+              if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+                return;
+              }
+              event.preventDefault();
+              moveFocus(event.key);
+            }}
+          >
             {loadError && (
               <ProjectOption
                 type="button"
                 onClick={() => {
                   setLoadError(false);
                   setReloadKey((key) => key + 1);
+                  // 누른 항목이 사라지므로 포커스를 선택 버튼으로 돌림
+                  triggerRef.current?.focus();
                 }}
               >
                 <ProjectOptionName>프로젝트를 불러오지 못했습니다.</ProjectOptionName>
@@ -302,12 +352,14 @@ export function ProjectSelector({
                     project.projectId,
                     project.serviceUrl,
                   );
-                  setOpen(false);
+                  closeMenu();
                 }}
               >
                 <ProjectOptionName>
                   {project.name}
-                  {value === project.name && <ProjectCheck>✓</ProjectCheck>}
+                  {value === project.name && (
+                    <ProjectCheck aria-hidden="true">✓</ProjectCheck>
+                  )}
                 </ProjectOptionName>
                 <ProjectOptionDescription>
                   {project.description}
