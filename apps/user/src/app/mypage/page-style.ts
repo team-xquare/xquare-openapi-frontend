@@ -278,6 +278,12 @@ export const ExpiredText = styled.span`
   font-weight: 700;
 `;
 
+// 만료 임박은 만료됨(빨강)과 구분해 주황(승인 대기 태그와 같은 색)
+export const ExpiringText = styled.span`
+  color: #b86105;
+  font-weight: 700;
+`;
+
 export const EmptyProjectNote = styled.p`
   color: ${Xquare_colors.gray[600]};
   font-size: 16px;

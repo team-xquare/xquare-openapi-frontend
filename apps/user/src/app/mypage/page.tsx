@@ -30,6 +30,7 @@ import {
   RejectReasonText,
   EmptyProjectNote,
   ExpiredText,
+  ExpiringText,
   SectionTitle,
   TableCell,
   TableHeader,
@@ -52,6 +53,7 @@ import {
   AddFieldModal,
 } from "./mypage-modal";
 import {
+  daysUntil,
   formatExpiry,
   renewErrorMessage,
   renewProjectApiKey,
@@ -104,6 +106,18 @@ const toExpiryDate = (value: string) => {
 const isExpired = (value: string, today: Date) => {
   const date = toExpiryDate(value);
   return date !== null && date.getTime() < today.getTime();
+};
+
+// 만료까지 이만큼 남으면 미리 알림
+const EXPIRY_WARNING_DAYS = 7;
+
+const isExpiringSoon = (value: string, today: Date) => {
+  const date = toExpiryDate(value);
+  return (
+    date !== null &&
+    date.getTime() >= today.getTime() &&
+    daysUntil(date, today) <= EXPIRY_WARNING_DAYS
+  );
 };
 
 const formatProjectExpiry = (value: string, today: Date) => {
@@ -370,6 +384,16 @@ export default function MyPage() {
                                   있어요
                                 </InfoText>
                               </>
+                            ) : isExpiringSoon(project.expiresAt, today) ? (
+                              <>
+                                <ExpiringText>
+                                  {formatProjectExpiry(project.expiresAt, today)}
+                                </ExpiringText>
+                                <InfoText>
+                                  곧 만료돼요. 키 갱신을 누르면 오늘부터 60일로
+                                  늘어나요
+                                </InfoText>
+                              </>
                             ) : (
                               project.expiresAt &&
                               formatProjectExpiry(project.expiresAt, today)
@@ -423,9 +447,15 @@ export default function MyPage() {
                                 )}
                               </TableCell>
                               <TableCell>
-                                <Tag $tone={area.status}>
-                                  {STATUS_LABELS[area.status]}
-                                </Tag>
+                                {/* 승인됐어도 키가 만료되면 호출할 수 없음. 갱신은 카드 위 [키 갱신]으로 */}
+                                {area.status === "approved" &&
+                                isExpired(project.expiresAt, today) ? (
+                                  <Tag $tone="rejected">키 만료</Tag>
+                                ) : (
+                                  <Tag $tone={area.status}>
+                                    {STATUS_LABELS[area.status]}
+                                  </Tag>
+                                )}
                               </TableCell>
                               <TableCell>
                                 <code>{area.api}</code>
@@ -433,9 +463,12 @@ export default function MyPage() {
                               <TableCell>{area.appliedAt}</TableCell>
                               <TableCell>
                                 {area.status === "approved" ? (
-                                  <TextLink href="/api-test">
-                                    API 테스트
-                                  </TextLink>
+                                  // 키가 만료되면 호출할 수 없어 API 테스트 링크를 숨김
+                                  !isExpired(project.expiresAt, today) && (
+                                    <TextLink href="/api-test">
+                                      API 테스트
+                                    </TextLink>
+                                  )
                                 ) : area.status === "pending" ? (
                                   <TextButton
                                     type="button"
