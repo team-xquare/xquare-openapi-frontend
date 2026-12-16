@@ -48,8 +48,9 @@ export const CategoryTitle = styled.h1`
   margin: 0;
 `;
 
+// 흰 글씨 대비가 4.5:1 이상이 되도록 accent보다 진한 accentHover를 씀
 export const CategoryApplyLink = styled(Link)`
-  background-color: ${Xquare_theme.accent};
+  background-color: ${Xquare_theme.accentHover};
   border-radius: 8px;
   color: ${Xquare_theme.onAccent};
   flex-shrink: 0;
