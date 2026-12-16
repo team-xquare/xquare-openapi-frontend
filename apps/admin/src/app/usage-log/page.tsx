@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { isAbortError } from "@/lib/api-error";
 import { Pager } from "@/components/pager";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 import {
   LinkRow,
   RowLink,
@@ -92,7 +93,10 @@ export default function UsageLogPage() {
         if (isAbortError(error) || request.signal.aborted) return;
         setLoadError({
           query,
-          message: usageLogErrorMessage(error, "사용 기록을 불러오지 못했습니다."),
+          message: usageLogErrorMessage(
+            error,
+            "사용 기록을 불러오지 못했습니다.",
+          ),
         });
       });
     return () => request.abort();
@@ -153,8 +157,9 @@ export default function UsageLogPage() {
       <PageHead>
         <PageTitle>사용 기록</PageTitle>
         <PageDescription>
-          API를 호출할 때마다 남는 기록입니다. 호출 시각, 메서드, 경로, 응답 코드,
-          응답 시간을 최신순으로 보고, API 경로, 분야, 단계로 찾을 수 있습니다.
+          API를 호출할 때마다 남는 기록입니다. 호출 시각, 메서드, 경로, 응답
+          코드, 응답 시간을 최신순으로 보고, API 경로, 분야, 단계로 찾을 수
+          있습니다.
         </PageDescription>
       </PageHead>
 
@@ -241,71 +246,73 @@ export default function UsageLogPage() {
         </AlertBar>
       )}
 
-      <UsageTable aria-label="사용 기록 목록">
-        <thead>
-          <tr>
-            <th scope="col">호출 시각</th>
-            <th scope="col">메서드</th>
-            <th scope="col">경로</th>
-            <th scope="col">응답 코드</th>
-            <th scope="col">응답 시간</th>
-            <th scope="col">프로젝트</th>
-            <th scope="col">키</th>
-            <th scope="col">신청자</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((log) => (
-            <LinkRow
-              key={log.id}
-              onClick={followRowLink}
-              onAuxClick={openRowLinkInNewTab}
-            >
-              <td>
-                <RowLink href={`/usage-log/${log.id}`} data-row-link>
-                  {/* 다른 목록처럼 분까지만. 초는 상세에서 봄 */}
-                  {log.calledAt.slice(0, 16)}
-                </RowLink>
-              </td>
-              <td>{log.method}</td>
-              <td title={log.route}>{log.route}</td>
-              <td>
-                <Status ok={log.status < 400}>{log.status}</Status>
-              </td>
-              <td>{log.durationMs}ms</td>
-              <td>{log.projectId ? `#${log.projectId}` : "—"}</td>
-              <td>{log.keyPrefix ? `${log.keyPrefix}•••` : "—"}</td>
-              <td>{log.userId ? `#${log.userId}` : "—"}</td>
-            </LinkRow>
-          ))}
-          {rows.length === 0 && (
+      <TableScroll>
+        <UsageTable aria-label="사용 기록 목록">
+          <thead>
             <tr>
-              <EmptyCell colSpan={8}>
-                {errorText ? (
-                  <CellStatus role="alert">
-                    {errorText}
-                    <SearchButton type="button" onClick={retry}>
-                      다시 시도
-                    </SearchButton>
-                  </CellStatus>
-                ) : isCurrent ? (
-                  query.api ||
-                  query.field !== "all" ||
-                  query.level !== "all" ||
-                  query.method !== "all" ||
-                  query.status !== "all" ? (
-                    "조건에 맞는 사용 기록이 없습니다."
-                  ) : (
-                    "기간 안에 사용 기록이 없습니다."
-                  )
-                ) : (
-                  "사용 기록을 불러오는 중입니다."
-                )}
-              </EmptyCell>
+              <th scope="col">호출 시각</th>
+              <th scope="col">메서드</th>
+              <th scope="col">경로</th>
+              <th scope="col">응답 코드</th>
+              <th scope="col">응답 시간</th>
+              <th scope="col">프로젝트</th>
+              <th scope="col">키</th>
+              <th scope="col">신청자</th>
             </tr>
-          )}
-        </tbody>
-      </UsageTable>
+          </thead>
+          <tbody>
+            {rows.map((log) => (
+              <LinkRow
+                key={log.id}
+                onClick={followRowLink}
+                onAuxClick={openRowLinkInNewTab}
+              >
+                <td>
+                  <RowLink href={`/usage-log/${log.id}`} data-row-link>
+                    {/* 다른 목록처럼 분까지만. 초는 상세에서 봄 */}
+                    {log.calledAt.slice(0, 16)}
+                  </RowLink>
+                </td>
+                <td>{log.method}</td>
+                <td title={log.route}>{log.route}</td>
+                <td>
+                  <Status ok={log.status < 400}>{log.status}</Status>
+                </td>
+                <td>{log.durationMs}ms</td>
+                <td>{log.projectId ? `#${log.projectId}` : "—"}</td>
+                <td>{log.keyPrefix ? `${log.keyPrefix}•••` : "—"}</td>
+                <td>{log.userId ? `#${log.userId}` : "—"}</td>
+              </LinkRow>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <EmptyCell colSpan={8}>
+                  {errorText ? (
+                    <CellStatus role="alert">
+                      {errorText}
+                      <SearchButton type="button" onClick={retry}>
+                        다시 시도
+                      </SearchButton>
+                    </CellStatus>
+                  ) : isCurrent ? (
+                    query.api ||
+                    query.field !== "all" ||
+                    query.level !== "all" ||
+                    query.method !== "all" ||
+                    query.status !== "all" ? (
+                      "조건에 맞는 사용 기록이 없습니다."
+                    ) : (
+                      "기간 안에 사용 기록이 없습니다."
+                    )
+                  ) : (
+                    "사용 기록을 불러오는 중입니다."
+                  )}
+                </EmptyCell>
+              </tr>
+            )}
+          </tbody>
+        </UsageTable>
+      </TableScroll>
 
       <Pager
         page={currentPage + 1}

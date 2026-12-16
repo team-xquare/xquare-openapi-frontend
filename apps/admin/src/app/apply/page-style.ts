@@ -1,4 +1,5 @@
 import styled from "@emotion/styled";
+import { NARROW } from "../../components/sidebar/sidebar-style";
 import { Xquare_colors } from "../../styles/colors";
 import type { AccessTier } from "./apply-content";
 
@@ -117,6 +118,11 @@ export const CellStatus = styled.div`
 `;
 
 export const ApplicationTable = styled.table`
+  /* 좁은 화면에서는 칸이 글자 한두 개로 뭉개지지 않게 최소 폭을 두고 표만 가로로 스크롤 */
+  ${NARROW} {
+    min-width: 760px;
+  }
+
   border-collapse: collapse;
   table-layout: fixed;
   width: 100%;

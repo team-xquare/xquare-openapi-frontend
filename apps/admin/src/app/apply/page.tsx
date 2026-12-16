@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import { Pager } from "@/components/pager";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 import {
   fieldLabel,
   FIELD_LABELS,
@@ -171,10 +172,11 @@ export default function ApplyListPage() {
           )}
         </PageTitle>
         <PageDescription>
-          교내 분야(일정 · 자습 감독 · 동아리)는 신청하면 자동 승인되고, 제한 분야(학생 ·
-          교직원 — 개인정보가 들어가거나 민감한 데이터)는 관리자가 사용
-          목적을 보고 승인하거나 반려합니다. API 키는 프로젝트마다 하나이며,
-          프로젝트의 첫 신청 때 발급되고, 승인은 분야의 상태만 바꿉니다.
+          교내 분야(일정 · 자습 감독 · 동아리)는 신청하면 자동 승인되고, 제한
+          분야(학생 · 교직원 — 개인정보가 들어가거나 민감한 데이터)는 관리자가
+          사용 목적을 보고 승인하거나 반려합니다. API 키는 프로젝트마다
+          하나이며, 프로젝트의 첫 신청 때 발급되고, 승인은 분야의 상태만
+          바꿉니다.
         </PageDescription>
       </PageHead>
 
@@ -248,75 +250,77 @@ export default function ApplyListPage() {
         </CellStatus>
       )}
 
-      <ApplicationTable aria-label="활용신청 목록">
-        <thead>
-          <tr>
-            <th scope="col">프로젝트 · 분야</th>
-            <th scope="col">단계</th>
-            <th scope="col">상태</th>
-            <th scope="col">신청자</th>
-            <th scope="col">신청일시</th>
-            <th scope="col">구분</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((application) => {
-            const title = `${application.projectName} · ${fieldLabel(application.field)}`;
-            return (
-              <LinkRow
-                key={application.id}
-                onClick={followRowLink}
-                onAuxClick={openRowLinkInNewTab}
-              >
-                <td title={title}>
-                  <RowLink href={`/apply/${application.id}`} data-row-link>
-                    {title}
-                  </RowLink>
-                </td>
-                <td>
-                  <TierText $tier={application.tier}>
-                    {application.tier}
-                  </TierText>
-                </td>
-                <td>
-                  <StatusText $status={application.status}>
-                    {STATUS_LABELS[application.status]}
-                  </StatusText>
-                </td>
-                <td>{application.applicantName ?? "—"}</td>
-                <td>{application.appliedAt}</td>
-                <td>
-                  {application.applicationType
-                    ? TYPE_LABELS[application.applicationType]
-                    : "—"}
-                </td>
-              </LinkRow>
-            );
-          })}
-          {rows.length === 0 && (
+      <TableScroll>
+        <ApplicationTable aria-label="활용신청 목록">
+          <thead>
             <tr>
-              <EmptyCell colSpan={6}>
-                {errorHere ? (
-                  <CellStatus role="alert">
-                    {errorHere}
-                    <RetryButton type="button" onClick={retry}>
-                      다시 시도
-                    </RetryButton>
-                  </CellStatus>
-                ) : current === null ? (
-                  "활용신청 목록을 불러오는 중입니다."
-                ) : onlyPending ? (
-                  "승인 대기 중인 신청이 없습니다."
-                ) : hasFilter ? (
-                  "검색 결과가 없습니다."
-                ) : (
-                  "활용신청 내역이 없습니다."
-                )}
-              </EmptyCell>
+              <th scope="col">프로젝트 · 분야</th>
+              <th scope="col">단계</th>
+              <th scope="col">상태</th>
+              <th scope="col">신청자</th>
+              <th scope="col">신청일시</th>
+              <th scope="col">구분</th>
             </tr>
-          )}
-        </tbody>
-      </ApplicationTable>
+          </thead>
+          <tbody>
+            {rows.map((application) => {
+              const title = `${application.projectName} · ${fieldLabel(application.field)}`;
+              return (
+                <LinkRow
+                  key={application.id}
+                  onClick={followRowLink}
+                  onAuxClick={openRowLinkInNewTab}
+                >
+                  <td title={title}>
+                    <RowLink href={`/apply/${application.id}`} data-row-link>
+                      {title}
+                    </RowLink>
+                  </td>
+                  <td>
+                    <TierText $tier={application.tier}>
+                      {application.tier}
+                    </TierText>
+                  </td>
+                  <td>
+                    <StatusText $status={application.status}>
+                      {STATUS_LABELS[application.status]}
+                    </StatusText>
+                  </td>
+                  <td>{application.applicantName ?? "—"}</td>
+                  <td>{application.appliedAt}</td>
+                  <td>
+                    {application.applicationType
+                      ? TYPE_LABELS[application.applicationType]
+                      : "—"}
+                  </td>
+                </LinkRow>
+              );
+            })}
+            {rows.length === 0 && (
+              <tr>
+                <EmptyCell colSpan={6}>
+                  {errorHere ? (
+                    <CellStatus role="alert">
+                      {errorHere}
+                      <RetryButton type="button" onClick={retry}>
+                        다시 시도
+                      </RetryButton>
+                    </CellStatus>
+                  ) : current === null ? (
+                    "활용신청 목록을 불러오는 중입니다."
+                  ) : onlyPending ? (
+                    "승인 대기 중인 신청이 없습니다."
+                  ) : hasFilter ? (
+                    "검색 결과가 없습니다."
+                  ) : (
+                    "활용신청 내역이 없습니다."
+                  )}
+                </EmptyCell>
+              </tr>
+            )}
+          </tbody>
+        </ApplicationTable>
+      </TableScroll>
 
       <Pager
         page={currentPage + 1}
