@@ -28,6 +28,7 @@ import {
   ProjectStack,
   ProjectTable,
   ProjectTableWrap,
+  RejectReasonText,
   EmptyProjectNote,
   ExpiredText,
   SectionTitle,
@@ -92,7 +93,7 @@ const FIELD_CATEGORIES: Record<string, string> = {
 
 // 신청서가 있는 분야(FIELD_CATEGORIES)만 부름. 시간표처럼 없는 분야는 다시 신청 링크를 두지 않음
 const reapplyHref = (project: Project, area: Area) =>
-  `/apply/${FIELD_CATEGORIES[area.field]}?reapply=true&project=${encodeURIComponent(project.name)}&projectId=${String(project.projectId ?? "")}&serviceUrl=${encodeURIComponent(project.serviceUrl ?? "")}&purpose=${encodeURIComponent(area.purpose)}&rejectReason=${encodeURIComponent(area.rejectReason ?? "")}`;
+  `/apply/${FIELD_CATEGORIES[area.field]}?reapply=true&project=${encodeURIComponent(project.name)}&projectId=${String(project.projectId ?? "")}&serviceUrl=${encodeURIComponent(project.serviceUrl ?? "")}`;
 
 const toExpiryDate = (value: string) => {
   const dateText = value.split(" (")[0].replace(" ", "T");
@@ -406,13 +407,23 @@ export default function MyPage() {
                                     </Tag>
                                   )}
                                 </AreaName>
-                                <InfoText
-                                  $rejected={area.status === "rejected"}
-                                >
-                                  {area.status === "rejected"
-                                    ? "반려 · 사용 목적 보완 필요"
-                                    : area.description}
-                                </InfoText>
+                                {area.status === "rejected" &&
+                                area.rejectReason ? (
+                                  <RejectReasonText
+                                    $rejected
+                                    title={area.rejectReason}
+                                  >
+                                    반려 사유: {area.rejectReason}
+                                  </RejectReasonText>
+                                ) : (
+                                  <InfoText
+                                    $rejected={area.status === "rejected"}
+                                  >
+                                    {area.status === "rejected"
+                                      ? "반려 · 사용 목적 보완 필요"
+                                      : area.description}
+                                  </InfoText>
+                                )}
                               </TableCell>
                               <TableCell>
                                 <Tag $tone={area.status}>
@@ -495,6 +506,7 @@ export default function MyPage() {
         {addFieldProject && (
           <AddFieldModal
             projectName={addFieldProject.name}
+            hasApiKey={Boolean(addFieldProject.apiKey)}
             areas={addFieldProject.areas.map((area) => ({
               field: area.field,
               status: area.status,
@@ -523,6 +535,11 @@ export default function MyPage() {
             projectId={editingProject.projectId}
             projectName={editingProject.name}
             serviceUrl={editingProject.serviceUrl}
+            otherProjectNames={projects
+              .filter(
+                (project) => project.projectId !== editingProject.projectId,
+              )
+              .map((project) => project.name)}
             onClose={() => setEditingProject(null)}
             onSaved={() => void loadProjects()}
           />
