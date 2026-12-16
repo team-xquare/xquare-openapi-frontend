@@ -17,6 +17,7 @@ import {
   updateStudent,
   type StudentResponse,
 } from "@/lib/students-api";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import {
   FormError,
   LoadStatus,
@@ -25,6 +26,7 @@ import { DeleteStudentModal } from "../../delete-student-modal";
 import {
   parseStudentNumber,
   STUDENT_EMAIL_INPUT_PATTERN,
+  toBirthdayInput,
   toStudentRequest,
   validateStudentForm,
   type StudentFormField,
@@ -57,7 +59,6 @@ import {
 } from "../../new/page-style";
 
 function StudentForm({ student }: { student: StudentResponse }) {
-  const router = useRouter();
   const id = useId();
   const initialStudentNumber = String(student.studentNumber);
   const initialName = student.name;
@@ -100,11 +101,28 @@ function StudentForm({ student }: { student: StudentResponse }) {
     };
   }, [initialStudentNumber, initialName, initialBirthday, initialEmail]);
 
-  const goToList = () => router.push("/student");
+  // 앞뒤 공백만 바꾼 것은 바뀐 내용으로 보지 않음. 취소는 링크라 따로 감싸지 않아도 확인 창이 뜸
+  const { leaveModal, leave } = useLeaveGuard(
+    {
+      studentNumber,
+      name: name.trim(),
+      birthday,
+      email: email.trim(),
+    },
+    "/student",
+  );
+  const isChanged =
+    studentNumber !== initialStudentNumber ||
+    name.trim() !== initialName ||
+    birthday !== initialBirthday ||
+    email.trim() !== initialEmail;
+  const canSave = isChanged && !submitting;
+
+  const goToList = () => leave("/student");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (submitting) return;
+    if (!canSave) return;
     const invalid = validateStudentForm({
       studentNumber,
       name,
@@ -152,7 +170,7 @@ function StudentForm({ student }: { student: StudentResponse }) {
         </PageDescription>
       </PageHead>
 
-      <RegisterForm onSubmit={handleSubmit}>
+      <RegisterForm onSubmit={handleSubmit} noValidate>
         <NumberFields>
           <Field>
             <StudentFieldLabel htmlFor={`${id}-studentNumber`}>
@@ -239,7 +257,6 @@ function StudentForm({ student }: { student: StudentResponse }) {
             required
             type="text"
             inputMode="numeric"
-            maxLength={10}
             pattern="\d{4}-\d{2}-\d{2}"
             ref={(node) => {
               if (node) inputRefs.current.birthday = node;
@@ -253,9 +270,7 @@ function StudentForm({ student }: { student: StudentResponse }) {
             value={birthday}
             disabled={submitting}
             onChange={(event) => {
-              setBirthday(
-                event.target.value.replace(/[^\d-]/g, "").slice(0, 10),
-              );
+              setBirthday(toBirthdayInput(event.target.value));
               setFieldError(null);
             }}
           />
@@ -316,6 +331,10 @@ function StudentForm({ student }: { student: StudentResponse }) {
           </Note>
         </Field>
 
+        {!isChanged && !submitting && (
+          <Note id={`${id}-unchanged`}>바꾼 내용이 없어 저장할 수 없습니다.</Note>
+        )}
+
         {error && <FormError role="alert">{error}</FormError>}
 
         <Actions>
@@ -337,7 +356,13 @@ function StudentForm({ student }: { student: StudentResponse }) {
             >
               취소
             </CancelLink>
-            <SaveButton type="submit" disabled={submitting}>
+            <SaveButton
+              type="submit"
+              disabled={!canSave}
+              aria-describedby={
+                !isChanged && !submitting ? `${id}-unchanged` : undefined
+              }
+            >
               {submitting ? "저장 중…" : "저장"}
             </SaveButton>
           </ActionGroup>
@@ -350,6 +375,7 @@ function StudentForm({ student }: { student: StudentResponse }) {
           onDeleted={goToList}
         />
       )}
+      {leaveModal}
     </RegisterPage>
   );
 }

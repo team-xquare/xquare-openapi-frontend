@@ -1,5 +1,4 @@
 import type { ScheduleResponse } from "@/lib/schedules-api";
-import type { StudySupervisorDayResponse } from "@/lib/study-supervisors-api";
 
 export {
   SCHEDULE_CONTENT_MAX_LENGTH,
@@ -15,14 +14,6 @@ export interface Schedule {
   endDate: string;
   title: string;
   description?: string;
-}
-
-export interface Supervision {
-  date: string;
-  // 배정되지 않은 층은 비워 둠
-  floor2?: string;
-  floor3?: string;
-  floor4?: string;
 }
 
 export interface Month {
@@ -58,22 +49,6 @@ export const dedupeSchedules = (schedules: Schedule[]) =>
   [...new Map(schedules.map((schedule) => [schedule.id, schedule])).values()].sort(
     (a, b) => a.date.localeCompare(b.date),
   );
-
-// 배정이 없는 날(id null)은 자습 감독 표에 넣지 않음
-export const toSupervisions = (days: StudySupervisorDayResponse[]) =>
-  days
-    .filter((day) => day.id !== null)
-    .map((day): Supervision => {
-      const teacherOf = (floor: number) =>
-        day.supervisors.find((item) => item.floor === floor)?.teacher?.name;
-      return {
-        date: day.date,
-        floor2: teacherOf(2),
-        floor3: teacherOf(3),
-        floor4: teacherOf(4),
-      };
-    })
-    .sort((a, b) => a.date.localeCompare(b.date));
 
 const pad = (value: number) => String(value).padStart(2, "0");
 

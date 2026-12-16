@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { isMealDate } from "../../../meal-content";
@@ -8,6 +9,10 @@ import { MealEditForm } from "../../meal-form";
 export function generateStaticParams() {
   return [{ date: "2000-01-01" }];
 }
+
+export const metadata: Metadata = {
+  title: "급식 수정",
+};
 
 export default function MealEditPage({
   params,

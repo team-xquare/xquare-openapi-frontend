@@ -57,43 +57,20 @@ export const RequestBar = styled.div`
   }
 `;
 
-export const MethodSelectWrap = styled.label`
-  flex: 0 0 auto;
-  position: relative;
-
-  &::after {
-    color: ${Xquare_colors.gray[600]};
-    content: "▾";
-    font-size: 14px;
-    pointer-events: none;
-    position: absolute;
-    right: 19px;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-`;
-
-export const MethodSelect = styled.select`
-  appearance: none;
+// GET 하나뿐이라 고를 수 없게 고정해 보여 줌
+export const MethodBadge = styled.span`
   background: ${Xquare_colors.white};
   border: ${BORDER};
   border-radius: 8px;
   color: ${ACCENT_COLOR};
-  cursor: pointer;
-  field-sizing: content;
-  font: inherit;
+  flex: 0 0 auto;
   font-size: 16px;
   font-weight: 700;
   line-height: 20px;
-  padding: 14px 32px 14px 18px;
+  padding: 14px 18px;
 
   ${REQUEST_BAR_NARROW} {
     width: 100%;
-  }
-
-  &:focus-visible {
-    border-color: ${ACCENT_COLOR};
-    outline: none;
   }
 `;
 
@@ -240,32 +217,6 @@ export const TextInput = styled.input`
   }
 `;
 
-export const BodyInput = styled.textarea`
-  border: ${BORDER};
-  border-radius: 6px;
-  color: ${Xquare_colors.slate[900]};
-  font-family: ${Xquare_fonts.mono};
-  font-size: 15px;
-  line-height: normal;
-  min-height: 160px;
-  padding: 12px 14px;
-  resize: vertical;
-  width: 100%;
-
-  &::placeholder {
-    color: ${PLACEHOLDER_COLOR};
-  }
-
-  &:focus {
-    border-color: ${ACCENT_COLOR};
-    outline: none;
-  }
-
-  &:disabled {
-    ${DISABLED_FIELD}
-  }
-`;
-
 export const FieldHint = styled.p`
   color: ${Xquare_colors.gray[600]};
   font-size: 14px;
@@ -323,6 +274,19 @@ export const ResponseToolbar = styled.div`
   flex-wrap: wrap;
   gap: 12px;
   justify-content: space-between;
+`;
+
+// 화면에는 안 보이고 스크린 리더만 읽는 복사 결과
+export const CopyStatus = styled.span`
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
 `;
 
 export const ActionList = styled.div`

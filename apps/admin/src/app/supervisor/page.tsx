@@ -39,6 +39,7 @@ import {
   SecondaryButton,
   VisuallyHidden,
 } from "../notice/page-style";
+import { getListYears } from "../meal-content";
 import { DeleteSupervisionModal } from "./delete-supervision-modal";
 import {
   ErrorText,
@@ -91,8 +92,7 @@ export default function SupervisorListPage() {
   const currentMonth = today ? Number(today.slice(5, 7)) : null;
   const pickedYear = year ?? currentYear;
   const pickedMonth = month ?? currentMonth;
-  const years =
-    currentYear === null ? [] : [currentYear - 1, currentYear, currentYear + 1];
+  const years = currentYear === null ? [] : getListYears(currentYear);
   const applied: Filter | null =
     filter ??
     (currentYear !== null && currentMonth !== null

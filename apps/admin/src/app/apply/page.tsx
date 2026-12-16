@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
+import { Pager } from "@/components/pager";
 import {
   fieldLabel,
   FIELD_LABELS,
@@ -30,18 +31,14 @@ import {
   EmptyCell,
   FilterBar,
   FilterSelect,
-  PageButton,
   PageDescription,
   PageHead,
-  PageList,
   PageTitle,
-  Pager,
   RetryButton,
   SearchButton,
   SearchInput,
   StatusText,
   TierText,
-  Total,
 } from "./page-style";
 
 export default function ApplyListPage() {
@@ -315,40 +312,12 @@ export default function ApplyListPage() {
         </tbody>
       </ApplicationTable>
 
-      <Pager>
-        <Total role="status">
-          {summary ? `전체 ${summary.totalCount}건` : ""}
-        </Total>
-        <PageList aria-label="페이지">
-          <PageButton
-            type="button"
-            disabled={currentPage === 0}
-            onClick={() => setPage(currentPage - 1)}
-          >
-            이전
-          </PageButton>
-          {Array.from({ length: pageCount }, (_, index) => index).map(
-            (pageIndex) => (
-              <PageButton
-                key={pageIndex}
-                type="button"
-                aria-label={`${pageIndex + 1}페이지`}
-                aria-current={pageIndex === currentPage ? "page" : undefined}
-                onClick={() => setPage(pageIndex)}
-              >
-                {pageIndex + 1}
-              </PageButton>
-            ),
-          )}
-          <PageButton
-            type="button"
-            disabled={currentPage >= pageCount - 1}
-            onClick={() => setPage(currentPage + 1)}
-          >
-            다음
-          </PageButton>
-        </PageList>
-      </Pager>
+      <Pager
+        page={currentPage + 1}
+        pageCount={pageCount}
+        total={summary ? `전체 ${summary.totalCount}건` : ""}
+        onPageChange={(pageNumber) => setPage(pageNumber - 1)}
+      />
     </ApplyPage>
   );
 }

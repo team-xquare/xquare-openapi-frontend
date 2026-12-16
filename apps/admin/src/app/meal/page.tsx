@@ -20,6 +20,7 @@ import { fetchMeals, type MealResponse } from "@/lib/meals-api";
 import { useToday } from "@/lib/use-today";
 import {
   MEAL_TIMES,
+  getListYears,
   getMonthDates,
   getWeekday,
   isWeekend,
@@ -100,7 +101,7 @@ function MealMonthList({ today }: { today: string }) {
   const [deleteTarget, setDeleteTarget] = useState<MealResponse | null>(null);
   const yearSelectRef = useRef<HTMLSelectElement>(null);
 
-  const years = [baseYear - 1, baseYear, baseYear + 1];
+  const years = getListYears(baseYear);
   const periodKey = `${period.year}-${period.month}`;
 
   // 다른 화면에서 돌아와 다시 보일 때와 조회를 누를 때도 effect가 다시 돌아 최신 급식을 받음

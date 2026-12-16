@@ -17,30 +17,25 @@ import {
   openRowLinkInNewTab,
 } from "@/components/row-link";
 import { DeleteStudentModal } from "./delete-student-modal";
+import { Pager } from "@/components/pager";
 import {
   EmptyCell,
   FilterBar,
   FilterSelect,
   Heading,
   Notice,
-  PageButton,
   PageDescription,
   PageHead,
-  PageList,
   PageTitle,
-  Pager,
   PrimaryLink,
   RetryButton,
   SearchButton,
   SearchInput,
   StudentPage,
   StudentTable,
-  Total,
 } from "./page-style";
 
 const PAGE_SIZE = 20;
-// 학생이 수백 명이라 페이지 번호는 10개씩 끊어 보여 줌
-const PAGE_GROUP_SIZE = 10;
 
 export default function StudentListPage() {
   const router = useRouter();
@@ -109,12 +104,6 @@ export default function StudentListPage() {
   const rows = loadError ? [] : (list?.content ?? []);
   const pageCount = Math.max(1, list?.totalPage ?? 1);
   const currentPage = Math.min(page, pageCount);
-  const groupStart =
-    Math.floor((currentPage - 1) / PAGE_GROUP_SIZE) * PAGE_GROUP_SIZE + 1;
-  const pageNumbers = Array.from(
-    { length: Math.min(PAGE_GROUP_SIZE, pageCount - groupStart + 1) },
-    (_, index) => groupStart + index,
-  );
   const isFiltered =
     query.keyword !== "" ||
     query.grade !== "all" ||
@@ -254,35 +243,12 @@ export default function StudentListPage() {
         </tbody>
       </StudentTable>
 
-      <Pager>
-        <Total role="status">전체 {list?.totalCount ?? 0}명</Total>
-        <PageList aria-label="페이지">
-          <PageButton
-            type="button"
-            disabled={currentPage === 1}
-            onClick={() => setPage(currentPage - 1)}
-          >
-            이전
-          </PageButton>
-          {pageNumbers.map((pageNumber) => (
-            <PageButton
-              key={pageNumber}
-              type="button"
-              aria-current={pageNumber === currentPage ? "page" : undefined}
-              onClick={() => setPage(pageNumber)}
-            >
-              {pageNumber}
-            </PageButton>
-          ))}
-          <PageButton
-            type="button"
-            disabled={currentPage === pageCount}
-            onClick={() => setPage(currentPage + 1)}
-          >
-            다음
-          </PageButton>
-        </PageList>
-      </Pager>
+      <Pager
+        page={currentPage}
+        pageCount={pageCount}
+        total={`전체 ${list?.totalCount ?? 0}명`}
+        onPageChange={setPage}
+      />
 
       {deleteTarget && (
         <DeleteStudentModal
