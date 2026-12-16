@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ApiError } from "@xquare/api";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { Modal } from "../../../components/modal";
 import { EmailVerificationModal } from "../email-verification-modal";
 import { ResendButton } from "../email-verification-modal-style";
@@ -54,7 +55,6 @@ import {
 export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
   const searchParams = useSearchParams();
   const initialPurpose = useInitialPurpose();
-  const router = useRouter();
   // 로그아웃 상태면 로그인 화면으로 바로 보내지 않고 로그인 안내 모달을 띄움
   const myInfo = useMyInfo({ redirectToLogin: false });
   const config = CATEGORY_CONFIG[category];
@@ -80,6 +80,8 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
       : undefined,
   );
   const [purpose, setPurpose] = useState(initialPurpose);
+  // 떠날 때 물을지 견줄 처음 사용 목적. 다시 신청에서 서버의 이전 목적으로 채우면 그 값
+  const [startPurpose, setStartPurpose] = useState(initialPurpose);
   const [isReapplyLoadFailed, setIsReapplyLoadFailed] = useState(false);
   const [serviceUrl, setServiceUrl] = useState(
     searchParams.get("serviceUrl") ?? "",
@@ -113,8 +115,10 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
         setRejectReason(field?.rejectReason?.trim().slice(0, 300) ?? "");
         // 사용자가 이미 적기 시작했으면 덮어쓰지 않음
         const previousPurpose = field?.purpose?.slice(0, 200) ?? "";
-        if (previousPurpose)
+        if (previousPurpose) {
           setPurpose((current) => current || previousPurpose);
+          setStartPurpose((current) => current || previousPurpose);
+        }
       })
       .catch((error: unknown) => {
         // 로그아웃 상태(401)면 로그인 안내 모달이 따로 뜨므로 사유 문구는 숨김
@@ -124,6 +128,12 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
       });
     return () => request.abort();
   }, [reapplyProjectId, category]);
+
+  // 사용 목적을 처음 채운 값과 다르게 적었을 때만 떠날 때 물음
+  const { leaveModal, leave } = useLeaveGuard(
+    purpose.trim() !== startPurpose.trim(),
+    "/",
+  );
 
   const canSubmit =
     project.trim().length > 0 &&
@@ -239,9 +249,7 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
               </>
             ) : canSubmit && myInfo.kind === "loading" ? (
               "학교 이메일 정보를 불러오는 중이에요."
-            ) : (
-              "신청하면 학교 이메일로 인증 코드를 보내요."
-            )
+            ) : null
           }
         />
       </ApplyForm>
@@ -280,11 +288,13 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
           onClose={() => setIsVerificationOpen(false)}
           email={myInfo.kind === "loaded" ? myInfo.info.email : ""}
           onVerify={async (emailVerifiedToken) => {
+            setSubmitError("");
+            if (projectId === undefined) {
+              const message = "프로젝트를 다시 선택해 주세요.";
+              setSubmitError(message);
+              throw new Error(message);
+            }
             try {
-              setSubmitError("");
-              if (projectId === undefined) {
-                throw new Error("프로젝트 ID가 없습니다.");
-              }
               const result = await applyProjectFields(projectId, {
                 fields: [
                   {
@@ -302,20 +312,28 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
                 appliedAt: result.fields[0]?.appliedAt,
               });
               saveAppliedPurpose(project.trim(), category, purpose.trim());
-              router.push(
+              // 신청을 마쳤으니 묻지 않고 넘어감
+              leave(
                 `/apply/success?serviceName=${encodeURIComponent(project.trim())}&category=${category}`,
               );
             } catch (error) {
-              setSubmitError(
-                "프로젝트와 분야 신청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.",
-              );
-              throw error;
+              // 이미 신청했거나 대기 중인 경우 등은 서버가 준 사유를 그대로 보여 줌
+              const message =
+                error instanceof ApiError && error.message
+                  ? error.message
+                  : "분야 신청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.";
+              setSubmitError(message);
+              throw error instanceof ApiError ? error : new Error(message);
             }
           }}
         />
       )}
-      {submitError && <p role="alert">{submitError}</p>}
+      {/* 인증 창이 열려 있으면 창 안에 같은 오류가 보이므로 창을 닫은 뒤에만 보여 줌 */}
+      {submitError && !isVerificationOpen && (
+        <p role="alert">{submitError}</p>
+      )}
       {loginModal}
+      {leaveModal}
     </ApplyContainer>
   );
 }

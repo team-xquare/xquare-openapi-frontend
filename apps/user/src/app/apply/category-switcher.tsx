@@ -59,6 +59,8 @@ export function CategorySwitcher({
           aria-current={group.id === category ? "page" : undefined}
           prefetch={false}
           onClick={() => saveApplyDraft(values.purpose)}
+          // 입력값을 들고 가므로(사용 목적은 임시 저장) 작성 중 이탈 확인을 띄우지 않음
+          data-keeps-input=""
         >
           {group.title}
         </CategoryChip>

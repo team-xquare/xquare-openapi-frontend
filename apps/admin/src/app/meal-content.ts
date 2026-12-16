@@ -15,10 +15,12 @@ const toDate = (date: string) => {
 
 export const getWeekday = (date: string) => WEEKDAYS[toDate(date).getDay()];
 
-// 다음 날. `저장하고 계속 등록`에서 이어서 쓸 날짜
+// 다음 평일. `저장하고 계속 등록`에서 이어서 쓸 날짜라 주말은 건너뜀
 export const getNextDate = (date: string) => {
   const next = toDate(date);
-  next.setDate(next.getDate() + 1);
+  do {
+    next.setDate(next.getDate() + 1);
+  } while (next.getDay() === 0 || next.getDay() === 6);
   return formatDate(next.getFullYear(), next.getMonth() + 1, next.getDate());
 };
 
@@ -26,6 +28,14 @@ export const isWeekend = (date: string) => {
   const day = toDate(date).getDay();
   return day === 0 || day === 6;
 };
+
+// 목록 연도 선택지. 지난 자료도 찾아볼 수 있게 2020년부터 내년까지
+const FIRST_LIST_YEAR = 2020;
+export const getListYears = (currentYear: number) =>
+  Array.from(
+    { length: Math.max(currentYear + 2 - FIRST_LIST_YEAR, 1) },
+    (_, index) => FIRST_LIST_YEAR + index,
+  );
 
 export const formatDate = (year: number, month: number, day: number) =>
   `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;

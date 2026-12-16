@@ -28,6 +28,7 @@ import {
   ProjectStack,
   ProjectTable,
   ProjectTableWrap,
+  RejectReasonText,
   EmptyProjectNote,
   ExpiredText,
   SectionTitle,
@@ -406,13 +407,23 @@ export default function MyPage() {
                                     </Tag>
                                   )}
                                 </AreaName>
-                                <InfoText
-                                  $rejected={area.status === "rejected"}
-                                >
-                                  {area.status === "rejected"
-                                    ? "반려 · 사용 목적 보완 필요"
-                                    : area.description}
-                                </InfoText>
+                                {area.status === "rejected" &&
+                                area.rejectReason ? (
+                                  <RejectReasonText
+                                    $rejected
+                                    title={area.rejectReason}
+                                  >
+                                    반려 사유: {area.rejectReason}
+                                  </RejectReasonText>
+                                ) : (
+                                  <InfoText
+                                    $rejected={area.status === "rejected"}
+                                  >
+                                    {area.status === "rejected"
+                                      ? "반려 · 사용 목적 보완 필요"
+                                      : area.description}
+                                  </InfoText>
+                                )}
                               </TableCell>
                               <TableCell>
                                 <Tag $tone={area.status}>
@@ -495,6 +506,7 @@ export default function MyPage() {
         {addFieldProject && (
           <AddFieldModal
             projectName={addFieldProject.name}
+            hasApiKey={Boolean(addFieldProject.apiKey)}
             areas={addFieldProject.areas.map((area) => ({
               field: area.field,
               status: area.status,
@@ -523,6 +535,11 @@ export default function MyPage() {
             projectId={editingProject.projectId}
             projectName={editingProject.name}
             serviceUrl={editingProject.serviceUrl}
+            otherProjectNames={projects
+              .filter(
+                (project) => project.projectId !== editingProject.projectId,
+              )
+              .map((project) => project.name)}
             onClose={() => setEditingProject(null)}
             onSaved={() => void loadProjects()}
           />
