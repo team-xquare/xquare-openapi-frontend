@@ -132,6 +132,14 @@ export const SupervisionTable = styled(NoticeTable)`
   th:nth-of-type(6) {
     width: auto;
   }
+
+  /* 층별 교직원 이름은 말줄임으로 숨기지 않고, 길면 칸 안에서 줄을 바꿔 다 보임 */
+  td:nth-of-type(3),
+  td:nth-of-type(4),
+  td:nth-of-type(5) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
 `;
 
 export const Muted = styled.span`
