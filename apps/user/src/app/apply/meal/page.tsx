@@ -97,7 +97,7 @@ export default function MealApplyPage() {
         setSubmitError(
           failureMessage(
             error,
-            "급식 분야 신청에 실패했습니다. 잠시 후 다시 시도해주세요.",
+            "급식 분야 신청에 실패했습니다. 잠시 후 다시 시도해 주세요.",
           ),
         );
       } finally {
@@ -132,7 +132,7 @@ export default function MealApplyPage() {
                   setProjectId(selectedProjectId);
                 }}
               />
-              <FieldHint>새 프로젝트는 목록 맨 아래에서 만들 수 있어요.</FieldHint>
+              <FieldHint>새 프로젝트는 목록 맨 아래에서 만들 수 있습니다.</FieldHint>
             </Field>
             <ServiceUrlField
               value={serviceUrl}
@@ -156,7 +156,7 @@ export default function MealApplyPage() {
           warn={!canSubmit && hasStarted}
           hint={
             blockedReason ||
-            "신청하면 바로 이 프로젝트의 API 키로 호출할 수 있어요."
+            "신청하면 바로 이 프로젝트의 API 키로 호출할 수 있습니다."
           }
         >
           {isSubmitting ? "신청 중..." : "신청하기"}

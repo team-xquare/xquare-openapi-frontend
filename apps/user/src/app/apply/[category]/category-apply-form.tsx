@@ -180,7 +180,7 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
           )}
           {isReapplyLoadFailed && (
             <RejectNoticeReason>
-              반려 사유를 불러오지 못했어요. 새로고침하면 다시 불러와요.
+              반려 사유를 불러오지 못했습니다. 새로고침하면 다시 불러옵니다.
             </RejectNoticeReason>
           )}
         </RejectNotice>
@@ -219,8 +219,8 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
               )}
               <FieldHint>
                 {isReapply
-                  ? "반려된 분야는 같은 프로젝트에서만 다시 신청할 수 있어요."
-                  : "새 프로젝트는 목록 맨 아래에서 만들 수 있어요."}
+                  ? "반려된 분야는 같은 프로젝트에서만 다시 신청할 수 있습니다."
+                  : "새 프로젝트는 목록 맨 아래에서 만들 수 있습니다."}
               </FieldHint>
             </Field>
             <ServiceUrlField
@@ -252,20 +252,20 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
               blockedReason
             ) : myInfo.kind === "error" ? (
               <>
-                학교 이메일 정보를 불러오지 못했어요.{" "}
+                학교 이메일 정보를 불러오지 못했습니다.{" "}
                 <ResendButton type="button" onClick={myInfo.retry}>
                   다시 시도
                 </ResendButton>
               </>
             ) : canSubmit && myInfo.kind === "loading" ? (
-              "학교 이메일 정보를 불러오는 중이에요."
+              "학교 이메일 정보를 불러오는 중입니다."
             ) : null
           }
         />
       </ApplyForm>
       {isConfirmOpen && (
         <Modal
-          title="이 내용으로 신청할까요?"
+          title="이 내용으로 신청하시겠습니까?"
           description={
             <>
               {config.title.replace(" 활용신청", "")} · 제한 API · 프로젝트{" "}
@@ -331,7 +331,7 @@ export function CategoryApplyForm({ category }: { category: ApplyCategory }) {
               // 429 · 서버 오류는 오류 화면의 상태별 문구를 보여 줌
               const message = failureMessage(
                 error,
-                "분야 신청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.",
+                "분야 신청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
               );
               setSubmitError(message);
               throw error instanceof ApiError ? error : new Error(message);

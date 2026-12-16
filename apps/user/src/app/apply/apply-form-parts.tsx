@@ -40,17 +40,17 @@ const PURPOSE_MAX_LENGTH = 200;
 const TIER_TEXT = {
   public: {
     tag: "공개 API · 신청하면 바로 사용",
-    description: "신청하면 바로 사용할 수 있는 공개 API예요.",
+    description: "신청하면 바로 사용할 수 있는 공개 API입니다.",
   },
   school: {
     tag: "교내 API · 자동 승인",
     description:
-      "학교 구성원이 쓸 수 있는 교내 API예요. 사용 목적을 적고 이메일 인증을 하면 바로 승인되고, 이 프로젝트의 API 키로 호출할 수 있어요.",
+      "학교 구성원이 쓸 수 있는 교내 API입니다. 사용 목적을 적고 이메일 인증을 하면 바로 승인되고, 이 프로젝트의 API 키로 호출할 수 있습니다.",
   },
   restricted: {
     tag: "제한 API · 관리자 승인 필요",
     description:
-      "개인정보가 들어간 제한 API예요. 사용 목적을 자세히 적어 신청하면 관리자가 확인한 뒤 승인하고, 승인되면 이 프로젝트의 API 키로 호출할 수 있어요.",
+      "개인정보가 들어간 제한 API입니다. 사용 목적을 자세히 적어 신청하면 관리자가 확인한 뒤 승인하고, 승인되면 이 프로젝트의 API 키로 호출할 수 있습니다.",
   },
 } as const;
 
@@ -90,7 +90,7 @@ export function ApplyIntro({
         </CategoryInfoHeading>
         <CategoryInfoDescription>
           {isReapply
-            ? "이메일 인증 후 관리자가 다시 검토하고, 승인되면 이 프로젝트의 API 키로 호출할 수 있어요."
+            ? "이메일 인증 후 관리자가 다시 검토하고, 승인되면 이 프로젝트의 API 키로 호출할 수 있습니다."
             : TIER_TEXT[access].description}
         </CategoryInfoDescription>
       </CategoryInfoCard>
@@ -140,7 +140,7 @@ export function ServiceUrlField({
           id="service-url"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="서비스 URL을 입력해주세요."
+          placeholder="서비스 URL을 입력해 주세요."
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "service-url-error" : undefined}
         />
@@ -202,10 +202,10 @@ export function PurposeField({
 // 신청하기가 비활성일 때 무엇이 빠졌는지 알리는 문구 (모두 채웠으면 빈 문자열)
 export function applyBlockedReason(hasProject: boolean, hasPurpose: boolean) {
   if (!hasProject && !hasPurpose) {
-    return "프로젝트를 선택하고 사용 목적을 입력하면 신청할 수 있어요.";
+    return "프로젝트를 선택하고 사용 목적을 입력하면 신청할 수 있습니다.";
   }
-  if (!hasProject) return "프로젝트를 선택하면 신청할 수 있어요.";
-  if (!hasPurpose) return "사용 목적을 입력하면 신청할 수 있어요.";
+  if (!hasProject) return "프로젝트를 선택하면 신청할 수 있습니다.";
+  if (!hasPurpose) return "사용 목적을 입력하면 신청할 수 있습니다.";
   return "";
 }
 
