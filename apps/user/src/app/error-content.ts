@@ -1,3 +1,5 @@
+import { ApiError } from "@xquare/api";
+
 // 예외 페이지 문구 (상태 코드별)
 
 export type ErrorStatus = 401 | 403 | 404 | 429 | 500;
@@ -61,3 +63,12 @@ export const ERROR_PAGES: Record<ErrorStatus, ErrorPageContent> = {
     ],
   },
 };
+
+// 화면 안에서 요청이 실패했을 때 보여 줄 문구.
+// 429 · 5xx는 예외 페이지와 같은 문구, 그 밖의 서버 오류는 서버 메시지, 서버에 닿지 못했으면 fallback
+export function failureMessage(error: unknown, fallback: string) {
+  if (!(error instanceof ApiError)) return fallback;
+  if (error.status === 429) return ERROR_PAGES[429].description;
+  if (error.status >= 500) return ERROR_PAGES[500].description;
+  return error.message || fallback;
+}

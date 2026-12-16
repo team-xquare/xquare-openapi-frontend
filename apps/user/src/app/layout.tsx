@@ -6,6 +6,7 @@ import { Roboto_Mono } from "next/font/google";
 import "./globals.css";
 import AppLayout from "./AppLayout";
 import EmotionRegistry from "./EmotionRegistry";
+import { SIDEBAR_COLLAPSE_SCRIPT } from "../lib/sidebar-collapse";
 
 const pretendard = localFont({
   src: [
@@ -25,13 +26,24 @@ const robotoMono = Roboto_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "XQUARE Open api",
+  title: {
+    default: "XQUARE DSM Open API",
+    template: "%s | XQUARE DSM Open API",
+  },
   description: "Xquare School-Information Access Module",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ko" className={`${pretendard.variable} ${robotoMono.variable}`}>
+    <html
+      lang="ko"
+      className={`${pretendard.variable} ${robotoMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* 사이드바를 접어 뒀으면 첫 화면부터 접힌 모양으로 그림 */}
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_COLLAPSE_SCRIPT }} />
+      </head>
       <body suppressHydrationWarning>
         <EmotionRegistry>
           <Suspense fallback={null}>

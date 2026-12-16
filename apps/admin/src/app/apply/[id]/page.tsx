@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ApplicationDetailContent } from "./application-detail-content";
 
@@ -6,6 +7,10 @@ import { ApplicationDetailContent } from "./application-detail-content";
 export function generateStaticParams() {
   return [{ id: "0" }];
 }
+
+export const metadata: Metadata = {
+  title: "활용신청 상세",
+};
 
 export default function ApplicationDetailPage({
   params,

@@ -6,7 +6,7 @@ export const MyPageContainer = styled.div`
   color: ${Xquare_colors.slate[900]};
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: 44px;
   min-height: 100%;
   padding: 54px 46px 80px;
   word-break: keep-all;
@@ -28,7 +28,7 @@ export const PageTitle = styled.h1`
 
 export const PageLead = styled.p`
   color: ${Xquare_colors.gray[600]};
-  font-size: 16px;
+  font-size: 17px;
   margin: 0;
 `;
 
@@ -45,7 +45,7 @@ export const ProjectArea = styled.div`
 `;
 
 export const SectionTitle = styled.h2`
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1.4;
   margin: 0;
@@ -62,7 +62,7 @@ export const AccountDetails = styled.dl`
 
 export const AccountRow = styled.div`
   display: grid;
-  font-size: 15px;
+  font-size: 16px;
   grid-template-columns: 140px minmax(0, 1fr);
   line-height: 1.5;
 
@@ -111,7 +111,7 @@ const ButtonBase = `
   color: ${Xquare_colors.slate[900]};
   cursor: pointer;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   min-height: 44px;
   padding: 0 18px;
@@ -139,7 +139,7 @@ export const ProjectCard = styled.article`
   border: 1px solid ${Xquare_colors.slate[200]};
   border-radius: 12px;
   margin-bottom: 0;
-  padding: 22px 24px;
+  padding: 28px 32px;
 `;
 
 export const ProjectList = styled.div`
@@ -162,7 +162,7 @@ export const ProjectCardHeader = styled.header`
 `;
 
 export const ProjectName = styled.h3`
-  font-size: 18px;
+  font-size: 20px;
   margin: 0;
 `;
 
@@ -172,7 +172,7 @@ export const ProjectNameEdit = styled.button`
   color: ${Xquare_colors.blue[500]};
   cursor: pointer;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   margin-left: 8px;
   padding: 0;
@@ -189,8 +189,8 @@ export const ProjectMeta = styled.dl`
 
 export const FieldMeta = styled.div`
   display: grid;
-  font-size: 14px;
-  grid-template-columns: 100px minmax(0, 1fr);
+  font-size: 16px;
+  grid-template-columns: 120px minmax(0, 1fr);
 
   dt {
     color: ${Xquare_colors.gray[600]};
@@ -199,14 +199,6 @@ export const FieldMeta = styled.div`
   dd {
     margin: 0;
   }
-`;
-
-export const ApiKeyCell = styled.code`
-  background: ${Xquare_colors.slate[100]};
-  border-radius: 4px;
-  color: ${Xquare_colors.gray[700]};
-  font-size: 13px;
-  padding: 2px 8px;
 `;
 
 export const ProjectTableWrap = styled.div`
@@ -219,7 +211,7 @@ export const ProjectTable = styled.table`
   border-collapse: separate;
   border-radius: 8px;
   border-spacing: 0;
-  font-size: 14px;
+  font-size: 15px;
   min-width: 860px;
   overflow: hidden;
   width: 100%;
@@ -232,14 +224,14 @@ export const TableHeader = styled.th`
   border-bottom: 1px solid ${Xquare_colors.slate[200]};
   color: ${Xquare_colors.gray[600]};
   font-weight: 600;
-  padding: 12px 14px;
+  padding: 14px 16px;
   text-align: left;
   white-space: nowrap;
 `;
 
 export const TableCell = styled.td`
   border-bottom: 1px solid ${Xquare_colors.slate[200]};
-  padding: 12px 14px;
+  padding: 14px 16px;
   vertical-align: middle;
 
   &:first-child {
@@ -255,7 +247,7 @@ export const TableCell = styled.td`
     border-bottom: 0;
   }
   code {
-    font-size: 13px;
+    font-size: 14px;
   }
 `;
 
@@ -268,8 +260,17 @@ export const AreaName = styled.div`
 export const InfoText = styled.p<{ $rejected?: boolean; $noMargin?: boolean }>`
   color: ${(props) =>
     props.$rejected ? Xquare_colors.red[600] : Xquare_colors.gray[600]};
-  font-size: 14px;
+  font-size: 16px;
   margin: ${(props) => (props.$noMargin ? 0 : "4px 0 0")};
+`;
+
+// 반려 사유는 두 줄까지만 보여 줌 (전체는 다시 신청 화면에서)
+export const RejectReasonText = styled(InfoText)`
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 `;
 
 export const ExpiredText = styled.span`
@@ -277,9 +278,15 @@ export const ExpiredText = styled.span`
   font-weight: 700;
 `;
 
+// 만료 임박은 만료됨(빨강)과 구분해 주황(승인 대기 태그와 같은 색)
+export const ExpiringText = styled.span`
+  color: #b86105;
+  font-weight: 700;
+`;
+
 export const EmptyProjectNote = styled.p`
   color: ${Xquare_colors.gray[600]};
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.5;
   margin: 16px 0 0;
 `;

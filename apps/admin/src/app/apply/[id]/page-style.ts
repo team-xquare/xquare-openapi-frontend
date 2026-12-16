@@ -33,6 +33,8 @@ export const PageDescription = styled.p`
   font-size: 16px;
   line-height: normal;
   margin: 0;
+  /* 띄어쓰기 없는 긴 프로젝트 이름도 줄을 바꿔 화면을 밀지 않게 함 */
+  overflow-wrap: anywhere;
 `;
 
 export const DetailCard = styled.dl`
@@ -60,7 +62,8 @@ export const DetailRow = styled.div`
   dd {
     color: ${Xquare_colors.slate[900]};
     margin: 0;
-    font-size: 15px;    // 끊을 곳이 없는 긴 값(서비스 URL 등)이 카드 밖으로 넘치지 않게 함
+    font-size: 15px;
+    /* 끊을 곳이 없는 긴 값(프로젝트 이름 · 서비스 URL 등)이 카드 밖으로 넘치지 않게 함 */
     overflow-wrap: anywhere;
   }
 `;
@@ -128,6 +131,24 @@ export const ApproveButton = styled.button`
   background: ${Xquare_colors.purple[400]};
   border: 1px solid ${Xquare_colors.purple[400]};
   color: ${Xquare_colors.white};
+`;
+
+// 처리한 뒤 다음 승인 대기 신청으로 가는 링크. 승인 버튼과 같은 모양
+export const NextLink = styled(Link)`
+  ${ACTION_BUTTON}
+  background: ${Xquare_colors.purple[400]};
+  border: 1px solid ${Xquare_colors.purple[400]};
+  color: ${Xquare_colors.white};
+  display: inline-flex;
+  justify-content: center;
+  padding: 13px 20px;
+  width: auto;
+`;
+
+export const NextNote = styled.p`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 14px;
+  margin: 0;
 `;
 
 export const ReasonTextarea = styled.textarea`
@@ -252,7 +273,16 @@ export const ModalSummary = styled.dl`
   dd {
     font-size: 14px;
     margin: 0;
+    overflow-wrap: anywhere;
   }
+`;
+
+// 사용 목적 · 반려 사유처럼 길 수 있는 글. 줄바꿈은 그대로, 너무 길면 이 칸 안에서 스크롤
+export const ModalLongText = styled.dd`
+  max-height: 160px;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  white-space: pre-wrap;
 `;
 
 export const ModalActions = styled.form`
@@ -293,6 +323,13 @@ export const ModalCancelButton = styled.button`
 export const ModalApproveButton = styled.button`
   ${MODAL_BUTTON}
   background: ${Xquare_colors.purple[400]};
+  border: 0;
+  color: ${Xquare_colors.white};
+`;
+
+export const ModalRejectButton = styled.button`
+  ${MODAL_BUTTON}
+  background: ${Xquare_colors.red[600]};
   border: 0;
   color: ${Xquare_colors.white};
 `;

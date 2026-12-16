@@ -9,31 +9,40 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
-import { fetchAllNotices, type NoticeSummary } from "../notice-content";
+import {
+  fetchAllNotices,
+  takeSavedNoticeMessage,
+  type NoticeSummary,
+} from "../notice-content";
 import { errorMessage, isAbortError } from "@/lib/api-error";
+import {
+  LinkRow,
+  RowActions,
+  RowDeleteButton,
+  RowEditLink,
+  RowLink,
+  followRowLink,
+  openRowLinkInNewTab,
+} from "@/components/row-link";
 import { DeleteNoticeModal } from "./delete-notice-modal";
+import { Pager } from "@/components/pager";
 import {
   CellStatus,
   EmptyCell,
   NoticePage,
+  NoticeSaved,
   NoticeTable,
-  PageButton,
   PageDescription,
   PageHead,
   PageHeading,
-  PageList,
   PageTitle,
-  Pager,
-  PagerTotal,
   PrimaryLink,
-  RowActions,
-  RowDeleteButton,
-  RowEditLink,
   SearchBar,
   SearchInput,
   SecondaryButton,
   VisuallyHidden,
 } from "./page-style";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 
 const PAGE_SIZE = 10;
 
@@ -48,6 +57,8 @@ export default function NoticeListPage() {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<NoticeSummary | null>(null);
+  // 등록 · 수정 화면에서 저장하고 돌아왔을 때의 안내
+  const [savedMessage, setSavedMessage] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // 다른 화면에서 돌아와 다시 보일 때도 effect가 다시 돌아 최신 목록을 받음
@@ -58,14 +69,17 @@ export default function NoticeListPage() {
       return;
     }
     const request = new AbortController();
+    // 안내는 취소되지 않은 요청이 끝날 때 꺼냄. 다시 불러올 때(삭제 뒤 · 다시 시도)는 비어 있어 지난 안내가 지워짐
     fetchAllNotices(request.signal)
       .then((list) => {
         setNotices(list);
         setLoadError("");
+        setSavedMessage(takeSavedNoticeMessage());
       })
       .catch((error: unknown) => {
         if (isAbortError(error) || request.signal.aborted) return;
         setLoadError(errorMessage(error, "공지 목록을 불러오지 못했습니다."));
+        setSavedMessage(takeSavedNoticeMessage());
       });
     return () => request.abort();
   }, [router, reloadKey]);
@@ -73,7 +87,10 @@ export default function NoticeListPage() {
   // 다른 페이지로 이동해도 화면이 숨겨진 채 상태가 남으므로,
   // 열려 있던 삭제 모달이 돌아왔을 때 배경 없이 남지 않도록 숨겨질 때 닫음
   useLayoutEffect(() => {
-    return () => setDeleteTarget(null);
+    return () => {
+      setDeleteTarget(null);
+      setSavedMessage("");
+    };
   }, []);
 
   const filtered = (notices ?? []).filter((notice) => notice.title.includes(query));
@@ -116,6 +133,9 @@ export default function NoticeListPage() {
         <SecondaryButton type="submit">검색</SecondaryButton>
       </SearchBar>
 
+      {/* 스크린 리더가 새 안내를 읽도록 자리는 늘 두고 글만 바꿈 */}
+      <NoticeSaved role="status">{savedMessage}</NoticeSaved>
+
       {/* 목록이 이미 보이는데 다시 불러오기(삭제 뒤 · 다시 들어올 때)가 실패하면
           빈 행 자리가 없어 알 수 없으므로 표 위에 알림 */}
       {loadError && rows.length > 0 && (
@@ -133,105 +153,88 @@ export default function NoticeListPage() {
         </CellStatus>
       )}
 
-      <NoticeTable aria-label="공지 목록">
-        <thead>
-          <tr>
-            <th scope="col">제목</th>
-            <th scope="col">작성자</th>
-            <th scope="col">작성일시</th>
-            <th scope="col">최종 수정</th>
-            <th scope="col">
-              <VisuallyHidden>관리</VisuallyHidden>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((notice) => (
-            <tr key={notice.id}>
-              <td title={notice.title}>{notice.title}</td>
-              <td>{notice.author}</td>
-              <td>{notice.createdAt}</td>
-              <td>{notice.updatedAt ?? "—"}</td>
-              <td>
-                <RowActions>
-                  <RowEditLink
-                    href={`/notice/${notice.id}/edit`}
-                    aria-label={`${notice.title} 수정`}
-                  >
-                    수정
-                  </RowEditLink>
-                  <RowDeleteButton
-                    type="button"
-                    aria-label={`${notice.title} 삭제`}
-                    onClick={() => setDeleteTarget(notice)}
-                  >
-                    삭제
-                  </RowDeleteButton>
-                </RowActions>
-              </td>
-            </tr>
-          ))}
-          {rows.length === 0 && (
+      <TableScroll>
+        <NoticeTable aria-label="공지 목록">
+          <thead>
             <tr>
-              <EmptyCell colSpan={5}>
-                {loadError ? (
-                  <CellStatus role="alert">
-                    {loadError}
-                    <SecondaryButton
-                      type="button"
-                      onClick={() => {
-                        setLoadError("");
-                        setReloadKey((key) => key + 1);
-                      }}
-                    >
-                      다시 시도
-                    </SecondaryButton>
-                  </CellStatus>
-                ) : notices === null ? (
-                  "공지 목록을 불러오는 중입니다."
-                ) : query ? (
-                  "검색 결과가 없습니다."
-                ) : (
-                  "등록된 공지가 없습니다."
-                )}
-              </EmptyCell>
+              <th scope="col">제목</th>
+              <th scope="col">작성자</th>
+              <th scope="col">최종 수정 일시</th>
+              <th scope="col">
+                <VisuallyHidden>관리</VisuallyHidden>
+              </th>
             </tr>
-          )}
-        </tbody>
-      </NoticeTable>
-
-      <Pager>
-        <PagerTotal role="status">전체 {filtered.length}건</PagerTotal>
-        <PageList aria-label="페이지">
-          <SecondaryButton
-            type="button"
-            disabled={currentPage === 1}
-            onClick={() => setPage(currentPage - 1)}
-          >
-            이전
-          </SecondaryButton>
-          {Array.from({ length: pageCount }, (_, index) => index + 1).map(
-            (pageNumber) => (
-              <PageButton
-                key={pageNumber}
-                type="button"
-                aria-label={`${pageNumber}페이지`}
-                aria-current={pageNumber === currentPage ? "page" : undefined}
-                onClick={() => setPage(pageNumber)}
+          </thead>
+          <tbody>
+            {rows.map((notice) => (
+              <LinkRow
+                key={notice.id}
+                onClick={followRowLink}
+                onAuxClick={openRowLinkInNewTab}
               >
-                {pageNumber}
-              </PageButton>
-            ),
-          )}
-          <SecondaryButton
-            type="button"
-            disabled={currentPage === pageCount}
-            onClick={() => setPage(currentPage + 1)}
-          >
-            다음
-          </SecondaryButton>
-        </PageList>
-      </Pager>
+                <td title={notice.title}>
+                  <RowLink href={`/notice/${notice.id}/edit`} data-row-link>
+                    {notice.title}
+                  </RowLink>
+                </td>
+                <td>{notice.author}</td>
+                {/* 수정한 적이 없으면 작성 일시가 마지막으로 바뀐 때 */}
+                <td>{notice.updatedAt ?? notice.createdAt}</td>
+                <td>
+                  <RowActions>
+                    <RowEditLink
+                      href={`/notice/${notice.id}/edit`}
+                      aria-label={`${notice.title} 수정`}
+                    >
+                      수정
+                    </RowEditLink>
+                    <RowDeleteButton
+                      type="button"
+                      aria-label={`${notice.title} 삭제`}
+                      onClick={() => setDeleteTarget(notice)}
+                    >
+                      삭제
+                    </RowDeleteButton>
+                  </RowActions>
+                </td>
+              </LinkRow>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <EmptyCell colSpan={4}>
+                  {loadError ? (
+                    <CellStatus role="alert">
+                      {loadError}
+                      <SecondaryButton
+                        type="button"
+                        onClick={() => {
+                          setLoadError("");
+                          setReloadKey((key) => key + 1);
+                        }}
+                      >
+                        다시 시도
+                      </SecondaryButton>
+                    </CellStatus>
+                  ) : notices === null ? (
+                    "공지 목록을 불러오는 중입니다."
+                  ) : query ? (
+                    "검색 결과가 없습니다."
+                  ) : (
+                    "등록된 공지가 없습니다."
+                  )}
+                </EmptyCell>
+              </tr>
+            )}
+          </tbody>
+        </NoticeTable>
+      </TableScroll>
+
+      <Pager
+        page={currentPage}
+        pageCount={pageCount}
+        total={`전체 ${filtered.length}건`}
+        onPageChange={setPage}
+      />
 
       {deleteTarget && (
         <DeleteNoticeModal

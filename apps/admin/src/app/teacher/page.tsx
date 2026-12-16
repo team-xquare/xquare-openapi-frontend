@@ -12,11 +12,21 @@ import { CellStatus } from "@/components/request-status/request-status-style";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import type { PageResponse } from "@/lib/api-types";
+import { Pager } from "@/components/pager";
 import {
   fetchTeachers,
   type TeacherResponse,
   type TeacherSubject,
 } from "@/lib/teachers-api";
+import {
+  LinkRow,
+  RowActions,
+  RowDeleteButton,
+  RowEditLink,
+  RowLink,
+  followRowLink,
+  openRowLinkInNewTab,
+} from "@/components/row-link";
 import { DeleteTeacherModal } from "./delete-teacher-modal";
 import {
   TEACHER_CLASS_NUMBERS,
@@ -26,8 +36,6 @@ import {
   formatHomeroom,
 } from "./teacher-content";
 import {
-  DeleteButton,
-  EditLink,
   EmptyCell,
   FilterBar,
   FilterSelect,
@@ -35,22 +43,18 @@ import {
   LeaderBadge,
   Notice,
   OfficeInput,
-  PageButton,
   PageDescription,
   PageHead,
-  PageList,
   PageTitle,
-  Pager,
   PrimaryLink,
   RetryButton,
-  RowActions,
   SearchButton,
   SearchInput,
   TeacherPage,
   TeacherTable,
-  Total,
   Unassigned,
 } from "./page-style";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 
 const PAGE_SIZE = 20;
 
@@ -236,120 +240,111 @@ export default function TeacherListPage() {
         여기에 반영됩니다.
       </Notice>
 
-      <TeacherTable aria-label="교직원 목록">
-        <thead>
-          <tr>
-            <th>이름</th>
-            <th>담당 학년·반</th>
-            <th>담당 과목</th>
-            <th>교무실</th>
-            <th>직책</th>
-            <th>담당 동아리</th>
-            <th>부장</th>
-            <th>관리</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((teacher) => (
-            <tr key={teacher.id}>
-              <td>{teacher.name}</td>
-              <td>
-                {formatHomeroom(teacher) ?? <Unassigned>담임 아님</Unassigned>}
-              </td>
-              <td>
-                {teacher.subject ? (
-                  TEACHER_SUBJECT_LABELS[teacher.subject]
-                ) : (
-                  <Unassigned>없음</Unassigned>
-                )}
-              </td>
-              <td>{teacher.office}</td>
-              <td>
-                {teacher.position ? (
-                  TEACHER_POSITION_LABELS[teacher.position]
-                ) : (
-                  <Unassigned>없음</Unassigned>
-                )}
-              </td>
-              <td>
-                {teacher.club ? (
-                  teacher.club.name
-                ) : (
-                  <Unassigned>없음</Unassigned>
-                )}
-              </td>
-              <td>{teacher.isManager && <LeaderBadge>부장</LeaderBadge>}</td>
-              <td>
-                <RowActions>
-                  <EditLink href={`/teacher/${teacher.id}/edit`}>수정</EditLink>
-                  <DeleteButton
-                    type="button"
-                    onClick={() => setDeleteTarget(teacher)}
-                  >
-                    삭제
-                  </DeleteButton>
-                </RowActions>
-              </td>
-            </tr>
-          ))}
-          {rows.length === 0 && (
+      <TableScroll>
+        <TeacherTable aria-label="교직원 목록">
+          <thead>
             <tr>
-              <EmptyCell colSpan={8}>
-                {loadError ? (
-                  <CellStatus role="alert">
-                    {loadError}
-                    <RetryButton
-                      type="button"
-                      onClick={() => {
-                        setLoadError("");
-                        setReloadKey((key) => key + 1);
-                      }}
-                    >
-                      다시 시도
-                    </RetryButton>
-                  </CellStatus>
-                ) : data === null ? (
-                  "교직원 목록을 불러오는 중입니다."
-                ) : (
-                  "검색 결과가 없습니다."
-                )}
-              </EmptyCell>
+              <th>이름</th>
+              <th>담당 학년·반</th>
+              <th>담당 과목</th>
+              <th>교무실</th>
+              <th>직책</th>
+              <th>담당 동아리</th>
+              <th>부장</th>
+              <th>관리</th>
             </tr>
-          )}
-        </tbody>
-      </TeacherTable>
-
-      <Pager>
-        <Total role="status">전체 {data?.totalCount ?? 0}명</Total>
-        <PageList aria-label="페이지">
-          <PageButton
-            type="button"
-            disabled={currentPage === 1}
-            onClick={() => changePage(currentPage - 1)}
-          >
-            이전
-          </PageButton>
-          {Array.from({ length: pageCount }, (_, index) => index + 1).map(
-            (pageNumber) => (
-              <PageButton
-                key={pageNumber}
-                type="button"
-                aria-current={pageNumber === currentPage ? "page" : undefined}
-                onClick={() => changePage(pageNumber)}
+          </thead>
+          <tbody>
+            {rows.map((teacher) => (
+              <LinkRow
+                key={teacher.id}
+                onClick={followRowLink}
+                onAuxClick={openRowLinkInNewTab}
               >
-                {pageNumber}
-              </PageButton>
-            ),
-          )}
-          <PageButton
-            type="button"
-            disabled={currentPage === pageCount}
-            onClick={() => changePage(currentPage + 1)}
-          >
-            다음
-          </PageButton>
-        </PageList>
-      </Pager>
+                <td>
+                  <RowLink href={`/teacher/${teacher.id}/edit`} data-row-link>
+                    {teacher.name}
+                  </RowLink>
+                </td>
+                <td>
+                  {formatHomeroom(teacher) ?? <Unassigned>담임 아님</Unassigned>}
+                </td>
+                <td>
+                  {teacher.subject ? (
+                    TEACHER_SUBJECT_LABELS[teacher.subject]
+                  ) : (
+                    <Unassigned>없음</Unassigned>
+                  )}
+                </td>
+                <td>{teacher.office}</td>
+                <td>
+                  {teacher.position ? (
+                    TEACHER_POSITION_LABELS[teacher.position]
+                  ) : (
+                    <Unassigned>없음</Unassigned>
+                  )}
+                </td>
+                <td>
+                  {teacher.club ? (
+                    teacher.club.name
+                  ) : (
+                    <Unassigned>없음</Unassigned>
+                  )}
+                </td>
+                <td>{teacher.isManager && <LeaderBadge>부장</LeaderBadge>}</td>
+                <td>
+                  <RowActions>
+                    <RowEditLink
+                      href={`/teacher/${teacher.id}/edit`}
+                      aria-label={`${teacher.name} 수정`}
+                    >
+                      수정
+                    </RowEditLink>
+                    <RowDeleteButton
+                      type="button"
+                      aria-label={`${teacher.name} 삭제`}
+                      onClick={() => setDeleteTarget(teacher)}
+                    >
+                      삭제
+                    </RowDeleteButton>
+                  </RowActions>
+                </td>
+              </LinkRow>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <EmptyCell colSpan={8}>
+                  {loadError ? (
+                    <CellStatus role="alert">
+                      {loadError}
+                      <RetryButton
+                        type="button"
+                        onClick={() => {
+                          setLoadError("");
+                          setReloadKey((key) => key + 1);
+                        }}
+                      >
+                        다시 시도
+                      </RetryButton>
+                    </CellStatus>
+                  ) : data === null ? (
+                    "교직원 목록을 불러오는 중입니다."
+                  ) : (
+                    "검색 결과가 없습니다."
+                  )}
+                </EmptyCell>
+              </tr>
+            )}
+          </tbody>
+        </TeacherTable>
+      </TableScroll>
+
+      <Pager
+        page={currentPage}
+        pageCount={pageCount}
+        total={`전체 ${data?.totalCount ?? 0}명`}
+        onPageChange={changePage}
+      />
 
       {deleteTarget && (
         <DeleteTeacherModal

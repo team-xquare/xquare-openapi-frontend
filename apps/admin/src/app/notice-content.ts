@@ -53,6 +53,22 @@ function toNoticeSummary(response: NoticeSummaryResponse): NoticeSummary {
   };
 }
 
+// 저장한 뒤 목록에 한 번 보여 줄 안내. 목록 화면이 다시 보일 때 꺼내 씀.
+// 목록 요청이 취소돼 꺼내지 못한 안내가 한참 뒤에 다시 보이지 않도록 잠깐만 유효함
+const SAVED_MESSAGE_TTL_MS = 5000;
+let saved: { message: string; at: number } | null = null;
+
+export function setSavedNoticeMessage(message: string) {
+  saved = { message, at: Date.now() };
+}
+
+export function takeSavedNoticeMessage() {
+  const message =
+    saved && Date.now() - saved.at < SAVED_MESSAGE_TTL_MS ? saved.message : "";
+  saved = null;
+  return message;
+}
+
 // 서버가 한 번에 주는 최대 건수
 const LIST_FETCH_SIZE = 100;
 
@@ -69,20 +85,27 @@ export async function fetchAllNotices(signal?: AbortSignal) {
   }
 }
 
-// 공지 한 페이지(최신순)와 전체 건수. 홈의 최근 공지 · 공지 현황에 씀
-export async function fetchNoticePage(
-  page: number,
-  size: number,
-  signal?: AbortSignal,
-) {
-  const response = await api.get<NoticeListResponse>(
-    `/notices?page=${page}&size=${size}`,
-    { signal },
-  );
-  return {
-    notices: response.notices.map(toNoticeSummary),
-    totalCount: response.totalCount,
-  };
+// 홈의 최근 공지 · 공지 현황. 최신순 첫 페이지와 전체 건수, 작성 일시가 month("2026-09")인 건수.
+// 최신순이라 그 달보다 오래된 공지가 나올 때까지만 다음 페이지를 받아 셈
+export async function fetchNoticeOverview(month: string, signal?: AbortSignal) {
+  const fetchPage = (page: number) =>
+    api.get<NoticeListResponse>(
+      `/notices?page=${page}&size=${LIST_FETCH_SIZE}`,
+      { signal },
+    );
+  const first = await fetchPage(0);
+  const notices = first.notices.map(toNoticeSummary);
+  let monthCount = 0;
+  for (let page = 0, response = first; ; page += 1) {
+    const inMonth = response.notices.filter((notice) =>
+      notice.createdAt.startsWith(month),
+    ).length;
+    monthCount += inMonth;
+    if (inMonth < response.notices.length || page + 1 >= response.totalPage) {
+      return { notices, totalCount: first.totalCount, monthCount };
+    }
+    response = await fetchPage(page + 1);
+  }
 }
 
 export async function fetchNotice(id: string, signal?: AbortSignal): Promise<Notice> {
