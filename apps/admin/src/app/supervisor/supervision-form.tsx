@@ -50,6 +50,7 @@ import {
   RequiredMark,
   SecondaryButton,
 } from "../notice/page-style";
+import { ErrorLink } from "../meal/page-style";
 import { DeleteSupervisionModal } from "./delete-supervision-modal";
 import {
   ChoiceError,
@@ -95,6 +96,8 @@ export function SupervisionForm({
   const [date, setDate] = useState(startDate);
   const [teachers, setTeachers] = useState(initialTeachers);
   const [dateError, setDateError] = useState("");
+  // 이미 배정이 있어 막힌 날짜. 날짜를 바꾸면 링크가 사라짐
+  const [duplicateDate, setDuplicateDate] = useState("");
   const [floorsError, setFloorsError] = useState("");
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -203,6 +206,7 @@ export function SupervisionForm({
         if (existing.id !== null && existing.id !== supervision?.id) {
           if (!request.signal.aborted) {
             setDateError(`${date}에는 이미 등록된 배정이 있습니다.`);
+            setDuplicateDate(date);
           }
           return;
         }
@@ -215,13 +219,15 @@ export function SupervisionForm({
       if (!request.signal.aborted) {
         requestRef.current = null;
         if (keepGoing) {
-          // 배정을 비우고 다음 날로 넘김. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          // 층별 교직원은 이어서 고치기 쉽게 그대로 두고 다음 평일로 넘김.
+          // 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
           flushSync(() => {
             setDate(getNextDate(date));
-            setTeachers(toFloorTeachers());
             setFloorsError("");
             setSubmitting(false);
-            setSaved(`${date} 자습감독 등록됨`);
+            setSaved(
+              `${date} 자습감독 등록됨. 층별 교직원은 그대로 남겨 둡니다.`,
+            );
           });
           dateInputRef.current?.focus();
           markSaved();
@@ -282,6 +288,11 @@ export function SupervisionForm({
             {dateError && (
               <ErrorText id={`${id}-date-error`} role="alert">
                 {dateError}
+                {duplicateDate === date && (
+                  <ErrorLink href={`/supervisor/${date}/edit`}>
+                    그 날짜 수정하기
+                  </ErrorLink>
+                )}
               </ErrorText>
             )}
           </FormField>

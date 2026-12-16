@@ -8,6 +8,10 @@ const SECTION_GAP = "20px";
 const NAV_GAP = "18px";
 const NAV_PADDING = "0 24px 22px";
 
+// 이 폭부터 사이드바를 본문 옆에 두고, 더 좁으면 메뉴 버튼으로 여는 덮개로 씀
+export const DESKTOP = "@media (min-width: 1024px)";
+export const NARROW = "@media (max-width: 1023.98px)";
+
 export const SidebarContainer = styled.div`
   display: flex;
   position: fixed;
@@ -18,6 +22,25 @@ export const SidebarContainer = styled.div`
   width: ${SIDEBAR_WIDTH};
   transition: width ${ANIMATION_DURATION} ease;
   cursor: default;
+
+  /* 좁은 화면에서는 닫아 두고, 열면 본문 위에 덮음. 닫혀 있을 때는 포커스도 가지 않음 */
+  ${NARROW} {
+    transform: translateX(-100%);
+    /* 닫을 때는 밀려 나간 뒤에 숨기고, 열 때는 바로 보이게 해서 포커스를 옮길 수 있게 함 */
+    transition:
+      transform 0.2s ease,
+      visibility 0s linear 0.2s;
+    visibility: hidden;
+    z-index: 20;
+
+    &[data-open="true"] {
+      transform: none;
+      transition:
+        transform 0.2s ease,
+        visibility 0s;
+      visibility: visible;
+    }
+  }
 `;
 
 export const SidebarContent = styled.div`
@@ -101,4 +124,68 @@ export const SidebarNavContainer = styled.nav`
   gap: ${NAV_GAP};
   padding: ${NAV_PADDING};
   width: 100%;
+`;
+
+// 좁은 화면에서 메뉴 버튼이 있는 윗줄 높이
+export const TOP_BAR_HEIGHT = "56px";
+
+// 좁은 화면에서만 보이는 윗줄 (메뉴 버튼)
+export const SidebarTopBar = styled.div`
+  display: none;
+
+  ${NARROW} {
+    align-items: center;
+    background: ${Xquare_colors.white};
+    border-bottom: 1px solid ${Xquare_colors.slate[200]};
+    display: flex;
+    gap: 4px;
+    height: ${TOP_BAR_HEIGHT};
+    left: 0;
+    padding: 0 8px;
+    position: fixed;
+    right: 0;
+    top: 0;
+    z-index: 9;
+  }
+`;
+
+export const SidebarTopBarTitle = styled.span`
+  color: ${Xquare_colors.purple[700]};
+  font-size: 15px;
+  font-weight: 700;
+`;
+
+export const SidebarMenuButton = styled.button`
+  align-items: center;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: ${Xquare_colors.purple[700]};
+  cursor: pointer;
+  display: inline-flex;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  width: 44px;
+
+  &:focus-visible {
+    outline: 2px solid ${Xquare_colors.purple[700]};
+    outline-offset: -2px;
+  }
+`;
+
+// 열린 메뉴 바깥을 누르면 닫히도록 본문을 덮는 막
+export const SidebarBackdrop = styled.div`
+  display: none;
+
+  ${NARROW} {
+    &[data-open="true"] {
+      background: rgba(11, 0, 26, 0.4);
+      display: block;
+      inset: 0;
+      position: fixed;
+      z-index: 19;
+    }
+  }
 `;

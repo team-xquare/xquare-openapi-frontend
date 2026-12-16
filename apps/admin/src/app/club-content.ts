@@ -38,36 +38,45 @@ export const fetchAllClubs = (signal?: AbortSignal) =>
 export const fetchAllTeachers = (signal?: AbortSignal) =>
   fetchAllPages((page) => fetchTeachers({ page, size: MAX_PAGE_SIZE }, signal));
 
-const MAX_SEARCH_RESULTS = 8;
+// 학생 검색 결과를 한 번에 보여 주는 수. `더 보기`를 누를 때마다 이만큼 늘림
+export const SEARCH_RESULTS_STEP = 8;
 
-// 이름 또는 학번 앞자리로 찾음. 학생 API에 학번 검색이 없어 학번은 앞 두 자리로
-// 학년 · 반을 좁혀 받은 뒤 화면에서 앞자리가 같은 학생만 거름
+// 이름 또는 학번 앞자리로 limit명까지 찾고, 더 있는지도 알려 줌.
+// 학생 API에 학번 검색이 없어 학번은 앞 두 자리로 학년 · 반을 좁혀 받은 뒤
+// 화면에서 앞자리가 같은 학생만 거름
 export async function searchStudents(
   query: string,
+  limit: number,
   signal?: AbortSignal,
-): Promise<StudentResponse[]> {
+): Promise<{ students: StudentResponse[]; hasMore: boolean }> {
   const keyword = query.trim();
-  if (!keyword) return [];
+  if (!keyword) return { students: [], hasMore: false };
 
   if (!/^\d+$/.test(keyword)) {
     const page = await fetchStudents(
-      { name: keyword, size: MAX_SEARCH_RESULTS },
+      { name: keyword, size: Math.min(limit, MAX_PAGE_SIZE) },
       signal,
     );
-    return page.content;
+    // 한 번에 받을 수 있는 수를 넘으면 더 늘릴 수 없어 `더 보기`를 감춤
+    return {
+      students: page.content,
+      hasMore: limit < MAX_PAGE_SIZE && page.totalCount > page.content.length,
+    };
   }
 
   // 학번은 네 자리, 학년은 1 ~ 3이라 그 밖이면 서버에 묻지 않음
   const grade = Number(keyword[0]);
-  if (keyword.length > 4 || grade < 1 || grade > 3) return [];
+  if (keyword.length > 4 || grade < 1 || grade > 3) {
+    return { students: [], hasMore: false };
+  }
   const classNum = keyword.length >= 2 ? Number(keyword[1]) : undefined;
 
   const page = await fetchStudents(
     { grade, classNum, size: MAX_PAGE_SIZE },
     signal,
   );
-  return page.content
+  const matched = page.content
     .filter((student) => String(student.studentNumber).startsWith(keyword))
-    .sort((a, b) => a.studentNumber - b.studentNumber)
-    .slice(0, MAX_SEARCH_RESULTS);
+    .sort((a, b) => a.studentNumber - b.studentNumber);
+  return { students: matched.slice(0, limit), hasMore: matched.length > limit };
 }
