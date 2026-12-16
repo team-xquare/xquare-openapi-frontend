@@ -25,6 +25,13 @@ const hasPageBefore = () => {
   return index !== undefined ? index >= 2 : window.history.length > 2;
 };
 
+// 세션 만료처럼 확인 없이 페이지를 떠나야 할 때 켬. 켜지면 브라우저 기본 경고를 띄우지 않음
+let unloadAllowed = false;
+
+export function allowUnload() {
+  unloadAllowed = true;
+}
+
 /**
  * 작성 중일 때 화면을 떠나려 하면 확인을 받음. snapshot은 입력값(비교할 수 있는 값)이고,
  * 처음 값이나 markSaved 뒤의 값과 다르면 작성 중으로 봄.
@@ -87,7 +94,7 @@ export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
     }
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (leavingRef.current) return;
+      if (leavingRef.current || unloadAllowed) return;
       event.preventDefault();
       event.returnValue = "";
     };

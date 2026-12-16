@@ -25,6 +25,13 @@ const hasPageBefore = () => {
   return index !== undefined ? index >= 2 : window.history.length > 2;
 };
 
+// 세션 만료처럼 확인 없이 페이지를 떠나야 할 때 켬. 켜지면 브라우저 기본 경고를 띄우지 않음
+let unloadAllowed = false;
+
+export function allowUnload() {
+  unloadAllowed = true;
+}
+
 // 지금 작성 중인 화면이 있으면 그 화면의 확인 창을 띄우는 함수. 화면은 하나만 보임
 let activeGuard: ((href: string) => void) | null = null;
 
@@ -99,7 +106,7 @@ export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
     }
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (leavingRef.current) return;
+      if (leavingRef.current || unloadAllowed) return;
       event.preventDefault();
       event.returnValue = "";
     };
