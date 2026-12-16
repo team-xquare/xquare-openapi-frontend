@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../styles/colors";
+import { NARROW } from "../components/sidebar/sidebar-style";
 
 const BORDER_DEFAULT = `1px solid ${Xquare_colors.slate[200]}`;
 
@@ -256,6 +257,22 @@ export const RecentNoticeTable = styled.table`
     padding: 0 16px;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* 좁은 화면에서는 고정 칸 합(420px)이 카드보다 넓어 화면을 밀므로 비율로 나눔 */
+  ${NARROW} {
+    th:nth-of-type(2) {
+      width: 28%;
+    }
+
+    th:nth-of-type(3) {
+      width: 32%;
+    }
+
+    th,
+    td {
+      padding: 0 8px;
+    }
   }
 `;
 
