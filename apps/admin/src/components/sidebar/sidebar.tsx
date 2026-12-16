@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   PENDING_CHANGED_EVENT,
@@ -9,9 +15,16 @@ import {
 import { isAbortError } from "../../lib/api-error";
 import { logout, useMyInfo } from "../../lib/my-info";
 import {
+  isSidebarCollapsed,
+  setSidebarCollapsed,
+  subscribeSidebarCollapsed,
+} from "../../lib/sidebar-collapse";
+import {
   NARROW,
   SidebarBackdrop,
+  SidebarCollapseButton,
   SidebarContainer,
+  SidebarExpandButton,
   SidebarInner,
   SidebarHeader,
   SidebarNav,
@@ -48,6 +61,14 @@ export function Sidebar() {
   const router = useRouter();
   const myInfo = useMyInfo();
   const isAdmin = myInfo?.role === "ADMIN";
+  // 서버 렌더와 첫 하이드레이션에서는 펼친 상태로 보고, 바로 실제 상태로 다시 그림 (모양은 html 속성의 CSS가 맡음)
+  const collapsed = useSyncExternalStore(
+    subscribeSidebarCollapsed,
+    isSidebarCollapsed,
+    () => false,
+  );
+  const collapseButtonRef = useRef<HTMLButtonElement>(null);
+  const expandButtonRef = useRef<HTMLButtonElement>(null);
   // 활용신청 승인 대기 건수. 못 불러왔으면 표시하지 않음
   const [pendingCount, setPendingCount] = useState<number | null>(null);
   // 바뀌면 대기 건수를 다시 셈 (승인 · 반려한 뒤)
@@ -155,8 +176,28 @@ export function Sidebar() {
     };
   }, [isOpen, closeMenu]);
 
+  // 누른 버튼이 사라지므로 반대쪽 버튼으로 포커스를 옮김
+  const collapse = () => {
+    setSidebarCollapsed(true);
+    expandButtonRef.current?.focus();
+  };
+  const expand = () => {
+    setSidebarCollapsed(false);
+    collapseButtonRef.current?.focus();
+  };
+
   return (
     <>
+      <SidebarExpandButton
+        ref={expandButtonRef}
+        type="button"
+        onClick={expand}
+        aria-label="사이드바 펼치기"
+        aria-expanded={!collapsed}
+        aria-controls={SIDEBAR_ID}
+      >
+        <ChevronIcon direction="right" />
+      </SidebarExpandButton>
       <SidebarTopBar>
         <SidebarMenuButton
           ref={menuButtonRef}
@@ -193,6 +234,16 @@ export function Sidebar() {
           <SidebarHeader>
             <span>XQUARE</span>
             <span>{isAdmin ? "DSM Open API 관리자" : "DSM Open API 일정 관리자"}</span>
+            <SidebarCollapseButton
+              ref={collapseButtonRef}
+              type="button"
+              onClick={collapse}
+              aria-label="사이드바 접기"
+              aria-expanded={!collapsed}
+              aria-controls={SIDEBAR_ID}
+            >
+              <ChevronIcon direction="left" />
+            </SidebarCollapseButton>
           </SidebarHeader>
           <SidebarNav ref={menuRef} aria-label="관리자 메뉴">
             {isAdmin && PRIMARY_ITEMS.map(renderItem)}
@@ -216,6 +267,20 @@ export function Sidebar() {
         </SidebarInner>
       </SidebarContainer>
     </>
+  );
+}
+
+function ChevronIcon({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+      <path
+        d={direction === "left" ? "M10 3L5 8l5 5" : "M6 3l5 5-5 5"}
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 

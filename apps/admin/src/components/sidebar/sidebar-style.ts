@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
+import { SIDEBAR_COLLAPSED_SELECTOR } from "../../lib/sidebar-collapse";
 
 // user 앱의 기존 사이드바 너비, 색상과 헤더·메뉴·푸터 스타일을 재사용합니다.
 export const SIDEBAR_WIDTH = "280px";
@@ -15,6 +16,11 @@ export const SidebarContainer = styled.aside`
   background-color: ${Xquare_colors.purple[700]};
   color: ${Xquare_colors.white};
   cursor: default;
+  ${DESKTOP} {
+    ${SIDEBAR_COLLAPSED_SELECTOR} & {
+      display: none;
+    }
+  }
   flex: 0 0 ${SIDEBAR_WIDTH};
   left: 0;
   position: sticky;
@@ -63,6 +69,79 @@ export const SidebarHeader = styled.header`
   font-size: 13px;
   font-weight: 600;
   line-height: normal;
+
+  /* 접기 버튼이 붙어도 역할 이름은 오른쪽에 둠 */
+  & > span:nth-of-type(2) {
+    margin-left: auto;
+  }
+`;
+
+// 헤더 오른쪽의 접기 버튼. 좁은 화면에서는 접지 않음
+export const SidebarCollapseButton = styled.button`
+  align-items: center;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: ${Xquare_colors.purple[400]};
+  cursor: pointer;
+  display: none;
+  flex: 0 0 auto;
+  height: 28px;
+  justify-content: center;
+  margin: -6px -6px -6px 8px;
+  padding: 0;
+  width: 28px;
+
+  ${DESKTOP} {
+    display: inline-flex;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: ${Xquare_colors.white};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${Xquare_colors.white};
+    outline-offset: 2px;
+  }
+`;
+
+// 접었을 때만 화면 왼쪽 위에 보이는 펼치기 버튼. 본문 맨 위에 비워 둔 56px 줄 안에 들어감
+export const SidebarExpandButton = styled.button`
+  align-items: center;
+  appearance: none;
+  background: ${Xquare_colors.white};
+  border: 1px solid ${Xquare_colors.slate[200]};
+  border-radius: 8px;
+  color: ${Xquare_colors.slate[600]};
+  cursor: pointer;
+  display: none;
+  height: 36px;
+  justify-content: center;
+  left: 12px;
+  padding: 0;
+  position: fixed;
+  top: 12px;
+  width: 36px;
+  z-index: 2;
+
+  ${DESKTOP} {
+    ${SIDEBAR_COLLAPSED_SELECTOR} & {
+      display: inline-flex;
+    }
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: ${Xquare_colors.purple[700]};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${Xquare_colors.purple[700]};
+    outline-offset: 2px;
+  }
 `;
 
 export const SidebarNav = styled.nav`

@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 import {
   SideBarHeader,
   SideBarHeaderDescriptionDiv,
@@ -7,7 +7,8 @@ import {
   SideBarHeaderNameSpan,
 } from "./sidebar-header-style";
 
-function SidebarHeaderComponent() {
+// action: 헤더 오른쪽 끝에 두는 버튼 (사이드바 접기)
+function SidebarHeaderComponent({ action }: { action?: ReactNode }) {
   return (
     <SideBarHeader>
       <SideBarHeaderDiv>
@@ -18,6 +19,7 @@ function SidebarHeaderComponent() {
           </SideBarHeaderDescriptionDivSpan>
         </SideBarHeaderDescriptionDiv>
       </SideBarHeaderDiv>
+      {action}
     </SideBarHeader>
   );
 }

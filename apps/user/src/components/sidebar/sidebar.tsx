@@ -3,6 +3,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type MouseEvent,
 } from "react";
 import { usePathname } from "next/navigation";
@@ -10,10 +11,17 @@ import { SidebarFooter } from "./index";
 import { SidebarHeader } from "./index";
 import { SidebarItem } from "./index";
 import {
+  isSidebarCollapsed,
+  setSidebarCollapsed,
+  subscribeSidebarCollapsed,
+} from "../../lib/sidebar-collapse";
+import {
   NARROW,
   SidebarBackdrop,
+  SidebarCollapseButton,
   SidebarContainer,
   SidebarContent,
+  SidebarExpandButton,
   SidebarMenuButton,
   SidebarNavContainer,
   SidebarNavContent,
@@ -41,6 +49,14 @@ interface SidebarProps {
 function Sidebar({ navItems }: SidebarProps) {
   const pathname = usePathname();
   const [activeAnchor, setActiveAnchor] = useState("");
+  // 서버 렌더와 첫 하이드레이션에서는 펼친 상태로 보고, 바로 실제 상태로 다시 그림 (모양은 html 속성의 CSS가 맡음)
+  const collapsed = useSyncExternalStore(
+    subscribeSidebarCollapsed,
+    isSidebarCollapsed,
+    () => false,
+  );
+  const collapseButtonRef = useRef<HTMLButtonElement>(null);
+  const expandButtonRef = useRef<HTMLButtonElement>(null);
   // 좁은 화면의 메뉴는 연 화면에서만 열린 것으로 봄. 다른 화면으로 옮기면 저절로 닫힘
   const [openedPath, setOpenedPath] = useState<string | null>(null);
   const isOpen = openedPath === pathname;
@@ -165,8 +181,28 @@ function Sidebar({ navItems }: SidebarProps) {
     };
   }, [isOpen, closeMenu]);
 
+  // 누른 버튼이 사라지므로 반대쪽 버튼으로 포커스를 옮김
+  const collapse = () => {
+    setSidebarCollapsed(true);
+    expandButtonRef.current?.focus();
+  };
+  const expand = () => {
+    setSidebarCollapsed(false);
+    collapseButtonRef.current?.focus();
+  };
+
   return (
     <>
+      <SidebarExpandButton
+        ref={expandButtonRef}
+        type="button"
+        onClick={expand}
+        aria-label="사이드바 펼치기"
+        aria-expanded={!collapsed}
+        aria-controls={SIDEBAR_ID}
+      >
+        <ChevronIcon direction="right" />
+      </SidebarExpandButton>
       <SidebarTopBar>
         <SidebarMenuButton
           ref={menuButtonRef}
@@ -199,7 +235,20 @@ function Sidebar({ navItems }: SidebarProps) {
             closeMenu();
         }}
       >
-        <SidebarHeader />
+        <SidebarHeader
+          action={
+            <SidebarCollapseButton
+              ref={collapseButtonRef}
+              type="button"
+              onClick={collapse}
+              aria-label="사이드바 접기"
+              aria-expanded={!collapsed}
+              aria-controls={SIDEBAR_ID}
+            >
+              <ChevronIcon direction="left" />
+            </SidebarCollapseButton>
+          }
+        />
         <SidebarContent ref={menuRef}>
           {overviewItem && (
             <SidebarOverview
@@ -255,6 +304,20 @@ function Sidebar({ navItems }: SidebarProps) {
         <SidebarFooter />
       </SidebarContainer>
     </>
+  );
+}
+
+function ChevronIcon({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+      <path
+        d={direction === "left" ? "M10 3L5 8l5 5" : "M6 3l5 5-5 5"}
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
