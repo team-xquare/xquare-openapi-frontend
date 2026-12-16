@@ -34,6 +34,7 @@ import {
   StudentPage,
   StudentTable,
 } from "./page-style";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 
 const PAGE_SIZE = 20;
 
@@ -170,78 +171,80 @@ export default function StudentListPage() {
         동아리는 읽기 전용이며 동아리 관리에서 바꿉니다.
       </Notice>
 
-      <StudentTable aria-label="학생 목록">
-        <thead>
-          <tr>
-            <th>학년/반/번호</th>
-            <th>이름</th>
-            <th>학교 이메일</th>
-            <th>소속 동아리</th>
-            <th>관리</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((student) => (
-            <LinkRow
-              key={student.id}
-              onClick={followRowLink}
-              onAuxClick={openRowLinkInNewTab}
-            >
-              <td>
-                <RowLink href={`/student/${student.id}/edit`} data-row-link>
-                  {student.grade}학년 {student.classNum}반 {student.number}번
-                </RowLink>
-              </td>
-              <td>{student.name}</td>
-              <td>{student.email}</td>
-              <td>{student.club?.name ?? "없음"}</td>
-              <td>
-                <RowActions>
-                  <RowEditLink
-                    href={`/student/${student.id}/edit`}
-                    aria-label={`${student.name} 수정`}
-                  >
-                    수정
-                  </RowEditLink>
-                  <RowDeleteButton
-                    type="button"
-                    aria-label={`${student.name} 삭제`}
-                    onClick={() => removeStudent(student)}
-                  >
-                    삭제
-                  </RowDeleteButton>
-                </RowActions>
-              </td>
-            </LinkRow>
-          ))}
-          {rows.length === 0 && (
+      <TableScroll>
+        <StudentTable aria-label="학생 목록">
+          <thead>
             <tr>
-              <EmptyCell colSpan={5}>
-                {loadError ? (
-                  <CellStatus role="alert">
-                    {loadError}
-                    <RetryButton
-                      type="button"
-                      onClick={() => {
-                        setLoadError("");
-                        setReloadKey((key) => key + 1);
-                      }}
-                    >
-                      다시 시도
-                    </RetryButton>
-                  </CellStatus>
-                ) : list === null ? (
-                  "학생 목록을 불러오는 중입니다."
-                ) : isFiltered ? (
-                  "검색 결과가 없습니다."
-                ) : (
-                  "등록된 학생이 없습니다."
-                )}
-              </EmptyCell>
+              <th>학년/반/번호</th>
+              <th>이름</th>
+              <th>학교 이메일</th>
+              <th>소속 동아리</th>
+              <th>관리</th>
             </tr>
-          )}
-        </tbody>
-      </StudentTable>
+          </thead>
+          <tbody>
+            {rows.map((student) => (
+              <LinkRow
+                key={student.id}
+                onClick={followRowLink}
+                onAuxClick={openRowLinkInNewTab}
+              >
+                <td>
+                  <RowLink href={`/student/${student.id}/edit`} data-row-link>
+                    {student.grade}학년 {student.classNum}반 {student.number}번
+                  </RowLink>
+                </td>
+                <td>{student.name}</td>
+                <td>{student.email}</td>
+                <td>{student.club?.name ?? "없음"}</td>
+                <td>
+                  <RowActions>
+                    <RowEditLink
+                      href={`/student/${student.id}/edit`}
+                      aria-label={`${student.name} 수정`}
+                    >
+                      수정
+                    </RowEditLink>
+                    <RowDeleteButton
+                      type="button"
+                      aria-label={`${student.name} 삭제`}
+                      onClick={() => removeStudent(student)}
+                    >
+                      삭제
+                    </RowDeleteButton>
+                  </RowActions>
+                </td>
+              </LinkRow>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <EmptyCell colSpan={5}>
+                  {loadError ? (
+                    <CellStatus role="alert">
+                      {loadError}
+                      <RetryButton
+                        type="button"
+                        onClick={() => {
+                          setLoadError("");
+                          setReloadKey((key) => key + 1);
+                        }}
+                      >
+                        다시 시도
+                      </RetryButton>
+                    </CellStatus>
+                  ) : list === null ? (
+                    "학생 목록을 불러오는 중입니다."
+                  ) : isFiltered ? (
+                    "검색 결과가 없습니다."
+                  ) : (
+                    "등록된 학생이 없습니다."
+                  )}
+                </EmptyCell>
+              </tr>
+            )}
+          </tbody>
+        </StudentTable>
+      </TableScroll>
 
       <Pager
         page={currentPage}

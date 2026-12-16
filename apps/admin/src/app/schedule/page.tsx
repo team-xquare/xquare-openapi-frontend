@@ -60,6 +60,7 @@ import {
   Select,
   SelectBox,
 } from "./page-style";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 import { TimetableCard } from "./timetable-card";
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
@@ -243,81 +244,83 @@ function ScheduleList() {
             </CardHeading>
           </CardHead>
 
-          <ScheduleTable aria-labelledby={`${id}-schedule`}>
-            <thead>
-              <tr>
-                <th scope="col">날짜</th>
-                <th scope="col">제목</th>
-                <th scope="col">설명</th>
-                <th scope="col">
-                  <VisuallyHidden>관리</VisuallyHidden>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {scheduleRows?.map((schedule) => (
-                <LinkRow
-                  key={schedule.id}
-                  onClick={followRowLink}
-                  onAuxClick={openRowLinkInNewTab}
-                >
-                  <td>
-                    <RowLink href={`/schedule/${schedule.id}/edit`} data-row-link>
-                      {schedule.endDate > schedule.date
-                        ? `${schedule.date} ~ ${schedule.endDate}`
-                        : schedule.date}
-                    </RowLink>
-                  </td>
-                  <td title={schedule.title}>{schedule.title}</td>
-                  <td title={schedule.description}>{schedule.description}</td>
-                  <td>
-                    <RowActions>
-                      <RowEditLink
-                        href={`/schedule/${schedule.id}/edit`}
-                        aria-label={`${schedule.title} 수정`}
-                      >
-                        수정
-                      </RowEditLink>
-                      <RowDeleteButton
-                        type="button"
-                        aria-label={`${schedule.title} 삭제`}
-                        onClick={() => setDeleteTarget(schedule)}
-                      >
-                        삭제
-                      </RowDeleteButton>
-                    </RowActions>
-                  </td>
-                </LinkRow>
-              ))}
-              {/* 이미 보이는 행이 있어도 다시 불러오다 실패하면 알리고 다시 시도할 수 있게 함 */}
-              {(scheduleLoadError ||
-                scheduleRows === null ||
-                scheduleRows.length === 0) && (
+          <TableScroll>
+            <ScheduleTable aria-labelledby={`${id}-schedule`}>
+              <thead>
                 <tr>
-                  <EmptyCell colSpan={4}>
-                    {scheduleLoadError ? (
-                      <CellStatus role="alert">
-                        {scheduleLoadError}
-                        <SecondaryButton
-                          type="button"
-                          onClick={() => {
-                            setScheduleError(null);
-                            setScheduleReloadKey((key) => key + 1);
-                          }}
-                        >
-                          다시 시도
-                        </SecondaryButton>
-                      </CellStatus>
-                    ) : scheduleRows === null ? (
-                      "학사 일정을 불러오는 중입니다."
-                    ) : (
-                      `${filter?.month}월에 등록된 학사 일정이 없습니다.`
-                    )}
-                  </EmptyCell>
+                  <th scope="col">날짜</th>
+                  <th scope="col">제목</th>
+                  <th scope="col">설명</th>
+                  <th scope="col">
+                    <VisuallyHidden>관리</VisuallyHidden>
+                  </th>
                 </tr>
-              )}
-            </tbody>
-          </ScheduleTable>
+              </thead>
+              <tbody>
+                {scheduleRows?.map((schedule) => (
+                  <LinkRow
+                    key={schedule.id}
+                    onClick={followRowLink}
+                    onAuxClick={openRowLinkInNewTab}
+                  >
+                    <td>
+                      <RowLink href={`/schedule/${schedule.id}/edit`} data-row-link>
+                        {schedule.endDate > schedule.date
+                          ? `${schedule.date} ~ ${schedule.endDate}`
+                          : schedule.date}
+                      </RowLink>
+                    </td>
+                    <td title={schedule.title}>{schedule.title}</td>
+                    <td title={schedule.description}>{schedule.description}</td>
+                    <td>
+                      <RowActions>
+                        <RowEditLink
+                          href={`/schedule/${schedule.id}/edit`}
+                          aria-label={`${schedule.title} 수정`}
+                        >
+                          수정
+                        </RowEditLink>
+                        <RowDeleteButton
+                          type="button"
+                          aria-label={`${schedule.title} 삭제`}
+                          onClick={() => setDeleteTarget(schedule)}
+                        >
+                          삭제
+                        </RowDeleteButton>
+                      </RowActions>
+                    </td>
+                  </LinkRow>
+                ))}
+                {/* 이미 보이는 행이 있어도 다시 불러오다 실패하면 알리고 다시 시도할 수 있게 함 */}
+                {(scheduleLoadError ||
+                  scheduleRows === null ||
+                  scheduleRows.length === 0) && (
+                  <tr>
+                    <EmptyCell colSpan={4}>
+                      {scheduleLoadError ? (
+                        <CellStatus role="alert">
+                          {scheduleLoadError}
+                          <SecondaryButton
+                            type="button"
+                            onClick={() => {
+                              setScheduleError(null);
+                              setScheduleReloadKey((key) => key + 1);
+                            }}
+                          >
+                            다시 시도
+                          </SecondaryButton>
+                        </CellStatus>
+                      ) : scheduleRows === null ? (
+                        "학사 일정을 불러오는 중입니다."
+                      ) : (
+                        `${filter?.month}월에 등록된 학사 일정이 없습니다.`
+                      )}
+                    </EmptyCell>
+                  </tr>
+                )}
+              </tbody>
+            </ScheduleTable>
+          </TableScroll>
         </Card>
 
         {isAdmin && <TimetableCard />}

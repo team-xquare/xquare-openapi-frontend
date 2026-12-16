@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
+import { NARROW } from "../../components/sidebar/sidebar-style";
 
 const BORDER_STRONG = `1px solid ${Xquare_colors.slate[400]}`;
 const BORDER_DEFAULT = `1px solid ${Xquare_colors.slate[200]}`;
@@ -93,6 +94,8 @@ export const PageDescription = styled.p`
   font-size: 15px;
   line-height: normal;
   margin: 0;
+  /* 공지 수정 화면은 제목을 보여 줌. 띄어쓰기 없는 긴 제목도 줄을 바꿔 화면을 밀지 않게 함 */
+  overflow-wrap: anywhere;
 `;
 
 export const PrimaryButton = styled.button`
@@ -122,6 +125,7 @@ export const DangerOutlineButton = styled.button`
 export const SearchBar = styled.form`
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 20px;
 `;
@@ -148,6 +152,11 @@ export const NoticeTable = styled.table`
   border-collapse: collapse;
   table-layout: fixed;
   width: 100%;
+
+  /* 좁은 화면에서는 고정 폭 칸을 뺀 제목 칸이 160px은 남게 하고 표만 가로로 스크롤 */
+  ${NARROW} {
+    min-width: 952px;
+  }
 
   th {
     background: ${Xquare_colors.slate[50]};

@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import { Xquare_colors } from "../../styles/colors";
+import { NARROW } from "../../components/sidebar/sidebar-style";
 import { TitleInput } from "../notice/page-style";
 
 // 머리말, 버튼, 입력칸, 행 동작, 삭제 모달은 공지 화면 스타일(../notice/page-style)을 같이 씀
@@ -10,6 +11,7 @@ const BORDER_DEFAULT = `1px solid ${Xquare_colors.slate[200]}`;
 export const FilterBar = styled.form`
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 12px;
 `;
@@ -21,6 +23,7 @@ export const SelectBox = styled("span", {
 })<{ width: number }>`
   display: inline-flex;
   flex: 0 0 auto;
+  max-width: 100%;
   position: relative;
   width: ${({ width }) => width}px;
 
@@ -98,6 +101,7 @@ export const Card = styled.section`
 export const CardHead = styled.div`
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   justify-content: space-between;
 `;
@@ -154,6 +158,10 @@ const TABLE = `
 // 날짜 · 제목 · 설명 · 관리. 설명 칸이 남는 폭을 채움
 export const ScheduleTable = styled.table`
   ${TABLE}
+  /* 좁은 화면에서만 표를 가로 스크롤로 넘기고, 칸이 말줄임으로 뭉개지지 않을 폭을 줌 */
+  ${NARROW} {
+    min-width: 844px;
+  }
 
   th:nth-of-type(1) {
     width: 160px;
@@ -170,14 +178,18 @@ export const ScheduleTable = styled.table`
 
 export const TimetableControls = styled.div`
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   gap: 8px;
 `;
 
 // 교시 · 월~금. 요일 칸이 남는 폭을 똑같이 나눔
 export const TimetableTable = styled.table`
   ${TABLE}
-
+  /* 좁은 화면에서만 표를 가로 스크롤로 넘기고, 칸이 말줄임으로 뭉개지지 않을 폭을 줌 */
+  ${NARROW} {
+    min-width: 720px;
+  }
   thead th:first-of-type {
     width: 120px;
   }

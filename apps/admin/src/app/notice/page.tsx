@@ -42,6 +42,7 @@ import {
   SecondaryButton,
   VisuallyHidden,
 } from "./page-style";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 
 const PAGE_SIZE = 10;
 
@@ -152,79 +153,81 @@ export default function NoticeListPage() {
         </CellStatus>
       )}
 
-      <NoticeTable aria-label="공지 목록">
-        <thead>
-          <tr>
-            <th scope="col">제목</th>
-            <th scope="col">작성자</th>
-            <th scope="col">최종 수정 일시</th>
-            <th scope="col">
-              <VisuallyHidden>관리</VisuallyHidden>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((notice) => (
-            <LinkRow
-              key={notice.id}
-              onClick={followRowLink}
-              onAuxClick={openRowLinkInNewTab}
-            >
-              <td title={notice.title}>
-                <RowLink href={`/notice/${notice.id}/edit`} data-row-link>
-                  {notice.title}
-                </RowLink>
-              </td>
-              <td>{notice.author}</td>
-              {/* 수정한 적이 없으면 작성 일시가 마지막으로 바뀐 때 */}
-              <td>{notice.updatedAt ?? notice.createdAt}</td>
-              <td>
-                <RowActions>
-                  <RowEditLink
-                    href={`/notice/${notice.id}/edit`}
-                    aria-label={`${notice.title} 수정`}
-                  >
-                    수정
-                  </RowEditLink>
-                  <RowDeleteButton
-                    type="button"
-                    aria-label={`${notice.title} 삭제`}
-                    onClick={() => setDeleteTarget(notice)}
-                  >
-                    삭제
-                  </RowDeleteButton>
-                </RowActions>
-              </td>
-            </LinkRow>
-          ))}
-          {rows.length === 0 && (
+      <TableScroll>
+        <NoticeTable aria-label="공지 목록">
+          <thead>
             <tr>
-              <EmptyCell colSpan={4}>
-                {loadError ? (
-                  <CellStatus role="alert">
-                    {loadError}
-                    <SecondaryButton
-                      type="button"
-                      onClick={() => {
-                        setLoadError("");
-                        setReloadKey((key) => key + 1);
-                      }}
-                    >
-                      다시 시도
-                    </SecondaryButton>
-                  </CellStatus>
-                ) : notices === null ? (
-                  "공지 목록을 불러오는 중입니다."
-                ) : query ? (
-                  "검색 결과가 없습니다."
-                ) : (
-                  "등록된 공지가 없습니다."
-                )}
-              </EmptyCell>
+              <th scope="col">제목</th>
+              <th scope="col">작성자</th>
+              <th scope="col">최종 수정 일시</th>
+              <th scope="col">
+                <VisuallyHidden>관리</VisuallyHidden>
+              </th>
             </tr>
-          )}
-        </tbody>
-      </NoticeTable>
+          </thead>
+          <tbody>
+            {rows.map((notice) => (
+              <LinkRow
+                key={notice.id}
+                onClick={followRowLink}
+                onAuxClick={openRowLinkInNewTab}
+              >
+                <td title={notice.title}>
+                  <RowLink href={`/notice/${notice.id}/edit`} data-row-link>
+                    {notice.title}
+                  </RowLink>
+                </td>
+                <td>{notice.author}</td>
+                {/* 수정한 적이 없으면 작성 일시가 마지막으로 바뀐 때 */}
+                <td>{notice.updatedAt ?? notice.createdAt}</td>
+                <td>
+                  <RowActions>
+                    <RowEditLink
+                      href={`/notice/${notice.id}/edit`}
+                      aria-label={`${notice.title} 수정`}
+                    >
+                      수정
+                    </RowEditLink>
+                    <RowDeleteButton
+                      type="button"
+                      aria-label={`${notice.title} 삭제`}
+                      onClick={() => setDeleteTarget(notice)}
+                    >
+                      삭제
+                    </RowDeleteButton>
+                  </RowActions>
+                </td>
+              </LinkRow>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <EmptyCell colSpan={4}>
+                  {loadError ? (
+                    <CellStatus role="alert">
+                      {loadError}
+                      <SecondaryButton
+                        type="button"
+                        onClick={() => {
+                          setLoadError("");
+                          setReloadKey((key) => key + 1);
+                        }}
+                      >
+                        다시 시도
+                      </SecondaryButton>
+                    </CellStatus>
+                  ) : notices === null ? (
+                    "공지 목록을 불러오는 중입니다."
+                  ) : query ? (
+                    "검색 결과가 없습니다."
+                  ) : (
+                    "등록된 공지가 없습니다."
+                  )}
+                </EmptyCell>
+              </tr>
+            )}
+          </tbody>
+        </NoticeTable>
+      </TableScroll>
 
       <Pager
         page={currentPage}

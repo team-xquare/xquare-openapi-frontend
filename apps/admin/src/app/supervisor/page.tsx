@@ -51,6 +51,7 @@ import {
   SelectBox,
   SupervisionTable,
 } from "./page-style";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 import { useTeacherChoices } from "./use-teacher-choices";
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
@@ -239,89 +240,91 @@ export default function SupervisorListPage() {
         </CellStatus>
       )}
 
-      <SupervisionTable aria-label="자습감독 배정 목록">
-        <thead>
-          <tr>
-            <th scope="col">날짜</th>
-            <th scope="col">요일</th>
-            {FLOORS.map((floor) => (
-              <th key={floor} scope="col">
-                {floor}층
-              </th>
-            ))}
-            <th scope="col">
-              <VisuallyHidden>관리</VisuallyHidden>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((supervision) => (
-            <LinkRow
-              key={supervision.id}
-              onClick={followRowLink}
-              onAuxClick={openRowLinkInNewTab}
-            >
-              <td>
-                <RowLink
-                  href={`/supervisor/${supervision.date}/edit`}
-                  data-row-link
-                >
-                  {supervision.date}
-                </RowLink>
-              </td>
-              <td>{getWeekday(supervision.date)}</td>
-              {FLOORS.map((floor) => (
-                <td key={floor}>
-                  {supervision.teachers[floor]?.name ?? <Muted>미배정</Muted>}
-                </td>
-              ))}
-              <td>
-                <RowActions>
-                  <RowEditLink
-                    href={`/supervisor/${supervision.date}/edit`}
-                    aria-label={`${supervision.date} 자습감독 수정`}
-                  >
-                    수정
-                  </RowEditLink>
-                  <RowDeleteButton
-                    type="button"
-                    aria-label={`${supervision.date} 자습감독 삭제`}
-                    onClick={() => setDeleteTarget(supervision)}
-                  >
-                    삭제
-                  </RowDeleteButton>
-                </RowActions>
-              </td>
-            </LinkRow>
-          ))}
-          {rows.length === 0 && (
+      <TableScroll>
+        <SupervisionTable aria-label="자습감독 배정 목록">
+          <thead>
             <tr>
-              <EmptyCell colSpan={6}>
-                {loadError ? (
-                  <CellStatus role="alert">
-                    {loadError}
-                    <SecondaryButton
-                      type="button"
-                      onClick={() => {
-                        setLoadError("");
-                        setReloadKey((key) => key + 1);
-                      }}
-                    >
-                      다시 시도
-                    </SecondaryButton>
-                  </CellStatus>
-                ) : supervisions === null ? (
-                  "자습감독 배정 목록을 불러오는 중입니다."
-                ) : teacherFilter ? (
-                  "조건에 맞는 배정이 없습니다."
-                ) : (
-                  "이 달에 등록된 배정이 없습니다."
-                )}
-              </EmptyCell>
+              <th scope="col">날짜</th>
+              <th scope="col">요일</th>
+              {FLOORS.map((floor) => (
+                <th key={floor} scope="col">
+                  {floor}층
+                </th>
+              ))}
+              <th scope="col">
+                <VisuallyHidden>관리</VisuallyHidden>
+              </th>
             </tr>
-          )}
-        </tbody>
-      </SupervisionTable>
+          </thead>
+          <tbody>
+            {rows.map((supervision) => (
+              <LinkRow
+                key={supervision.id}
+                onClick={followRowLink}
+                onAuxClick={openRowLinkInNewTab}
+              >
+                <td>
+                  <RowLink
+                    href={`/supervisor/${supervision.date}/edit`}
+                    data-row-link
+                  >
+                    {supervision.date}
+                  </RowLink>
+                </td>
+                <td>{getWeekday(supervision.date)}</td>
+                {FLOORS.map((floor) => (
+                  <td key={floor}>
+                    {supervision.teachers[floor]?.name ?? <Muted>미배정</Muted>}
+                  </td>
+                ))}
+                <td>
+                  <RowActions>
+                    <RowEditLink
+                      href={`/supervisor/${supervision.date}/edit`}
+                      aria-label={`${supervision.date} 자습감독 수정`}
+                    >
+                      수정
+                    </RowEditLink>
+                    <RowDeleteButton
+                      type="button"
+                      aria-label={`${supervision.date} 자습감독 삭제`}
+                      onClick={() => setDeleteTarget(supervision)}
+                    >
+                      삭제
+                    </RowDeleteButton>
+                  </RowActions>
+                </td>
+              </LinkRow>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <EmptyCell colSpan={6}>
+                  {loadError ? (
+                    <CellStatus role="alert">
+                      {loadError}
+                      <SecondaryButton
+                        type="button"
+                        onClick={() => {
+                          setLoadError("");
+                          setReloadKey((key) => key + 1);
+                        }}
+                      >
+                        다시 시도
+                      </SecondaryButton>
+                    </CellStatus>
+                  ) : supervisions === null ? (
+                    "자습감독 배정 목록을 불러오는 중입니다."
+                  ) : teacherFilter ? (
+                    "조건에 맞는 배정이 없습니다."
+                  ) : (
+                    "이 달에 등록된 배정이 없습니다."
+                  )}
+                </EmptyCell>
+              </tr>
+            )}
+          </tbody>
+        </SupervisionTable>
+      </TableScroll>
 
       {deleteTarget && (
         <DeleteSupervisionModal

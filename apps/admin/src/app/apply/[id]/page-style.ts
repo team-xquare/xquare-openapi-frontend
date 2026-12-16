@@ -33,6 +33,8 @@ export const PageDescription = styled.p`
   font-size: 16px;
   line-height: normal;
   margin: 0;
+  /* 띄어쓰기 없는 긴 프로젝트 이름도 줄을 바꿔 화면을 밀지 않게 함 */
+  overflow-wrap: anywhere;
 `;
 
 export const DetailCard = styled.dl`
@@ -60,7 +62,8 @@ export const DetailRow = styled.div`
   dd {
     color: ${Xquare_colors.slate[900]};
     margin: 0;
-    font-size: 15px;    // 끊을 곳이 없는 긴 값(서비스 URL 등)이 카드 밖으로 넘치지 않게 함
+    font-size: 15px;
+    /* 끊을 곳이 없는 긴 값(프로젝트 이름 · 서비스 URL 등)이 카드 밖으로 넘치지 않게 함 */
     overflow-wrap: anywhere;
   }
 `;
@@ -270,6 +273,7 @@ export const ModalSummary = styled.dl`
   dd {
     font-size: 14px;
     margin: 0;
+    overflow-wrap: anywhere;
   }
 `;
 

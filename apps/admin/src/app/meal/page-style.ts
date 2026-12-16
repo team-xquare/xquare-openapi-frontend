@@ -31,6 +31,7 @@ export const SelectBox = styled("span", {
 })<{ width: number }>`
   display: inline-flex;
   flex: 0 0 auto;
+  max-width: 100%;
   position: relative;
   width: ${({ width }) => width}px;
 
@@ -109,6 +110,7 @@ export const DayCard = styled.li`
 export const DayHead = styled.div`
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   justify-content: space-between;
   min-height: 20px;
@@ -167,7 +169,8 @@ export const SmallLink = styled(Link)`
 export const MealColumns = styled.div`
   display: grid;
   gap: 24px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* 조식 · 중식 · 석식을 나란히 두다가 카드가 좁아지면 아래로 내림 */
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   margin-top: 16px;
 `;
 
