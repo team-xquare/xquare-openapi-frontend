@@ -1,8 +1,9 @@
 import { API_BASE_URL } from "../lib/api";
 
-export type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE";
+// 제공하는 API는 모두 조회(GET)뿐
+export type HttpMethod = "GET";
 
-export const HTTP_METHODS: HttpMethod[] = ["GET", "POST", "PATCH", "DELETE"];
+export const HTTP_METHODS: HttpMethod[] = ["GET"];
 
 // 신청하면 바로 쓸 수 있는 공개 API(급식)를 기본 요청으로 둠
 export const DEFAULT_REQUEST: { method: HttpMethod; url: string } = {

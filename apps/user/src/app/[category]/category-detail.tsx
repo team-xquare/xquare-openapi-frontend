@@ -11,6 +11,7 @@ import { API_DETAILS } from "../api-detail-content";
 import { EndpointPage, PageDivider } from "../all/page-style";
 import { APPLY_PATHS } from "./[endpointId]/apply-field-link";
 import {
+  CategoryApplyDisabled,
   CategoryApplyLink,
   CategoryBackLink,
   CategoryEndpointCard,
@@ -47,8 +48,12 @@ export function CategoryDetail({ group }: { group: EndpointGroup }) {
               </Tag>
             )}
           </CategoryTitleGroup>
-          {applyPath && (
+          {applyPath ? (
             <CategoryApplyLink href={applyPath}>신청하기</CategoryApplyLink>
+          ) : (
+            <CategoryApplyDisabled aria-disabled="true">
+              신청 준비 중
+            </CategoryApplyDisabled>
           )}
         </CategoryTitleRow>
         {group.lead && <CategoryLead>{group.lead}</CategoryLead>}
@@ -56,7 +61,12 @@ export function CategoryDetail({ group }: { group: EndpointGroup }) {
           {group.access && (
             <div>
               <dt>이용 조건</dt>
-              <dd>{ENDPOINT_ACCESS_CONDITIONS[group.access]}</dd>
+              {/* 신청서가 없는 분야는 "바로 사용"이 아직 거짓이므로 준비 중으로 */}
+              <dd>
+                {applyPath
+                  ? ENDPOINT_ACCESS_CONDITIONS[group.access]
+                  : "신청 준비 중"}
+              </dd>
             </div>
           )}
           <div>
