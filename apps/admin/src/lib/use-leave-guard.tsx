@@ -230,6 +230,7 @@ export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
       title="작성 중인 내용이 있습니다"
       description="이 화면을 나가면 입력한 내용이 저장되지 않습니다."
       confirmLabel="나가기"
+      cancelLabel="계속 작성"
       onCancel={() => setPendingLeave(null)}
       onConfirm={() => {
         setPendingLeave(null);
