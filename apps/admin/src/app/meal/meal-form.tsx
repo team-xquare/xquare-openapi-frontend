@@ -26,6 +26,7 @@ import {
   type MealRequest,
   type MealResponse,
 } from "@/lib/meals-api";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import {
   MEAL_TIMES,
   getNextDate,
@@ -120,7 +121,6 @@ export function MealForm({
   meal?: MealResponse;
   initialDate?: string;
 }) {
-  const router = useRouter();
   const id = useId();
   const startDate = meal?.date ?? initialDate;
   const initialMenu = toMenuText(meal);
@@ -176,7 +176,12 @@ export function MealForm({
   // 수정 화면의 `바뀐 것 없음`만 버튼을 막음. 세 끼를 모두 비우면 급식 없음으로 저장됨
   const canSave = (!meal || isChanged) && !submitting;
 
-  const goToList = () => router.push("/meal");
+  // 등록 화면은 `저장하고 계속 등록` 뒤 다음 날짜로 넘어가므로 입력값 자체를 견줌
+  const { leaveModal, confirmLeave, leave, markSaved } = useLeaveGuard(
+    meal ? isChanged : { date, menu },
+    "/meal",
+  );
+  const goToList = () => leave("/meal");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -241,6 +246,7 @@ export function MealForm({
             setSaved(`${date} 급식 등록됨`);
           });
           dateInputRef.current?.focus();
+          markSaved();
         } else {
           // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
           goToList();
@@ -391,7 +397,7 @@ export function MealForm({
             <SecondaryButton
               type="button"
               disabled={submitting}
-              onClick={goToList}
+              onClick={() => confirmLeave(goToList)}
             >
               취소
             </SecondaryButton>
@@ -424,6 +430,7 @@ export function MealForm({
           onDeleted={goToList}
         />
       )}
+      {leaveModal}
     </MealPage>
   );
 }

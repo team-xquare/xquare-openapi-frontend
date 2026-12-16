@@ -17,6 +17,7 @@ import {
   updateStudent,
   type StudentResponse,
 } from "@/lib/students-api";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import {
   FormError,
   LoadStatus,
@@ -58,7 +59,6 @@ import {
 } from "../../new/page-style";
 
 function StudentForm({ student }: { student: StudentResponse }) {
-  const router = useRouter();
   const id = useId();
   const initialStudentNumber = String(student.studentNumber);
   const initialName = student.name;
@@ -101,7 +101,16 @@ function StudentForm({ student }: { student: StudentResponse }) {
     };
   }, [initialStudentNumber, initialName, initialBirthday, initialEmail]);
 
-  // 앞뒤 공백만 바꾼 것은 바뀐 내용으로 보지 않음
+  // 앞뒤 공백만 바꾼 것은 바뀐 내용으로 보지 않음. 취소는 링크라 따로 감싸지 않아도 확인 창이 뜸
+  const { leaveModal, leave } = useLeaveGuard(
+    {
+      studentNumber,
+      name: name.trim(),
+      birthday,
+      email: email.trim(),
+    },
+    "/student",
+  );
   const isChanged =
     studentNumber !== initialStudentNumber ||
     name.trim() !== initialName ||
@@ -109,7 +118,7 @@ function StudentForm({ student }: { student: StudentResponse }) {
     email.trim() !== initialEmail;
   const canSave = isChanged && !submitting;
 
-  const goToList = () => router.push("/student");
+  const goToList = () => leave("/student");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -366,6 +375,7 @@ function StudentForm({ student }: { student: StudentResponse }) {
           onDeleted={goToList}
         />
       )}
+      {leaveModal}
     </RegisterPage>
   );
 }

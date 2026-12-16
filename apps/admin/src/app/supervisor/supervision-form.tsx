@@ -22,6 +22,7 @@ import {
   fetchSupervisionDay,
   updateSupervision,
 } from "@/lib/study-supervisors-api";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { getNextDate } from "../meal-content";
 import {
   FLOORS,
@@ -89,7 +90,6 @@ export function SupervisionForm({
   supervision?: Supervision;
   initialDate?: string;
 }) {
-  const router = useRouter();
   const id = useId();
   const startDate = supervision?.date ?? initialDate;
   const initialTeachers = toFloorTeachers(supervision);
@@ -164,7 +164,12 @@ export function SupervisionForm({
   // 비어 있는 칸은 버튼을 막지 않고 누를 때 문구로 알림. 수정 화면의 `바뀐 것 없음`만 버튼을 막음
   const canSave = (!supervision || isChanged) && !submitting;
 
-  const goToList = () => router.push("/supervisor");
+  // 등록 화면은 `저장하고 계속 등록` 뒤 다음 날짜로 넘어가므로 입력값 자체를 견줌
+  const { leaveModal, confirmLeave, leave, markSaved } = useLeaveGuard(
+    supervision ? isChanged : { date, teachers },
+    "/supervisor",
+  );
+  const goToList = () => leave("/supervisor");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -225,6 +230,7 @@ export function SupervisionForm({
             );
           });
           dateInputRef.current?.focus();
+          markSaved();
         } else {
           // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
           goToList();
@@ -388,7 +394,7 @@ export function SupervisionForm({
             <SecondaryButton
               type="button"
               disabled={submitting}
-              onClick={goToList}
+              onClick={() => confirmLeave(goToList)}
             >
               취소
             </SecondaryButton>
@@ -423,6 +429,7 @@ export function SupervisionForm({
           onDeleted={goToList}
         />
       )}
+      {leaveModal}
     </SupervisionPage>
   );
 }
