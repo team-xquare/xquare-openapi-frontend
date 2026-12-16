@@ -1,17 +1,30 @@
-import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import { usePathname } from "next/navigation";
 import { SidebarFooter } from "./index";
 import { SidebarHeader } from "./index";
 import { SidebarItem } from "./index";
 import {
+  NARROW,
+  SidebarBackdrop,
   SidebarContainer,
   SidebarContent,
+  SidebarMenuButton,
   SidebarNavContainer,
   SidebarNavContent,
   SidebarOverview,
   SidebarSectionTitle,
+  SidebarTopBar,
+  SidebarTopBarTitle,
   SidebarUtilityLink,
 } from "./sidebar-style";
+
+const SIDEBAR_ID = "app-sidebar";
 
 // 공통 sidebar 컴포넌트
 interface SidebarNavItem {
@@ -28,6 +41,14 @@ interface SidebarProps {
 function Sidebar({ navItems }: SidebarProps) {
   const pathname = usePathname();
   const [activeAnchor, setActiveAnchor] = useState("");
+  // 좁은 화면의 메뉴는 연 화면에서만 열린 것으로 봄. 다른 화면으로 옮기면 저절로 닫힘
+  const [openedPath, setOpenedPath] = useState<string | null>(null);
+  const isOpen = openedPath === pathname;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  // 열었을 때 첫 포커스는 메뉴 목록 안에서만 찾음 (헤더의 다른 버튼은 건너뜀)
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const syncAnchor = () => {
@@ -92,63 +113,161 @@ function Sidebar({ navItems }: SidebarProps) {
     [],
   );
 
+  // 닫은 뒤 메뉴 버튼으로 포커스를 돌려줄지. 화면이 넓어져서 닫힐 때는 버튼이 없어 돌려주지 않음
+  const returnFocusRef = useRef(false);
+  const closeMenu = useCallback(() => {
+    returnFocusRef.current = true;
+    setOpenedPath(null);
+  }, []);
+
+  // 메뉴가 열려 있는 동안: 첫 메뉴로 포커스, 뒤 화면은 inert로 막고 스크롤도 막음,
+  // Esc나 화면이 넓어지면 닫음
+  useEffect(() => {
+    const container = containerRef.current;
+    const menuButton = menuButtonRef.current;
+    if (!isOpen || !container?.parentElement) return;
+    // 덮개 막은 눌러서 닫아야 하므로 inert에서 뺌
+    const covered = Array.from(container.parentElement.children).filter(
+      (element): element is HTMLElement =>
+        element instanceof HTMLElement &&
+        element !== container &&
+        element !== backdropRef.current,
+    );
+    covered.forEach((element) => {
+      element.inert = true;
+    });
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    // 열리는 순간에는 아직 숨김이 풀리기 전이라 다음 프레임에 포커스를 옮김
+    const frame = requestAnimationFrame(() => {
+      menuRef.current?.querySelector<HTMLElement>("a[href], button")?.focus();
+    });
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMenu();
+    };
+    const narrow = window.matchMedia(NARROW.replace("@media ", ""));
+    const onNarrowChange = (event: MediaQueryListEvent) => {
+      if (!event.matches) setOpenedPath(null);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    narrow.addEventListener("change", onNarrowChange);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", onKeyDown);
+      narrow.removeEventListener("change", onNarrowChange);
+      covered.forEach((element) => {
+        element.inert = false;
+      });
+      root.style.overflow = previousOverflow;
+      if (returnFocusRef.current) menuButton?.focus();
+      returnFocusRef.current = false;
+    };
+  }, [isOpen, closeMenu]);
+
   return (
-    <SidebarContainer>
-      <SidebarHeader />
-      <SidebarContent>
-        {overviewItem && (
-          <SidebarOverview
-            href={overviewItem.path}
-            onClick={(event) => handleMainItemClick(overviewItem.id, event)}
-            aria-current={activeItemId === overviewItem.id ? "page" : undefined}
-          >
-            {overviewItem.label}
-          </SidebarOverview>
-        )}
-        {noticeItem && (
-          <SidebarUtilityLink
-            href={noticeItem.path}
-            onClick={(event) => handleMainItemClick(noticeItem.id, event)}
-            aria-current={activeItemId === noticeItem.id ? "page" : undefined}
-          >
-            {noticeItem.label}
-          </SidebarUtilityLink>
-        )}
-        {apiTestItem && (
-          <SidebarUtilityLink
-            href={apiTestItem.path}
-            onClick={(event) => handleMainItemClick(apiTestItem.id, event)}
-            aria-current={activeItemId === apiTestItem.id ? "page" : undefined}
-          >
-            {apiTestItem.label}
-          </SidebarUtilityLink>
-        )}
-        {applyItem && (
-          <SidebarUtilityLink
-            href={applyItem.path}
-            onClick={(event) => handleMainItemClick(applyItem.id, event)}
-            aria-current={pathname.startsWith("/apply") ? "page" : undefined}
-          >
-            {applyItem.label}
-          </SidebarUtilityLink>
-        )}
-        <SidebarSectionTitle>ENDPOINT</SidebarSectionTitle>
-        <SidebarNavContent>
-          <SidebarNavContainer aria-label="Endpoint">
-            {endpointItems.map((item) => (
-              <SidebarItem
-                key={item.id}
-                label={item.label}
-                href={item.path}
-                isActive={isMainItemActive(item.id)}
-                onClick={(event) => handleMainItemClick(item.id, event)}
-              />
-            ))}
-          </SidebarNavContainer>
-        </SidebarNavContent>
-      </SidebarContent>
-      <SidebarFooter />
-    </SidebarContainer>
+    <>
+      <SidebarTopBar>
+        <SidebarMenuButton
+          ref={menuButtonRef}
+          type="button"
+          onClick={() => (isOpen ? closeMenu() : setOpenedPath(pathname))}
+          aria-label={isOpen ? "메뉴 닫기" : "메뉴 열기"}
+          aria-expanded={isOpen}
+          aria-controls={SIDEBAR_ID}
+        >
+          <MenuIcon />
+        </SidebarMenuButton>
+        <SidebarTopBarTitle>XQUARE</SidebarTopBarTitle>
+      </SidebarTopBar>
+      <SidebarBackdrop
+        ref={backdropRef}
+        data-open={isOpen}
+        onClick={closeMenu}
+        aria-hidden
+      />
+      <SidebarContainer
+        ref={containerRef}
+        id={SIDEBAR_ID}
+        data-open={isOpen}
+        role={isOpen ? "dialog" : undefined}
+        aria-modal={isOpen || undefined}
+        aria-label={isOpen ? "메뉴" : undefined}
+        // 같은 화면의 메뉴를 눌러도 닫히게 함
+        onClick={(event) => {
+          if (isOpen && (event.target as HTMLElement).closest("a, button"))
+            closeMenu();
+        }}
+      >
+        <SidebarHeader />
+        <SidebarContent ref={menuRef}>
+          {overviewItem && (
+            <SidebarOverview
+              href={overviewItem.path}
+              onClick={(event) => handleMainItemClick(overviewItem.id, event)}
+              aria-current={activeItemId === overviewItem.id ? "page" : undefined}
+            >
+              {overviewItem.label}
+            </SidebarOverview>
+          )}
+          {noticeItem && (
+            <SidebarUtilityLink
+              href={noticeItem.path}
+              onClick={(event) => handleMainItemClick(noticeItem.id, event)}
+              aria-current={activeItemId === noticeItem.id ? "page" : undefined}
+            >
+              {noticeItem.label}
+            </SidebarUtilityLink>
+          )}
+          {apiTestItem && (
+            <SidebarUtilityLink
+              href={apiTestItem.path}
+              onClick={(event) => handleMainItemClick(apiTestItem.id, event)}
+              aria-current={activeItemId === apiTestItem.id ? "page" : undefined}
+            >
+              {apiTestItem.label}
+            </SidebarUtilityLink>
+          )}
+          {applyItem && (
+            <SidebarUtilityLink
+              href={applyItem.path}
+              onClick={(event) => handleMainItemClick(applyItem.id, event)}
+              aria-current={pathname.startsWith("/apply") ? "page" : undefined}
+            >
+              {applyItem.label}
+            </SidebarUtilityLink>
+          )}
+          <SidebarSectionTitle>ENDPOINT</SidebarSectionTitle>
+          <SidebarNavContent>
+            <SidebarNavContainer aria-label="Endpoint">
+              {endpointItems.map((item) => (
+                <SidebarItem
+                  key={item.id}
+                  label={item.label}
+                  href={item.path}
+                  isActive={isMainItemActive(item.id)}
+                  onClick={(event) => handleMainItemClick(item.id, event)}
+                />
+              ))}
+            </SidebarNavContainer>
+          </SidebarNavContent>
+        </SidebarContent>
+        <SidebarFooter />
+      </SidebarContainer>
+    </>
+  );
+}
+
+function MenuIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
+      <path
+        d="M3 5h14M3 10h14M3 15h14"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }
 

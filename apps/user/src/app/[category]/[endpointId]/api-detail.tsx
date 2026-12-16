@@ -27,6 +27,7 @@ import {
 } from "./page-style";
 import { ApplyFieldButton } from "./apply-field-link";
 import { apiTestHref } from "../../api-test-content";
+import { useBackLink } from "@/lib/back-link";
 
 const LABEL_WIDTH = 160;
 
@@ -62,11 +63,14 @@ function Report({ title, items }: { title: string; items: InfoListItem[] }) {
 
 export function ApiDetailView({ detail }: { detail: ApiDetail }) {
   const { test } = detail;
+  const handleBack = useBackLink();
 
   return (
     <ApiDetailContainer>
       <ApiDetailHeader>
-        <BackLink href={`/${detail.category}`}>← 목록으로 돌아가기</BackLink>
+        <BackLink href={`/${detail.category}`} onClick={handleBack}>
+          ← 목록으로 돌아가기
+        </BackLink>
         <ApiBadgeList>
           {detail.badges.map((badge) => (
             <Tag key={badge} $tone="neutral">

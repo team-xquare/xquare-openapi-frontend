@@ -40,6 +40,7 @@ interface EmailVerificationModalProps {
   projectName?: string;
   email?: string;
   onClose: () => void;
+  // 코드 확인 뒤 부름. 여기서 던지는 Error의 message(ApiError면 서버 메시지)는 화면에 그대로 나감
   onVerify: (emailVerifiedToken: string) => void | Promise<void>;
 }
 
@@ -182,6 +183,8 @@ export function EmailVerificationModal({
     verifyAttemptRef.current = attempt;
     setIsVerifying(true);
     setVerifyError("");
+    // 코드 확인을 통과한 뒤의 실패(신청 · 재발급 등)는 인증 코드 오류로 보이지 않게 구분함
+    let isCodeVerified = false;
 
     try {
       // 코드는 한 번 맞히면 서버에서 지워지므로, 받아 둔 토큰이 있으면 코드 확인을 건너뜀
@@ -194,6 +197,7 @@ export function EmailVerificationModal({
       if (attempt.signal.aborted) return;
       verifiedTokenRef.current = emailVerifiedToken;
       setHasVerifiedToken(true);
+      isCodeVerified = true;
       await onVerify(emailVerifiedToken);
       if (!attempt.signal.aborted) close("verified");
     } catch (error) {
@@ -206,12 +210,17 @@ export function EmailVerificationModal({
         setVerifyError(
           "이메일 인증이 만료되었습니다. 인증 코드를 다시 받아 입력해 주세요.",
         );
-      } else
+      } else if (error instanceof ApiError) {
+        setVerifyError(error.message);
+      } else if (isCodeVerified) {
         setVerifyError(
-          error instanceof ApiError
+          error instanceof Error && error.message
             ? error.message
-            : "인증 코드를 확인하지 못했습니다. 다시 시도해주세요.",
+            : "요청을 처리하지 못했습니다. 다시 시도해주세요.",
         );
+      } else {
+        setVerifyError("인증 코드를 확인하지 못했습니다. 다시 시도해주세요.");
+      }
     } finally {
       if (verifyAttemptRef.current === attempt) {
         verifyAttemptRef.current = null;
