@@ -1,5 +1,4 @@
 import styled from "@emotion/styled";
-import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
 
 // 활용신청 목록(apply/page-style.ts)과 같은 모양을 쓰되, 그쪽 파일이 따로 바뀌는 중이라 여기에 복사해 둡니다.
@@ -120,7 +119,7 @@ export const UsageTable = styled.table`
     width: 8%;
   }
   th:nth-of-type(3) {
-    width: 17%;
+    width: 26%;
   }
   th:nth-of-type(4) {
     width: 9%;
@@ -137,9 +136,6 @@ export const UsageTable = styled.table`
   th:nth-of-type(8) {
     width: 9%;
   }
-  th:nth-of-type(9) {
-    width: 9%;
-  }
 
   td {
     border-bottom: ${BORDER};
@@ -150,18 +146,6 @@ export const UsageTable = styled.table`
     padding: 0 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-`;
-
-export const DetailLink = styled(Link)`
-  color: ${Xquare_colors.purple[400]};
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-
-  &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
-    outline-offset: 3px;
   }
 `;
 
@@ -197,48 +181,4 @@ export const EmptyCell = styled.td`
   color: ${Xquare_colors.slate[600]};
   height: 120px !important;
   text-align: center;
-`;
-
-export const Pager = styled.div`
-  align-items: center;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  padding-top: 24px;
-`;
-
-export const Total = styled.p`
-  color: ${Xquare_colors.slate[600]};
-  font-size: 14px;
-  margin: 0;
-`;
-
-export const PageList = styled.nav`
-  align-items: center;
-  display: flex;
-  gap: 8px;
-`;
-
-export const PageButton = styled.button`
-  appearance: none;
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  color: ${Xquare_colors.slate[600]};
-  cursor: pointer;
-  font-size: 14px;
-  height: 40px;
-  min-width: 40px;
-  padding: 0 12px;
-
-  &[aria-current="page"] {
-    background: ${Xquare_colors.purple[100]};
-    color: ${Xquare_colors.purple[400]};
-    font-weight: 700;
-  }
-
-  &:disabled {
-    border: ${STRONG_BORDER};
-    color: ${Xquare_colors.slate[900]};
-    cursor: not-allowed;
-  }
 `;

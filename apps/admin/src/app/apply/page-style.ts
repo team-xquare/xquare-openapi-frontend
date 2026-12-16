@@ -1,5 +1,4 @@
 import styled from "@emotion/styled";
-import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
 import type { AccessTier } from "./apply-content";
 
@@ -125,7 +124,7 @@ export const ApplicationTable = styled.table`
   }
 
   th:nth-of-type(1) {
-    width: 24%;
+    width: 34%;
   }
   th:nth-of-type(2) {
     width: 7%;
@@ -141,9 +140,6 @@ export const ApplicationTable = styled.table`
   }
   th:nth-of-type(6) {
     width: 18%;
-  }
-  th:nth-of-type(7) {
-    width: 10%;
   }
 
   td {
@@ -179,65 +175,8 @@ export const StatusText = styled.span<{
   font-weight: 700;
 `;
 
-export const DetailLink = styled(Link)`
-  color: ${Xquare_colors.purple[400]};
-  display: inline-block;
-  font-size: 15px;
-  padding: 8px 0;
-
-  &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
-    outline-offset: 3px;
-  }
-`;
-
 export const EmptyCell = styled.td`
   color: ${Xquare_colors.slate[600]};
   height: 120px !important;
   text-align: center;
 `;
-
-export const Pager = styled.div`
-  align-items: center;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  padding-top: 24px;
-`;
-
-export const Total = styled.p`
-  color: ${Xquare_colors.slate[600]};
-  font-size: 14px;
-  margin: 0;
-`;
-
-export const PageList = styled.nav`
-  align-items: center;
-  display: flex;
-  gap: 8px;
-`;
-
-export const PageButton = styled.button`
-  appearance: none;
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  color: ${Xquare_colors.slate[600]};
-  cursor: pointer;
-  font-size: 14px;
-  height: 40px;
-  min-width: 40px;
-  padding: 0 12px;
-
-  &[aria-current="page"] {
-    background: ${Xquare_colors.purple[100]};
-    color: ${Xquare_colors.purple[400]};
-    font-weight: 700;
-  }
-
-  &:disabled {
-    border: ${STRONG_BORDER};
-    color: ${Xquare_colors.slate[900]};
-    cursor: not-allowed;
-  }
-`;
-

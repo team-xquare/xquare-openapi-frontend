@@ -4,6 +4,13 @@ import { useEffect, useLayoutEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { isAbortError } from "@/lib/api-error";
+import { Pager } from "@/components/pager";
+import {
+  LinkRow,
+  RowLink,
+  followRowLink,
+  openRowLinkInNewTab,
+} from "@/components/row-link";
 import {
   API_SEARCH_MAX_LENGTH,
   MAX_PAGE_INDEX,
@@ -18,26 +25,18 @@ import {
 import {
   AlertBar,
   CellStatus,
-  DetailLink,
   EmptyCell,
   FilterBar,
   FilterSelect,
-  PageButton,
   PageDescription,
   PageHead,
-  PageList,
   PageTitle,
-  Pager,
   SearchButton,
   SearchInput,
   Status,
-  Total,
   UsagePage,
   UsageTable,
 } from "./page-style";
-
-// 페이지 번호 버튼은 현재 페이지 앞뒤로 이만큼만 보여줌
-const PAGE_BUTTON_RANGE = 2;
 
 // 조회 기간의 길이(최근 1일 등)는 그대로 두고 끝을 지금 시각으로 옮김
 const withCurrentRange = (query: UsageLogQuery): UsageLogQuery => {
@@ -126,8 +125,6 @@ export default function UsageLogPage() {
     Math.max(0, (data?.totalPage ?? 1) - 1),
     MAX_PAGE_INDEX,
   );
-  const firstButton = Math.max(0, currentPage - PAGE_BUTTON_RANGE);
-  const lastButton = Math.min(lastPage, currentPage + PAGE_BUTTON_RANGE);
 
   // 다시 시도할 때도 기간을 지금 시각 기준으로 다시 잡음
   const retry = () => {
@@ -255,13 +252,21 @@ export default function UsageLogPage() {
             <th scope="col">프로젝트</th>
             <th scope="col">키</th>
             <th scope="col">신청자</th>
-            <th scope="col">상세</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((log) => (
-            <tr key={log.id}>
-              <td>{log.calledAt}</td>
+            <LinkRow
+              key={log.id}
+              onClick={followRowLink}
+              onAuxClick={openRowLinkInNewTab}
+            >
+              <td>
+                <RowLink href={`/usage-log/${log.id}`} data-row-link>
+                  {/* 다른 목록처럼 분까지만. 초는 상세에서 봄 */}
+                  {log.calledAt.slice(0, 16)}
+                </RowLink>
+              </td>
               <td>{log.method}</td>
               <td title={log.route}>{log.route}</td>
               <td>
@@ -271,19 +276,11 @@ export default function UsageLogPage() {
               <td>{log.projectId ? `#${log.projectId}` : "—"}</td>
               <td>{log.keyPrefix ? `${log.keyPrefix}•••` : "—"}</td>
               <td>{log.userId ? `#${log.userId}` : "—"}</td>
-              <td>
-                <DetailLink
-                  href={`/usage-log/${log.id}`}
-                  aria-label={`${log.calledAt} 사용 기록 상세`}
-                >
-                  상세
-                </DetailLink>
-              </td>
-            </tr>
+            </LinkRow>
           ))}
           {rows.length === 0 && (
             <tr>
-              <EmptyCell colSpan={9}>
+              <EmptyCell colSpan={8}>
                 {errorText ? (
                   <CellStatus role="alert">
                     {errorText}
@@ -310,41 +307,12 @@ export default function UsageLogPage() {
         </tbody>
       </UsageTable>
 
-      <Pager>
-        <Total role="status">
-          {data ? `전체 ${data.totalCount}건` : "불러오는 중"}
-        </Total>
-        <PageList aria-label="페이지">
-          <PageButton
-            type="button"
-            disabled={currentPage === 0}
-            onClick={() => goPage(currentPage - 1)}
-          >
-            이전
-          </PageButton>
-          {Array.from(
-            { length: lastButton - firstButton + 1 },
-            (_, index) => firstButton + index,
-          ).map((pageIndex) => (
-            <PageButton
-              key={pageIndex}
-              type="button"
-              aria-label={`${pageIndex + 1}페이지`}
-              aria-current={pageIndex === currentPage ? "page" : undefined}
-              onClick={() => goPage(pageIndex)}
-            >
-              {pageIndex + 1}
-            </PageButton>
-          ))}
-          <PageButton
-            type="button"
-            disabled={currentPage >= lastPage}
-            onClick={() => goPage(currentPage + 1)}
-          >
-            다음
-          </PageButton>
-        </PageList>
-      </Pager>
+      <Pager
+        page={currentPage + 1}
+        pageCount={lastPage + 1}
+        total={data ? `전체 ${data.totalCount}건` : "불러오는 중"}
+        onPageChange={(pageNumber) => goPage(pageNumber - 1)}
+      />
     </UsagePage>
   );
 }

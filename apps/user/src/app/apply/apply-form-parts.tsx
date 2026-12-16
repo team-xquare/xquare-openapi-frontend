@@ -199,6 +199,16 @@ export function PurposeField({
   );
 }
 
+// 신청하기가 비활성일 때 무엇이 빠졌는지 알리는 문구 (모두 채웠으면 빈 문자열)
+export function applyBlockedReason(hasProject: boolean, hasPurpose: boolean) {
+  if (!hasProject && !hasPurpose) {
+    return "프로젝트를 선택하고 사용 목적을 입력하면 신청할 수 있어요.";
+  }
+  if (!hasProject) return "프로젝트를 선택하면 신청할 수 있어요.";
+  if (!hasPurpose) return "사용 목적을 입력하면 신청할 수 있어요.";
+  return "";
+}
+
 // 카드 밖 아래 줄: 왼쪽 안내, 오른쪽 신청하기
 export function ApplyFormFooter({
   hint,
