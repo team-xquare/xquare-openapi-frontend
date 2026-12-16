@@ -11,6 +11,15 @@ import {
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CellStatus } from "@/components/request-status/request-status-style";
+import {
+  LinkRow,
+  RowActions,
+  RowDeleteButton,
+  RowEditLink,
+  RowLink,
+  followRowLink,
+  openRowLinkInNewTab,
+} from "@/components/row-link";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import { useMyInfo } from "@/lib/my-info";
@@ -34,9 +43,6 @@ import {
   PageHeading,
   PageTitle,
   PrimaryLink,
-  RowActions,
-  RowDeleteButton,
-  RowEditLink,
   SecondaryButton,
   VisuallyHidden,
 } from "../notice/page-style";
@@ -250,11 +256,17 @@ function ScheduleList() {
             </thead>
             <tbody>
               {scheduleRows?.map((schedule) => (
-                <tr key={schedule.id}>
+                <LinkRow
+                  key={schedule.id}
+                  onClick={followRowLink}
+                  onAuxClick={openRowLinkInNewTab}
+                >
                   <td>
-                    {schedule.endDate > schedule.date
-                      ? `${schedule.date} ~ ${schedule.endDate}`
-                      : schedule.date}
+                    <RowLink href={`/schedule/${schedule.id}/edit`} data-row-link>
+                      {schedule.endDate > schedule.date
+                        ? `${schedule.date} ~ ${schedule.endDate}`
+                        : schedule.date}
+                    </RowLink>
                   </td>
                   <td title={schedule.title}>{schedule.title}</td>
                   <td title={schedule.description}>{schedule.description}</td>
@@ -275,7 +287,7 @@ function ScheduleList() {
                       </RowDeleteButton>
                     </RowActions>
                   </td>
-                </tr>
+                </LinkRow>
               ))}
               {/* 이미 보이는 행이 있어도 다시 불러오다 실패하면 알리고 다시 시도할 수 있게 함 */}
               {(scheduleLoadError ||

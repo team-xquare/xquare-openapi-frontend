@@ -191,38 +191,6 @@ export const VisuallyHidden = styled.span`
   width: 1px;
 `;
 
-export const RowActions = styled.div`
-  align-items: center;
-  display: flex;
-  font-size: 14px;
-  font-weight: 500;
-  gap: 12px;
-`;
-
-// 글자 크기와 줄 높이는 그대로 두고 누르는 곳만 44px 높이로 넓힘
-const ROW_ACTION_HIT_AREA = `
-  align-items: center;
-  display: inline-flex;
-  margin: -13px -4px;
-  min-height: 44px;
-  padding: 0 4px;
-`;
-
-export const RowEditLink = styled(Link)`
-  ${ROW_ACTION_HIT_AREA}
-  color: ${Xquare_colors.purple[400]};
-`;
-
-export const RowDeleteButton = styled.button`
-  ${ROW_ACTION_HIT_AREA}
-  appearance: none;
-  background: transparent;
-  border: 0;
-  color: ${Xquare_colors.red[600]};
-  cursor: pointer;
-  font-weight: 500;
-`;
-
 export const NoticeFormBox = styled.form`
   display: flex;
   flex-direction: column;

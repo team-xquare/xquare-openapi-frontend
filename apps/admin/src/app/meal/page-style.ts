@@ -96,6 +96,14 @@ export const DayCard = styled.li`
   &[data-state="off"] {
     background: ${Xquare_colors.slate[50]};
   }
+
+  &[data-clickable] {
+    cursor: pointer;
+  }
+
+  &[data-clickable]:hover {
+    border-color: ${Xquare_colors.slate[400]};
+  }
 `;
 
 export const DayHead = styled.div`
