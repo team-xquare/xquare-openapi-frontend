@@ -12,19 +12,16 @@ import { api } from "@/lib/api";
 import { fetchAllNotices, type NoticeSummary } from "../notice-content";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import { DeleteNoticeModal } from "./delete-notice-modal";
+import { Pager } from "@/components/pager";
 import {
   CellStatus,
   EmptyCell,
   NoticePage,
   NoticeTable,
-  PageButton,
   PageDescription,
   PageHead,
   PageHeading,
-  PageList,
   PageTitle,
-  Pager,
-  PagerTotal,
   PrimaryLink,
   RowActions,
   RowDeleteButton,
@@ -200,38 +197,12 @@ export default function NoticeListPage() {
         </tbody>
       </NoticeTable>
 
-      <Pager>
-        <PagerTotal role="status">전체 {filtered.length}건</PagerTotal>
-        <PageList aria-label="페이지">
-          <SecondaryButton
-            type="button"
-            disabled={currentPage === 1}
-            onClick={() => setPage(currentPage - 1)}
-          >
-            이전
-          </SecondaryButton>
-          {Array.from({ length: pageCount }, (_, index) => index + 1).map(
-            (pageNumber) => (
-              <PageButton
-                key={pageNumber}
-                type="button"
-                aria-label={`${pageNumber}페이지`}
-                aria-current={pageNumber === currentPage ? "page" : undefined}
-                onClick={() => setPage(pageNumber)}
-              >
-                {pageNumber}
-              </PageButton>
-            ),
-          )}
-          <SecondaryButton
-            type="button"
-            disabled={currentPage === pageCount}
-            onClick={() => setPage(currentPage + 1)}
-          >
-            다음
-          </SecondaryButton>
-        </PageList>
-      </Pager>
+      <Pager
+        page={currentPage}
+        pageCount={pageCount}
+        total={`전체 ${filtered.length}건`}
+        onPageChange={setPage}
+      />
 
       {deleteTarget && (
         <DeleteNoticeModal

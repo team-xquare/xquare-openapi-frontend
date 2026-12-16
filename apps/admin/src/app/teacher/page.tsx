@@ -12,6 +12,7 @@ import { CellStatus } from "@/components/request-status/request-status-style";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import type { PageResponse } from "@/lib/api-types";
+import { Pager } from "@/components/pager";
 import {
   fetchTeachers,
   type TeacherResponse,
@@ -35,12 +36,9 @@ import {
   LeaderBadge,
   Notice,
   OfficeInput,
-  PageButton,
   PageDescription,
   PageHead,
-  PageList,
   PageTitle,
-  Pager,
   PrimaryLink,
   RetryButton,
   RowActions,
@@ -48,7 +46,6 @@ import {
   SearchInput,
   TeacherPage,
   TeacherTable,
-  Total,
   Unassigned,
 } from "./page-style";
 
@@ -319,37 +316,12 @@ export default function TeacherListPage() {
         </tbody>
       </TeacherTable>
 
-      <Pager>
-        <Total role="status">전체 {data?.totalCount ?? 0}명</Total>
-        <PageList aria-label="페이지">
-          <PageButton
-            type="button"
-            disabled={currentPage === 1}
-            onClick={() => changePage(currentPage - 1)}
-          >
-            이전
-          </PageButton>
-          {Array.from({ length: pageCount }, (_, index) => index + 1).map(
-            (pageNumber) => (
-              <PageButton
-                key={pageNumber}
-                type="button"
-                aria-current={pageNumber === currentPage ? "page" : undefined}
-                onClick={() => changePage(pageNumber)}
-              >
-                {pageNumber}
-              </PageButton>
-            ),
-          )}
-          <PageButton
-            type="button"
-            disabled={currentPage === pageCount}
-            onClick={() => changePage(currentPage + 1)}
-          >
-            다음
-          </PageButton>
-        </PageList>
-      </Pager>
+      <Pager
+        page={currentPage}
+        pageCount={pageCount}
+        total={`전체 ${data?.totalCount ?? 0}명`}
+        onPageChange={changePage}
+      />
 
       {deleteTarget && (
         <DeleteTeacherModal

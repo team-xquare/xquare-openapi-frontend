@@ -223,46 +223,6 @@ export const RowDeleteButton = styled.button`
   font-weight: 500;
 `;
 
-// 전체 건수는 왼쪽, 페이지 버튼은 가운데
-export const Pager = styled.div`
-  align-items: center;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  padding-top: 20px;
-`;
-
-export const PagerTotal = styled.p`
-  color: ${Xquare_colors.slate[600]};
-  font-size: 14px;
-  line-height: normal;
-  margin: 0;
-`;
-
-export const PageList = styled.nav`
-  align-items: center;
-  display: flex;
-  gap: 8px;
-`;
-
-export const PageButton = styled.button`
-  appearance: none;
-  background: ${Xquare_colors.white};
-  border: 0;
-  border-radius: 8px;
-  color: ${Xquare_colors.slate[600]};
-  cursor: pointer;
-  font-size: 14px;
-  height: 36px;
-  min-width: 38px;
-  padding: 0 15px;
-
-  &[aria-current="page"] {
-    background: ${Xquare_colors.purple[100]};
-    color: ${Xquare_colors.purple[400]};
-    font-weight: 700;
-  }
-`;
-
 export const NoticeFormBox = styled.form`
   display: flex;
   flex-direction: column;
