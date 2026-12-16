@@ -107,9 +107,17 @@ export const PrimaryLink = styled(Link)`
   ${PRIMARY}
 `;
 
-export const SecondaryAnchor = styled.a`
+const SECONDARY = `
   ${BUTTON}
   background: ${Xquare_colors.white};
   border: 1px solid ${Xquare_colors.slate[400]};
   color: ${Xquare_colors.slate[900]};
+`;
+
+export const SecondaryAnchor = styled.a`
+  ${SECONDARY}
+`;
+
+export const SecondaryLink = styled(Link)`
+  ${SECONDARY}
 `;
