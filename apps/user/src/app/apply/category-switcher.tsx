@@ -42,7 +42,7 @@ export function applyFormPath(
   return `/apply/${category}${search ? `?${search}` : ""}`;
 }
 
-// 다른 분야 신청서로 옮기는 칩. 입력한 프로젝트 · 사용 목적 · 서비스 URL은 쿼리로 넘겨 유지함
+// 다른 분야 신청서로 옮기는 칩. 프로젝트 · 서비스 URL은 쿼리로, 사용 목적은 sessionStorage 임시 저장으로 넘겨 유지함
 export function CategorySwitcher({
   category,
   values,
