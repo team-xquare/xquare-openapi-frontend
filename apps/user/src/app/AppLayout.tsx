@@ -10,6 +10,7 @@ import {
   TOP_BAR_HEIGHT,
 } from "../components/sidebar/sidebar-style";
 import { api, TOKEN_STORAGE_KEY } from "@/lib/api";
+import { saveOpenApplyDraft } from "@/lib/apply-draft";
 import { markInAppNavigation } from "@/lib/back-link";
 import {
   currentPath,
@@ -65,6 +66,8 @@ function AppLayout({ children }: { children: ReactNode }) {
       // 주소로 바로 들어와도 로그인 화면으로 보냄. 로그인하면 원래 보려던 화면으로 돌아옴
       // 이 탭에서 쓰던 중 다른 탭 때문에 로그인이 풀린 경우에만 이유를 알림
       setAllowed(false);
+      // 다른 탭의 로그아웃으로 쫓겨나도 작성 중이던 사용 목적은 로그인 뒤 다시 채울 수 있게 임시 저장
+      if (isSessionLost) saveOpenApplyDraft();
       const loginPath = withReturnPath("/login", currentPath());
       router.replace(isSessionLost ? withSessionExpired(loginPath) : loginPath);
     };
