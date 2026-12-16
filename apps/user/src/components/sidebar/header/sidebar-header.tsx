@@ -15,7 +15,7 @@ function SidebarHeaderComponent({ action }: { action?: ReactNode }) {
         <SideBarHeaderNameSpan>XQUARE</SideBarHeaderNameSpan>
         <SideBarHeaderDescriptionDiv>
           <SideBarHeaderDescriptionDivSpan>
-            DSM Open API 플랫폼
+            DSM Open API
           </SideBarHeaderDescriptionDivSpan>
         </SideBarHeaderDescriptionDiv>
       </SideBarHeaderDiv>

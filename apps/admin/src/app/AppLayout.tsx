@@ -4,11 +4,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import styled from "@emotion/styled";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar/sidebar";
+import { NARROW } from "../components/sidebar/sidebar-style";
 import { api, TOKEN_STORAGE_KEY } from "../lib/api";
 import {
   getAdminHome,
   loadMyInfo,
   logout,
+  NOT_ADMIN_REASON,
   resetMyInfo,
   useMyInfo,
 } from "../lib/my-info";
@@ -37,7 +39,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isFullScreen || canAccess) return;
     if (home) {
-      router.replace("/forbidden");
+      // 일정 관리자가 첫 화면(/)으로 오면 403 대신 자기 첫 화면(일정)으로 보냄
+      router.replace(pathname === "/" ? home : "/forbidden");
       return;
     }
     if (!api.auth.isLoggedIn()) {
@@ -51,7 +54,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         if (cancelled || getAdminHome(info.role)) return;
         // 권한 없음 화면에서 다른 계정으로 바로 로그인할 수 있도록 토큰을 지움
         logout();
-        router.replace("/forbidden");
+        router.replace(`/forbidden?reason=${NOT_ADMIN_REASON}`);
       },
       () => {
         if (cancelled) return;
@@ -63,7 +66,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [isFullScreen, canAccess, home, attempt, router]);
+  }, [isFullScreen, canAccess, home, pathname, attempt, router]);
 
   // 다른 탭에서 로그아웃하면 이 탭도 확인부터 다시 함.
   // 다른 탭이 로그인하거나 토큰을 재발급했으면 화면은 그대로 두고 내 정보만 새로 받음 (계정이 바뀌었을 수 있음)
@@ -119,6 +122,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 const Shell = styled.div`
   display: flex;
   min-height: 100vh;
+
+  /* 좁은 화면에서는 사이드바가 덮개로 바뀌므로 메뉴 버튼 줄 아래에 본문을 전체 폭으로 둠 */
+  ${NARROW} {
+    flex-direction: column;
+  }
 `;
 
 const Page = styled.div<{ $withSidebar: boolean }>`

@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import { Xquare_colors } from "../../styles/colors";
+import { NARROW } from "../../components/sidebar/sidebar-style";
 import {
   FormActions,
   NoticeTable,
@@ -47,7 +48,7 @@ export const FilterBar = styled.form`
 `;
 
 export const KeywordInput = styled(SearchInput)`
-  max-width: none;
+  max-width: 100%;
   width: 280px;
 `;
 
@@ -123,6 +124,11 @@ export const ListHint = styled(Hint)`
 
 // 열 너비는 Figma 동아리 목록 기준. 마지막(수정·삭제) 열이 남는 폭을 가짐
 export const ClubTable = styled(NoticeTable)`
+  /* 좁은 화면에서는 고정 폭 칸을 뺀 관리 칸이 120px은 남게 하고 표만 가로로 스크롤 */
+  ${NARROW} {
+    min-width: 940px;
+  }
+
   /* 겹친 테두리 표에서는 높이에 아래 구분선 1px이 들어가므로 Figma 높이 + 1px */
   th {
     height: 49px;
@@ -236,6 +242,14 @@ export const MemberSearch = styled.div`
   gap: 12px;
 `;
 
+export const MemberSearchLabel = styled.label`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 13px;
+  font-weight: 600;
+  line-height: normal;
+  margin-bottom: 8px;
+`;
+
 export const MemberSearchInput = styled(SearchInput)`
   flex: 0 1 560px;
   max-width: none;
@@ -293,6 +307,22 @@ export const AddButton = styled.button`
   ${TEXT_BUTTON}
   color: ${Xquare_colors.purple[400]};
   flex: 0 0 auto;
+  font-size: 14px;
+  font-weight: 700;
+`;
+
+// 찾은 학생이 더 있을 때 결과 맨 아래에 두는 `더 보기`
+export const ResultMore = styled.li`
+  border-top: 1px solid ${Xquare_colors.slate[200]};
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+  padding: 10px 12px 2px;
+`;
+
+export const MoreButton = styled.button`
+  ${TEXT_BUTTON}
+  color: ${Xquare_colors.slate[600]};
   font-size: 14px;
   font-weight: 700;
 `;

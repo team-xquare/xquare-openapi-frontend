@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
+import { NARROW } from "../../components/sidebar/sidebar-style";
 
 const BORDER_STRONG = `1px solid ${Xquare_colors.slate[400]}`;
 const BORDER_DEFAULT = `1px solid ${Xquare_colors.slate[200]}`;
@@ -93,6 +94,8 @@ export const PageDescription = styled.p`
   font-size: 15px;
   line-height: normal;
   margin: 0;
+  /* 공지 수정 화면은 제목을 보여 줌. 띄어쓰기 없는 긴 제목도 줄을 바꿔 화면을 밀지 않게 함 */
+  overflow-wrap: anywhere;
 `;
 
 export const PrimaryButton = styled.button`
@@ -122,6 +125,7 @@ export const DangerOutlineButton = styled.button`
 export const SearchBar = styled.form`
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 20px;
 `;
@@ -133,10 +137,26 @@ export const SearchInput = styled.input`
   padding: 0 16px;
 `;
 
+export const NoticeSaved = styled.p`
+  color: ${Xquare_colors.green[700]};
+  font-size: 14px;
+  line-height: normal;
+  margin: 0 0 16px;
+
+  &:empty {
+    margin: 0;
+  }
+`;
+
 export const NoticeTable = styled.table`
   border-collapse: collapse;
   table-layout: fixed;
   width: 100%;
+
+  /* 좁은 화면에서는 고정 폭 칸을 뺀 제목 칸이 160px은 남게 하고 표만 가로로 스크롤 */
+  ${NARROW} {
+    min-width: 952px;
+  }
 
   th {
     background: ${Xquare_colors.slate[50]};
@@ -155,12 +175,11 @@ export const NoticeTable = styled.table`
     width: 150px;
   }
 
-  th:nth-of-type(3),
-  th:nth-of-type(4) {
+  th:nth-of-type(3) {
     width: 220px;
   }
 
-  th:nth-of-type(5) {
+  th:nth-of-type(4) {
     width: 202px;
   }
 
@@ -189,68 +208,6 @@ export const VisuallyHidden = styled.span`
   position: absolute;
   white-space: nowrap;
   width: 1px;
-`;
-
-export const RowActions = styled.div`
-  align-items: center;
-  display: flex;
-  font-size: 14px;
-  font-weight: 500;
-  gap: 12px;
-`;
-
-export const RowEditLink = styled(Link)`
-  color: ${Xquare_colors.purple[400]};
-`;
-
-export const RowDeleteButton = styled.button`
-  appearance: none;
-  background: transparent;
-  border: 0;
-  color: ${Xquare_colors.red[600]};
-  cursor: pointer;
-  font-weight: 500;
-  padding: 0;
-`;
-
-// 전체 건수는 왼쪽, 페이지 버튼은 가운데
-export const Pager = styled.div`
-  align-items: center;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  padding-top: 20px;
-`;
-
-export const PagerTotal = styled.p`
-  color: ${Xquare_colors.slate[600]};
-  font-size: 14px;
-  line-height: normal;
-  margin: 0;
-`;
-
-export const PageList = styled.nav`
-  align-items: center;
-  display: flex;
-  gap: 8px;
-`;
-
-export const PageButton = styled.button`
-  appearance: none;
-  background: ${Xquare_colors.white};
-  border: 0;
-  border-radius: 8px;
-  color: ${Xquare_colors.slate[600]};
-  cursor: pointer;
-  font-size: 14px;
-  height: 36px;
-  min-width: 38px;
-  padding: 0 15px;
-
-  &[aria-current="page"] {
-    background: ${Xquare_colors.purple[100]};
-    color: ${Xquare_colors.purple[400]};
-    font-weight: 700;
-  }
 `;
 
 export const NoticeFormBox = styled.form`
@@ -387,6 +344,54 @@ export const ModalDangerButton = styled.button`
   color: ${Xquare_colors.white};
   font-size: 14px;
   font-weight: 500;
+`;
+
+// 공지 미리보기. 글자 크기 · 줄 간격은 user 공지 상세 화면과 같음
+export const PreviewDialog = styled(ModalDialog)`
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 80px);
+  width: 800px;
+  word-break: keep-all;
+
+  &:not([open]) {
+    display: none;
+  }
+`;
+
+export const PreviewLabel = styled.p`
+  color: ${Xquare_colors.purple[400]};
+  font-size: 13px;
+  font-weight: 700;
+  line-height: normal;
+  margin: 0 0 12px;
+`;
+
+export const PreviewTitle = styled.h2`
+  color: ${Xquare_colors.black};
+  font-size: 24px;
+  font-weight: 600;
+  line-height: normal;
+  margin: 0 0 10px;
+`;
+
+export const PreviewMeta = styled.p`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 14px;
+  line-height: normal;
+  margin: 0 0 20px;
+`;
+
+// 긴 본문은 창 안에서 스크롤
+export const PreviewBody = styled.div`
+  border-bottom: ${BORDER_DEFAULT};
+  border-top: ${BORDER_DEFAULT};
+  color: ${Xquare_colors.black};
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-y: auto;
+  padding: 24px 0;
+  white-space: pre-wrap;
 `;
 
 export const ModalError = styled.p`

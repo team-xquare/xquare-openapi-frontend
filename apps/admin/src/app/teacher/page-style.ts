@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
+import { NARROW } from "../../components/sidebar/sidebar-style";
 
 const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
 const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
@@ -12,6 +13,8 @@ const CONTROL = `
   font: inherit;
   font-size: 14px;
   height: 48px;
+  /* 고정 폭 칸도 좁은 화면에서는 본문 폭을 넘지 않음 */
+  max-width: 100%;
   padding: 0 16px;
   &:focus-visible {
     border-color: ${Xquare_colors.purple[400]};
@@ -75,6 +78,7 @@ export const PrimaryLink = styled(Link)`
 export const FilterBar = styled.form`
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 12px;
 `;
@@ -116,6 +120,11 @@ export const TeacherTable = styled.table`
   border-collapse: collapse;
   table-layout: fixed;
   width: 100%;
+
+  /* 좁은 화면에서만 표를 가로 스크롤로 넘기고, 칸이 말줄임으로 뭉개지지 않을 폭을 줌 */
+  ${NARROW} {
+    min-width: 960px;
+  }
 
   th {
     background: ${Xquare_colors.slate[50]};
@@ -179,70 +188,7 @@ export const LeaderBadge = styled.span`
   padding: 6px 12px;
 `;
 
-export const RowActions = styled.div`
-  align-items: center;
-  display: flex;
-  gap: 14px;
-`;
-
-export const EditLink = styled(Link)`
-  color: ${Xquare_colors.purple[400]};
-  padding: 8px 0;
-`;
-
-export const DeleteButton = styled.button`
-  background: transparent;
-  border: 0;
-  color: ${Xquare_colors.red[600]};
-  cursor: pointer;
-  font: inherit;
-  padding: 8px 0;
-`;
-
 export const EmptyCell = styled.td`
   height: 120px !important;
   text-align: center;
-`;
-
-export const Pager = styled.div`
-  align-items: center;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  padding-top: 24px;
-`;
-
-export const Total = styled.p`
-  color: ${Xquare_colors.slate[600]};
-  font-size: 14px;
-  margin: 0;
-`;
-
-export const PageList = styled.nav`
-  align-items: center;
-  display: flex;
-  gap: 8px;
-`;
-
-export const PageButton = styled.button`
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  color: ${Xquare_colors.slate[600]};
-  cursor: pointer;
-  font: inherit;
-  height: 40px;
-  min-width: 40px;
-  padding: 0 12px;
-
-  &[aria-current="page"] {
-    background: ${Xquare_colors.purple[100]};
-    color: ${Xquare_colors.purple[400]};
-    font-weight: 700;
-  }
-
-  &:disabled {
-    border: ${STRONG_BORDER};
-    color: ${Xquare_colors.slate[900]};
-    cursor: not-allowed;
-  }
 `;

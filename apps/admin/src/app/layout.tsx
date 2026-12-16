@@ -17,7 +17,10 @@ const pretendard = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "XQUARE 데이터 관리자",
+  title: {
+    default: "XQUARE DSM Open API 관리자",
+    template: "%s | XQUARE DSM Open API 관리자",
+  },
   description: "Xquare School-Information Admin",
 };
 

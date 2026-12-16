@@ -10,12 +10,14 @@ import {
   STATUS_LABELS,
   approveApplication,
   fetchApplication,
+  fetchPendingApplications,
   isAlreadyDecidedError,
+  PENDING_CHANGED_EVENT,
   rejectApplication,
   type ApplicationDetail,
 } from "../apply-content";
 import { StatusText } from "../page-style";
-import { ApproveApplicationModal } from "./approve-application-modal";
+import { DecideApplicationModal } from "./decide-application-modal";
 import {
   ActionBar,
   ActionGroup,
@@ -27,6 +29,8 @@ import {
   DetailRow,
   LoadButton,
   LoadStatus,
+  NextLink,
+  NextNote,
   PageDescription,
   PageHead,
   PageTitle,
@@ -71,8 +75,15 @@ export function ApplicationDetailContent({ id }: { id: string }) {
   } | null>(null);
   // 반려를 눌렀는데 사유가 비어 있으면 입력칸에 오류 표시
   const [reasonMissing, setReasonMissing] = useState(false);
-  // 승인 전 확인 모달
-  const [confirmingApprove, setConfirmingApprove] = useState(false);
+  // 승인 · 반려 전 확인 모달
+  const [confirming, setConfirming] = useState<"approve" | "reject" | null>(
+    null,
+  );
+  // 처리한 뒤 이어서 볼 승인 대기 신청. fromId에서 처리했을 때의 결과이고, 없으면 nextId가 null
+  const [next, setNext] = useState<{
+    fromId: string;
+    nextId: string | null;
+  } | null>(null);
   // 진행 중인 상세 조회. 승인 · 반려를 시작하면 취소해 늦게 온 조회 응답이 결과를 덮어쓰지 않게 함
   const loadRequest = useRef<AbortController | null>(null);
 
@@ -143,6 +154,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
   // 승인 · 반려는 제한 단계의 대기 신청만. 공개 · 교내는 자동 승인됨
   const isPending = tier === "제한" && shown.status === "PENDING";
   const messageHere = actionMessage?.id === id ? actionMessage : null;
+  const nextHere = next?.fromId === id ? next : null;
 
   const decide = async (action: "approve" | "reject") => {
     const trimmed = reason.trim();
@@ -161,6 +173,17 @@ export function ApplicationDetailContent({ id }: { id: string }) {
           : await rejectApplication(id, trimmed);
       setApplication(updated);
       setReason("");
+      window.dispatchEvent(new Event(PENDING_CHANGED_EVENT));
+      // 목록으로 돌아가지 않고 이어서 처리하도록 가장 오래 기다린 대기 신청을 찾음.
+      // 찾지 못하면 목록으로 돌아가면 되므로 따로 알리지 않음
+      fetchPendingApplications()
+        .then(({ oldest }) =>
+          setNext({
+            fromId: id,
+            nextId: oldest && oldest.id !== id ? oldest.id : null,
+          }),
+        )
+        .catch(() => {});
       setActionMessage({
         id,
         text: action === "approve" ? "승인했습니다." : "반려했습니다.",
@@ -175,6 +198,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
           isError: true,
         });
         setReloadKey((key) => key + 1);
+        window.dispatchEvent(new Event(PENDING_CHANGED_EVENT));
       } else {
         setActionMessage({
           id,
@@ -316,32 +340,50 @@ export function ApplicationDetailContent({ id }: { id: string }) {
 
       <ActionBar>
         <BackLink href="/apply">목록으로</BackLink>
+        {!isPending && nextHere && (
+          nextHere.nextId ? (
+            <NextLink href={`/apply/${nextHere.nextId}`}>다음 대기 신청</NextLink>
+          ) : (
+            <NextNote>남은 승인 대기 신청이 없습니다.</NextNote>
+          )
+        )}
         {isPending && (
           <ActionGroup>
             <RejectButton
               type="button"
               disabled={deciding !== null}
-              onClick={() => decide("reject")}
+              onClick={() => {
+                // 사유가 비었으면 확인 창 없이 입력칸에서 바로 알림
+                if (!reason.trim()) {
+                  setReasonMissing(true);
+                  document.getElementById("reject-reason")?.focus();
+                  return;
+                }
+                setConfirming("reject");
+              }}
             >
               {deciding === "reject" ? "반려 중…" : "반려"}
             </RejectButton>
             <ApproveButton
               type="button"
               disabled={deciding !== null}
-              onClick={() => setConfirmingApprove(true)}
+              onClick={() => setConfirming("approve")}
             >
               {deciding === "approve" ? "승인 중…" : "승인"}
             </ApproveButton>
           </ActionGroup>
         )}
       </ActionBar>
-      {confirmingApprove && (
-        <ApproveApplicationModal
+      {confirming && (
+        <DecideApplicationModal
+          action={confirming}
           projectName={shown.projectName}
           fieldName={fieldLabel(shown.field)}
           tier={tier}
-          onClose={() => setConfirmingApprove(false)}
-          onConfirm={() => decide("approve")}
+          purpose={shown.purpose}
+          reason={reason.trim()}
+          onClose={() => setConfirming(null)}
+          onConfirm={() => decide(confirming)}
         />
       )}
       {/* 승인 · 반려 결과는 화면 아래에 글로도 보여 주고 스크린 리더에도 읽힘 */}
