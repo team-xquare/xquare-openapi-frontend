@@ -9,7 +9,7 @@ import {
 } from "../all-content";
 import { API_DETAILS } from "../api-detail-content";
 import { EndpointPage, PageDivider } from "../all/page-style";
-import { APPLY_PATHS } from "./[endpointId]/apply-field-link";
+import { APPLY_PATHS } from "@/lib/apply-paths";
 import {
   CategoryApplyDisabled,
   CategoryApplyLink,
