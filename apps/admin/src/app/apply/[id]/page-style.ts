@@ -133,6 +133,24 @@ export const ApproveButton = styled.button`
   color: ${Xquare_colors.white};
 `;
 
+// 처리한 뒤 다음 승인 대기 신청으로 가는 링크. 승인 버튼과 같은 모양
+export const NextLink = styled(Link)`
+  ${ACTION_BUTTON}
+  background: ${Xquare_colors.purple[400]};
+  border: 1px solid ${Xquare_colors.purple[400]};
+  color: ${Xquare_colors.white};
+  display: inline-flex;
+  justify-content: center;
+  padding: 13px 20px;
+  width: auto;
+`;
+
+export const NextNote = styled.p`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 14px;
+  margin: 0;
+`;
+
 export const ReasonTextarea = styled.textarea`
   background: ${Xquare_colors.white};
   border: ${STRONG_BORDER};
@@ -259,6 +277,14 @@ export const ModalSummary = styled.dl`
   }
 `;
 
+// 사용 목적 · 반려 사유처럼 길 수 있는 글. 줄바꿈은 그대로, 너무 길면 이 칸 안에서 스크롤
+export const ModalLongText = styled.dd`
+  max-height: 160px;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  white-space: pre-wrap;
+`;
+
 export const ModalActions = styled.form`
   display: flex;
   gap: 8px;
@@ -297,6 +323,13 @@ export const ModalCancelButton = styled.button`
 export const ModalApproveButton = styled.button`
   ${MODAL_BUTTON}
   background: ${Xquare_colors.purple[400]};
+  border: 0;
+  color: ${Xquare_colors.white};
+`;
+
+export const ModalRejectButton = styled.button`
+  ${MODAL_BUTTON}
+  background: ${Xquare_colors.red[600]};
   border: 0;
   color: ${Xquare_colors.white};
 `;

@@ -6,12 +6,21 @@ import {
   CellStatus,
   LoadStatus,
 } from "@/components/request-status/request-status-style";
+import {
+  RowActions,
+  RowDeleteButton,
+  RowEditLink,
+  RowLink,
+  followRowLink,
+  openRowLinkInNewTab,
+} from "@/components/row-link";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import { fetchMeals, type MealResponse } from "@/lib/meals-api";
 import { useToday } from "@/lib/use-today";
 import {
   MEAL_TIMES,
+  getListYears,
   getMonthDates,
   getWeekday,
   isWeekend,
@@ -23,9 +32,6 @@ import {
   PageHeading,
   PageTitle,
   PrimaryLink,
-  RowActions,
-  RowDeleteButton,
-  RowEditLink,
   SecondaryButton,
 } from "../notice/page-style";
 import { DeleteMealModal } from "./delete-meal-modal";
@@ -95,7 +101,7 @@ function MealMonthList({ today }: { today: string }) {
   const [deleteTarget, setDeleteTarget] = useState<MealResponse | null>(null);
   const yearSelectRef = useRef<HTMLSelectElement>(null);
 
-  const years = [baseYear - 1, baseYear, baseYear + 1];
+  const years = getListYears(baseYear);
   const periodKey = `${period.year}-${period.month}`;
 
   // 다른 화면에서 돌아와 다시 보일 때와 조회를 누를 때도 effect가 다시 돌아 최신 급식을 받음
@@ -214,12 +220,30 @@ function MealMonthList({ today }: { today: string }) {
                 : weekend
                   ? "off"
                   : "empty";
+            // 카드를 누르면 등록된 날은 수정, 미등록 평일은 입력 화면으로 감
+            const href = meal
+              ? `/meal/${date}/edit`
+              : state === "empty"
+                ? `/meal/new?date=${date}`
+                : null;
 
             return (
-              <DayCard key={date} data-state={state}>
+              <DayCard
+                key={date}
+                data-state={state}
+                data-clickable={href ? "" : undefined}
+                onClick={href ? followRowLink : undefined}
+                onAuxClick={href ? openRowLinkInNewTab : undefined}
+              >
                 <DayHead>
                   <DayTitle>
-                    {date}
+                    {href ? (
+                      <RowLink href={href} data-row-link>
+                        {date}
+                      </RowLink>
+                    ) : (
+                      date
+                    )}
                     <Weekday data-weekend={weekend ? "" : undefined}>
                       {weekday}
                     </Weekday>

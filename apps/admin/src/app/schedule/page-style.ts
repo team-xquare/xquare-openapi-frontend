@@ -1,5 +1,4 @@
 import styled from "@emotion/styled";
-import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
 import { NARROW } from "../../components/sidebar/sidebar-style";
 import { TitleInput } from "../notice/page-style";
@@ -8,13 +7,6 @@ import { TitleInput } from "../notice/page-style";
 
 const BORDER_STRONG = `1px solid ${Xquare_colors.slate[400]}`;
 const BORDER_DEFAULT = `1px solid ${Xquare_colors.slate[200]}`;
-
-const FOCUS_RING = `
-  &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
-    outline-offset: 2px;
-  }
-`;
 
 export const FilterBar = styled.form`
   align-items: center;
@@ -134,28 +126,6 @@ export const CardMeta = styled.span`
   font-size: 13px;
 `;
 
-const SMALL_BUTTON = `
-  align-items: center;
-  background: ${Xquare_colors.white};
-  border: ${BORDER_STRONG};
-  border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
-  cursor: pointer;
-  display: inline-flex;
-  flex: 0 0 auto;
-  font-size: 14px;
-  font-weight: 500;
-  height: 36px;
-  line-height: normal;
-  padding: 0 14px;
-  white-space: nowrap;
-  ${FOCUS_RING}
-`;
-
-export const SmallLink = styled(Link)`
-  ${SMALL_BUTTON}
-`;
-
 const TABLE = `
   border-collapse: collapse;
   table-layout: fixed;
@@ -204,27 +174,6 @@ export const ScheduleTable = styled.table`
   th:nth-of-type(4) {
     width: 124px;
   }
-`;
-
-// 날짜 · 2층 · 3층 · 4층. 4층 칸이 남는 폭을 채움
-export const SupervisionTable = styled.table`
-  ${TABLE}
-  /* 좁은 화면에서만 표를 가로 스크롤로 넘기고, 칸이 말줄임으로 뭉개지지 않을 폭을 줌 */
-  ${NARROW} {
-    min-width: 880px;
-  }
-  th:nth-of-type(1) {
-    width: 160px;
-  }
-
-  th:nth-of-type(2),
-  th:nth-of-type(3) {
-    width: 280px;
-  }
-`;
-
-export const Unassigned = styled.span`
-  color: ${Xquare_colors.slate[400]};
 `;
 
 export const TimetableControls = styled.div`

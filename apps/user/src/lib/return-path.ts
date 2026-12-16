@@ -40,6 +40,16 @@ export function withReturnPath(
   return `${url.pathname}${url.search}`;
 }
 
+// 세션이 끝나 로그인 화면으로 보낼 때 이유를 알리는 쿼리 (/login?next=/apply/club&expired=true)
+export const SESSION_EXPIRED_PARAM = "expired";
+
+// 로그인 화면 주소에 "로그인이 만료되었어요" 안내를 띄우는 표시를 붙임
+export function withSessionExpired(authPath: string): string {
+  const url = new URL(authPath, PARSE_BASE);
+  url.searchParams.set(SESSION_EXPIRED_PARAM, "true");
+  return `${url.pathname}${url.search}`;
+}
+
 // 지금 화면 주소. 브라우저의 이벤트 · effect 안에서만 부름
 export function currentPath(): string {
   const { pathname, search, hash } = window.location;

@@ -20,6 +20,28 @@ export const SidebarContainer = styled.aside`
   position: sticky;
   width: ${SIDEBAR_WIDTH};
   z-index: 1;
+
+  /* 좁은 화면에서는 닫아 두고, 열면 본문 위에 덮음. 닫혀 있을 때는 포커스도 가지 않음 */
+  ${NARROW} {
+    bottom: 0;
+    position: fixed;
+    top: 0;
+    transform: translateX(-100%);
+    /* 닫을 때는 밀려 나간 뒤에 숨기고, 열 때는 바로 보이게 해서 포커스를 옮길 수 있게 함 */
+    transition:
+      transform 0.2s ease,
+      visibility 0s linear 0.2s;
+    visibility: hidden;
+    z-index: 20;
+
+    &[data-open="true"] {
+      transform: none;
+      transition:
+        transform 0.2s ease,
+        visibility 0s;
+      visibility: visible;
+    }
+  }
 `;
 
 // 메뉴는 세로로 스크롤해도 화면에 붙어 있음
@@ -76,6 +98,17 @@ export const SidebarLink = styled(Link)`
   }
 `;
 
+// 활용신청 옆 승인 대기 건수. 테두리 태그 모양
+export const SidebarCount = styled.span`
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-left: 8px;
+  padding: 1px 8px;
+  vertical-align: 2px;
+`;
+
 export const SidebarSectionTitle = styled.h2`
   font-size: 16px;
   font-weight: 700;
@@ -105,4 +138,71 @@ export const LogoutButton = styled.button`
   font-weight: 400;
   line-height: 1.4;
   padding: 0;
+
+  /* 글자는 그대로 두고 누르는 곳만 44px 높이로 넓힘 */
+  ${NARROW} {
+    margin: -13px -8px;
+    min-height: 44px;
+    padding: 0 8px;
+  }
+`;
+
+// 좁은 화면에서만 보이는 윗줄 (메뉴 버튼). 본문과 같이 흐르다 위에 붙음
+export const SidebarTopBar = styled.div`
+  display: none;
+
+  ${NARROW} {
+    align-items: center;
+    background: ${Xquare_colors.white};
+    border-bottom: 1px solid ${Xquare_colors.slate[200]};
+    display: flex;
+    flex: 0 0 auto;
+    gap: 4px;
+    height: 56px;
+    padding: 0 8px;
+    position: sticky;
+    top: 0;
+    z-index: 9;
+  }
+`;
+
+export const SidebarTopBarTitle = styled.span`
+  color: ${Xquare_colors.purple[700]};
+  font-size: 15px;
+  font-weight: 700;
+`;
+
+export const SidebarMenuButton = styled.button`
+  align-items: center;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: ${Xquare_colors.purple[700]};
+  cursor: pointer;
+  display: inline-flex;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  width: 44px;
+
+  &:focus-visible {
+    outline: 2px solid ${Xquare_colors.purple[700]};
+    outline-offset: -2px;
+  }
+`;
+
+// 열린 메뉴 바깥을 누르면 닫히도록 본문을 덮는 막
+export const SidebarBackdrop = styled.div`
+  display: none;
+
+  ${NARROW} {
+    &[data-open="true"] {
+      background: rgba(11, 0, 26, 0.4);
+      display: block;
+      inset: 0;
+      position: fixed;
+      z-index: 19;
+    }
+  }
 `;

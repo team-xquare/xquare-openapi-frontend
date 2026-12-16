@@ -43,9 +43,18 @@ export const SIGNUP_ERROR_MESSAGES = {
   verifyCode: "유효한 인증코드를 입력하세요.",
   studentId: "학번은 1000~3999의 숫자 4자리로 입력해주세요.",
   name: "이름을 다시 한번 확인해주세요.",
-  username: "아이디는 4~15자의 영문, 숫자, -, _만 허용 합니다.",
+  username: "아이디는 4~15자의 영문, 숫자, -, _만 허용합니다.",
   password: "비밀번호는 영문·숫자·특수문자 8~20자이며 특수문자를 포함해야 합니다.",
   passwordMatch: "비밀번호가 일치하지 않습니다.",
+};
+
+// 입력하기 전에 칸 아래에 미리 보여 주는 규칙. 틀리면 같은 자리에 오류 문구가 대신 나옴
+export const SIGNUP_HINT_MESSAGES = {
+  email: "학교 이메일(@dsm.hs.kr)만 가입할 수 있습니다.",
+  studentId: SIGNUP_ERROR_MESSAGES.studentId,
+  name: "이름은 한글로 10자까지 입력할 수 있습니다.",
+  username: SIGNUP_ERROR_MESSAGES.username,
+  password: SIGNUP_ERROR_MESSAGES.password,
 };
 
 // 학번 입력칸에는 숫자만 4자리까지 남김
