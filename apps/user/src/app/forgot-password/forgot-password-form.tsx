@@ -26,7 +26,7 @@ import {
   AuthTitle,
   KeepReturnPath,
 } from "../../components/auth";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 import { VerifyInputWrap } from "../signup/page-style";
 import {
   INITIAL_SIGNUP_FORM,
@@ -36,10 +36,10 @@ import {
 } from "../signup/signup-validation";
 
 const FADE_DURATION = 180;
-const ERROR_COLOR = String(Xquare_colors.red[600]);
+const ERROR_COLOR = Xquare_theme.dangerLabel;
 // 서버가 이메일 인증 토큰을 받아 주는 시간
 const VERIFY_VALID_SECONDS = 600;
-const NOTICE_COLOR = String(Xquare_colors.gray[600]);
+const NOTICE_COLOR = Xquare_theme.textGray;
 
 const DEFAULT_ERROR_MESSAGE =
   "요청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.";

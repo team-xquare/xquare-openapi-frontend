@@ -1,12 +1,12 @@
 import styled from "@emotion/styled";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 
 export const SquareButton = styled.button`
   align-items: center;
-  background-color: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.gray[500]};
+  background-color: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.borderQuiet};
   border-radius: 15px;
-  color: ${Xquare_colors.gray[500]};
+  color: ${Xquare_theme.textQuiet};
   cursor: pointer;
   display: flex;
   font-size: 1rem;
@@ -18,21 +18,21 @@ export const SquareButton = styled.button`
 
   &:hover,
   &:focus-visible {
-    border: 1px solid ${Xquare_colors.purple[400]};
-    color: ${Xquare_colors.purple[400]};
+    border: 1px solid ${Xquare_theme.accentHover};
+    color: ${Xquare_theme.accentFocus};
     outline: none;
   }
 
   &:active {
-    background-color: ${Xquare_colors.purple[200]};
-    border: 1px solid ${Xquare_colors.purple[600]};
-    color: ${Xquare_colors.purple[600]};
+    background-color: ${Xquare_theme.accentPressedBg};
+    border: 1px solid ${Xquare_theme.accentPressed};
+    color: ${Xquare_theme.accentPressed};
   }
 
   &:disabled {
-    background-color: ${Xquare_colors.white};
-    border: 1px solid ${Xquare_colors.gray[300]};
-    color: ${Xquare_colors.gray[400]};
+    background-color: ${Xquare_theme.bg};
+    border: 1px solid ${Xquare_theme.borderDisabled};
+    color: ${Xquare_theme.textDisabledAlt};
     cursor: not-allowed;
   }
 `;

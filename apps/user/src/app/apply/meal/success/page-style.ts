@@ -1,9 +1,9 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../../../styles/colors";
+import { Xquare_colors, Xquare_theme } from "../../../../styles/colors";
 
 export const MealSuccessPage = styled.div`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   min-height: 100%;
   padding: 56px 40px;
   word-break: keep-all;
@@ -21,14 +21,14 @@ export const SuccessTitle = styled.h1`
 `;
 
 export const SuccessLead = styled.p`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: 16px;
   line-height: 1.5;
   margin: 0 0 24px;
 `;
 
 export const DetailList = styled.dl`
-  border-block: 1px solid ${Xquare_colors.slate[400]};
+  border-block: 1px solid ${Xquare_theme.borderStrong};
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -69,10 +69,10 @@ export const ApiKeyPanel = styled.div`
 
 export const CopyButton = styled.button`
   align-items: center;
-  background: ${Xquare_colors.blue[500]};
-  border: 1px solid ${Xquare_colors.blue[500]};
+  background: ${Xquare_theme.primary};
+  border: 1px solid ${Xquare_theme.primary};
   border-radius: 8px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   cursor: pointer;
   display: inline-flex;
   flex-shrink: 0;
@@ -84,7 +84,7 @@ export const CopyButton = styled.button`
 `;
 
 export const ApiKeyValue = styled.span`
-  color: ${Xquare_colors.gray[300]};
+  color: ${Xquare_theme.textDisabled};
   font-size: 16px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -92,7 +92,7 @@ export const ApiKeyValue = styled.span`
 `;
 
 export const KeyNotice = styled.p`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: 14px;
   line-height: 1.5;
   margin: 20px 0 0;
@@ -122,14 +122,14 @@ const ButtonStyle = `
 
 export const PrimaryLink = styled(Link)`
   ${ButtonStyle}
-  background: ${Xquare_colors.blue[500]};
-  border: 1px solid ${Xquare_colors.blue[500]};
-  color: ${Xquare_colors.white};
+  background: ${Xquare_theme.primary};
+  border: 1px solid ${Xquare_theme.primary};
+  color: ${Xquare_theme.onAccent};
 `;
 
 export const SecondaryLink = styled(Link)`
   ${ButtonStyle}
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.slate[400]};
-  color: ${Xquare_colors.slate[900]};
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.borderStrong};
+  color: ${Xquare_theme.text};
 `;

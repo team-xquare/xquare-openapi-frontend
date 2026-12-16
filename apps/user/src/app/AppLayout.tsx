@@ -17,7 +17,8 @@ import {
   withSessionExpired,
 } from "@/lib/return-path";
 import { SIDEBAR_COLLAPSED_SELECTOR } from "@/lib/sidebar-collapse";
-import { Xquare_colors } from "../styles/colors";
+import { applyTheme, readThemeChoice, subscribeTheme } from "@/lib/theme";
+import { Xquare_theme } from "@/styles/colors";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지
 const FULL_SCREEN_PATHS = ["/login", "/signup", "/forgot-password"];
@@ -80,6 +81,14 @@ function AppLayout({ children }: { children: ReactNode }) {
       window.removeEventListener("storage", onStorage);
     };
   }, [isFullScreen, pathname, router]);
+
+  // 로그인 화면처럼 사이드바(테마 전환)가 없는 화면에서도 시스템 설정 · 다른 탭 변경을 따라감.
+  // 개발 모드에서 다시 마운트할 때 html의 data-theme이 지워지는 것도 여기서 다시 넣음
+  React.useLayoutEffect(() => {
+    const sync = () => applyTheme(readThemeChoice());
+    sync();
+    return subscribeTheme(sync);
+  }, []);
 
   // 페이지를 옮기면 포커스가 사이드바에 남지 않게 새 본문의 첫 제목으로 옮김 (첫 화면은 그대로)
   const mainRef = React.useRef<HTMLElement>(null);
@@ -150,10 +159,10 @@ const Container = styled.div`
 
 // 화면 밖에 있다가 Tab으로 포커스를 받으면 왼쪽 위에 나타남
 const SkipLink = styled.a`
-  background: ${Xquare_colors.white};
-  border: 2px solid ${Xquare_colors.purple[400]};
+  background: ${Xquare_theme.bg};
+  border: 2px solid ${Xquare_theme.accentHover};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 14px;
   font-weight: 600;
   left: 8px;
@@ -168,7 +177,7 @@ const SkipLink = styled.a`
 `;
 
 const Page = styled.main<{ isFullScreen: boolean }>`
-  background-color: #fff;
+  background-color: ${Xquare_theme.bg};
   margin-left: ${(props) => (props.isFullScreen ? "0" : "280px")};
   width: ${(props) => (props.isFullScreen ? "100%" : "calc(100% - 280px)")};
   /* 접었을 때는 왼쪽 위 펼치기 버튼 줄(56px)을 비워 두고 그 아래만 스크롤해서 내용이 버튼에 가리지 않게 함 */

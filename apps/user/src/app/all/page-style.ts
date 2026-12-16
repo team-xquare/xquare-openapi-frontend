@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../index";
+import { Xquare_theme } from "../../index";
 
 export const EndpointPage = styled.div`
   margin: 0 auto;
@@ -21,7 +21,7 @@ export const ListHeader = styled.header`
 `;
 
 export const WelcomeHeading = styled.h1`
-  color: #111111;
+  color: ${Xquare_theme.textInk};
   font-size: 28px;
   font-weight: 700;
   line-height: 1.3;
@@ -33,7 +33,7 @@ export const WelcomeHeading = styled.h1`
 `;
 
 export const WelcomeLead = styled.p`
-  color: #111111;
+  color: ${Xquare_theme.textInk};
   font-size: 15px;
   line-height: 1.5;
   margin: 0;
@@ -41,7 +41,7 @@ export const WelcomeLead = styled.p`
 
 export const PageDivider = styled.hr`
   border: 0;
-  border-top: 1px solid #dedede;
+  border-top: 1px solid ${Xquare_theme.borderDivider};
   margin: 18px 0 26px;
 `;
 
@@ -57,8 +57,8 @@ export const EndpointList = styled.div`
 `;
 
 export const EndpointGroupCard = styled.section`
-  background: #fff;
-  border: 1px solid #e4e4e7;
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.borderZinc};
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -89,7 +89,7 @@ export const EndpointGroupTitleRow = styled.div`
   gap: 6px 8px;
 
   h2 {
-    color: #18181b;
+    color: ${Xquare_theme.textZinc};
     font-size: 20px;
     font-weight: 600;
     line-height: 1.4;
@@ -110,24 +110,24 @@ const applyButtonStyle = `
 
 export const ApplyButton = styled(Link)`
   ${applyButtonStyle}
-  background: ${Xquare_colors.purple[500]};
-  color: ${Xquare_colors.white};
+  background: ${Xquare_theme.accent};
+  color: ${Xquare_theme.onAccent};
 
   &:hover {
-    background: ${Xquare_colors.purple[400]};
+    background: ${Xquare_theme.accentHover};
   }
 `;
 
 // 신청서가 아직 없는 분야: 누를 수 없는 회색 태그
 export const ApplyButtonDisabled = styled.span`
   ${applyButtonStyle}
-  background: #f4f4f5;
-  color: #a1a1aa;
+  background: ${Xquare_theme.surfaceStrong};
+  color: ${Xquare_theme.textMuted};
   cursor: not-allowed;
 `;
 
 export const EndpointGroupMeta = styled.p`
-  color: #71717a;
+  color: ${Xquare_theme.textSubZinc};
   font-size: 13px;
   line-height: 1.5;
   margin: 0;
@@ -141,7 +141,7 @@ export const EndpointRows = styled.ul`
 
 const endpointRowStyle = `
   align-items: center;
-  border-top: 1px solid #f4f4f5;
+  border-top: 1px solid ${Xquare_theme.divider};
   color: inherit;
   display: flex;
   gap: 12px;
@@ -157,12 +157,12 @@ export const EndpointRowLink = styled(Link)`
   ${endpointRowStyle}
 
   &:hover {
-    background: #fafafa;
+    background: ${Xquare_theme.surfaceZinc};
   }
 `;
 
 export const EndpointMethod = styled.span`
-  color: #6d28d9;
+  color: ${Xquare_theme.accentStrong};
   flex-shrink: 0;
   font-size: 12px;
   font-weight: 600;
@@ -170,7 +170,7 @@ export const EndpointMethod = styled.span`
 `;
 
 export const EndpointDescription = styled.span`
-  color: #18181b;
+  color: ${Xquare_theme.textZinc};
   flex: 1;
   font-size: 14px;
   line-height: 1.5;
@@ -179,7 +179,7 @@ export const EndpointDescription = styled.span`
 `;
 
 export const EndpointChevron = styled.span`
-  color: #a1a1aa;
+  color: ${Xquare_theme.textMuted};
   flex-shrink: 0;
   font-size: 18px;
   line-height: 1;

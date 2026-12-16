@@ -1,9 +1,9 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme, Xquare_tones } from "../../styles/colors";
 
 export const MyPageContainer = styled.div`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   display: flex;
   flex-direction: column;
   gap: 44px;
@@ -27,7 +27,7 @@ export const PageTitle = styled.h1`
 `;
 
 export const PageLead = styled.p`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: 17px;
   margin: 0;
 `;
@@ -52,7 +52,7 @@ export const SectionTitle = styled.h2`
 `;
 
 export const AccountDetails = styled.dl`
-  border-block: 1px solid ${Xquare_colors.slate[200]};
+  border-block: 1px solid ${Xquare_theme.border};
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -67,7 +67,7 @@ export const AccountRow = styled.div`
   line-height: 1.5;
 
   dt {
-    color: ${Xquare_colors.gray[600]};
+    color: ${Xquare_theme.textGray};
     font-weight: 500;
   }
   dd {
@@ -105,10 +105,10 @@ export const CardActions = styled.div`
 `;
 
 const ButtonBase = `
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.slate[400]};
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.borderStrong};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   font: inherit;
   font-size: 15px;
@@ -121,7 +121,7 @@ export const ActionButton = styled.button`
   ${ButtonBase}
 
   &:disabled {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_theme.textHint};
     cursor: not-allowed;
   }
 `;
@@ -131,12 +131,12 @@ export const AddProjectButton = styled.button`
 
 export const DangerButton = styled.button`
   ${ButtonBase}
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
 `;
 
 export const ProjectCard = styled.article`
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.slate[200]};
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.border};
   border-radius: 12px;
   margin-bottom: 0;
   padding: 28px 32px;
@@ -169,7 +169,7 @@ export const ProjectName = styled.h3`
 export const ProjectNameEdit = styled.button`
   background: transparent;
   border: 0;
-  color: ${Xquare_colors.blue[500]};
+  color: ${Xquare_theme.link};
   cursor: pointer;
   font-family: inherit;
   font-size: 15px;
@@ -179,7 +179,7 @@ export const ProjectNameEdit = styled.button`
 `;
 
 export const ProjectMeta = styled.dl`
-  border-top: 1px solid ${Xquare_colors.slate[200]};
+  border-top: 1px solid ${Xquare_theme.border};
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -193,7 +193,7 @@ export const FieldMeta = styled.div`
   grid-template-columns: 120px minmax(0, 1fr);
 
   dt {
-    color: ${Xquare_colors.gray[600]};
+    color: ${Xquare_theme.textGray};
     font-weight: 500;
   }
   dd {
@@ -207,7 +207,7 @@ export const ProjectTableWrap = styled.div`
 `;
 
 export const ProjectTable = styled.table`
-  border: 1px solid ${Xquare_colors.slate[200]};
+  border: 1px solid ${Xquare_theme.border};
   border-collapse: separate;
   border-radius: 8px;
   border-spacing: 0;
@@ -220,9 +220,9 @@ export const ProjectTable = styled.table`
 export const TableRow = styled.tr``;
 
 export const TableHeader = styled.th`
-  background: ${Xquare_colors.slate[50]};
-  border-bottom: 1px solid ${Xquare_colors.slate[200]};
-  color: ${Xquare_colors.gray[600]};
+  background: ${Xquare_theme.surface};
+  border-bottom: 1px solid ${Xquare_theme.border};
+  color: ${Xquare_theme.textGray};
   font-weight: 600;
   padding: 14px 16px;
   text-align: left;
@@ -230,7 +230,7 @@ export const TableHeader = styled.th`
 `;
 
 export const TableCell = styled.td`
-  border-bottom: 1px solid ${Xquare_colors.slate[200]};
+  border-bottom: 1px solid ${Xquare_theme.border};
   padding: 14px 16px;
   vertical-align: middle;
 
@@ -259,7 +259,7 @@ export const AreaName = styled.div`
 
 export const InfoText = styled.p<{ $rejected?: boolean; $noMargin?: boolean }>`
   color: ${(props) =>
-    props.$rejected ? Xquare_colors.red[600] : Xquare_colors.gray[600]};
+    props.$rejected ? Xquare_theme.danger : Xquare_theme.textGray};
   font-size: 16px;
   margin: ${(props) => (props.$noMargin ? 0 : "4px 0 0")};
 `;
@@ -274,25 +274,25 @@ export const RejectReasonText = styled(InfoText)`
 `;
 
 export const ExpiredText = styled.span`
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
   font-weight: 700;
 `;
 
 // 만료 임박은 만료됨(빨강)과 구분해 주황(승인 대기 태그와 같은 색)
 export const ExpiringText = styled.span`
-  color: #b86105;
+  color: ${Xquare_tones.restricted.text};
   font-weight: 700;
 `;
 
 export const EmptyProjectNote = styled.p`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: 16px;
   line-height: 1.5;
   margin: 16px 0 0;
 `;
 
 export const TextLink = styled(Link)`
-  color: ${Xquare_colors.blue[500]};
+  color: ${Xquare_theme.link};
   font-weight: 600;
   white-space: nowrap;
 `;
@@ -300,7 +300,7 @@ export const TextLink = styled(Link)`
 export const TextButton = styled.button`
   background: none;
   border: 0;
-  color: ${Xquare_colors.blue[500]};
+  color: ${Xquare_theme.link};
   cursor: pointer;
   font: inherit;
   font-weight: 600;

@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { Xquare_colors } from "../../../index";
+import { Xquare_theme } from "../../../index";
 
 export const DocSectionContainer = styled.section`
   display: flex;
@@ -10,7 +10,7 @@ export const DocSectionContainer = styled.section`
 `;
 
 export const DocSectionTitle = styled.h2`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 24px;
   font-weight: 700;
   line-height: 36px;
@@ -18,7 +18,7 @@ export const DocSectionTitle = styled.h2`
 `;
 
 export const DocSectionDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 16px;
   font-weight: 400;
   line-height: 26px;

@@ -10,6 +10,7 @@ import { usePathname } from "next/navigation";
 import { SidebarFooter } from "./index";
 import { SidebarHeader } from "./index";
 import { SidebarItem } from "./index";
+import { ThemeSwitch } from "./theme-switch/theme-switch";
 import {
   isSidebarCollapsed,
   setSidebarCollapsed,
@@ -301,6 +302,7 @@ function Sidebar({ navItems }: SidebarProps) {
             </SidebarNavContainer>
           </SidebarNavContent>
         </SidebarContent>
+        <ThemeSwitch />
         <SidebarFooter />
       </SidebarContainer>
     </>

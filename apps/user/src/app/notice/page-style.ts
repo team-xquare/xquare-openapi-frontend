@@ -1,8 +1,9 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
+import { Xquare_theme } from "../../styles/colors";
 
 export const NoticeHeading = styled.h2`
-  color: #111;
+  color: ${Xquare_theme.textInk};
   font-size: 21px;
   font-weight: 700;
   line-height: 1.4;
@@ -10,7 +11,7 @@ export const NoticeHeading = styled.h2`
 `;
 
 export const NoticeDescription = styled.p`
-  color: #7b8494;
+  color: ${Xquare_theme.textCool};
   font-size: 13px;
   line-height: 1.5;
   margin: 0 0 20px;
@@ -36,10 +37,10 @@ const TableGrid = `
 
 export const NoticeTableHeader = styled.div`
   ${TableGrid}
-  background: #f8f9fa;
-  border-bottom: 1px solid #e1e4e8;
-  border-top: 2px solid #222;
-  color: #111;
+  background: ${Xquare_theme.surfaceCool};
+  border-bottom: 1px solid ${Xquare_theme.borderCool};
+  border-top: 2px solid ${Xquare_theme.lineStrong};
+  color: ${Xquare_theme.textInk};
   font-size: 12px;
   font-weight: 600;
   height: 42px;
@@ -49,8 +50,8 @@ export const NoticeTableBody = styled.div``;
 
 export const NoticeTableRow = styled.div`
   ${TableGrid}
-  border-bottom: 1px solid #e1e4e8;
-  color: #111;
+  border-bottom: 1px solid ${Xquare_theme.borderCool};
+  color: ${Xquare_theme.textInk};
   font-size: 14px;
   min-height: 50px;
   padding-block: 12px;
@@ -62,7 +63,7 @@ export const NoticeTableRow = styled.div`
 
   > span:nth-child(2),
   > span:nth-child(3) {
-    color: #7b8494;
+    color: ${Xquare_theme.textCool};
     font-size: 12px;
   }
 
@@ -74,15 +75,15 @@ export const NoticeTableRow = styled.div`
 export const NoticeTitleLink = styled(Link)`
   &:hover,
   &:focus-visible {
-    color: #9650fa;
+    color: ${Xquare_theme.accentText};
     text-decoration: underline;
   }
 `;
 
 // 불러오는 중이거나 공지가 없을 때 표 아래에 보이는 문구
 export const NoticeTableMessage = styled.p`
-  border-bottom: 1px solid #e1e4e8;
-  color: #7b8494;
+  border-bottom: 1px solid ${Xquare_theme.borderCool};
+  color: ${Xquare_theme.textCool};
   font-size: 14px;
   margin: 0;
   padding: 16px 14px;
@@ -99,7 +100,7 @@ export const NoticePager = styled.div`
 `;
 
 export const NoticePageCount = styled.p`
-  color: #7b8494;
+  color: ${Xquare_theme.textCool};
   font-size: 12px;
   line-height: 1.5;
   margin: 0;
@@ -111,10 +112,10 @@ export const NoticePagerButtons = styled.div`
 `;
 
 export const NoticePagerButton = styled.button`
-  background: #fff;
-  border: 1px solid #e1e4e8;
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.borderCool};
   border-radius: 6px;
-  color: #111;
+  color: ${Xquare_theme.textInk};
   cursor: pointer;
   font: inherit;
   font-size: 12px;
@@ -122,12 +123,12 @@ export const NoticePagerButton = styled.button`
   padding: 0 12px;
 
   &:hover:not(:disabled) {
-    border-color: #9650fa;
-    color: #9650fa;
+    border-color: ${Xquare_theme.accent};
+    color: ${Xquare_theme.accentText};
   }
 
   &:focus-visible {
-    outline: 2px solid #9650fa;
+    outline: 2px solid ${Xquare_theme.accent};
     outline-offset: 2px;
   }
 

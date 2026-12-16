@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../index";
+import { Xquare_colors, Xquare_theme } from "../../index";
 import { SIDEBAR_COLLAPSED_SELECTOR } from "../../lib/sidebar-collapse";
 
 const SIDEBAR_WIDTH = "280px";
@@ -96,10 +96,10 @@ export const SidebarCollapseButton = styled.button`
 export const SidebarExpandButton = styled.button`
   align-items: center;
   appearance: none;
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.slate[200]};
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.border};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   cursor: pointer;
   display: none;
   height: 36px;
@@ -119,11 +119,11 @@ export const SidebarExpandButton = styled.button`
 
   &:hover,
   &:focus-visible {
-    color: ${Xquare_colors.purple[700]};
+    color: ${Xquare_theme.topBarText};
   }
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[700]};
+    outline: 2px solid ${Xquare_theme.topBarText};
     outline-offset: 2px;
   }
 `;
@@ -210,8 +210,8 @@ export const SidebarTopBar = styled.div`
 
   ${NARROW} {
     align-items: center;
-    background: ${Xquare_colors.white};
-    border-bottom: 1px solid ${Xquare_colors.slate[200]};
+    background: ${Xquare_theme.bg};
+    border-bottom: 1px solid ${Xquare_theme.border};
     display: flex;
     gap: 4px;
     height: ${TOP_BAR_HEIGHT};
@@ -225,7 +225,7 @@ export const SidebarTopBar = styled.div`
 `;
 
 export const SidebarTopBarTitle = styled.span`
-  color: ${Xquare_colors.purple[700]};
+  color: ${Xquare_theme.topBarText};
   font-size: 15px;
   font-weight: 700;
 `;
@@ -236,7 +236,7 @@ export const SidebarMenuButton = styled.button`
   background: transparent;
   border: 0;
   border-radius: 8px;
-  color: ${Xquare_colors.purple[700]};
+  color: ${Xquare_theme.topBarText};
   cursor: pointer;
   display: inline-flex;
   height: 44px;
@@ -245,7 +245,7 @@ export const SidebarMenuButton = styled.button`
   width: 44px;
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[700]};
+    outline: 2px solid ${Xquare_theme.topBarText};
     outline-offset: -2px;
   }
 `;

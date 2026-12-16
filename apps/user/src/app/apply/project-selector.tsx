@@ -21,7 +21,7 @@ import {
   ProjectTriggerName,
 } from "./project-selector-style";
 import styled from "@emotion/styled";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 import { createProject, fetchProjects } from "../mypage/project-api";
 import { api } from "@/lib/api";
 
@@ -46,9 +46,9 @@ interface ProjectOptionData {
 }
 
 const CreateProjectInput = styled.input<{ mypage?: boolean }>`
-  border: 1px solid ${Xquare_colors.slate[400]};
+  border: 1px solid ${Xquare_theme.borderStrong};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font: inherit;
   font-size: ${({ mypage }) => (mypage ? "16px" : "15px")};
   outline: none;
@@ -56,21 +56,21 @@ const CreateProjectInput = styled.input<{ mypage?: boolean }>`
   width: 100%;
 
   &:focus {
-    border-color: ${Xquare_colors.blue[500]};
+    border-color: ${Xquare_theme.primary};
   }
 
   /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
   &:focus-visible {
-    box-shadow: 0 0 0 1px ${Xquare_colors.blue[500]};
+    box-shadow: 0 0 0 1px ${Xquare_theme.primary};
   }
 
   &::placeholder {
-    color: ${Xquare_colors.gray[600]};
+    color: ${Xquare_theme.textGray};
   }
 `;
 
 const CreateProjectDescription = styled.p<{ mypage?: boolean }>`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: ${({ mypage }) => (mypage ? "14px" : "16px")};
   line-height: ${({ mypage }) => (mypage ? "1.45" : "1.5")};
   margin: ${({ mypage }) => (mypage ? "12px 0 0" : "16px 0 0")};
