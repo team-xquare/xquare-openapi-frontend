@@ -5,6 +5,7 @@ import styled from "@emotion/styled";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar";
 import { api, TOKEN_STORAGE_KEY } from "@/lib/api";
+import { markInAppNavigation } from "@/lib/back-link";
 import { currentPath, withReturnPath } from "@/lib/return-path";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지
@@ -16,6 +17,12 @@ function AppLayout({ children }: { children: ReactNode }) {
   const isFullScreen = FULL_SCREEN_PATHS.includes(pathname);
   // 토큰은 브라우저 저장소에 있어 서버에서는 못 읽음. 화면에서 확인 (null = 아직 모름)
   const [allowed, setAllowed] = React.useState<boolean | null>(null);
+
+  // 처음 들어온 주소에서 바뀌면 앱 안에서 이동한 것으로 기록 (뒤로가기 링크가 참고)
+  const firstPathRef = React.useRef(pathname);
+  React.useEffect(() => {
+    if (pathname !== firstPathRef.current) markInAppNavigation();
+  }, [pathname]);
 
   React.useEffect(() => {
     let isCancelled = false;
