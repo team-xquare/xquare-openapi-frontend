@@ -23,7 +23,8 @@ export async function generateMetadata({
   const detail = API_DETAILS.find(
     (item) => item.category === category && item.id === endpointId,
   );
-  return { title: detail?.title ?? "API 상세" };
+  // 없는 API 주소는 본문이 404 화면이므로 제목도 맞춤
+  return { title: detail?.title ?? "페이지를 찾을 수 없음" };
 }
 
 export default function ApiDetailPage({

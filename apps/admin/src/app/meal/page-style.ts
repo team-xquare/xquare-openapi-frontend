@@ -175,11 +175,15 @@ export const MealColumns = styled.div`
   display: grid;
   gap: 24px;
   /* 조식 · 중식 · 석식을 나란히 두다가 카드가 좁아지면 아래로 내림 */
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
   margin-top: 16px;
 `;
 
+// 띄어쓰기 없는 긴 메뉴 이름이 칸을 넓혀 카드 밖으로 넘치지 않게 칸 안에서 줄을 바꿈
 export const MealColumn = styled.section`
+  min-width: 0;
+  overflow-wrap: anywhere;
+
   h3 {
     color: ${Xquare_colors.slate[600]};
     font-size: 13px;

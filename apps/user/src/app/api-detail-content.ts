@@ -1,7 +1,7 @@
 import type { InfoListItem } from "../components";
 import type { ApiField } from "@/lib/projects-api";
 import type { HttpMethod } from "./api-test-content";
-import { applyPathForField } from "./[category]/[endpointId]/apply-field-link";
+import { applyPathForField } from "@/lib/apply-paths";
 
 export interface ApiResponseExample {
   code: string;

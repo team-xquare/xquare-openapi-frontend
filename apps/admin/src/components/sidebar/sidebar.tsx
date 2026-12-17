@@ -14,6 +14,7 @@ import {
 } from "../../app/apply/apply-content";
 import { isAbortError } from "../../lib/api-error";
 import { logout, useMyInfo } from "../../lib/my-info";
+import { guardedLeave } from "../../lib/use-leave-guard";
 import {
   isSidebarCollapsed,
   setSidebarCollapsed,
@@ -224,9 +225,9 @@ export function Sidebar() {
         data-open={isOpen}
         role={isOpen ? "dialog" : undefined}
         aria-modal={isOpen || undefined}
-        // 같은 화면의 메뉴를 눌러도 닫히게 함
+        // 링크를 누르면 같은 화면이어도 닫힘. 테마 전환 같은 버튼은 메뉴를 그대로 둠
         onClick={(event) => {
-          if (isOpen && (event.target as HTMLElement).closest("a, button"))
+          if (isOpen && (event.target as HTMLElement).closest("a[href]"))
             closeMenu();
         }}
       >
@@ -257,8 +258,12 @@ export function Sidebar() {
             <LogoutButton
               type="button"
               onClick={() => {
-                logout();
-                router.replace("/login");
+                if (isOpen) closeMenu();
+                // 작성 중인 폼이 있으면 확인을 받은 뒤 로그아웃
+                guardedLeave(() => {
+                  logout();
+                  router.replace("/login");
+                });
               }}
             >
               로그아웃

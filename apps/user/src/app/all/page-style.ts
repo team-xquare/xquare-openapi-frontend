@@ -108,13 +108,14 @@ const applyButtonStyle = `
   white-space: nowrap;
 `;
 
+// 흰 글씨 대비가 4.5:1 이상이 되도록 accent보다 진한 accentHover를 씀 (올려 두면 조금 더 어둡게)
 export const ApplyButton = styled(Link)`
   ${applyButtonStyle}
-  background: ${Xquare_theme.accent};
+  background: ${Xquare_theme.accentHover};
   color: ${Xquare_theme.onAccent};
 
   &:hover {
-    background: ${Xquare_theme.accentHover};
+    filter: brightness(0.9);
   }
 `;
 

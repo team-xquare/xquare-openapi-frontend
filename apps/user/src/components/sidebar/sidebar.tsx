@@ -230,9 +230,9 @@ function Sidebar({ navItems }: SidebarProps) {
         role={isOpen ? "dialog" : undefined}
         aria-modal={isOpen || undefined}
         aria-label={isOpen ? "메뉴" : undefined}
-        // 같은 화면의 메뉴를 눌러도 닫히게 함
+        // 링크를 누르면 같은 화면이어도 닫힘. 테마 전환 같은 버튼은 메뉴를 그대로 둠
         onClick={(event) => {
-          if (isOpen && (event.target as HTMLElement).closest("a, button"))
+          if (isOpen && (event.target as HTMLElement).closest("a[href]"))
             closeMenu();
         }}
       >

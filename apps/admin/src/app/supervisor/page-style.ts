@@ -132,6 +132,28 @@ export const SupervisionTable = styled(NoticeTable)`
   th:nth-of-type(6) {
     width: auto;
   }
+
+  /* 사이드바를 펼친 노트북 폭(1024~1439px)은 본문이 870px 안팎이라 고정 칸 합 920px이 넘침.
+     이 폭에서는 날짜 · 층 칸을 줄여 관리 칸이 120px 이상 남게 함 */
+  @media (min-width: 1024px) and (max-width: 1439.98px) {
+    th:nth-of-type(1) {
+      width: 130px;
+    }
+
+    th:nth-of-type(3),
+    th:nth-of-type(4),
+    th:nth-of-type(5) {
+      width: 160px;
+    }
+  }
+
+  /* 층별 교직원 이름은 말줄임으로 숨기지 않고, 길면 칸 안에서 줄을 바꿔 다 보임 */
+  td:nth-of-type(3),
+  td:nth-of-type(4),
+  td:nth-of-type(5) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
 `;
 
 export const Muted = styled.span`

@@ -58,10 +58,11 @@
   --color-danger-strong: #cc2929;
   --color-danger-fill: #c62828;
   --color-success: #0f9959;
-  --color-pending-text: #c46700;
-  --color-status-401-text: #d97706;
+  /* 글씨 색은 놓이는 배경과 대비 4.5:1 이상이 되도록 같은 색 계열에서 진하게 고름 */
+  --color-pending-text: #af5c00;
+  --color-status-401-text: #b45309;
   --color-status-401-bg: #fff7ed;
-  --color-status-403-text: #dc2626;
+  --color-status-403-text: #b91c1c;
   --color-status-403-bg: #fef2f2;
   --color-status-503-text: #7c3aed;
   --color-status-503-bg: #f5f3ff;

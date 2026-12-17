@@ -17,7 +17,7 @@ import {
   StatusList,
   StatusRetryButton,
 } from "./page-style";
-import { applyPathForField } from "./apply-field-link";
+import { applyPathForField } from "@/lib/apply-paths";
 
 // 이 API 분야를 신청한 내 프로젝트
 interface FieldApplication {

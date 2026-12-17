@@ -17,6 +17,8 @@ type DeleteModalProps = {
   relations?: DeleteModalRelation[];
   // 확인 버튼 문구. 삭제가 아닌 확인(작성 중 나가기 등)에도 같은 창을 씀
   confirmLabel?: string;
+  // 닫기 버튼 문구. 작성 중 나가기 확인에서는 '계속 작성'
+  cancelLabel?: string;
   // 삭제 요청 중. 버튼을 막고 Esc · 바깥 클릭으로 닫지 않음
   pending?: boolean;
   // 삭제 실패 문구
@@ -30,6 +32,7 @@ export function DeleteModal({
   description = "삭제하면 되돌릴 수 없습니다. 아래 연결이 함께 정리됩니다.",
   relations,
   confirmLabel = "삭제",
+  cancelLabel = "취소",
   pending = false,
   error,
   onCancel,
@@ -134,7 +137,7 @@ export function DeleteModal({
           {error && <ModalError role="alert">{error}</ModalError>}
           <Actions>
             <CancelButton type="button" disabled={pending} onClick={onCancel}>
-              취소
+              {cancelLabel}
             </CancelButton>
             <ConfirmButton type="button" disabled={pending} onClick={onConfirm}>
               {pending ? "삭제 중…" : confirmLabel}

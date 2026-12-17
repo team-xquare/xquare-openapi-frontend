@@ -1,4 +1,5 @@
 import styled from "@emotion/styled";
+import { NARROW } from "../../components/sidebar/sidebar-style";
 import { Xquare_colors } from "../../styles/colors";
 
 // 활용신청 목록(apply/page-style.ts)과 같은 모양을 쓰되, 그쪽 파일이 따로 바뀌는 중이라 여기에 복사해 둡니다.
@@ -97,6 +98,11 @@ export const SearchButton = styled.button`
 `;
 
 export const UsageTable = styled.table`
+  /* 좁은 화면에서는 칸이 글자 한두 개로 뭉개지지 않게 최소 폭을 두고 표만 가로로 스크롤 */
+  ${NARROW} {
+    min-width: 900px;
+  }
+
   border-collapse: collapse;
   table-layout: fixed;
   width: 100%;

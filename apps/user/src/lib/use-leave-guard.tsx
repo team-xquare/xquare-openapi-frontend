@@ -25,16 +25,11 @@ const hasPageBefore = () => {
   return index !== undefined ? index >= 2 : window.history.length > 2;
 };
 
-// 지금 작성 중인 화면이 있으면 그 화면의 확인 창을 띄우는 함수. 화면은 하나만 보임
-let activeGuard: ((href: string) => void) | null = null;
+// 세션 만료처럼 확인 없이 페이지를 떠나야 할 때 켬. 켜지면 브라우저 기본 경고를 띄우지 않음
+let unloadAllowed = false;
 
-// 링크가 아닌 앱 안 이동(사이드바 버튼 등)이 거치는 길. 작성 중이면 확인 창을 띄우고 아니면 바로 감
-export function guardedNavigate(
-  href: string,
-  navigate: (href: string) => void,
-) {
-  if (activeGuard && href !== window.location.pathname) activeGuard(href);
-  else navigate(href);
+export function allowUnload() {
+  unloadAllowed = true;
 }
 
 /**
@@ -42,7 +37,6 @@ export function guardedNavigate(
  * 처음 값과 다르면 작성 중으로 봄.
  * - 새로고침 · 탭 닫기 · 다른 사이트: 브라우저 기본 경고(beforeunload)
  * - 앱 안 링크: 확인 창. 입력값을 들고 가는 링크는 data-keeps-input을 달아 뺌
- * - 사이드바처럼 버튼으로 옮기는 이동: guardedNavigate를 거치면 같은 확인 창
  * - 뒤로 가기: 같은 주소의 기록을 하나 덧붙여 두고, 거기서 빠져나오면 확인 창.
  *   앞에 화면이 없으면(새 탭) fallbackHref로 감
  * - 신청한 뒤 이동은 leave(href)로 해서 확인 없이 나가고 덧붙인 기록을 남기지 않음
@@ -99,7 +93,7 @@ export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
     }
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (leavingRef.current) return;
+      if (leavingRef.current || unloadAllowed) return;
       event.preventDefault();
       event.returnValue = "";
     };
@@ -137,21 +131,18 @@ export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
       ) {
         return;
       }
-      // Next Link가 받기 전에(window 캡처 단계) 이동을 멈추고 확인 창을 띄움
+      // Next Link는 defaultPrevented면 이동하지 않음. 전파는 막지 않아야 좁은 화면 메뉴의
+      // 닫기 처리가 돌고, 창은 메뉴가 닫히고 뒤 화면의 inert가 풀린 다음 프레임에 띄움
       event.preventDefault();
-      event.stopPropagation();
-      setPendingLeave(`${url.pathname}${url.search}${url.hash}`);
+      const href = `${url.pathname}${url.search}${url.hash}`;
+      requestAnimationFrame(() => {
+        if (!leavingRef.current) setPendingLeave(href);
+      });
     };
-
-    const guard = (href: string) => {
-      if (!leavingRef.current) setPendingLeave(href);
-    };
-    activeGuard = guard;
 
     window.addEventListener("beforeunload", handleBeforeUnload);
     window.addEventListener("click", handleClick, true);
     return () => {
-      if (activeGuard === guard) activeGuard = null;
       window.removeEventListener("beforeunload", handleBeforeUnload);
       window.removeEventListener("click", handleClick, true);
     };
@@ -203,8 +194,8 @@ export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
 
   const leaveModal = pendingLeave && (
     <Modal
-      title="작성 중인 내용이 있어요"
-      description="이 화면을 나가면 입력한 내용이 사라져요."
+      title="작성 중인 내용이 있습니다"
+      description="이 화면을 나가면 입력한 내용이 사라집니다."
       confirmLabel="나가기"
       cancelLabel="계속 작성"
       onConfirm={() => {

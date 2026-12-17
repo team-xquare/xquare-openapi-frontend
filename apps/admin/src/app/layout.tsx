@@ -5,6 +5,7 @@ import "./globals.css";
 import EmotionRegistry from "./EmotionRegistry";
 import AppLayout from "./AppLayout";
 import { SIDEBAR_COLLAPSE_SCRIPT } from "../lib/sidebar-collapse";
+import { TITLE_TEMPLATE } from "../lib/title";
 
 const pretendard = localFont({
   src: [
@@ -19,7 +20,7 @@ const pretendard = localFont({
 export const metadata: Metadata = {
   title: {
     default: "XQUARE DSM Open API 관리자",
-    template: "%s | XQUARE DSM Open API 관리자",
+    template: TITLE_TEMPLATE,
   },
   description: "Xquare School-Information Admin",
 };

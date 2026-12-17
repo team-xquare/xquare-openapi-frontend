@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../../styles/colors";
+import { NARROW } from "../../../components/sidebar/sidebar-style";
 import type { AccessTier } from "../apply-content";
 
 const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
@@ -52,6 +53,12 @@ export const DetailRow = styled.div`
   font-size: 16px;
   grid-template-columns: 165px 1fr;
   line-height: 1.5;
+
+  /* 좁은 화면에서는 이름표를 값 위에 두어 값 칸이 글자 한두 개 폭으로 줄지 않게 함 */
+  ${NARROW} {
+    gap: 4px;
+    grid-template-columns: 1fr;
+  }
 
   dt {
     color: ${Xquare_colors.slate[600]};

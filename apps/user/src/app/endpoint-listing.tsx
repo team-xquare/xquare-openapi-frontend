@@ -6,7 +6,7 @@ import {
   ENDPOINT_ACCESS_LABELS,
   type EndpointGroup,
 } from "./all-content";
-import { APPLY_PATHS } from "./[category]/[endpointId]/apply-field-link";
+import { APPLY_PATHS } from "@/lib/apply-paths";
 import {
   ApplyButton,
   ApplyButtonDisabled,

@@ -126,7 +126,7 @@ export function ForgotPasswordForm() {
     verifySecondsLeft > 0
       ? `인증 유효 시간 ${String(Math.floor(verifySecondsLeft / 60)).padStart(2, "0")}:${String(verifySecondsLeft % 60).padStart(2, "0")}`
       : isEmailVerified
-        ? "인증 시간이 지났습니다. 변경이 안 되면 처음부터 다시 인증해주세요."
+        ? "인증 시간이 지났습니다. 처음부터 다시 인증해 주세요."
         : "";
 
   // 스크린 리더가 바로 읽어줄 서버 오류

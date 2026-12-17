@@ -25,6 +25,23 @@ const hasPageBefore = () => {
   return index !== undefined ? index >= 2 : window.history.length > 2;
 };
 
+// 세션 만료처럼 확인 없이 페이지를 떠나야 할 때 켬. 켜지면 브라우저 기본 경고를 띄우지 않음
+let unloadAllowed = false;
+
+export function allowUnload() {
+  unloadAllowed = true;
+}
+
+// 지금 작성 중인 화면이 있으면 그 화면의 확인 창을 띄우는 함수. 화면은 하나만 보임
+let activeGuard: ((action: () => void) => void) | null = null;
+
+// 링크가 아닌 이동(사이드바의 로그아웃 등)이 거치는 길. 작성 중이면 확인 창을 띄워
+// 나가기를 누를 때 action을 하고, 아니면 바로 함
+export function guardedLeave(action: () => void) {
+  if (activeGuard) activeGuard(action);
+  else action();
+}
+
 /**
  * 작성 중일 때 화면을 떠나려 하면 확인을 받음. snapshot은 입력값(비교할 수 있는 값)이고,
  * 처음 값이나 markSaved 뒤의 값과 다르면 작성 중으로 봄.
@@ -33,6 +50,7 @@ const hasPageBefore = () => {
  * - 뒤로 가기: 같은 주소의 기록을 하나 덧붙여 두고, 거기서 빠져나오면 확인 창.
  *   앞에 화면이 없으면(새 탭) fallbackHref로 감
  * - 취소 버튼처럼 링크가 아닌 이동은 confirmLeave로 감쌈
+ * - 화면 밖(사이드바 로그아웃 등)의 링크가 아닌 이동은 guardedLeave를 거치면 같은 확인 창
  * - 저장 · 삭제 뒤 이동은 leave(href)로 해서 확인 없이 나가고 덧붙인 기록을 남기지 않음
  */
 export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
@@ -87,7 +105,7 @@ export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
     }
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (leavingRef.current) return;
+      if (leavingRef.current || unloadAllowed) return;
       event.preventDefault();
       event.returnValue = "";
     };
@@ -125,15 +143,31 @@ export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
       ) {
         return;
       }
-      // Next Link가 받기 전에(window 캡처 단계) 이동을 멈추고 확인 창을 띄움
+      // Next Link는 defaultPrevented면 이동하지 않음. 전파는 막지 않아야 좁은 화면 메뉴의
+      // 닫기 처리가 돌고, 창은 메뉴가 닫히고 뒤 화면의 inert가 풀린 다음 프레임에 띄움
       event.preventDefault();
-      event.stopPropagation();
-      setPendingLeave(`${url.pathname}${url.search}${url.hash}`);
+      const href = `${url.pathname}${url.search}${url.hash}`;
+      requestAnimationFrame(() => {
+        if (!leavingRef.current) setPendingLeave(href);
+      });
     };
+
+    // 좁은 화면 메뉴에서 불려도 메뉴가 닫히고 뒤 화면의 inert가 풀린 다음 프레임에 창을 띄움
+    const guard = (action: () => void) => {
+      requestAnimationFrame(() => {
+        if (leavingRef.current) return;
+        setPendingLeave(() => () => {
+          leavingRef.current = true;
+          action();
+        });
+      });
+    };
+    activeGuard = guard;
 
     window.addEventListener("beforeunload", handleBeforeUnload);
     window.addEventListener("click", handleClick, true);
     return () => {
+      if (activeGuard === guard) activeGuard = null;
       window.removeEventListener("beforeunload", handleBeforeUnload);
       window.removeEventListener("click", handleClick, true);
     };
@@ -196,6 +230,7 @@ export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
       title="작성 중인 내용이 있습니다"
       description="이 화면을 나가면 입력한 내용이 저장되지 않습니다."
       confirmLabel="나가기"
+      cancelLabel="계속 작성"
       onCancel={() => setPendingLeave(null)}
       onConfirm={() => {
         setPendingLeave(null);

@@ -215,7 +215,7 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
             setClassNumber("");
             setSubmitting(false);
             setSaved(
-              `${body.name} 교직원 등록됨. 과목 · 교무실 · 부서는 그대로 남겨 둡니다.`,
+              `${body.name} 교직원 등록됨. 과목 · 교무실 · 부서는 다음 등록을 위해 입력칸에 남겨 둡니다.`,
             );
           });
           nameInputRef.current?.focus();

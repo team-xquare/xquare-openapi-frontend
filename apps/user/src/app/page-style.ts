@@ -250,9 +250,10 @@ export const QuickStartStep = styled.li`
   row-gap: 2px;
 `;
 
+// 흰 글씨 대비가 4.5:1 이상이 되도록 accent보다 진한 accentHover를 씀
 export const QuickStartNumber = styled.span`
   align-items: center;
-  background-color: ${Xquare_theme.accent};
+  background-color: ${Xquare_theme.accentHover};
   border-radius: 50%;
   color: ${Xquare_theme.onAccent};
   display: flex;
