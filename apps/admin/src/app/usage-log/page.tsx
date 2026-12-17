@@ -33,6 +33,8 @@ import {
   AlertBar,
   CellStatus,
   DateInput,
+  IdField,
+  IdInput,
   EmptyCell,
   FilterBar,
   FilterSelect,
@@ -55,6 +57,10 @@ const withCurrentRange = (query: UsageLogQuery): UsageLogQuery => {
   return { ...query, from: from.toISOString(), to: to.toISOString() };
 };
 
+// 프로젝트 · 신청자 번호 입력. 앞뒤 공백과 앞의 #는 허용 (서버 id는 Long이라 18자리까지)
+const ID_PATTERN = "\\s*#?\\s*[0-9]{1,18}\\s*";
+const toIdFilter = (value: string) => value.replace(/[\s#]/g, "");
+
 export default function UsageLogPage() {
   const router = useRouter();
   const [periodFilter, setPeriodFilter] = useState("1d");
@@ -66,6 +72,14 @@ export default function UsageLogPage() {
   const [apiSearch, setApiSearch] = useState("");
   const [fieldFilter, setFieldFilter] = useState("all");
   const [levelFilter, setLevelFilter] = useState("all");
+  const [projectIdInput, setProjectIdInput] = useState("");
+  const [userIdInput, setUserIdInput] = useState("");
+  // 상세 조건(프로젝트 · 신청자 번호)을 직접 펼치거나 접었는지. null이면 값이 있을 때만 펼침
+  const [detailToggle, setDetailToggle] = useState<boolean | null>(null);
+  const detailOpen =
+    detailToggle ?? (projectIdInput !== "" || userIdInput !== "");
+  const detailCount =
+    Number(projectIdInput.trim() !== "") + Number(userIdInput.trim() !== "");
   // 검색 버튼을 눌러야 적용되는 조건 + 서버 페이지 (0부터)
   const [query, setQuery] = useState<UsageLogQuery>(() => ({
     period: "1d",
@@ -75,6 +89,8 @@ export default function UsageLogPage() {
     api: "",
     field: "all",
     level: "all",
+    projectId: "",
+    userId: "",
     page: 0,
   }));
   // 마지막으로 받아 온 결과와 그때의 조건. 조건(객체)이 바뀌면 새로 받을 때까지 불러오는 중
@@ -116,8 +132,12 @@ export default function UsageLogPage() {
 
   // 기간은 처음 정한 시각에 묶여 있어, 다른 화면에 갔다 오면 그 사이 기록이 빠짐.
   // 숨겨질 때 같은 길이의 기간을 지금 시각 기준으로 다시 잡아 돌아오면 최신 기록을 받음
+  // 상세 조건도 숨겨질 때 다시 값 기준으로 돌려, 돌아왔을 때 값이 있으면 펼쳐 보여 줌
   useLayoutEffect(() => {
-    return () => setQuery(withCurrentRange);
+    return () => {
+      setQuery(withCurrentRange);
+      setDetailToggle(null);
+    };
   }, []);
 
   // 지금 조건의 결과일 때만 표에 보여줌
@@ -133,7 +153,9 @@ export default function UsageLogPage() {
     loaded.query.status === query.status &&
     loaded.query.api === query.api &&
     loaded.query.field === query.field &&
-    loaded.query.level === query.level;
+    loaded.query.level === query.level &&
+    loaded.query.projectId === query.projectId &&
+    loaded.query.userId === query.userId;
   const data = sameSearch ? loaded.data : undefined;
   const currentPage = query.page;
   // 서버가 page를 1000까지만 받음
@@ -165,6 +187,8 @@ export default function UsageLogPage() {
       api: apiSearch.trim(),
       field: fieldFilter,
       level: levelFilter,
+      projectId: toIdFilter(projectIdInput),
+      userId: toIdFilter(userIdInput),
       page: 0,
     });
   };
@@ -181,8 +205,8 @@ export default function UsageLogPage() {
         <PageTitle>사용 기록</PageTitle>
         <PageDescription>
           API를 호출할 때마다 남는 기록입니다. 호출 시각, 메서드, 경로, 응답
-          코드, 응답 시간을 최신순으로 보고, API 경로, 분야, 단계로 찾을 수
-          있습니다.
+          코드, 응답 시간을 최신순으로 보고, API 경로, 분야, 단계, 프로젝트 ·
+          신청자 번호로 찾을 수 있습니다.
         </PageDescription>
       </PageHead>
 
@@ -293,6 +317,44 @@ export default function UsageLogPage() {
             </option>
           ))}
         </FilterSelect>
+        <SearchButton
+          type="button"
+          aria-expanded={detailOpen}
+          onClick={() => setDetailToggle(!detailOpen)}
+        >
+          {/* 접어 둬도 조건이 걸려 있으면 개수를 보여 숨은 조건으로 결과가 줄어든 걸 알게 함 */}
+          상세 조건
+          {detailCount > 0 && ` (${detailCount})`}
+        </SearchButton>
+        {/* 서버는 번호로만 거름. 목록에 "#12"로 보이니 앞의 #는 붙여도 됨 */}
+        {detailOpen && (
+          <>
+            <IdField>
+              프로젝트 #
+              <IdInput
+                inputMode="numeric"
+                pattern={ID_PATTERN}
+                title="숫자로 입력합니다 (예: 12)"
+                placeholder="예: 12"
+                aria-label="프로젝트 번호"
+                value={projectIdInput}
+                onChange={(event) => setProjectIdInput(event.target.value)}
+              />
+            </IdField>
+            <IdField>
+              신청자 #
+              <IdInput
+                inputMode="numeric"
+                pattern={ID_PATTERN}
+                title="숫자로 입력합니다 (예: 12)"
+                placeholder="예: 12"
+                aria-label="신청자 번호"
+                value={userIdInput}
+                onChange={(event) => setUserIdInput(event.target.value)}
+              />
+            </IdField>
+          </>
+        )}
         <SearchButton type="submit">검색</SearchButton>
       </FilterBar>
 
@@ -356,6 +418,8 @@ export default function UsageLogPage() {
                     </CellStatus>
                   ) : isCurrent ? (
                     query.api ||
+                    query.projectId ||
+                    query.userId ||
                     query.field !== "all" ||
                     query.level !== "all" ||
                     query.method !== "all" ||

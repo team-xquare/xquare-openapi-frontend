@@ -50,6 +50,9 @@ export interface UsageLogQuery {
   field: string;
   // "all" 또는 단계 (PUBLIC · SCHOOL · RESTRICTED)
   level: string;
+  // 프로젝트 · 신청자 번호. 빈 문자열이면 거르지 않음
+  projectId: string;
+  userId: string;
   // 서버 페이지 번호 (0부터)
   page: number;
 }
@@ -245,6 +248,8 @@ export async function fetchUsageLogs(
   if (apiSearch) params.set("api", apiSearch);
   if (query.field !== "all") params.set("field", query.field);
   if (query.level !== "all") params.set("level", query.level);
+  if (query.projectId) params.set("projectId", query.projectId);
+  if (query.userId) params.set("userId", query.userId);
   const response = await api.get<UsageLogListResponse>(
     `/admin/api-usage-logs?${params}`,
     { signal },
