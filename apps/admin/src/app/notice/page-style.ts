@@ -70,6 +70,11 @@ export const NoticePage = styled.div`
   flex-direction: column;
   padding: 48px 58px 64px;
   word-break: keep-all;
+
+  /* 좁은 화면에서 좌우 여백 58px은 본문 자리를 너무 먹어 줄임 */
+  ${NARROW} {
+    padding: 32px 20px 48px;
+  }
 `;
 
 export const PageHead = styled.header`

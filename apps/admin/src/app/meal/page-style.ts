@@ -6,7 +6,6 @@ import { NARROW } from "../../components/sidebar/sidebar-style";
 import {
   ContentTextarea,
   FormActions,
-  NoticePage,
   NoticeTable,
   SecondaryButton,
   TitleInput,
@@ -18,13 +17,6 @@ const BORDER_STRONG = `1px solid ${Xquare_colors.slate[400]}`;
 
 // Figma 급식 목록의 `미등록` 글자색. 색상 토큰에 없어 이 화면에만 둠
 const WARNING_TEXT = "#B45309";
-
-// 좁은 화면에서 좌우 여백 58px은 표 자리를 너무 먹어 줄임
-export const MealPage = styled(NoticePage)`
-  ${NARROW} {
-    padding: 32px 20px 48px;
-  }
-`;
 
 export const FilterBar = styled.form`
   align-items: center;

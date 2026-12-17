@@ -27,6 +27,7 @@ import {
   isWeekend,
 } from "../meal-content";
 import {
+  NoticePage as MealPage,
   PageDescription,
   PageHead,
   PageHeading,
@@ -41,7 +42,6 @@ import {
   FilterBar,
   ListHint,
   MealDeleteButton,
-  MealPage,
   MealTable,
   MenuCell,
   MenuNone,
