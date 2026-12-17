@@ -36,6 +36,8 @@ export interface UsageLogPage {
 
 // 검색 버튼을 누를 때 정해지는 조건. 페이지를 넘기거나 다시 불러와도 from·to는 그대로 씀
 export interface UsageLogQuery {
+  // 기간 선택값 ("1d" 등 또는 직접 고른 "custom")
+  period: string;
   // 조회 시작(포함) · 종료(제외), ISO 문자열
   from: string;
   to: string;
@@ -110,6 +112,51 @@ export const MAX_PAGE_INDEX = 1000;
 const DAY = 24 * 60 * 60 * 1000;
 // 서버 조회 기간은 최대 31일이라 30일까지만 고르게 함
 export const PERIOD_DAYS: Record<string, number> = { "1d": 1, "7d": 7, "30d": 30 };
+// 직접 고르는 기간도 서버 최대 31일에 맞춰 끝 날짜를 시작 날짜 + 30일까지만 허용
+export const CUSTOM_PERIOD = "custom";
+export const CUSTOM_MAX_DAYS = 31;
+// 직접 지정에서 고를 수 있는 가장 이른 날짜
+export const MIN_CUSTOM_DATE = "2020-01-01";
+
+const SEOUL_DATE_FORMAT = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Seoul",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+// 한국 날짜 "YYYY-MM-DD"의 0시. 모양이 다르거나 없는 날짜면 NaN
+const seoulMidnight = (date: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(date)
+    ? Date.parse(`${date}T00:00:00+09:00`)
+    : Number.NaN;
+
+// 한국 날짜 "YYYY-MM-DD"에 days일을 더한 날짜. 잘못된 날짜면 format이 RangeError를 내므로 빈 문자열
+export const addDays = (date: string, days: number) => {
+  const time = seoulMidnight(date);
+  return Number.isNaN(time)
+    ? ""
+    : SEOUL_DATE_FORMAT.format(new Date(time + days * DAY));
+};
+
+// 오늘 한국 날짜 "YYYY-MM-DD"
+export const seoulToday = () => SEOUL_DATE_FORMAT.format(new Date());
+
+// 고른 날짜(한국 시각) 시작일 0시부터 끝 날짜 다음 날 0시 전까지.
+// 날짜가 잘못됐거나 순서가 뒤집혔거나 31일을 넘으면 null (서버가 400으로 막는 조건)
+export function createDateRange(fromDate: string, toDate: string) {
+  const from = seoulMidnight(fromDate);
+  const to = seoulMidnight(toDate) + DAY;
+  if (
+    Number.isNaN(from) ||
+    Number.isNaN(to) ||
+    from >= to ||
+    to - from > CUSTOM_MAX_DAYS * DAY
+  ) {
+    return null;
+  }
+  return { from: new Date(from).toISOString(), to: new Date(to).toISOString() };
+}
 
 const SEOUL_FORMAT = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Seoul",

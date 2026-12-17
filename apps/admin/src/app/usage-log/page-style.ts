@@ -85,6 +85,13 @@ export const FilterSelect = styled.select`
   width: 176px;
 `;
 
+export const DateInput = styled.input`
+  ${CONTROL}
+  flex: none;
+  padding: 0 12px;
+  width: 168px;
+`;
+
 export const SearchButton = styled.button`
   ${CONTROL}
   cursor: pointer;

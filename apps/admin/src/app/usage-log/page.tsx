@@ -17,7 +17,13 @@ import {
   MAX_PAGE_INDEX,
   ACCESS_LEVEL_LABELS,
   USAGE_FIELD_LABELS,
+  CUSTOM_MAX_DAYS,
+  CUSTOM_PERIOD,
+  MIN_CUSTOM_DATE,
+  addDays,
+  createDateRange,
   createUsageLogRange,
+  seoulToday,
   fetchUsageLogs,
   usageLogErrorMessage,
   type UsageLogPage,
@@ -26,6 +32,7 @@ import {
 import {
   AlertBar,
   CellStatus,
+  DateInput,
   EmptyCell,
   FilterBar,
   FilterSelect,
@@ -39,8 +46,9 @@ import {
   UsageTable,
 } from "./page-style";
 
-// 조회 기간의 길이(최근 1일 등)는 그대로 두고 끝을 지금 시각으로 옮김
+// 조회 기간의 길이(최근 1일 등)는 그대로 두고 끝을 지금 시각으로 옮김. 직접 고른 날짜는 그대로 둠
 const withCurrentRange = (query: UsageLogQuery): UsageLogQuery => {
+  if (query.period === CUSTOM_PERIOD) return { ...query };
   const to = new Date();
   const length = Date.parse(query.to) - Date.parse(query.from);
   const from = new Date(to.getTime() - length);
@@ -50,6 +58,9 @@ const withCurrentRange = (query: UsageLogQuery): UsageLogQuery => {
 export default function UsageLogPage() {
   const router = useRouter();
   const [periodFilter, setPeriodFilter] = useState("1d");
+  // 직접 지정할 때의 시작 · 끝 날짜 (한국 날짜 "YYYY-MM-DD", 끝 날짜 포함)
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [methodFilter, setMethodFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [apiSearch, setApiSearch] = useState("");
@@ -57,6 +68,7 @@ export default function UsageLogPage() {
   const [levelFilter, setLevelFilter] = useState("all");
   // 검색 버튼을 눌러야 적용되는 조건 + 서버 페이지 (0부터)
   const [query, setQuery] = useState<UsageLogQuery>(() => ({
+    period: "1d",
     ...createUsageLogRange("1d"),
     method: "all",
     status: "all",
@@ -138,9 +150,16 @@ export default function UsageLogPage() {
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const range =
+      periodFilter === CUSTOM_PERIOD
+        ? createDateRange(fromDate, toDate)
+        : createUsageLogRange(periodFilter);
+    // 브라우저 검사(min · max)를 거치고도 날짜가 맞지 않으면 보내지 않음
+    if (!range) return;
     // 필터가 그대로여도 새 객체라 항상 새 기준 시각으로 다시 받음
     setQuery({
-      ...createUsageLogRange(periodFilter),
+      period: periodFilter,
+      ...range,
       method: methodFilter,
       status: statusFilter,
       api: apiSearch.trim(),
@@ -149,6 +168,10 @@ export default function UsageLogPage() {
       page: 0,
     });
   };
+
+  // 직접 지정 날짜 칸의 범위. 날짜 칸은 직접 지정을 고른 뒤에만 그려서 미리 그린 화면과 어긋나지 않음
+  const today = seoulToday();
+  const toMax = addDays(fromDate, CUSTOM_MAX_DAYS - 1);
 
   const goPage = (page: number) => setQuery((prev) => ({ ...prev, page }));
 
@@ -175,12 +198,49 @@ export default function UsageLogPage() {
         <FilterSelect
           aria-label="기간 필터"
           value={periodFilter}
-          onChange={(event) => setPeriodFilter(event.target.value)}
+          onChange={(event) => {
+            const period = event.target.value;
+            setPeriodFilter(period);
+            // 처음 직접 지정을 고르면 최근 7일(오늘 포함)로 채워 둠
+            if (period === CUSTOM_PERIOD && !fromDate) {
+              const today = seoulToday();
+              setFromDate(addDays(today, -6));
+              setToDate(today);
+            }
+          }}
         >
           <option value="1d">최근 1일</option>
           <option value="7d">최근 7일</option>
           <option value="30d">최근 30일</option>
+          <option value={CUSTOM_PERIOD}>직접 지정</option>
         </FilterSelect>
+        {/* 서버가 한 번에 31일까지만 받아 끝 날짜를 시작 날짜 + 30일까지로 막음 (검색 때 브라우저가 검사) */}
+        {periodFilter === CUSTOM_PERIOD && (
+          <>
+            <DateInput
+              type="date"
+              aria-label="시작 날짜"
+              required
+              min={MIN_CUSTOM_DATE}
+              max={toDate && toDate < today ? toDate : today}
+              value={fromDate}
+              onChange={(event) => setFromDate(event.target.value)}
+            />
+            <DateInput
+              type="date"
+              aria-label="끝 날짜"
+              required
+              min={
+                fromDate && fromDate > MIN_CUSTOM_DATE
+                  ? fromDate
+                  : MIN_CUSTOM_DATE
+              }
+              max={toMax && toMax < today ? toMax : today}
+              value={toDate}
+              onChange={(event) => setToDate(event.target.value)}
+            />
+          </>
+        )}
         <FilterSelect
           aria-label="분야 필터"
           title="분야를 고르면 공개 급식처럼 분야가 없는 기록은 빠집니다"
