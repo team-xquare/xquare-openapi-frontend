@@ -203,8 +203,9 @@ export async function loadHomeData(
       ).length;
       return {
         label: "급식",
-        value: `${month}월 미등록 ${missing}일`,
-        caption: `급식 미등록 날짜 · 급식 없음 ${monthDates.filter((date) => noMealDates?.has(date)).length}일`,
+        // 값은 짧게 써서 다른 카드처럼 한 줄에 들어가게 하고, 급식 없음으로 저장한 날은 설명에 따로 씀
+        value: `미등록 ${missing}일`,
+        caption: `${month}월 · 급식 없음 ${monthDates.filter((date) => noMealDates?.has(date)).length}일`,
         isWarning: missing > 0,
       };
     })(),
