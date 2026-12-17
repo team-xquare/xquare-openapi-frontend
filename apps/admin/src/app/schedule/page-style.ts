@@ -163,17 +163,16 @@ const TABLE = `
 // 날짜 · 제목 · 설명 · 관리. 설명 칸이 남는 폭을 채움
 export const ScheduleTable = styled.table`
   ${TABLE}
-  /* 좁은 화면에서만 표를 가로 스크롤로 넘기고, 칸이 말줄임으로 뭉개지지 않을 폭을 줌 */
-  ${NARROW} {
-    min-width: 844px;
-  }
+  /* 본문이 이보다 좁으면 제목 · 설명 칸을 뭉개지 않고 표만 가로로 스크롤 */
+  min-width: 760px;
 
+  /* 여러 날 일정 "2026-11-30 ~ 2026-12-04"가 끝나는 날까지 다 보이는 폭 */
   th:nth-of-type(1) {
-    width: 160px;
+    width: 216px;
   }
 
   th:nth-of-type(2) {
-    width: 360px;
+    width: 36%;
   }
 
   th:nth-of-type(4) {
