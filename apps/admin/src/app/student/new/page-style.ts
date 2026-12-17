@@ -101,8 +101,7 @@ export const Field = styled.label`
   font-size: 14px;
   font-weight: 700;
   gap: 8px;
-  input,
-  select {
+  input {
     ${CONTROL}
   }
 `;

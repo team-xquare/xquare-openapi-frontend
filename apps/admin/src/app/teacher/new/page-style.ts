@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import { Xquare_colors } from "../../../styles/colors";
+import { Select } from "../../club/page-style";
 import {
   Actions,
   Field,
@@ -11,6 +12,18 @@ import {
 // 교직원 폼은 label을 입력칸과 htmlFor로 이어 주려고 같은 모양의 div와 label을 따로 씀
 export const TeacherField = Field.withComponent("div");
 export const TeacherFieldLabel = FieldLabel.withComponent("label");
+
+// 동아리 폼과 같은 선택 상자. 고를 수 없을 때만 회색으로 채움
+export const TeacherSelect = styled(Select)`
+  font-weight: 400;
+
+  &:disabled {
+    background: ${Xquare_colors.slate[200]};
+    border-color: ${Xquare_colors.slate[200]};
+    color: ${Xquare_colors.slate[600]};
+    opacity: 1;
+  }
+`;
 
 // 저장 버튼 옆의 `저장하고 계속 등록`. 저장 버튼과 같은 크기에 보조 버튼 색을 씀
 export const SaveAndContinueButton = styled(SaveButton)`
