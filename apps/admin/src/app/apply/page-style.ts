@@ -133,9 +133,10 @@ export const ApplicationTable = styled.table`
     background: ${Xquare_colors.slate[50]};
     border-bottom: ${BORDER};
     color: ${Xquare_colors.slate[600]};
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
-    height: 56px;
+    /* 공지 표와 같은 높이. 머리줄 48px + 구분선 1px */
+    height: 49px;
     padding: 0 12px;
     text-align: left;
   }
@@ -162,8 +163,9 @@ export const ApplicationTable = styled.table`
   td {
     border-bottom: ${BORDER};
     color: ${Xquare_colors.slate[900]};
-    font-size: 15px;
-    height: 66px;
+    font-size: 14px;
+    /* 행 56px + 구분선 1px */
+    height: 57px;
     overflow: hidden;
     padding: 0 12px;
     text-overflow: ellipsis;
