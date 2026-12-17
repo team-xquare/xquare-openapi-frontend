@@ -74,6 +74,7 @@ export const PageDescription = styled.p`
   color: ${Xquare_colors.slate[600]};
   font-size: 15px;
   margin: 0;
+  overflow-wrap: anywhere;
 `;
 
 export const RegisterForm = styled.form`
