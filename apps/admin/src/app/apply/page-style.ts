@@ -83,11 +83,32 @@ export const SearchInput = styled.input`
   }
 `;
 
+// 기본 화살표 대신 다른 관리 화면과 같은 ▾ 글자를 오른쪽에 그림
+export const FilterSelectBox = styled.span`
+  display: inline-flex;
+  flex: none;
+  max-width: 100%;
+  position: relative;
+  width: 184px;
+
+  &::after {
+    color: ${Xquare_colors.slate[600]};
+    content: "▾";
+    font-size: 14px;
+    pointer-events: none;
+    position: absolute;
+    right: 17px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+`;
+
 export const FilterSelect = styled.select`
   ${CONTROL}
+  appearance: none;
   cursor: pointer;
-  padding: 0 38px 0 16px;
-  width: 184px;
+  padding: 0 40px 0 16px;
+  width: 100%;
 `;
 
 export const SearchButton = styled.button`

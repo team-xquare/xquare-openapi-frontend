@@ -35,6 +35,7 @@ import {
   EmptyCell,
   FilterBar,
   FilterSelect,
+  FilterSelectBox,
   PageDescription,
   PageHead,
   PageTitle,
@@ -189,54 +190,62 @@ export default function ApplyListPage() {
           value={keywordInput}
           onChange={(event) => setKeywordInput(event.target.value)}
         />
-        <FilterSelect
-          aria-label="분야 필터"
-          value={fieldFilter}
-          onChange={changeFilter(setFieldFilter)}
-        >
-          <option value="">분야 전체</option>
-          {(Object.keys(FIELD_LABELS) as ApplicationField[]).map((field) => (
-            <option key={field} value={field}>
-              {FIELD_LABELS[field]}
-            </option>
-          ))}
-        </FilterSelect>
-        <FilterSelect
-          aria-label="구분 필터"
-          value={typeFilter}
-          onChange={changeFilter(setTypeFilter)}
-        >
-          <option value="">구분 전체</option>
-          {(Object.keys(TYPE_LABELS) as ApplicationType[]).map((type) => (
-            <option key={type} value={type}>
-              {TYPE_LABELS[type]}
-            </option>
-          ))}
-        </FilterSelect>
-        <FilterSelect
-          aria-label="상태 필터"
-          value={statusFilter}
-          onChange={changeFilter(setStatusFilter)}
-        >
-          <option value="">상태 전체</option>
-          {(Object.keys(STATUS_LABELS) as ApplicationStatus[]).map((status) => (
-            <option key={status} value={status}>
-              {STATUS_LABELS[status]}
-            </option>
-          ))}
-        </FilterSelect>
-        <FilterSelect
-          aria-label="단계 필터"
-          value={levelFilter}
-          onChange={changeFilter(setLevelFilter)}
-        >
-          <option value="">단계 전체</option>
-          {(Object.keys(LEVEL_LABELS) as ApplicationLevel[]).map((level) => (
-            <option key={level} value={level}>
-              {LEVEL_LABELS[level]}
-            </option>
-          ))}
-        </FilterSelect>
+        <FilterSelectBox>
+          <FilterSelect
+            aria-label="분야 필터"
+            value={fieldFilter}
+            onChange={changeFilter(setFieldFilter)}
+          >
+            <option value="">분야 전체</option>
+            {(Object.keys(FIELD_LABELS) as ApplicationField[]).map((field) => (
+              <option key={field} value={field}>
+                {FIELD_LABELS[field]}
+              </option>
+            ))}
+          </FilterSelect>
+        </FilterSelectBox>
+        <FilterSelectBox>
+          <FilterSelect
+            aria-label="구분 필터"
+            value={typeFilter}
+            onChange={changeFilter(setTypeFilter)}
+          >
+            <option value="">구분 전체</option>
+            {(Object.keys(TYPE_LABELS) as ApplicationType[]).map((type) => (
+              <option key={type} value={type}>
+                {TYPE_LABELS[type]}
+              </option>
+            ))}
+          </FilterSelect>
+        </FilterSelectBox>
+        <FilterSelectBox>
+          <FilterSelect
+            aria-label="상태 필터"
+            value={statusFilter}
+            onChange={changeFilter(setStatusFilter)}
+          >
+            <option value="">상태 전체</option>
+            {(Object.keys(STATUS_LABELS) as ApplicationStatus[]).map((status) => (
+              <option key={status} value={status}>
+                {STATUS_LABELS[status]}
+              </option>
+            ))}
+          </FilterSelect>
+        </FilterSelectBox>
+        <FilterSelectBox>
+          <FilterSelect
+            aria-label="단계 필터"
+            value={levelFilter}
+            onChange={changeFilter(setLevelFilter)}
+          >
+            <option value="">단계 전체</option>
+            {(Object.keys(LEVEL_LABELS) as ApplicationLevel[]).map((level) => (
+              <option key={level} value={level}>
+                {LEVEL_LABELS[level]}
+              </option>
+            ))}
+          </FilterSelect>
+        </FilterSelectBox>
         <SearchButton type="submit">검색</SearchButton>
       </FilterBar>
 

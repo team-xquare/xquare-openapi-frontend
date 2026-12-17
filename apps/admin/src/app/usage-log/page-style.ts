@@ -81,13 +81,33 @@ export const SearchInput = styled.input`
   }
 `;
 
-export const FilterSelect = styled.select`
-  ${CONTROL}
-  cursor: pointer;
+// 기본 화살표 대신 다른 관리 화면과 같은 ▾ 글자를 오른쪽에 그림
+export const FilterSelectBox = styled.span`
+  display: inline-flex;
   flex: none;
-  padding: 0 38px 0 16px;
+  max-width: 100%;
+  position: relative;
   /* "응답 코드 전체" 같은 가장 긴 옵션이 잘리지 않는 폭 */
   width: 176px;
+
+  &::after {
+    color: ${Xquare_colors.slate[600]};
+    content: "▾";
+    font-size: 14px;
+    pointer-events: none;
+    position: absolute;
+    right: 17px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+`;
+
+export const FilterSelect = styled.select`
+  ${CONTROL}
+  appearance: none;
+  cursor: pointer;
+  padding: 0 40px 0 16px;
+  width: 100%;
 `;
 
 export const DateInput = styled.input`
