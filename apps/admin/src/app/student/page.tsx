@@ -37,6 +37,10 @@ import {
 import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 
 const PAGE_SIZE = 20;
+// 서버 size 최대값. 학번 검색은 한 반 전체를 한 번에 받아 번호를 거름
+const CLASS_FETCH_SIZE = 100;
+// 1~3학년 1~4반 모양의 4자리 숫자면 학번 (2315 → 2학년 3반 15번)
+const STUDENT_NUMBER_PATTERN = /^[1-3][1-4]\d{2}$/;
 
 export default function StudentListPage() {
   const router = useRouter();
@@ -68,18 +72,45 @@ export default function StudentListPage() {
       return;
     }
     const request = new AbortController();
+    // 서버는 학번으로 찾지 못해 학년 · 반만 보내고 번호는 받은 결과에서 거름
+    const studentNumber = STUDENT_NUMBER_PATTERN.test(query.keyword)
+      ? Number(query.keyword)
+      : null;
     fetchStudents(
-      {
-        name: query.keyword,
-        grade: query.grade === "all" ? undefined : Number(query.grade),
-        classNum:
-          query.classNumber === "all" ? undefined : Number(query.classNumber),
-        page: page - 1,
-        size: PAGE_SIZE,
-      },
+      studentNumber === null
+        ? {
+            name: query.keyword,
+            grade: query.grade === "all" ? undefined : Number(query.grade),
+            classNum:
+              query.classNumber === "all"
+                ? undefined
+                : Number(query.classNumber),
+            page: page - 1,
+            size: PAGE_SIZE,
+          }
+        : {
+            grade: Math.floor(studentNumber / 1000),
+            classNum: Math.floor(studentNumber / 100) % 10,
+            page: 0,
+            size: CLASS_FETCH_SIZE,
+          },
       request.signal,
     )
-      .then((response) => {
+      .then((fetched) => {
+        const response =
+          studentNumber === null
+            ? fetched
+            : (() => {
+                const content = fetched.content.filter(
+                  (student) => student.number === studentNumber % 100,
+                );
+                return {
+                  ...fetched,
+                  content,
+                  totalCount: content.length,
+                  totalPage: 1,
+                };
+              })();
         // 삭제로 마지막 페이지가 비면 그 앞 페이지를 다시 받음
         if (response.content.length === 0 && page > 1) {
           setPage(Math.max(1, Math.min(page - 1, response.totalPage)));
@@ -138,8 +169,8 @@ export default function StudentListPage() {
           ref={searchInputRef}
           type="search"
           value={keyword}
-          placeholder="이름으로 검색"
-          aria-label="학생 이름 검색"
+          placeholder="이름 또는 학번(4자리)"
+          aria-label="학생 이름 또는 학번 검색"
           onChange={(event) => setKeyword(event.target.value)}
         />
         <FilterSelect
