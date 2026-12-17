@@ -1,7 +1,6 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
-import { RowDeleteButton } from "../../components/row-link";
 import { NARROW } from "../../components/sidebar/sidebar-style";
 import {
   ContentTextarea,
@@ -144,15 +143,6 @@ export const DayBadge = styled.span`
 
 export const MenuNone = styled.span`
   color: ${Xquare_colors.slate[400]};
-`;
-
-// 지우는 버튼이 목록에서 튀지 않게 평소엔 회색, 올렸을 때만 빨강
-export const MealDeleteButton = styled(RowDeleteButton)`
-  color: ${Xquare_colors.slate[600]};
-
-  &:hover {
-    color: ${Xquare_colors.red[600]};
-  }
 `;
 
 export const MealFormBox = styled.form`

@@ -9,6 +9,7 @@ import {
 import {
   LinkRow,
   RowActions,
+  RowDeleteButton,
   RowEditLink,
   RowLink,
   followRowLink,
@@ -41,7 +42,6 @@ import {
   DayBadge,
   FilterBar,
   ListHint,
-  MealDeleteButton,
   MealTable,
   MenuCell,
   MenuNone,
@@ -293,13 +293,13 @@ function MealMonthList({ today }: { today: string }) {
                           >
                             수정
                           </RowEditLink>
-                          <MealDeleteButton
+                          <RowDeleteButton
                             type="button"
                             aria-label={`${date} 급식 삭제`}
                             onClick={() => setDeleteTarget(meal)}
                           >
                             삭제
-                          </MealDeleteButton>
+                          </RowDeleteButton>
                         </RowActions>
                       ) : (
                         state === "empty" && (
