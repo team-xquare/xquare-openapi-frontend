@@ -36,6 +36,7 @@ import {
   formatHomeroom,
 } from "./teacher-content";
 import {
+  Dash,
   EmptyCell,
   FilterBar,
   Heading,
@@ -52,9 +53,9 @@ import {
   SearchInput,
   TeacherPage,
   TeacherTable,
-  Unassigned,
 } from "./page-style";
 import { Select, SelectBox } from "../club/page-style";
+import { VisuallyHidden } from "../notice/page-style";
 import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 
 const PAGE_SIZE = 20;
@@ -67,6 +68,16 @@ const FILTER_SUBJECTS: TeacherSubject[] = [
   "ALGEBRA",
   "MUSIC",
 ];
+
+// 빈 칸은 "—"로 보이고, 스크린리더에는 뜻을 읽어 줌
+function Unassigned({ label }: { label: string }) {
+  return (
+    <>
+      <Dash aria-hidden="true">—</Dash>
+      <VisuallyHidden>{label}</VisuallyHidden>
+    </>
+  );
+}
 
 export default function TeacherListPage() {
   const router = useRouter();
@@ -276,13 +287,13 @@ export default function TeacherListPage() {
                   </NameCell>
                 </td>
                 <td>
-                  {formatHomeroom(teacher) ?? <Unassigned>담임 아님</Unassigned>}
+                  {formatHomeroom(teacher) ?? <Unassigned label="담임 아님" />}
                 </td>
                 <td>
                   {teacher.subject ? (
                     TEACHER_SUBJECT_LABELS[teacher.subject]
                   ) : (
-                    <Unassigned>없음</Unassigned>
+                    <Unassigned label="없음" />
                   )}
                 </td>
                 <td>{teacher.office}</td>
@@ -290,14 +301,14 @@ export default function TeacherListPage() {
                   {teacher.position ? (
                     TEACHER_POSITION_LABELS[teacher.position]
                   ) : (
-                    <Unassigned>없음</Unassigned>
+                    <Unassigned label="없음" />
                   )}
                 </td>
                 <td>
                   {teacher.club ? (
                     teacher.club.name
                   ) : (
-                    <Unassigned>없음</Unassigned>
+                    <Unassigned label="없음" />
                   )}
                 </td>
                 <td>

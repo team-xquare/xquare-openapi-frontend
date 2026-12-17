@@ -164,7 +164,7 @@ export const TeacherTable = styled.table`
   }
 `;
 
-export const Unassigned = styled.span`
+export const Dash = styled.span`
   color: ${Xquare_colors.slate[400]};
 `;
 
