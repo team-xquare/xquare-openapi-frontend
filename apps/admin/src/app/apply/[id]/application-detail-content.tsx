@@ -4,10 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError, isNotFoundError } from "@/lib/api-error";
+import { Tag } from "@/components/tag";
 import {
   fieldLabel,
   REJECT_REASON_MAX_LENGTH,
   STATUS_LABELS,
+  STATUS_TONES,
+  TIER_TONES,
   approveApplication,
   fetchApplication,
   fetchPendingApplications,
@@ -16,7 +19,6 @@ import {
   rejectApplication,
   type ApplicationDetail,
 } from "../apply-content";
-import { StatusText } from "../page-style";
 import { DecideApplicationModal } from "./decide-application-modal";
 import {
   ActionBar,
@@ -37,13 +39,13 @@ import {
   ReasonHelp,
   ReasonTextarea,
   RejectButton,
-  TierValue,
 } from "./page-style";
 
+// 단계 태그 뒤에 붙이는 설명
 const ACCESS_TEXT = {
-  공개: "공개 — 이메일 인증 · 승인 없이 신청하면 바로 사용",
-  교내: "교내 — 이메일 인증 후 자동 승인",
-  제한: "제한 — 개인정보가 들어 있어 관리자가 승인해야 사용",
+  공개: "이메일 인증 · 승인 없이 신청하면 바로 사용",
+  교내: "이메일 인증 후 자동 승인",
+  제한: "개인정보가 들어 있어 관리자가 승인해야 사용",
 } as const;
 
 // 공개 · 교내는 신청하면 바로 승인되므로 처리 시각 대신 이 문구를 보여 줌
@@ -251,17 +253,15 @@ export function ApplicationDetailContent({ id }: { id: string }) {
         <DetailRow>
           <dt>단계</dt>
           <dd>
-            <TierValue $tier={tier}>
-              {ACCESS_TEXT[tier]}
-            </TierValue>
+            <Tag $tone={TIER_TONES[tier]}>{tier}</Tag> {ACCESS_TEXT[tier]}
           </dd>
         </DetailRow>
         <DetailRow>
           <dt>상태</dt>
           <dd>
-            <StatusText $status={shown.status}>
+            <Tag $tone={STATUS_TONES[shown.status]}>
               {STATUS_LABELS[shown.status]}
-            </StatusText>
+            </Tag>
             {shown.status === "APPROVED" && tier !== "제한"
               ? AUTO_APPROVED_TEXT[tier]
               : shown.decidedAt && ` (${shown.decidedAt} 처리)`}

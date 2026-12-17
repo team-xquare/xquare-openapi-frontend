@@ -1,6 +1,5 @@
 import styled from "@emotion/styled";
 import { Xquare_colors } from "../../styles/colors";
-import type { AccessTier } from "./apply-content";
 
 const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
 const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
@@ -135,8 +134,9 @@ export const ApplicationTable = styled.table`
     text-align: left;
   }
 
+  /* 단계 태그가 잘리지 않는 폭 */
   th:nth-of-type(2) {
-    width: 7%;
+    width: 80px;
   }
   th:nth-of-type(3) {
     width: 11%;
@@ -163,27 +163,6 @@ export const ApplicationTable = styled.table`
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-`;
-
-// 단계: 제한은 주황, 공개 · 교내는 회색
-export const TierText = styled.span<{ $tier: AccessTier }>`
-  color: ${({ $tier }) =>
-    $tier === "제한"
-      ? Xquare_colors.orange[600]
-      : Xquare_colors.slate[600]};
-`;
-
-// 상태: 승인 대기는 주황, 승인은 초록, 반려는 빨강
-export const StatusText = styled.span<{
-  $status: "PENDING" | "APPROVED" | "REJECTED";
-}>`
-  color: ${({ $status }) =>
-    $status === "PENDING"
-      ? Xquare_colors.orange[600]
-      : $status === "APPROVED"
-        ? Xquare_colors.green[700]
-        : Xquare_colors.red[600]};
-  font-weight: 700;
 `;
 
 export const EmptyCell = styled.td`

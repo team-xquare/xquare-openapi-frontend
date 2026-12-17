@@ -5,12 +5,15 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import { Pager } from "@/components/pager";
+import { Tag } from "@/components/tag";
 import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 import {
   fieldLabel,
   FIELD_LABELS,
   LEVEL_LABELS,
   STATUS_LABELS,
+  STATUS_TONES,
+  TIER_TONES,
   TYPE_LABELS,
   fetchApplications,
   type ApplicationField,
@@ -38,8 +41,6 @@ import {
   RetryButton,
   SearchButton,
   SearchInput,
-  StatusText,
-  TierText,
   TitleCount,
 } from "./page-style";
 
@@ -277,14 +278,14 @@ export default function ApplyListPage() {
                     </RowLink>
                   </td>
                   <td>
-                    <TierText $tier={application.tier}>
+                    <Tag $tone={TIER_TONES[application.tier]}>
                       {application.tier}
-                    </TierText>
+                    </Tag>
                   </td>
                   <td>
-                    <StatusText $status={application.status}>
+                    <Tag $tone={STATUS_TONES[application.status]}>
                       {STATUS_LABELS[application.status]}
-                    </StatusText>
+                    </Tag>
                   </td>
                   <td>{application.applicantName ?? "—"}</td>
                   <td>{application.appliedAt}</td>
