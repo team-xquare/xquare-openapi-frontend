@@ -85,6 +85,37 @@ export const FilterSelect = styled.select`
   width: 176px;
 `;
 
+export const DateInput = styled.input`
+  ${CONTROL}
+  flex: none;
+  padding: 0 12px;
+  width: 168px;
+`;
+
+// 값을 넣으면 placeholder가 사라지므로 칸 앞에 이름을 붙임
+export const IdField = styled.label`
+  align-items: center;
+  color: ${Xquare_colors.slate[600]};
+  display: inline-flex;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 8px;
+  max-width: 100%;
+  white-space: nowrap;
+`;
+
+export const IdInput = styled.input`
+  ${CONTROL}
+  flex: none;
+  font-weight: 400;
+  padding: 0 16px;
+  width: 112px;
+
+  &::placeholder {
+    color: ${Xquare_colors.slate[600]};
+  }
+`;
+
 export const SearchButton = styled.button`
   ${CONTROL}
   cursor: pointer;
