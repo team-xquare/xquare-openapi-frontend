@@ -10,7 +10,7 @@ const CONTROL = `
   border-radius: 8px;
   color: ${Xquare_colors.slate[900]};
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   height: 48px;
   /* 고정 폭 칸도 좁은 화면에서는 본문 폭을 넘지 않음 */
   max-width: 100%;
@@ -87,13 +87,6 @@ export const SearchInput = styled.input`
   width: 246px;
 `;
 
-export const FilterSelect = styled.select`
-  ${CONTROL}
-  cursor: pointer;
-  padding-right: 34px;
-  width: 156px;
-`;
-
 export const OfficeInput = styled.input`
   ${CONTROL}
   width: 178px;
@@ -128,10 +121,11 @@ export const TeacherTable = styled.table`
     background: ${Xquare_colors.slate[50]};
     border-bottom: ${BORDER};
     color: ${Xquare_colors.slate[600]};
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
-    height: 56px;
-    padding: 0 18px;
+    /* 머리줄 48px + 구분선 1px (공지 표와 같음) */
+    height: 49px;
+    padding: 0 16px;
     text-align: left;
   }
 
@@ -161,9 +155,10 @@ export const TeacherTable = styled.table`
     border-bottom: ${BORDER};
     color: ${Xquare_colors.slate[900]};
     font-size: 14px;
-    height: 64px;
+    /* 행 56px + 구분선 1px */
+    height: 57px;
     overflow: hidden;
-    padding: 0 18px;
+    padding: 0 16px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

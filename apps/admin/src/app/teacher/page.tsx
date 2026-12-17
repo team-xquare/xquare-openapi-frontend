@@ -38,7 +38,6 @@ import {
 import {
   EmptyCell,
   FilterBar,
-  FilterSelect,
   Heading,
   LeaderTag,
   NameCell,
@@ -55,6 +54,7 @@ import {
   TeacherTable,
   Unassigned,
 } from "./page-style";
+import { Select, SelectBox } from "../club/page-style";
 import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 
 const PAGE_SIZE = 20;
@@ -189,44 +189,50 @@ export default function TeacherListPage() {
           aria-label="교직원 이름 검색"
           onChange={(event) => setKeyword(event.target.value)}
         />
-        <FilterSelect
-          aria-label="학년 필터"
-          value={grade}
-          onChange={(event) => setGrade(event.target.value)}
-        >
-          <option value="all">학년 전체</option>
-          {TEACHER_GRADES.map((option) => (
-            <option key={option} value={option}>
-              {option}학년
-            </option>
-          ))}
-        </FilterSelect>
-        <FilterSelect
-          aria-label="반 필터"
-          value={classNumber}
-          onChange={(event) => setClassNumber(event.target.value)}
-        >
-          <option value="all">반 전체</option>
-          {TEACHER_CLASS_NUMBERS.map((option) => (
-            <option key={option} value={option}>
-              {option}반
-            </option>
-          ))}
-        </FilterSelect>
-        <FilterSelect
-          aria-label="과목 필터"
-          value={subject}
-          onChange={(event) =>
-            setSubject(event.target.value as TeacherSubject | "all")
-          }
-        >
-          <option value="all">과목 전체</option>
-          {FILTER_SUBJECTS.map((option) => (
-            <option key={option} value={option}>
-              {TEACHER_SUBJECT_LABELS[option]}
-            </option>
-          ))}
-        </FilterSelect>
+        <SelectBox width={156}>
+          <Select
+            aria-label="학년 필터"
+            value={grade}
+            onChange={(event) => setGrade(event.target.value)}
+          >
+            <option value="all">학년 전체</option>
+            {TEACHER_GRADES.map((option) => (
+              <option key={option} value={option}>
+                {option}학년
+              </option>
+            ))}
+          </Select>
+        </SelectBox>
+        <SelectBox width={156}>
+          <Select
+            aria-label="반 필터"
+            value={classNumber}
+            onChange={(event) => setClassNumber(event.target.value)}
+          >
+            <option value="all">반 전체</option>
+            {TEACHER_CLASS_NUMBERS.map((option) => (
+              <option key={option} value={option}>
+                {option}반
+              </option>
+            ))}
+          </Select>
+        </SelectBox>
+        <SelectBox width={156}>
+          <Select
+            aria-label="과목 필터"
+            value={subject}
+            onChange={(event) =>
+              setSubject(event.target.value as TeacherSubject | "all")
+            }
+          >
+            <option value="all">과목 전체</option>
+            {FILTER_SUBJECTS.map((option) => (
+              <option key={option} value={option}>
+                {TEACHER_SUBJECT_LABELS[option]}
+              </option>
+            ))}
+          </Select>
+        </SelectBox>
         <OfficeInput
           value={office}
           placeholder="교무실"

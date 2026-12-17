@@ -102,13 +102,6 @@ export const SearchInput = styled.input`
   }
 `;
 
-export const FilterSelect = styled.select`
-  ${CONTROL}
-  cursor: pointer;
-  padding: 0 38px 0 16px;
-  width: 196px;
-`;
-
 export const SearchButton = styled.button`
   ${BUTTON}
   background: ${Xquare_colors.white};
@@ -135,10 +128,11 @@ export const StudentTable = styled.table`
     background: ${Xquare_colors.slate[50]};
     border-bottom: ${BORDER};
     color: ${Xquare_colors.slate[600]};
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
-    height: 56px;
-    padding: 0 18px;
+    /* 머리줄 48px + 구분선 1px (공지 표와 같음) */
+    height: 49px;
+    padding: 0 16px;
     text-align: left;
   }
 
@@ -163,9 +157,10 @@ export const StudentTable = styled.table`
     border-bottom: ${BORDER};
     color: ${Xquare_colors.slate[900]};
     font-size: 14px;
-    height: 66px;
+    /* 행 56px + 구분선 1px */
+    height: 57px;
     overflow: hidden;
-    padding: 0 18px;
+    padding: 0 16px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
