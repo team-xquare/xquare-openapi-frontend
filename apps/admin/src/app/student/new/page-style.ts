@@ -158,7 +158,9 @@ export const ClubRow = styled.div`
     align-items: stretch;
     flex-direction: column;
 
+    /* 세로로 쌓이면 flex: 1이 높이에 걸려 칸이 눌림 */
     input {
+      flex: none;
       width: 100%;
     }
   }
