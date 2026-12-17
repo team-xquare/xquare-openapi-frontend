@@ -101,13 +101,13 @@ export const TwoFields = styled.div`
 export const BottomActions = styled(Actions)`
   justify-content: flex-start;
   margin-top: 34px;
-  max-width: 810px;
+  max-width: 944px;
   width: 100%;
 `;
 
 export const EditBottomActions = styled(Actions)`
   margin-top: 34px;
-  max-width: 810px;
+  max-width: 944px;
   width: 100%;
 `;
 
