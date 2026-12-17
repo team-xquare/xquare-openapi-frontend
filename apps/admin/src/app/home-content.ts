@@ -23,7 +23,8 @@ export interface HomeStat {
 
 export interface HomeTodayItem {
   label: string;
-  value: string;
+  // 여러 줄이면 한 줄에 하나씩 보여 줌 (학사 일정)
+  value: string | string[];
 }
 
 export interface HomeIssue {
@@ -54,6 +55,9 @@ const TIMETABLE_GUIDE = "학급별 시간표는 일정 관리에서 볼 수 있�
 const UPCOMING_DAYS = 7;
 
 const RECENT_NOTICE_COUNT = 3;
+
+// 오늘 학사 일정은 이만큼만 보이고 나머지는 "외 N건"으로 줄임
+const TODAY_SCHEDULE_COUNT = 3;
 
 const addDays = (date: string, days: number) => {
   const next = new Date(`${date}T00:00:00Z`);
@@ -219,6 +223,7 @@ export async function loadHomeData(
           ? schedules.error
           : schedules.data.length > 0
             ? schedules.data
+                .slice(0, TODAY_SCHEDULE_COUNT)
                 .map((schedule) => {
                   // 여러 날 일정은 기간을 함께 보여 줌
                   const title =
@@ -229,7 +234,11 @@ export async function loadHomeData(
                     ? `${title} · ${schedule.content}`
                     : title;
                 })
-                .join(", ")
+                .concat(
+                  schedules.data.length > TODAY_SCHEDULE_COUNT
+                    ? [`외 ${schedules.data.length - TODAY_SCHEDULE_COUNT}건`]
+                    : [],
+                )
             : "오늘 일정이 없습니다.",
     },
     {

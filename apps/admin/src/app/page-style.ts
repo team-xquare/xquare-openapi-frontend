@@ -184,6 +184,28 @@ export const TodayList = styled.dl`
     /* 띄어쓰기 없는 긴 글은 keep-all이어도 아무 데서나 줄을 바꿔 화면을 밀지 않게 함 */
     overflow-wrap: anywhere;
   }
+
+  /* 폰 폭에서는 이름표를 값 위에 두어 값 칸이 좁아지지 않게 함 */
+  @media (max-width: 760px) {
+    div {
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    dt {
+      flex-basis: auto;
+    }
+  }
+`;
+
+// 오늘 학사 일정을 한 줄에 하나씩
+export const TodayLines = styled.ul`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 `;
 
 export const IssueList = styled.ul`

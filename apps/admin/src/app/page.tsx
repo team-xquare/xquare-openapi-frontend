@@ -34,6 +34,7 @@ import {
   StatCard,
   StatList,
   TodayCard,
+  TodayLines,
   TodayList,
 } from "./page-style";
 
@@ -129,7 +130,17 @@ export default function AdminHome() {
             ).map((item) => (
               <div key={item.label}>
                 <dt>{item.label}</dt>
-                <dd>{item.value}</dd>
+                <dd>
+                  {Array.isArray(item.value) ? (
+                    <TodayLines>
+                      {item.value.map((line, index) => (
+                        <li key={index}>{line}</li>
+                      ))}
+                    </TodayLines>
+                  ) : (
+                    item.value
+                  )}
+                </dd>
               </div>
             ))}
           </TodayList>
