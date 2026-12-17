@@ -306,12 +306,15 @@ export const FormNote = styled.div`
 export const FormActions = styled.div`
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   justify-content: space-between;
   padding-top: 30px;
 `;
 
 export const ActionGroup = styled.div`
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 `;
 

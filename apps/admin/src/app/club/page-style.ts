@@ -214,6 +214,11 @@ export const LogoField = styled.div`
   align-items: center;
   display: flex;
   gap: 16px;
+
+  ${NARROW} {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 `;
 
 export const LogoBox = styled.div`
@@ -272,6 +277,11 @@ export const MemberSearch = styled.div`
   align-items: center;
   display: flex;
   gap: 12px;
+
+  /* 한 줄에 다 안 들어가면 검색 버튼을 입력칸 아래로 내림 */
+  ${NARROW} {
+    flex-wrap: wrap;
+  }
 `;
 
 export const MemberSearchLabel = styled.label`
@@ -395,12 +405,15 @@ export const MemberHead = styled.div`
 export const MemberTableBox = styled.div`
   border: ${BORDER_STRONG};
   border-radius: 10px;
-  overflow: hidden;
+  overflow-x: auto;
+  /* 표 안의 화면에 안 보이는 글자가 이 영역 밖으로 빠져 문서 폭을 늘리지 않게 기준을 잡음 */
+  position: relative;
 `;
 
-// 열 너비는 Figma 구성원 표(760px) 기준
+// 열 너비는 Figma 구성원 표(760px) 비율. 본문이 최소 폭보다 좁으면 표만 가로로 스크롤
 export const MemberTable = styled.table`
   border-collapse: collapse;
+  min-width: 520px;
   table-layout: fixed;
   width: 100%;
 
@@ -419,11 +432,11 @@ export const MemberTable = styled.table`
   }
 
   th:nth-of-type(2) {
-    width: 180px;
+    width: 24%;
   }
 
   th:nth-of-type(3) {
-    width: 220px;
+    width: 29%;
   }
 
   th:nth-of-type(5) {

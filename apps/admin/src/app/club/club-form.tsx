@@ -752,7 +752,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
                   id={`${id}-member-search`}
                   type="search"
                   value={memberQuery}
-                  placeholder="이름이나 학번으로 검색해 추가 (예: 홍길동, 2101)"
+                  placeholder="이름이나 학번 (예: 홍길동, 2101)"
                   aria-invalid={
                     membersError && members.length === 0 ? true : undefined
                   }
