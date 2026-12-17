@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ClubEditForm } from "../../club-form";
 
@@ -6,6 +7,10 @@ import { ClubEditForm } from "../../club-form";
 export function generateStaticParams() {
   return [{ id: "0" }];
 }
+
+export const metadata: Metadata = {
+  title: "동아리 수정",
+};
 
 export default function ClubEditPage({
   params,

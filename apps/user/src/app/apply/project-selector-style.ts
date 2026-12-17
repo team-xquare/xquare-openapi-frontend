@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 
 export const ProjectSelectorWrap = styled.div`
   position: relative;
@@ -9,11 +9,11 @@ export const ProjectSelectorWrap = styled.div`
 // 신청서 입력칸과 같은 모양 (흰 배경 · 1px 테두리 · radius 8)
 export const ProjectTrigger = styled.button`
   align-items: center;
-  background: ${Xquare_colors.white};
-  border: 1px solid #d4d4d8;
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.borderInput};
   border-radius: 8px;
   box-sizing: border-box;
-  color: #111111;
+  color: ${Xquare_theme.textInk};
   cursor: pointer;
   display: flex;
   font: inherit;
@@ -26,7 +26,7 @@ export const ProjectTrigger = styled.button`
   width: 100%;
 
   &:focus-visible {
-    border-color: ${Xquare_colors.purple[500]};
+    border-color: ${Xquare_theme.accent};
     outline: none;
   }
 `;
@@ -44,8 +44,8 @@ export const ProjectChevron = styled.span<{ open: boolean }>`
 `;
 
 export const ProjectMenu = styled.div`
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.slate[200]};
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.border};
   border-radius: 8px;
   box-shadow: 0 8px 20px #00000018;
   left: 0;
@@ -58,10 +58,10 @@ export const ProjectMenu = styled.div`
 
 export const ProjectOption = styled.button<{ selected?: boolean }>`
   background: ${(props) =>
-    props.selected ? Xquare_colors.purple[100] : Xquare_colors.white};
+    props.selected ? Xquare_theme.accentSoft : Xquare_theme.bg};
   border: 0;
-  border-bottom: 1px solid ${Xquare_colors.slate[200]};
-  color: ${Xquare_colors.slate[900]};
+  border-bottom: 1px solid ${Xquare_theme.border};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -72,7 +72,7 @@ export const ProjectOption = styled.button<{ selected?: boolean }>`
 
   &:hover,
   &:focus-visible {
-    background: ${Xquare_colors.purple[100]};
+    background: ${Xquare_theme.accentSoft};
     outline: none;
   }
 
@@ -90,7 +90,7 @@ export const ProjectOptionName = styled.span`
 `;
 
 export const ProjectOptionDescription = styled.span`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: 12px;
 `;
 

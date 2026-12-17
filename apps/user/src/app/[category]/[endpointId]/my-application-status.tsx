@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ApiError } from "@xquare/api";
+import { failureMessage } from "../../error-content";
 import { api } from "@/lib/api";
 import { currentPath, withReturnPath } from "@/lib/return-path";
 import {
@@ -17,13 +17,15 @@ import {
   StatusList,
   StatusRetryButton,
 } from "./page-style";
-import { applyPathForField } from "./apply-field-link";
+import { applyPathForField } from "@/lib/apply-paths";
 
 // 이 API 분야를 신청한 내 프로젝트
 interface FieldApplication {
   projectId: number;
   projectName: string;
   field: ProjectFieldResponse;
+  // 불러온 시점에 키 만료일이 지났는지
+  keyExpired: boolean;
 }
 
 type LoadState =
@@ -32,12 +34,17 @@ type LoadState =
   | { kind: "error"; message: string }
   | { kind: "loaded"; applications: FieldApplication[] };
 
-const statusText = ({ level, status, rejectReason }: ProjectFieldResponse) => {
+const statusText = (
+  { level, status, rejectReason }: ProjectFieldResponse,
+  keyExpired: boolean,
+) => {
   if (status === "PENDING") return "승인 대기 (관리자 승인 후 호출 가능)";
   if (status === "APPROVED") {
     // 공개 분야는 승인 절차가 없어 '승인'이라고 하지 않음
     const label = level === "PUBLIC" ? "이용 가능" : "승인";
-    return `${label} (이 프로젝트의 API 키로 호출 가능)`;
+    return keyExpired
+      ? `${label} (API 키가 만료돼 키를 갱신해야 호출 가능)`
+      : `${label} (이 프로젝트의 API 키로 호출 가능)`;
   }
   return rejectReason ? `반려 (사유: ${rejectReason})` : "반려";
 };
@@ -67,6 +74,7 @@ export function MyApplicationStatus({ field }: { field: ApiField }) {
           setState({ kind: "logged-out" });
           return;
         }
+        const now = Date.now();
         setState({
           kind: "loaded",
           applications: projects.flatMap((project) =>
@@ -76,6 +84,9 @@ export function MyApplicationStatus({ field }: { field: ApiField }) {
                 projectId: project.projectId,
                 projectName: project.name,
                 field: item,
+                keyExpired:
+                  project.expiresAt !== null &&
+                  new Date(project.expiresAt).getTime() < now,
               })),
           ),
         });
@@ -84,10 +95,7 @@ export function MyApplicationStatus({ field }: { field: ApiField }) {
         if (request.signal.aborted) return;
         setState({
           kind: "error",
-          message:
-            error instanceof ApiError
-              ? error.message
-              : "신청 상태를 불러오지 못했습니다.",
+          message: failureMessage(error, "신청 상태를 불러오지 못했습니다."),
         });
       });
     return () => request.abort();
@@ -147,7 +155,27 @@ export function MyApplicationStatus({ field }: { field: ApiField }) {
       {state.applications.map((application) => (
         <li key={application.projectId}>
           {application.projectName} · {API_FIELD_LABELS[field] ?? field} 분야{" "}
-          {statusText(application.field)}
+          {statusText(application.field, application.keyExpired)}
+          {application.field.status === "APPROVED" &&
+            application.keyExpired && (
+              <>
+                {" "}
+                <StatusLink href="/mypage">마이페이지에서 키 갱신</StatusLink>
+              </>
+            )}
+          {/* 다시 신청 · 취소는 마이페이지에서 함 */}
+          {application.field.status === "REJECTED" && (
+            <>
+              {" "}
+              <StatusLink href="/mypage">마이페이지에서 다시 신청</StatusLink>
+            </>
+          )}
+          {application.field.status === "PENDING" && (
+            <>
+              {" "}
+              <StatusLink href="/mypage">마이페이지에서 확인</StatusLink>
+            </>
+          )}
         </li>
       ))}
     </StatusList>

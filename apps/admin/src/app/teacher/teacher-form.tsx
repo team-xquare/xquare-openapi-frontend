@@ -7,7 +7,6 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { useRouter } from "next/navigation";
 import { flushSync } from "react-dom";
 import {
   FormError,
@@ -26,6 +25,7 @@ import {
   type TeacherResponse,
   type TeacherSubject,
 } from "@/lib/teachers-api";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { DeleteTeacherModal } from "./delete-teacher-modal";
 import {
   TEACHER_CLASS_NUMBERS,
@@ -68,7 +68,6 @@ import {
 
 // 등록과 수정이 같은 폼을 씀. teacher가 있으면 수정 화면
 export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
-  const router = useRouter();
   const id = useId();
   const initialName = teacher?.name ?? "";
   const initialSubject: TeacherSubject | "" = teacher?.subject ?? "";
@@ -138,11 +137,37 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
     initialClassNumber,
   ]);
 
-  const goToList = () => router.push("/teacher");
+  // 앞뒤 공백만 바꾼 것은 바뀐 내용으로 보지 않음. 취소는 링크라 따로 감싸지 않아도 확인 창이 뜸
+  const { leaveModal, leave, markSaved } = useLeaveGuard(
+    {
+      name: name.trim(),
+      subject,
+      office: office.trim(),
+      position,
+      isLeader,
+      isHomeroom,
+      grade,
+      classNumber,
+    },
+    "/teacher",
+  );
+  const isChanged =
+    name.trim() !== initialName ||
+    subject !== initialSubject ||
+    office.trim() !== initialOffice ||
+    position !== initialPosition ||
+    isLeader !== initialLeader ||
+    isHomeroom !== initialHomeroom ||
+    grade !== initialGrade ||
+    classNumber !== initialClassNumber;
+  // 수정 화면의 `바뀐 것 없음`만 버튼을 막음
+  const canSave = (!teacher || isChanged) && !submitting;
+
+  const goToList = () => leave("/teacher");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (submitting) return;
+    if (!canSave) return;
     // 어느 버튼으로 제출했는지로 `저장하고 계속 등록`을 알아봄. 수정 화면에는 그 버튼이 없음
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const keepGoing = !teacher && submitter?.dataset.continue === "true";
@@ -181,20 +206,20 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
       if (!request.signal.aborted) {
         requestRef.current = null;
         if (keepGoing) {
-          // 폼을 비우고 이어서 등록. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
+          // 같은 교무실 · 부서 교직원을 이어서 넣는 경우가 많아 과목 · 교무실 · 부서 ·
+          // 담임 여부 · 학년은 남기고, 사람마다 다른 이름 · 부장 여부 · 반만 비움.
+          // 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
           flushSync(() => {
             setName("");
-            setSubject("");
-            setOffice("");
-            setPosition("");
             setIsLeader(false);
-            setIsHomeroom(false);
-            setGrade("");
             setClassNumber("");
             setSubmitting(false);
-            setSaved(`${body.name} 교직원 등록됨`);
+            setSaved(
+              `${body.name} 교직원 등록됨. 과목 · 교무실 · 부서는 다음 등록을 위해 입력칸에 남겨 둡니다.`,
+            );
           });
           nameInputRef.current?.focus();
+          markSaved();
         } else {
           // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
           goToList();
@@ -231,7 +256,14 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
       >
         취소
       </CancelLink>
-      <SaveButton type="submit" form={formId} disabled={submitting}>
+      <SaveButton
+        type="submit"
+        form={formId}
+        disabled={!canSave}
+        aria-describedby={
+          teacher && !isChanged && !submitting ? `${id}-unchanged` : undefined
+        }
+      >
         {submitting ? "저장 중…" : "저장"}
       </SaveButton>
       {!teacher && (
@@ -453,6 +485,10 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
             나타납니다.
           </Note>
         </Field>
+
+        {teacher && !isChanged && !submitting && (
+          <Note id={`${id}-unchanged`}>바꾼 내용이 없어 저장할 수 없습니다.</Note>
+        )}
       </RegisterForm>
 
       {error && <FormError role="alert">{error}</FormError>}
@@ -480,6 +516,7 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
           onDeleted={goToList}
         />
       )}
+      {leaveModal}
     </RegisterPage>
   );
 }

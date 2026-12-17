@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../../index";
+import { Xquare_theme } from "../../../index";
 
 export const NoticeDetailContainer = styled.article`
   display: flex;
@@ -10,7 +10,7 @@ export const NoticeDetailContainer = styled.article`
 
 export const NoticeBackLink = styled(Link)`
   align-self: flex-start;
-  color: ${Xquare_colors.purple[500]};
+  color: ${Xquare_theme.accentText};
   font-size: 14px;
   font-weight: 500;
   margin-bottom: 16px;
@@ -22,24 +22,26 @@ export const NoticeBackLink = styled(Link)`
 `;
 
 export const NoticeTitle = styled.h2`
-  color: ${Xquare_colors.black};
+  color: ${Xquare_theme.textBlack};
   font-size: 24px;
   font-weight: 600;
-  line-height: normal;
-  margin: 0 0 10px;
+  line-height: 1.4;
+  margin: 0 0 14px;
+  /* 띄어쓰기 없는 긴 제목도 넘치지 않게 */
+  overflow-wrap: anywhere;
 `;
 
 export const NoticeMeta = styled.p`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: 14px;
   line-height: normal;
   margin: 0 0 20px;
 `;
 
 export const NoticeBody = styled.div`
-  border-bottom: 1px solid ${Xquare_colors.slate[200]};
-  border-top: 1px solid ${Xquare_colors.slate[200]};
-  color: ${Xquare_colors.black};
+  border-bottom: 1px solid ${Xquare_theme.border};
+  border-top: 1px solid ${Xquare_theme.border};
+  color: ${Xquare_theme.textBlack};
   font-size: 16px;
   line-height: 1.7;
   padding: 24px 0;

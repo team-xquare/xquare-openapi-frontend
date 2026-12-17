@@ -1,21 +1,42 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import styled from "@emotion/styled";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar/sidebar";
+import { DESKTOP, NARROW } from "../components/sidebar/sidebar-style";
 import { api, TOKEN_STORAGE_KEY } from "../lib/api";
 import {
   getAdminHome,
   loadMyInfo,
   logout,
+  NOT_ADMIN_REASON,
   resetMyInfo,
   useMyInfo,
 } from "../lib/my-info";
 import { Xquare_colors } from "../styles/colors";
+import { SIDEBAR_COLLAPSED_SELECTOR } from "../lib/sidebar-collapse";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지. 로그인 · 권한 확인 없이 열 수 있음
 const FULL_SCREEN_PATHS = ["/login", "/forbidden"];
+// 건너뛰기 링크가 가리키는 본문
+const MAIN_ID = "main-content";
+
+// 보이는 첫 h1에 포커스. 숨겨 둔 이전 페이지의 제목은 건너뛰고, 제목이 없으면 본문에 포커스
+function focusMainHeading(main: HTMLElement | null) {
+  if (!main) return;
+  // 새 페이지가 입력칸 등에 스스로 포커스를 줬으면 그대로 둠
+  const active = document.activeElement;
+  if (main.contains(active) && active !== main) return;
+  const heading = Array.from(main.querySelectorAll<HTMLElement>("h1")).find(
+    (element) => element.getClientRects().length > 0,
+  );
+  const target = heading ?? main;
+  if (heading && !heading.hasAttribute("tabindex")) {
+    heading.setAttribute("tabindex", "-1");
+  }
+  target.focus({ preventScroll: true });
+}
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -35,7 +56,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isFullScreen || canAccess) return;
     if (home) {
-      router.replace("/forbidden");
+      // 일정 관리자가 첫 화면(/)으로 오면 403 대신 자기 첫 화면(일정)으로 보냄
+      router.replace(pathname === "/" ? home : "/forbidden");
       return;
     }
     if (!api.auth.isLoggedIn()) {
@@ -49,7 +71,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         if (cancelled || getAdminHome(info.role)) return;
         // 권한 없음 화면에서 다른 계정으로 바로 로그인할 수 있도록 토큰을 지움
         logout();
-        router.replace("/forbidden");
+        router.replace(`/forbidden?reason=${NOT_ADMIN_REASON}`);
       },
       () => {
         if (cancelled) return;
@@ -61,7 +83,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [isFullScreen, canAccess, home, attempt, router]);
+  }, [isFullScreen, canAccess, home, pathname, attempt, router]);
 
   // 다른 탭에서 로그아웃하면 이 탭도 확인부터 다시 함.
   // 다른 탭이 로그인하거나 토큰을 재발급했으면 화면은 그대로 두고 내 정보만 새로 받음 (계정이 바뀌었을 수 있음)
@@ -77,6 +99,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
+
+  // 페이지를 옮기면 포커스가 사이드바에 남지 않게 새 본문의 첫 제목으로 옮김 (첫 화면은 그대로)
+  const mainRef = useRef<HTMLElement>(null);
+  const prevPathRef = useRef(pathname);
+  useEffect(() => {
+    if (prevPathRef.current === pathname) return;
+    prevPathRef.current = pathname;
+    // 본문이 권한 확인 뒤에 그려질 수 있어 한 프레임 뒤에 찾음
+    const frame = requestAnimationFrame(() => focusMainHeading(mainRef.current));
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
 
   const retry = () => {
     setFailed(false);
@@ -105,10 +138,29 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <Shell>
+      {!isFullScreen && canAccess && (
+        <SkipLink
+          href={`#${MAIN_ID}`}
+          onClick={(event) => {
+            // 주소에 #이 붙지 않게 이동 없이 포커스만 옮김
+            event.preventDefault();
+            document.getElementById(MAIN_ID)?.focus();
+          }}
+        >
+          본문으로 건너뛰기
+        </SkipLink>
+      )}
       {/* Page 위치가 바뀌면 보존 중인 페이지 상태가 초기화되므로 사이드바만 조건부로 렌더링 */}
       {!isFullScreen && canAccess && <Sidebar />}
       {/* 권한 확인이 끝나기 전에는 페이지를 그리지 않아 관리자 화면이 잠깐 보이지 않게 함 */}
-      <Page>{content}</Page>
+      <Page
+        ref={mainRef}
+        id={MAIN_ID}
+        tabIndex={-1}
+        $withSidebar={!isFullScreen && canAccess}
+      >
+        {content}
+      </Page>
     </Shell>
   );
 }
@@ -117,11 +169,58 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 const Shell = styled.div`
   display: flex;
   min-height: 100vh;
+
+  /* 좁은 화면에서는 사이드바가 덮개로 바뀌므로 메뉴 버튼 줄 아래에 본문을 전체 폭으로 둠 */
+  ${NARROW} {
+    flex-direction: column;
+  }
 `;
 
-const Page = styled.div`
+// 화면 밖에 있다가 Tab으로 포커스를 받으면 왼쪽 위에 나타남
+const SkipLink = styled.a`
+  background: ${Xquare_colors.white};
+  border: 2px solid ${Xquare_colors.purple[400]};
+  border-radius: 8px;
+  color: ${Xquare_colors.slate[900]};
+  font-size: 14px;
+  font-weight: 600;
+  left: 8px;
+  padding: 8px 16px;
+  position: fixed;
+  top: -100px;
+  z-index: 1000;
+
+  &:focus {
+    top: 8px;
+  }
+`;
+
+const Page = styled.main<{ $withSidebar: boolean }>`
   flex: 1 1 0;
   min-width: 0;
+
+  /* 페이지 이동 · 건너뛰기로 코드가 준 포커스라 테두리를 그리지 않음 */
+  &:focus,
+  h1[tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  /* 사이드바를 접었을 때 맨 위에 펼치기 버튼 자리(56px) 흰 줄을 붙여 둬서,
+     스크롤해도 내용이 버튼 밑으로 지나가지 않고 이 줄 밑으로 지나감 */
+  ${({ $withSidebar }) =>
+    $withSidebar
+      ? `${DESKTOP} {
+          ${SIDEBAR_COLLAPSED_SELECTOR} &::before {
+            background: ${Xquare_colors.white};
+            content: "";
+            display: block;
+            height: 56px;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+          }
+        }`
+      : ""}
 `;
 
 // 권한 확인 중 · 실패 문구

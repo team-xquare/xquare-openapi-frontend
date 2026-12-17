@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import Link from "next/link";
+import { NARROW } from "../../components/sidebar/sidebar-style";
 import { Xquare_colors } from "../../styles/colors";
 import type { AccessTier } from "./apply-content";
 
@@ -14,15 +14,17 @@ const CONTROL = `
   font: inherit;
   font-size: 15px;
   height: 48px;
+  /* 고정 폭 칸도 좁은 화면에서는 본문 폭을 넘지 않음 */
+  max-width: 100%;
   outline: none;
 
   &:focus-visible {
     border-color: ${Xquare_colors.purple[400]};
-    box-shadow: 0 0 0 2px ${Xquare_colors.purple[100]};
+    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
   }
 `;
 
-export const ApplyPage = styled.main`
+export const ApplyPage = styled.div`
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -43,6 +45,13 @@ export const PageTitle = styled.h1`
   font-weight: 700;
   line-height: normal;
   margin: 0;
+`;
+
+// 제목 옆 총건수. 지금 조건(필터 · 검색)에 맞는 신청 수
+export const TitleCount = styled.span`
+  color: ${Xquare_colors.purple[400]};
+  font-size: 20px;
+  margin-left: 10px;
 `;
 
 export const PageDescription = styled.p`
@@ -66,7 +75,7 @@ export const SearchInput = styled.input`
   width: min(100%, 420px);
 
   &::placeholder {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_colors.slate[600]};
   }
 `;
 
@@ -109,6 +118,11 @@ export const CellStatus = styled.div`
 `;
 
 export const ApplicationTable = styled.table`
+  /* 좁은 화면에서는 칸이 글자 한두 개로 뭉개지지 않게 최소 폭을 두고 표만 가로로 스크롤 */
+  ${NARROW} {
+    min-width: 760px;
+  }
+
   border-collapse: collapse;
   table-layout: fixed;
   width: 100%;
@@ -125,7 +139,7 @@ export const ApplicationTable = styled.table`
   }
 
   th:nth-of-type(1) {
-    width: 24%;
+    width: 34%;
   }
   th:nth-of-type(2) {
     width: 7%;
@@ -141,9 +155,6 @@ export const ApplicationTable = styled.table`
   }
   th:nth-of-type(6) {
     width: 18%;
-  }
-  th:nth-of-type(7) {
-    width: 10%;
   }
 
   td {
@@ -179,65 +190,8 @@ export const StatusText = styled.span<{
   font-weight: 700;
 `;
 
-export const DetailLink = styled(Link)`
-  color: ${Xquare_colors.purple[400]};
-  display: inline-block;
-  font-size: 15px;
-  padding: 8px 0;
-
-  &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
-    outline-offset: 3px;
-  }
-`;
-
 export const EmptyCell = styled.td`
   color: ${Xquare_colors.slate[600]};
   height: 120px !important;
   text-align: center;
 `;
-
-export const Pager = styled.div`
-  align-items: center;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  padding-top: 24px;
-`;
-
-export const Total = styled.p`
-  color: ${Xquare_colors.slate[600]};
-  font-size: 14px;
-  margin: 0;
-`;
-
-export const PageList = styled.nav`
-  align-items: center;
-  display: flex;
-  gap: 8px;
-`;
-
-export const PageButton = styled.button`
-  appearance: none;
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  color: ${Xquare_colors.slate[600]};
-  cursor: pointer;
-  font-size: 14px;
-  height: 40px;
-  min-width: 40px;
-  padding: 0 12px;
-
-  &[aria-current="page"] {
-    background: ${Xquare_colors.purple[100]};
-    color: ${Xquare_colors.purple[400]};
-    font-weight: 700;
-  }
-
-  &:disabled {
-    border: ${STRONG_BORDER};
-    color: ${Xquare_colors.slate[900]};
-    cursor: not-allowed;
-  }
-`;
-

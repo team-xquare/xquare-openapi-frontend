@@ -1,10 +1,10 @@
 import styled from "@emotion/styled";
-import { Xquare_colors, Xquare_fonts } from "../../../index";
+import { Xquare_theme, Xquare_fonts } from "../../../index";
 
 export const InfoListContainer = styled.dl`
-  border-bottom: 1px solid ${Xquare_colors.slate[400]};
-  border-top: 1px solid ${Xquare_colors.slate[400]};
-  color: ${Xquare_colors.slate[900]};
+  border-bottom: 1px solid ${Xquare_theme.borderStrong};
+  border-top: 1px solid ${Xquare_theme.borderStrong};
+  color: ${Xquare_theme.text};
   display: grid;
   gap: 20px;
   grid-template-columns: repeat(2, minmax(0, 1fr));

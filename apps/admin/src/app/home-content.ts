@@ -1,5 +1,4 @@
 import { errorMessage, isAbortError } from "@/lib/api-error";
-import { MAX_PAGE_SIZE } from "@/lib/api-types";
 import { fetchMeals } from "@/lib/meals-api";
 import { fetchSchedules } from "@/lib/schedules-api";
 import { fetchStudents } from "@/lib/students-api";
@@ -8,10 +7,10 @@ import {
   fetchSupervisions,
   type StudySupervisorDayResponse,
 } from "@/lib/study-supervisors-api";
-import { fetchApplications, fieldLabel } from "./apply/apply-content";
+import { fetchPendingApplications, fieldLabel } from "./apply/apply-content";
 import { fetchAllClubs, fetchAllTeachers } from "./club-content";
 import { getMonthDates, getWeekday, isWeekend } from "./meal-content";
-import { fetchNoticePage, type NoticeSummary } from "./notice-content";
+import { fetchNoticeOverview, type NoticeSummary } from "./notice-content";
 import { formatSchedulePeriod } from "./schedule-content";
 
 export interface HomeStat {
@@ -84,27 +83,6 @@ const failedStat = (label: string, error: string): HomeStat => ({
   isWarning: true,
 });
 
-// 가장 오래 기다린 승인 대기 신청과 전체 건수.
-// 서버가 신청 시각 역순으로 주므로 마지막 페이지의 마지막 신청이 가장 오래됨
-async function fetchPendingApplications(signal: AbortSignal) {
-  const filters = {
-    status: "PENDING",
-    field: "",
-    level: "",
-    type: "",
-    keyword: "",
-  };
-  const first = await fetchApplications({ ...filters, page: 0 }, signal);
-  const last =
-    first.totalPage > 1
-      ? await fetchApplications(
-          { ...filters, page: first.totalPage - 1 },
-          signal,
-        )
-      : first;
-  return { total: first.totalCount, oldest: last.applications.at(-1) ?? null };
-}
-
 const supervisionText = (day: StudySupervisorDayResponse | undefined) => {
   if (!day || day.id === null) return "배정된 감독이 없습니다.";
   return SUPERVISION_FLOORS.map((floor) => {
@@ -150,7 +128,7 @@ export async function loadHomeData(
     settle(fetchAllTeachers(signal), "교직원 수를 불러오지 못했습니다."),
     settle(fetchAllClubs(signal), "동아리를 불러오지 못했습니다."),
     settle(
-      fetchNoticePage(0, MAX_PAGE_SIZE, signal),
+      fetchNoticeOverview(today.slice(0, 7), signal),
       "공지를 불러오지 못했습니다.",
     ),
     // 이번 달 현황과 앞으로 7일 확인을 한 번에 받음
@@ -187,7 +165,6 @@ export async function loadHomeData(
         meals.data.meals.filter((meal) => meal.noMeal).map((meal) => meal.date),
       )
     : null;
-  const thisMonth = today.slice(0, 7);
 
   const stats: HomeStat[] = [
     "data" in students
@@ -214,9 +191,9 @@ export async function loadHomeData(
     "data" in notices
       ? {
           label: "공지",
-          value: `${notices.data.totalCount}건`,
-          // 최신순 100건 안에서 셈. 한 달에 100건 넘게 쓰지 않는다고 봄
-          caption: `이번 달 ${notices.data.notices.filter((notice) => notice.createdAt.startsWith(thisMonth)).length}건`,
+          // 이번 달 건수를 먼저 보도록 크게, 전체 건수는 아래에 작게
+          value: `이번 달 ${notices.data.monthCount}건`,
+          caption: `전체 ${notices.data.totalCount}건`,
         }
       : failedStat("공지", notices.error),
     (() => {

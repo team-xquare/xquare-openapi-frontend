@@ -1,8 +1,8 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 
-export const ErrorPageContainer = styled.main`
+export const ErrorPageContainer = styled.div`
   align-items: center;
   display: flex;
   flex-direction: column;
@@ -14,7 +14,7 @@ export const ErrorPageContainer = styled.main`
 `;
 
 export const ErrorCode = styled.p`
-  color: ${Xquare_colors.blue[500]};
+  color: ${Xquare_theme.link};
   font-size: 96px;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -27,7 +27,7 @@ export const ErrorCode = styled.p`
 `;
 
 export const ErrorTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 28px;
   font-weight: 700;
   line-height: 1.4;
@@ -39,7 +39,7 @@ export const ErrorTitle = styled.h1`
 `;
 
 export const ErrorDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 16px;
   line-height: 1.6;
   margin: 0;
@@ -69,21 +69,21 @@ const ActionStyle = `
   padding: 12px 28px;
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.blue[500]};
+    outline: 2px solid ${Xquare_theme.primary};
     outline-offset: 3px;
   }
 `;
 
 const PrimaryStyle = `
-  background: ${Xquare_colors.blue[500]};
-  border: 1px solid ${Xquare_colors.blue[500]};
-  color: ${Xquare_colors.white};
+  background: ${Xquare_theme.primary};
+  border: 1px solid ${Xquare_theme.primary};
+  color: ${Xquare_theme.onAccent};
 `;
 
 const SecondaryStyle = `
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.slate[400]};
-  color: ${Xquare_colors.slate[900]};
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.borderStrong};
+  color: ${Xquare_theme.text};
 `;
 
 export const ErrorPrimaryLink = styled(Link)`

@@ -1,4 +1,5 @@
 import styled from "@emotion/styled";
+import Link from "next/link";
 import { Xquare_colors } from "../../../index";
 
 const LABEL_FONT_SIZE = "14px";
@@ -6,15 +7,15 @@ const LABEL_FONT_WEIGHT = "600";
 const TRANSITION_DURATION = "0.05s";
 
 interface SideBarMenuItemLabelProps {
-  isActive?: boolean;
+  $isActive?: boolean;
 }
 
-export const SideBarMenuItemLabel = styled.button<SideBarMenuItemLabelProps>`
-  appearance: none;
-  background: transparent;
-  border: 0;
+// $로 시작하는 값은 스타일에만 쓰고 a 태그 속성으로 넘기지 않음
+export const SideBarMenuItemLabel = styled(Link, {
+  shouldForwardProp: (prop) => !prop.startsWith("$"),
+})<SideBarMenuItemLabelProps>`
   color: ${(props) =>
-    props.isActive ? Xquare_colors.white : Xquare_colors.purple[400]};
+    props.$isActive ? Xquare_colors.white : Xquare_colors.purple[500]};
   cursor: pointer;
   display: block;
   font-size: ${LABEL_FONT_SIZE};

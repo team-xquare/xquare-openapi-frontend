@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
+import { Pager } from "@/components/pager";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 import {
   fieldLabel,
   FIELD_LABELS,
@@ -18,25 +20,27 @@ import {
   type ApplicationType,
 } from "./apply-content";
 import {
+  LinkRow,
+  RowLink,
+  followRowLink,
+  openRowLinkInNewTab,
+} from "@/components/row-link";
+import {
   ApplicationTable,
   ApplyPage,
   CellStatus,
-  DetailLink,
   EmptyCell,
   FilterBar,
   FilterSelect,
-  PageButton,
   PageDescription,
   PageHead,
-  PageList,
   PageTitle,
-  Pager,
   RetryButton,
   SearchButton,
   SearchInput,
   StatusText,
   TierText,
-  Total,
+  TitleCount,
 } from "./page-style";
 
 export default function ApplyListPage() {
@@ -135,6 +139,15 @@ export default function ApplyListPage() {
     setPage(0);
   };
 
+  // 드롭다운은 바로 적용됨. 입력해 둔 검색어가 적용 안 된 채 남지 않도록 함께 적용
+  const changeFilter =
+    (setFilter: (value: string) => void) =>
+    (event: ChangeEvent<HTMLSelectElement>) => {
+      setFilter(event.target.value);
+      setKeyword(keywordInput.trim());
+      setPage(0);
+    };
+
   const hasFilter = Boolean(
     statusFilter || fieldFilter || levelFilter || typeFilter || keyword,
   );
@@ -149,12 +162,21 @@ export default function ApplyListPage() {
   return (
     <ApplyPage>
       <PageHead>
-        <PageTitle>활용신청 내역</PageTitle>
+        <PageTitle>
+          활용신청 내역
+          {summary && (
+            <>
+              {" "}
+              <TitleCount>{summary.totalCount}건</TitleCount>
+            </>
+          )}
+        </PageTitle>
         <PageDescription>
-          교내 분야(일정 · 자습 감독 · 동아리)는 신청하면 자동 승인되고, 제한 분야(학생 ·
-          교직원 — 개인정보가 들어가거나 민감한 데이터)는 관리자가 사용
-          목적을 보고 승인하거나 반려합니다. API 키는 프로젝트마다 하나이며,
-          프로젝트의 첫 신청 때 발급되고, 승인은 분야의 상태만 바꿉니다.
+          교내 분야(일정 · 자습 감독 · 동아리)는 신청하면 자동 승인되고, 제한
+          분야(학생 · 교직원 — 개인정보가 들어가거나 민감한 데이터)는 관리자가
+          사용 목적을 보고 승인하거나 반려합니다. API 키는 프로젝트마다
+          하나이며, 프로젝트의 첫 신청 때 발급되고, 승인은 분야의 상태만
+          바꿉니다.
         </PageDescription>
       </PageHead>
 
@@ -170,10 +192,7 @@ export default function ApplyListPage() {
         <FilterSelect
           aria-label="분야 필터"
           value={fieldFilter}
-          onChange={(event) => {
-            setFieldFilter(event.target.value);
-            setPage(0);
-          }}
+          onChange={changeFilter(setFieldFilter)}
         >
           <option value="">분야 전체</option>
           {(Object.keys(FIELD_LABELS) as ApplicationField[]).map((field) => (
@@ -185,10 +204,7 @@ export default function ApplyListPage() {
         <FilterSelect
           aria-label="구분 필터"
           value={typeFilter}
-          onChange={(event) => {
-            setTypeFilter(event.target.value);
-            setPage(0);
-          }}
+          onChange={changeFilter(setTypeFilter)}
         >
           <option value="">구분 전체</option>
           {(Object.keys(TYPE_LABELS) as ApplicationType[]).map((type) => (
@@ -200,10 +216,7 @@ export default function ApplyListPage() {
         <FilterSelect
           aria-label="상태 필터"
           value={statusFilter}
-          onChange={(event) => {
-            setStatusFilter(event.target.value);
-            setPage(0);
-          }}
+          onChange={changeFilter(setStatusFilter)}
         >
           <option value="">상태 전체</option>
           {(Object.keys(STATUS_LABELS) as ApplicationStatus[]).map((status) => (
@@ -215,10 +228,7 @@ export default function ApplyListPage() {
         <FilterSelect
           aria-label="단계 필터"
           value={levelFilter}
-          onChange={(event) => {
-            setLevelFilter(event.target.value);
-            setPage(0);
-          }}
+          onChange={changeFilter(setLevelFilter)}
         >
           <option value="">단계 전체</option>
           {(Object.keys(LEVEL_LABELS) as ApplicationLevel[]).map((level) => (
@@ -240,108 +250,84 @@ export default function ApplyListPage() {
         </CellStatus>
       )}
 
-      <ApplicationTable aria-label="활용신청 목록">
-        <thead>
-          <tr>
-            <th scope="col">프로젝트 · 분야</th>
-            <th scope="col">단계</th>
-            <th scope="col">상태</th>
-            <th scope="col">신청자</th>
-            <th scope="col">신청일시</th>
-            <th scope="col">구분</th>
-            <th scope="col">상세</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((application) => {
-            const title = `${application.projectName} · ${fieldLabel(application.field)}`;
-            return (
-              <tr key={application.id}>
-                <td title={title}>{title}</td>
-                <td>
-                  <TierText $tier={application.tier}>
-                    {application.tier}
-                  </TierText>
-                </td>
-                <td>
-                  <StatusText $status={application.status}>
-                    {STATUS_LABELS[application.status]}
-                  </StatusText>
-                </td>
-                <td>{application.applicantName ?? "—"}</td>
-                <td>{application.appliedAt}</td>
-                <td>
-                  {application.applicationType
-                    ? TYPE_LABELS[application.applicationType]
-                    : "—"}
-                </td>
-                <td>
-                  <DetailLink href={`/apply/${application.id}`}>
-                    {application.status === "PENDING" ? "검토하기" : "상세"}
-                  </DetailLink>
-                </td>
-              </tr>
-            );
-          })}
-          {rows.length === 0 && (
+      <TableScroll>
+        <ApplicationTable aria-label="활용신청 목록">
+          <thead>
             <tr>
-              <EmptyCell colSpan={7}>
-                {errorHere ? (
-                  <CellStatus role="alert">
-                    {errorHere}
-                    <RetryButton type="button" onClick={retry}>
-                      다시 시도
-                    </RetryButton>
-                  </CellStatus>
-                ) : current === null ? (
-                  "활용신청 목록을 불러오는 중입니다."
-                ) : onlyPending ? (
-                  "승인 대기 중인 신청이 없습니다."
-                ) : hasFilter ? (
-                  "검색 결과가 없습니다."
-                ) : (
-                  "활용신청 내역이 없습니다."
-                )}
-              </EmptyCell>
+              <th scope="col">프로젝트 · 분야</th>
+              <th scope="col">단계</th>
+              <th scope="col">상태</th>
+              <th scope="col">신청자</th>
+              <th scope="col">신청일시</th>
+              <th scope="col">구분</th>
             </tr>
-          )}
-        </tbody>
-      </ApplicationTable>
+          </thead>
+          <tbody>
+            {rows.map((application) => {
+              const title = `${application.projectName} · ${fieldLabel(application.field)}`;
+              return (
+                <LinkRow
+                  key={application.id}
+                  onClick={followRowLink}
+                  onAuxClick={openRowLinkInNewTab}
+                >
+                  <td title={title}>
+                    <RowLink href={`/apply/${application.id}`} data-row-link>
+                      {title}
+                    </RowLink>
+                  </td>
+                  <td>
+                    <TierText $tier={application.tier}>
+                      {application.tier}
+                    </TierText>
+                  </td>
+                  <td>
+                    <StatusText $status={application.status}>
+                      {STATUS_LABELS[application.status]}
+                    </StatusText>
+                  </td>
+                  <td>{application.applicantName ?? "—"}</td>
+                  <td>{application.appliedAt}</td>
+                  <td>
+                    {application.applicationType
+                      ? TYPE_LABELS[application.applicationType]
+                      : "—"}
+                  </td>
+                </LinkRow>
+              );
+            })}
+            {rows.length === 0 && (
+              <tr>
+                <EmptyCell colSpan={6}>
+                  {errorHere ? (
+                    <CellStatus role="alert">
+                      {errorHere}
+                      <RetryButton type="button" onClick={retry}>
+                        다시 시도
+                      </RetryButton>
+                    </CellStatus>
+                  ) : current === null ? (
+                    "활용신청 목록을 불러오는 중입니다."
+                  ) : onlyPending ? (
+                    "승인 대기 중인 신청이 없습니다."
+                  ) : hasFilter ? (
+                    "검색 결과가 없습니다."
+                  ) : (
+                    "활용신청 내역이 없습니다."
+                  )}
+                </EmptyCell>
+              </tr>
+            )}
+          </tbody>
+        </ApplicationTable>
+      </TableScroll>
 
-      <Pager>
-        <Total role="status">
-          {summary ? `전체 ${summary.totalCount}건` : ""}
-        </Total>
-        <PageList aria-label="페이지">
-          <PageButton
-            type="button"
-            disabled={currentPage === 0}
-            onClick={() => setPage(currentPage - 1)}
-          >
-            이전
-          </PageButton>
-          {Array.from({ length: pageCount }, (_, index) => index).map(
-            (pageIndex) => (
-              <PageButton
-                key={pageIndex}
-                type="button"
-                aria-label={`${pageIndex + 1}페이지`}
-                aria-current={pageIndex === currentPage ? "page" : undefined}
-                onClick={() => setPage(pageIndex)}
-              >
-                {pageIndex + 1}
-              </PageButton>
-            ),
-          )}
-          <PageButton
-            type="button"
-            disabled={currentPage >= pageCount - 1}
-            onClick={() => setPage(currentPage + 1)}
-          >
-            다음
-          </PageButton>
-        </PageList>
-      </Pager>
+      <Pager
+        page={currentPage + 1}
+        pageCount={pageCount}
+        total={summary ? `전체 ${summary.totalCount}건` : ""}
+        onPageChange={(pageNumber) => setPage(pageNumber - 1)}
+      />
     </ApplyPage>
   );
 }

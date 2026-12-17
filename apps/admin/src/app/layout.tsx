@@ -4,6 +4,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 import EmotionRegistry from "./EmotionRegistry";
 import AppLayout from "./AppLayout";
+import { SIDEBAR_COLLAPSE_SCRIPT } from "../lib/sidebar-collapse";
+import { TITLE_TEMPLATE } from "../lib/title";
 
 const pretendard = localFont({
   src: [
@@ -16,13 +18,20 @@ const pretendard = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "XQUARE 데이터 관리자",
+  title: {
+    default: "XQUARE DSM Open API 관리자",
+    template: TITLE_TEMPLATE,
+  },
   description: "Xquare School-Information Admin",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ko" className={pretendard.variable}>
+    <html lang="ko" className={pretendard.variable} suppressHydrationWarning>
+      <head>
+        {/* 사이드바를 접어 뒀으면 첫 화면부터 접힌 모양으로 그림 */}
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_COLLAPSE_SCRIPT }} />
+      </head>
       <body suppressHydrationWarning>
         <EmotionRegistry>
           <AppLayout>{children}</AppLayout>

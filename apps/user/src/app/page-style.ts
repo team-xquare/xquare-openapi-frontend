@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors, Xquare_fonts } from "../index";
+import { Xquare_theme, Xquare_tones, Xquare_fonts } from "../index";
 import type { EndpointAccess } from "./all-content";
 
 const CONTENT_WIDTH = "820px";
@@ -9,9 +9,9 @@ const TOC_GAP = "48px";
 const CONTENT_SIDE_PADDING = "24px";
 
 // 초안(Figma)의 카드 테두리 · 옅은 배경 · 행 구분선
-const CARD_BORDER = "#E4E4E7";
-const CARD_SUBTLE_BACKGROUND = "#FAFAFA";
-const ROW_DIVIDER = "#F4F4F5";
+const CARD_BORDER = Xquare_theme.borderZinc;
+const CARD_SUBTLE_BACKGROUND = Xquare_theme.surfaceZinc;
+const ROW_DIVIDER = Xquare_theme.divider;
 
 // 본문 + 오른쪽 '이 페이지' 목차
 export const OverviewLayout = styled.div`
@@ -26,7 +26,7 @@ export const OverviewLayout = styled.div`
   width: 100%;
 `;
 
-export const OverviewContainer = styled.main`
+export const OverviewContainer = styled.div`
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -51,7 +51,7 @@ export const OverviewToc = styled.nav`
 `;
 
 export const OverviewTocTitle = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 12px;
   font-weight: 700;
   line-height: 18px;
@@ -69,7 +69,7 @@ export const OverviewTocList = styled.ol`
 
 export const OverviewTocLink = styled.a<{ isActive: boolean }>`
   color: ${(props) =>
-    props.isActive ? Xquare_colors.purple[500] : Xquare_colors.slate[600]};
+    props.isActive ? Xquare_theme.accentText : Xquare_theme.textSub};
   font-size: 13px;
   font-weight: ${(props) => (props.isActive ? 700 : 400)};
   line-height: 20px;
@@ -77,7 +77,7 @@ export const OverviewTocLink = styled.a<{ isActive: boolean }>`
 
   &:hover,
   &:focus-visible {
-    color: ${Xquare_colors.purple[500]};
+    color: ${Xquare_theme.accentText};
   }
 `;
 
@@ -89,7 +89,7 @@ export const OverviewHeader = styled.header`
 `;
 
 export const OverviewTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 36px;
   font-weight: 700;
   line-height: 48px;
@@ -97,7 +97,7 @@ export const OverviewTitle = styled.h1`
 `;
 
 export const OverviewLead = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 17px;
   font-weight: 400;
   line-height: 28px;
@@ -127,13 +127,13 @@ export const HeroInfoCard = styled.div`
 `;
 
 export const HeroInfoLabel = styled.dt`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 12px;
   line-height: 18px;
 `;
 
 export const HeroInfoValue = styled.dd<{ isCode: boolean }>`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-family: ${(props) => (props.isCode ? Xquare_fonts.mono : "inherit")};
   font-size: 14px;
   font-weight: ${(props) => (props.isCode ? 400 : 700)};
@@ -147,9 +147,9 @@ export const TIER_COLORS: Record<
   EndpointAccess,
   { text: string; border: string }
 > = {
-  public: { text: "#2E54CC", border: "#A9BCF2" },
-  school: { text: "#17803D", border: "#9FD3B2" },
-  restricted: { text: "#B86105", border: "#F0B37A" },
+  public: Xquare_tones.public,
+  school: Xquare_tones.school,
+  restricted: Xquare_tones.restricted,
 };
 
 export const TierGrid = styled.div`
@@ -205,7 +205,7 @@ export const OutlineTag = styled.span<{ tone: EndpointAccess }>`
 `;
 
 export const TierDescription = styled.p`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 14px;
   line-height: 22px;
   margin: 0;
@@ -222,7 +222,7 @@ export const TierSteps = styled.ol`
 `;
 
 export const TierStep = styled.li`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   display: flex;
   font-size: 13px;
   gap: 8px;
@@ -250,11 +250,12 @@ export const QuickStartStep = styled.li`
   row-gap: 2px;
 `;
 
+// 흰 글씨 대비가 4.5:1 이상이 되도록 accent보다 진한 accentHover를 씀
 export const QuickStartNumber = styled.span`
   align-items: center;
-  background-color: ${Xquare_colors.purple[500]};
+  background-color: ${Xquare_theme.accentHover};
   border-radius: 50%;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   display: flex;
   font-size: 14px;
   font-weight: 700;
@@ -265,14 +266,14 @@ export const QuickStartNumber = styled.span`
 `;
 
 export const QuickStartTitle = styled.strong`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 16px;
   font-weight: 700;
   line-height: 28px;
 `;
 
 export const QuickStartDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 14px;
   line-height: 22px;
   margin: 0;
@@ -297,7 +298,7 @@ export const KeyValueRow = styled.div`
 `;
 
 export const KeyValueKey = styled.dt`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   flex-shrink: 0;
   font-size: 14px;
   font-weight: 700;
@@ -306,7 +307,7 @@ export const KeyValueKey = styled.dt`
 `;
 
 export const KeyValueValue = styled.dd`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   flex: 1;
   font-size: 14px;
   line-height: 22px;
@@ -341,7 +342,7 @@ export const EndpointGroupCell = styled.div`
 `;
 
 export const EndpointGroupName = styled(Link)`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 15px;
   font-weight: 700;
   line-height: 22px;
@@ -373,14 +374,14 @@ export const EndpointItem = styled.li`
 `;
 
 export const EndpointMethod = styled.span`
-  color: #6d28d9;
+  color: ${Xquare_theme.accentStrong};
   font-size: 12px;
   font-weight: 600;
   line-height: 22px;
 `;
 
 export const EndpointPath = styled.code`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-family: ${Xquare_fonts.mono};
   font-size: 14px;
   line-height: 22px;
@@ -388,7 +389,7 @@ export const EndpointPath = styled.code`
 `;
 
 export const EndpointDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 13px;
   grid-column: 2;
   line-height: 20px;
@@ -414,7 +415,7 @@ export const ResponseExample = styled.details`
 
 export const ResponseExampleSummary = styled.summary`
   align-items: center;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   display: flex;
   font-size: 14px;
@@ -430,7 +431,7 @@ export const ResponseExampleSummary = styled.summary`
 `;
 
 export const ResponseExampleMarker = styled.span`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   display: inline-block;
   transition: transform 0.15s ease;
 `;
@@ -442,11 +443,23 @@ export const ResponseExampleBody = styled.div`
 // HTTP 상태별 태그색 (글씨 / 배경). 없는 상태는 회색
 const STATUS_TAG_COLORS: Record<string, { text: string; background: string }> =
   {
-    401: { text: "#D97706", background: "#FFF7ED" },
-    403: { text: "#DC2626", background: "#FEF2F2" },
-    503: { text: "#7C3AED", background: "#F5F3FF" },
+    401: {
+      text: Xquare_theme.status401Text,
+      background: Xquare_theme.status401Bg,
+    },
+    403: {
+      text: Xquare_theme.status403Text,
+      background: Xquare_theme.status403Bg,
+    },
+    503: {
+      text: Xquare_theme.status503Text,
+      background: Xquare_theme.status503Bg,
+    },
   };
-const DEFAULT_STATUS_TAG_COLOR = { text: "#6B7280", background: "#F4F4F5" };
+const DEFAULT_STATUS_TAG_COLOR = {
+  text: Xquare_theme.textStatus,
+  background: Xquare_theme.surfaceStrong,
+};
 
 const statusTagColor = (status: string) =>
   STATUS_TAG_COLORS[status] ?? DEFAULT_STATUS_TAG_COLOR;
@@ -480,7 +493,7 @@ export const StatusTag = styled.span<{ status: string }>`
 `;
 
 export const ErrorCodeName = styled.code`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-family: ${Xquare_fonts.mono};
   font-size: 13px;
   line-height: 20px;
@@ -488,7 +501,7 @@ export const ErrorCodeName = styled.code`
 `;
 
 export const ErrorCodeDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 14px;
   line-height: 22px;
   margin: 0;
@@ -517,13 +530,13 @@ export const MetaItem = styled.div`
 `;
 
 export const MetaLabel = styled.dt`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 12px;
   line-height: 18px;
 `;
 
 export const MetaValue = styled.dd`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 14px;
   font-weight: 700;
   line-height: 20px;
@@ -531,7 +544,7 @@ export const MetaValue = styled.dd`
 `;
 
 export const OverviewTextLink = styled(Link)`
-  color: ${Xquare_colors.blue[500]};
+  color: ${Xquare_theme.link};
   font-weight: 600;
   text-decoration: none;
 

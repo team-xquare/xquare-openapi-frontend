@@ -1,8 +1,8 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 
-const FOCUS_COLOR = Xquare_colors.purple[400];
+const FOCUS_COLOR = Xquare_theme.accentFocus;
 
 // 입력칸과 같은 폭으로 고정해서, 아래 문구가 길어도 입력칸이 옆으로 밀리지 않고 줄이 바뀜
 export const InputWrapper = styled.div`
@@ -16,11 +16,11 @@ export const InputWrapper = styled.div`
 
 // 포커스되면 밑줄, 글자, placeholder를 보라색으로 표시
 export const InputField = styled.input`
-  background-color: ${Xquare_colors.white};
+  background-color: ${Xquare_theme.bg};
   border: none;
-  border-bottom: 1.2px solid ${Xquare_colors.gray[500]};
+  border-bottom: 1.2px solid ${Xquare_theme.borderQuiet};
   border-radius: 0;
-  color: ${Xquare_colors.black};
+  color: ${Xquare_theme.textBlack};
   cursor: text;
   font: inherit;
   font-size: 1rem;
@@ -31,7 +31,7 @@ export const InputField = styled.input`
   width: 300px;
 
   &::placeholder {
-    color: ${Xquare_colors.gray[500]};
+    color: ${Xquare_theme.textGray};
   }
 
   &:focus {
@@ -45,11 +45,11 @@ export const InputField = styled.input`
   }
 
   &:disabled {
-    border-bottom: 1.2px solid ${Xquare_colors.gray[300]};
+    border-bottom: 1.2px solid ${Xquare_theme.borderDisabled};
     cursor: not-allowed;
 
     &::placeholder {
-      color: ${Xquare_colors.gray[300]};
+      color: ${Xquare_theme.textDisabled};
     }
   }
 `;

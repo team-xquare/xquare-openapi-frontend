@@ -161,6 +161,37 @@ export async function fetchApplications(
   };
 }
 
+const PENDING_FILTERS: ApplicationFilters = {
+  status: "PENDING",
+  field: "",
+  level: "",
+  type: "",
+  keyword: "",
+};
+
+// 승인 대기 건수. 사이드바에 보여 줌
+export async function fetchPendingCount(signal?: AbortSignal) {
+  const page = await fetchApplications({ ...PENDING_FILTERS, page: 0 }, signal);
+  return page.totalCount;
+}
+
+// 가장 오래 기다린 승인 대기 신청과 전체 건수.
+// 서버가 신청 시각 역순으로 주므로 마지막 페이지의 마지막 신청이 가장 오래됨
+export async function fetchPendingApplications(signal?: AbortSignal) {
+  const first = await fetchApplications({ ...PENDING_FILTERS, page: 0 }, signal);
+  const last =
+    first.totalPage > 1
+      ? await fetchApplications(
+          { ...PENDING_FILTERS, page: first.totalPage - 1 },
+          signal,
+        )
+      : first;
+  return { total: first.totalCount, oldest: last.applications.at(-1) ?? null };
+}
+
+// 승인 · 반려로 대기 건수가 바뀌었을 때 window에 보내는 이벤트. 사이드바가 받아 다시 셈
+export const PENDING_CHANGED_EVENT = "admin:pending-applications-changed";
+
 // 관리자 분야 신청 상세 API 응답 (GET /admin/api-applications/{applicationId}).
 // 승인 · 반려 API도 처리한 뒤의 상세를 같은 모양으로 돌려줌
 interface ApplicationDetailResponse {

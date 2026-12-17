@@ -1,17 +1,18 @@
 import styled from "@emotion/styled";
-import { Xquare_colors, Xquare_fonts } from "../../index";
+import { Xquare_colors, Xquare_theme, Xquare_fonts } from "../../index";
 
-const BORDER = `1px solid ${Xquare_colors.slate[400]}`;
-const ACCENT_COLOR = Xquare_colors.blue[400];
-const PLACEHOLDER_COLOR = "#8C9199";
+const BORDER = `1px solid ${Xquare_theme.borderStrong}`;
+const ACCENT_COLOR = Xquare_theme.primaryBright;
+// 배경 대비 4.5:1 이상이 되는 색
+const PLACEHOLDER_COLOR = Xquare_theme.textGray;
 const DISABLED_FIELD = `
-  background: ${Xquare_colors.slate[50]};
+  background: ${Xquare_theme.surface};
   cursor: not-allowed;
 `;
 // 사이드바(280px)를 뺀 본문이 좁아 요청 바에 기본 URL이 다 안 보이는 폭
 const REQUEST_BAR_NARROW = "@media (max-width: 900px)";
 
-export const ApiTestContainer = styled.main`
+export const ApiTestContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -31,7 +32,7 @@ export const ApiTestHeader = styled.header`
 `;
 
 export const ApiTestTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 28px;
   font-weight: 700;
   line-height: normal;
@@ -39,7 +40,7 @@ export const ApiTestTitle = styled.h1`
 `;
 
 export const ApiTestLead = styled.p`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: 16px;
   line-height: normal;
   margin: 0;
@@ -57,50 +58,27 @@ export const RequestBar = styled.div`
   }
 `;
 
-export const MethodSelectWrap = styled.label`
-  flex: 0 0 auto;
-  position: relative;
-
-  &::after {
-    color: ${Xquare_colors.gray[600]};
-    content: "▾";
-    font-size: 14px;
-    pointer-events: none;
-    position: absolute;
-    right: 19px;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-`;
-
-export const MethodSelect = styled.select`
-  appearance: none;
-  background: ${Xquare_colors.white};
+// GET 하나뿐이라 고를 수 없게 고정해 보여 줌
+export const MethodBadge = styled.span`
+  background: ${Xquare_theme.bg};
   border: ${BORDER};
   border-radius: 8px;
-  color: ${ACCENT_COLOR};
-  cursor: pointer;
-  field-sizing: content;
-  font: inherit;
+  color: ${Xquare_theme.linkBright};
+  flex: 0 0 auto;
   font-size: 16px;
   font-weight: 700;
   line-height: 20px;
-  padding: 14px 32px 14px 18px;
+  padding: 14px 18px;
 
   ${REQUEST_BAR_NARROW} {
     width: 100%;
-  }
-
-  &:focus-visible {
-    border-color: ${ACCENT_COLOR};
-    outline: none;
   }
 `;
 
 export const UrlInput = styled.input`
   border: ${BORDER};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   flex: 1;
   font: inherit;
   font-size: 16px;
@@ -112,13 +90,18 @@ export const UrlInput = styled.input`
     border-color: ${ACCENT_COLOR};
     outline: none;
   }
+
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
+  }
 `;
 
 export const SendButton = styled.button`
   background: ${ACCENT_COLOR};
   border: 0;
   border-radius: 8px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   cursor: pointer;
   flex: 0 0 auto;
   font-size: 16px;
@@ -129,10 +112,10 @@ export const SendButton = styled.button`
 
 // 보내는 중에만 나오는 취소 버튼 (보내기 버튼과 같은 크기)
 export const CancelButton = styled.button`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   flex: 0 0 auto;
   font-size: 16px;
@@ -144,6 +127,11 @@ export const CancelButton = styled.button`
   &:focus-visible {
     border-color: ${ACCENT_COLOR};
     outline: none;
+  }
+
+  /* 마우스를 올렸을 때와 구분되게 키보드 포커스에는 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
   }
 `;
 
@@ -167,7 +155,7 @@ export const ApiTestPanel = styled.div`
 `;
 
 export const Card = styled.section`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER};
   border-radius: 12px;
   display: flex;
@@ -188,7 +176,7 @@ export const CardHead = styled.header`
   padding: 16px 20px;
 
   h2 {
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     font-size: 18px;
     font-weight: 700;
     line-height: normal;
@@ -210,7 +198,7 @@ export const Field = styled.label`
 `;
 
 export const FieldLabel = styled.label`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 15px;
   font-weight: 700;
   line-height: normal;
@@ -219,7 +207,7 @@ export const FieldLabel = styled.label`
 export const TextInput = styled.input`
   border: ${BORDER};
   border-radius: 6px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font: inherit;
   font-size: 15px;
   line-height: normal;
@@ -235,30 +223,9 @@ export const TextInput = styled.input`
     outline: none;
   }
 
-  &:disabled {
-    ${DISABLED_FIELD}
-  }
-`;
-
-export const BodyInput = styled.textarea`
-  border: ${BORDER};
-  border-radius: 6px;
-  color: ${Xquare_colors.slate[900]};
-  font-family: ${Xquare_fonts.mono};
-  font-size: 15px;
-  line-height: normal;
-  min-height: 160px;
-  padding: 12px 14px;
-  resize: vertical;
-  width: 100%;
-
-  &::placeholder {
-    color: ${PLACEHOLDER_COLOR};
-  }
-
-  &:focus {
-    border-color: ${ACCENT_COLOR};
-    outline: none;
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
   }
 
   &:disabled {
@@ -267,7 +234,7 @@ export const BodyInput = styled.textarea`
 `;
 
 export const FieldHint = styled.p`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: 14px;
   line-height: normal;
   margin: 0;
@@ -284,7 +251,7 @@ export const TabButton = styled.button`
   background: transparent;
   border: 0;
   border-bottom: 2px solid transparent;
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   cursor: pointer;
   font-size: 15px;
   line-height: normal;
@@ -292,7 +259,7 @@ export const TabButton = styled.button`
 
   &[aria-pressed="true"] {
     border-bottom-color: ${ACCENT_COLOR};
-    color: ${ACCENT_COLOR};
+    color: ${Xquare_theme.linkBright};
     font-weight: 700;
   }
 `;
@@ -300,7 +267,7 @@ export const TabButton = styled.button`
 export const CodePanel = styled.pre`
   background: ${Xquare_colors.gray[700]};
   border-radius: 10px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onCode};
   font-family: ${Xquare_fonts.mono};
   font-size: 15px;
   line-height: normal;
@@ -325,16 +292,29 @@ export const ResponseToolbar = styled.div`
   justify-content: space-between;
 `;
 
+// 화면에는 안 보이고 스크린 리더만 읽는 복사 결과
+export const CopyStatus = styled.span`
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+`;
+
 export const ActionList = styled.div`
   display: flex;
   gap: 10px;
 `;
 
 export const ActionButton = styled.button`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   font-size: 14px;
   font-weight: 700;
@@ -346,6 +326,11 @@ export const ActionButton = styled.button`
     border-color: ${ACCENT_COLOR};
     outline: none;
   }
+
+  /* 마우스를 올렸을 때와 구분되게 키보드 포커스에는 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${ACCENT_COLOR};
+  }
 `;
 
 // 카드 제목 줄에 들어가는 작은 버튼 (히스토리 비우기)
@@ -353,13 +338,13 @@ export const HeadActionButton = styled(ActionButton)`
   padding: 6px 12px;
 
   &:disabled {
-    color: ${Xquare_colors.gray[600]};
+    color: ${Xquare_theme.textGray};
     cursor: not-allowed;
   }
 `;
 
 export const ResponseMeta = styled.span`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: 14px;
   line-height: normal;
   white-space: nowrap;
@@ -381,7 +366,7 @@ export const HistoryItem = styled.li`
 `;
 
 export const HistoryPath = styled.span`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 15px;
   line-height: normal;
   margin-right: auto;
@@ -393,14 +378,14 @@ export const HistoryPath = styled.span`
 
 export const HistoryStatus = styled.span<{ isError: boolean }>`
   color: ${(props) =>
-    props.isError ? Xquare_colors.red[600] : Xquare_colors.green[500]};
+    props.isError ? Xquare_theme.danger : Xquare_theme.success};
   font-size: 14px;
   font-weight: 700;
   line-height: normal;
 `;
 
 export const HistoryTime = styled.time`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: 14px;
   line-height: normal;
 `;

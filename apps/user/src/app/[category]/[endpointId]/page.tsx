@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { API_DETAILS } from "../../api-detail-content";
@@ -11,6 +12,19 @@ export function generateStaticParams() {
     category: detail.category,
     endpointId: detail.id,
   }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ category: string; endpointId: string }>;
+}): Promise<Metadata> {
+  const { category, endpointId } = await params;
+  const detail = API_DETAILS.find(
+    (item) => item.category === category && item.id === endpointId,
+  );
+  // 없는 API 주소는 본문이 404 화면이므로 제목도 맞춤
+  return { title: detail?.title ?? "페이지를 찾을 수 없음" };
 }
 
 export default function ApiDetailPage({

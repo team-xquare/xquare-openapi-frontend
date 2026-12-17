@@ -13,7 +13,12 @@ export type DeleteModalRelation = {
 type DeleteModalProps = {
   title: string;
   description?: string;
-  relations: DeleteModalRelation[];
+  // 함께 정리되는 연결. 없으면(삭제가 아닌 확인 창) 목록 칸을 그리지 않음
+  relations?: DeleteModalRelation[];
+  // 확인 버튼 문구. 삭제가 아닌 확인(작성 중 나가기 등)에도 같은 창을 씀
+  confirmLabel?: string;
+  // 닫기 버튼 문구. 작성 중 나가기 확인에서는 '계속 작성'
+  cancelLabel?: string;
   // 삭제 요청 중. 버튼을 막고 Esc · 바깥 클릭으로 닫지 않음
   pending?: boolean;
   // 삭제 실패 문구
@@ -26,6 +31,8 @@ export function DeleteModal({
   title,
   description = "삭제하면 되돌릴 수 없습니다. 아래 연결이 함께 정리됩니다.",
   relations,
+  confirmLabel = "삭제",
+  cancelLabel = "취소",
   pending = false,
   error,
   onCancel,
@@ -36,6 +43,29 @@ export function DeleteModal({
   const cancel = useEffectEvent(() => {
     if (!pending) onCancel();
   });
+
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  // 창 밖 내용을 inert로 막아 스크린 리더 · 키보드가 창 뒤를 읽지 못하게 함.
+  // 닫을 때 포커스를 되돌리기 전에 풀리도록 포커스 effect보다 먼저 둠
+  useEffect(() => {
+    const blocked: HTMLElement[] = [];
+    for (
+      let node: HTMLElement | null = overlayRef.current;
+      node && node !== document.body;
+      node = node.parentElement
+    ) {
+      for (const sibling of Array.from(node.parentElement?.children ?? [])) {
+        if (sibling === node || !(sibling instanceof HTMLElement)) continue;
+        if (sibling.inert) continue;
+        sibling.inert = true;
+        blocked.push(sibling);
+      }
+    }
+    return () => {
+      for (const element of blocked) element.inert = false;
+    };
+  }, []);
 
   useEffect(() => {
     const previousFocus = document.activeElement as HTMLElement | null;
@@ -81,7 +111,7 @@ export function DeleteModal({
   }, [pending]);
 
   return (
-    <Overlay>
+    <Overlay ref={overlayRef}>
       <Dialog
         role="dialog"
         aria-modal="true"
@@ -94,21 +124,23 @@ export function DeleteModal({
         <Panel ref={panelRef} tabIndex={-1}>
           <Heading id="delete-modal-title">{title}</Heading>
           <Description>{description}</Description>
-          <Relations>
-            {relations.map((relation) => (
-              <Relation key={relation.title}>
-                <strong>· {relation.title}</strong>
-                <span>{relation.description}</span>
-              </Relation>
-            ))}
-          </Relations>
+          {relations && (
+            <Relations>
+              {relations.map((relation) => (
+                <Relation key={relation.title}>
+                  <strong>· {relation.title}</strong>
+                  <span>{relation.description}</span>
+                </Relation>
+              ))}
+            </Relations>
+          )}
           {error && <ModalError role="alert">{error}</ModalError>}
           <Actions>
             <CancelButton type="button" disabled={pending} onClick={onCancel}>
-              취소
+              {cancelLabel}
             </CancelButton>
             <ConfirmButton type="button" disabled={pending} onClick={onConfirm}>
-              {pending ? "삭제 중…" : "삭제"}
+              {pending ? "삭제 중…" : confirmLabel}
             </ConfirmButton>
           </Actions>
         </Panel>

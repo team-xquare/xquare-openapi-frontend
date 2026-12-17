@@ -1,12 +1,13 @@
 import styled from "@emotion/styled";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_colors, Xquare_theme } from "../../styles/colors";
 import { Xquare_fonts } from "../../styles/fonts";
 
 export const ModalDialog = styled.dialog`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: 0;
   border-radius: 16px;
-  color: ${Xquare_colors.slate[900]};
+  box-shadow: 0 0 0 1px ${Xquare_theme.edge};
+  color: ${Xquare_theme.text};
   margin: auto;
   max-height: calc(100dvh - 40px);
   max-width: calc(100vw - 40px);
@@ -33,7 +34,7 @@ export const ModalTitle = styled.h2`
 
 // align을 안 주면 모달 정렬을 그대로 따름 (문의하기 모달)
 export const ModalDescription = styled.p<{ align?: "left" | "center" }>`
-  color: ${Xquare_colors.gray[600]};
+  color: ${Xquare_theme.textGray};
   font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
@@ -50,10 +51,10 @@ export const ModalActions = styled.form`
 `;
 
 export const PrimaryButton = styled.button`
-  background: ${Xquare_colors.blue[500]};
-  border: 1px solid ${Xquare_colors.blue[500]};
+  background: ${Xquare_theme.primary};
+  border: 1px solid ${Xquare_theme.primary};
   border-radius: 8px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   cursor: pointer;
   font-size: 15px;
   font-weight: 600;
@@ -61,15 +62,15 @@ export const PrimaryButton = styled.button`
   padding: 10px 24px;
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.blue[500]};
+    outline: 2px solid ${Xquare_theme.primary};
     outline-offset: 3px;
   }
 `;
 
 export const SecondaryButton = styled(PrimaryButton)`
-  background: ${Xquare_colors.white};
-  border-color: ${Xquare_colors.slate[400]};
-  color: ${Xquare_colors.slate[900]};
+  background: ${Xquare_theme.bg};
+  border-color: ${Xquare_theme.borderStrong};
+  color: ${Xquare_theme.text};
 `;
 
 // 문의하기 모달: 오류 정보를 표로 보여 주므로 왼쪽 정렬에 더 넓게 씀
@@ -107,7 +108,7 @@ const INFO_ROW = `
   margin: 0;
 
   dt {
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     flex: 0 0 90px;
     font-weight: 700;
   }
@@ -120,9 +121,9 @@ const INFO_ROW = `
 `;
 
 export const ErrorInfoList = styled.dl`
-  background: ${Xquare_colors.slate[100]};
+  background: ${Xquare_theme.surfaceAlt};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   display: flex;
   flex-direction: column;
   gap: 10px;

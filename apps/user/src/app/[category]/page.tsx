@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ENDPOINT_GROUPS } from "../all-content";
@@ -15,6 +16,17 @@ export const ensureStatic = "navigation";
 
 export function generateStaticParams() {
   return CATEGORY_IDS.map((category) => ({ category }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ category: string }>;
+}): Promise<Metadata> {
+  const { category } = await params;
+  const group = ENDPOINT_GROUPS.find((item) => item.id === category);
+  // 없는 분야 주소는 본문이 404 화면이므로 제목도 맞춤
+  return { title: group ? `${group.title} API` : "페이지를 찾을 수 없음" };
 }
 
 export default function CategoryPage({

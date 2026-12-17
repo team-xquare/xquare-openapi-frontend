@@ -12,7 +12,7 @@ import {
   PrimaryButton,
   SecondaryButton,
 } from "../../components/modal/modal-style";
-import { Xquare_colors } from "../../index";
+import { Xquare_colors, Xquare_theme } from "../../index";
 import {
   PROJECT_NAME_MAX_LENGTH,
   SERVICE_URL_MAX_LENGTH,
@@ -95,11 +95,13 @@ const ADD_FIELD_OPTIONS: Array<{
 
 export function AddFieldModal({
   projectName,
+  hasApiKey,
   areas,
   onClose,
   onApply,
 }: {
   projectName: string;
+  hasApiKey: boolean;
   areas: AddFieldArea[];
   onClose: () => void;
   onApply: (field: string) => void;
@@ -128,8 +130,10 @@ export function AddFieldModal({
     >
       <ModalTitle id="add-field-title">{projectName}에 분야 추가</ModalTitle>
       <ModalDescription align="left">
-        추가할 분야를 하나 고르면 그 분야의 신청서로 이동합니다. 새 키는
-        발급되지 않고, 승인되면 지금 키로 바로 호출할 수 있습니다.
+        추가할 분야를 하나 고르면 그 분야의 신청서로 이동합니다.{" "}
+        {hasApiKey
+          ? "새 키는 발급되지 않고, 승인되면 지금 키로 바로 호출할 수 있습니다."
+          : "이 프로젝트는 아직 키가 없어서, 분야를 신청하면 API 키가 처음 발급됩니다."}
       </ModalDescription>
       <AddFieldOptions>
         {ADD_FIELD_OPTIONS.map((option) => {
@@ -193,11 +197,14 @@ export function ProjectNameEditModal({
   projectId,
   projectName,
   serviceUrl: initialServiceUrl,
+  otherProjectNames,
   onClose,
   onSaved,
 }: {
   projectId: number;
   projectName: string;
+  // 내 다른 프로젝트 이름. 목록 · 신청서 선택이 이름 기준이라 겹치지 않게 막음
+  otherProjectNames: string[];
   // 목록에서 받은 서비스 URL. 없으면(undefined) 상세를 불러와 채움
   serviceUrl?: string | null;
   onClose: () => void;
@@ -246,6 +253,10 @@ export function ProjectNameEditModal({
       setError(
         `프로젝트 이름은 ${PROJECT_NAME_MAX_LENGTH}자 이하로 입력해주세요.`,
       );
+      return;
+    }
+    if (otherProjectNames.some((other) => other.trim() === trimmedName)) {
+      setError("같은 이름의 프로젝트가 이미 있습니다. 다른 이름을 입력해주세요.");
       return;
     }
     if (
@@ -351,13 +362,13 @@ export function ProjectNameEditModal({
 
 export function ProjectDeleteModal({
   projectName,
-  apiKey,
+  hasApiKey,
   areas,
   onClose,
   onDelete,
 }: {
   projectName: string;
-  apiKey: string;
+  hasApiKey: boolean;
   areas: string[];
   onClose: () => void;
   onDelete: () => void | boolean | Promise<void | boolean>;
@@ -380,9 +391,13 @@ export function ProjectDeleteModal({
       <ModalDescription align="left">
         {projectName} 프로젝트와 API 키, 신청 분야(
         {areas.length > 0 ? areas.join(", ") : "없음"})가 모두 삭제됩니다.
-        <br />
-        지금 쓰는 키({apiKey || "아직 발급되지 않음"})는 바로 쓸 수 없게 되고,
-        다시 쓰려면 새 프로젝트로 신청해야 합니다.
+        {hasApiKey && (
+          <>
+            <br />
+            지금 쓰는 키는 바로 쓸 수 없게 되고, 다시 쓰려면 새 프로젝트로
+            신청해야 합니다.
+          </>
+        )}
       </ModalDescription>
       <DeleteModalButtons>
         <DeleteConfirmButton
@@ -494,13 +509,11 @@ export function FieldCancelModal({
 
 export function ReissueConfirmModal({
   projectName,
-  apiKey,
   areas,
   onClose,
   onConfirm,
 }: {
   projectName: string;
-  apiKey: string;
   areas: string[];
   onClose: () => void;
   onConfirm: () => void;
@@ -513,8 +526,8 @@ export function ReissueConfirmModal({
           재발급하면 {projectName}의 키 값만 바뀌고, 이 프로젝트의 신청 분야 (
           {areas.length > 0 ? areas.join(", ") : "없음"})는 그대로 유지됩니다.
           <br />
-          지금 쓰는 키({apiKey})는 바로 쓸 수 없게 되고, 이 키를 쓰는 서비스의
-          설정도 바꿔 주세요. 새 키는 재발급일부터 60일 동안 쓸 수 있고, 다른
+          지금 쓰는 키는 바로 쓸 수 없게 되고, 이 키를 쓰는 서비스의 설정도
+          바꿔 주세요. 새 키는 재발급일부터 60일 동안 쓸 수 있고, 다른
           프로젝트의 키는 바뀌지 않습니다.
           <br />
           재발급을 누르면 학교 이메일로 인증 코드를 보냅니다.
@@ -578,7 +591,16 @@ export function ApiKeySuccessModal({
     <SuccessDialog
       ref={dialogRef}
       onClose={onClose}
+      // 옛 키는 이미 폐기돼서 이 창을 놓치면 키를 잃음. 복사하기 전에는 Esc로 닫지 않고 [확인]으로만 닫음.
+      // cancel만 막으면 Esc를 두 번 누를 때 브라우저가 그냥 닫으므로 keydown도 막음
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !copied) event.preventDefault();
+      }}
+      onCancel={(event) => {
+        if (!copied) event.preventDefault();
+      }}
       aria-labelledby="api-key-success-title"
+      aria-describedby="api-key-success-warning"
     >
       <h2 id="api-key-success-title">새 API 키가 발급되었습니다</h2>
       <p>
@@ -593,8 +615,9 @@ export function ApiKeySuccessModal({
         </CopyButton>
       </KeyRow>
       {copyError && <ModalError role="alert">{copyError}</ModalError>}
-      <small>
-        이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관해 주세요.
+      <small id="api-key-success-warning">
+        이 키는 지금만 전체가 표시됩니다. 키를 복사한 뒤 [확인]으로 닫아
+        주세요.
       </small>
       <ConfirmButton type="button" onClick={() => dialogRef.current?.close()}>
         확인
@@ -637,12 +660,10 @@ export function RenewConfirmModal({
 
 export function RenewSuccessModal({
   projectName,
-  apiKey,
   expiresAt,
   onClose,
 }: {
   projectName: string;
-  apiKey: string;
   expiresAt: string;
   onClose: () => void;
 }) {
@@ -660,8 +681,8 @@ export function RenewSuccessModal({
     >
       <h2 id="api-key-renew-title">키를 갱신했습니다</h2>
       <p>
-        {projectName} 키({apiKey})의 만료일이 {expiresAt}로 늘어났습니다. 키
-        값은 그대로라 지금 쓰는 서비스에서 계속 쓸 수 있습니다.
+        {projectName} 키의 만료일이 {expiresAt}로 늘어났습니다. 키 값은
+        그대로라 지금 쓰는 서비스에서 계속 쓸 수 있습니다.
       </p>
       <ConfirmButton type="button" onClick={() => dialogRef.current?.close()}>
         확인
@@ -671,9 +692,11 @@ export function RenewSuccessModal({
 }
 
 const SuccessDialog = styled.dialog`
+  background: ${Xquare_theme.bg};
   border: 0;
   border-radius: 14px;
-  color: ${Xquare_colors.slate[900]};
+  box-shadow: 0 0 0 1px ${Xquare_theme.edge};
+  color: ${Xquare_theme.text};
   margin: auto;
   padding: 32px;
   text-align: left;
@@ -688,13 +711,13 @@ const SuccessDialog = styled.dialog`
   }
 
   p {
-    color: ${Xquare_colors.gray[600]};
+    color: ${Xquare_theme.textGray};
     font-size: 13px;
     margin: 0 0 14px;
   }
 
   small {
-    color: ${Xquare_colors.red[500]};
+    color: ${Xquare_theme.dangerLabel};
     display: block;
     font-size: 11px;
     margin: 10px 0 22px;
@@ -711,7 +734,7 @@ const KeyRow = styled.div`
   padding: 12px 14px;
 
   code {
-    color: ${Xquare_colors.white};
+    color: ${Xquare_theme.onCode};
     font-size: 12px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -720,10 +743,10 @@ const KeyRow = styled.div`
 `;
 
 const CopyButton = styled.button`
-  background: ${Xquare_colors.blue[500]};
+  background: ${Xquare_theme.primary};
   border: 0;
   border-radius: 6px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   cursor: pointer;
   font-weight: 700;
   padding: 10px 16px;
@@ -737,8 +760,8 @@ const DeleteModalButtons = styled.div`
 `;
 
 const DeleteConfirmButton = styled(PrimaryButton)`
-  background: ${Xquare_colors.red[500]};
-  border-color: ${Xquare_colors.red[500]};
+  background: ${Xquare_theme.dangerFill};
+  border-color: ${Xquare_theme.dangerFill};
   font-size: 15px;
   font-weight: 600;
   min-height: 44px;
@@ -746,10 +769,10 @@ const DeleteConfirmButton = styled(PrimaryButton)`
 `;
 
 const ProjectNameInput = styled.input`
-  border: 1px solid ${Xquare_colors.slate[400]};
+  border: 1px solid ${Xquare_theme.borderStrong};
   border-radius: 8px;
   box-sizing: border-box;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font: inherit;
   font-size: 16px;
   outline: none;
@@ -757,7 +780,12 @@ const ProjectNameInput = styled.input`
   width: 100%;
 
   &:focus {
-    border-color: ${Xquare_colors.blue[500]};
+    border-color: ${Xquare_theme.primary};
+  }
+
+  /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
+  &:focus-visible {
+    box-shadow: 0 0 0 1px ${Xquare_theme.primary};
   }
 `;
 
@@ -768,7 +796,7 @@ const ModalButtons = styled.div`
 `;
 
 const ModalError = styled.p`
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
   font-size: 14px;
   margin: 12px 0 0;
 `;
@@ -782,12 +810,12 @@ const AddFieldOptions = styled.div`
 
 const AddFieldOption = styled.label<{ selected: boolean; $disabled: boolean }>`
   align-items: center;
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: 1px solid
     ${(props) =>
-      props.selected ? Xquare_colors.blue[500] : Xquare_colors.slate[400]};
+      props.selected ? Xquare_theme.primary : Xquare_theme.borderStrong};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   display: flex;
   gap: 10px;
@@ -796,8 +824,8 @@ const AddFieldOption = styled.label<{ selected: boolean; $disabled: boolean }>`
   text-align: left;
 
   ${(props) => props.$disabled && `
-    background: ${Xquare_colors.slate[50]};
-    color: ${Xquare_colors.gray[500]};
+    background: ${Xquare_theme.surface};
+    color: ${Xquare_theme.textQuiet};
     cursor: not-allowed;
     opacity: 0.72;
   `}
@@ -809,7 +837,7 @@ const AddFieldOption = styled.label<{ selected: boolean; $disabled: boolean }>`
   }
 
   small {
-    color: ${Xquare_colors.gray[600]};
+    color: ${Xquare_theme.textGray};
     font-size: 12px;
   }
 `;
@@ -819,15 +847,15 @@ const AddFieldLevelTag = styled(Tag)`
 `;
 
 const AddFieldRadio = styled.input`
-  accent-color: ${Xquare_colors.blue[500]};
+  accent-color: ${Xquare_theme.primary};
   flex: 0 0 auto;
 `;
 
 const ConfirmButton = styled.button`
-  background: ${Xquare_colors.blue[500]};
+  background: ${Xquare_theme.primary};
   border: 0;
   border-radius: 8px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   cursor: pointer;
   font-weight: 600;
   min-height: 44px;

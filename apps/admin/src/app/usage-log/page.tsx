@@ -4,6 +4,14 @@ import { useEffect, useLayoutEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { isAbortError } from "@/lib/api-error";
+import { Pager } from "@/components/pager";
+import { TableScroll } from "../../components/table-scroll/table-scroll-style";
+import {
+  LinkRow,
+  RowLink,
+  followRowLink,
+  openRowLinkInNewTab,
+} from "@/components/row-link";
 import {
   API_SEARCH_MAX_LENGTH,
   MAX_PAGE_INDEX,
@@ -18,26 +26,18 @@ import {
 import {
   AlertBar,
   CellStatus,
-  DetailLink,
   EmptyCell,
   FilterBar,
   FilterSelect,
-  PageButton,
   PageDescription,
   PageHead,
-  PageList,
   PageTitle,
-  Pager,
   SearchButton,
   SearchInput,
   Status,
-  Total,
   UsagePage,
   UsageTable,
 } from "./page-style";
-
-// 페이지 번호 버튼은 현재 페이지 앞뒤로 이만큼만 보여줌
-const PAGE_BUTTON_RANGE = 2;
 
 // 조회 기간의 길이(최근 1일 등)는 그대로 두고 끝을 지금 시각으로 옮김
 const withCurrentRange = (query: UsageLogQuery): UsageLogQuery => {
@@ -93,7 +93,10 @@ export default function UsageLogPage() {
         if (isAbortError(error) || request.signal.aborted) return;
         setLoadError({
           query,
-          message: usageLogErrorMessage(error, "사용 기록을 불러오지 못했습니다."),
+          message: usageLogErrorMessage(
+            error,
+            "사용 기록을 불러오지 못했습니다.",
+          ),
         });
       });
     return () => request.abort();
@@ -126,8 +129,6 @@ export default function UsageLogPage() {
     Math.max(0, (data?.totalPage ?? 1) - 1),
     MAX_PAGE_INDEX,
   );
-  const firstButton = Math.max(0, currentPage - PAGE_BUTTON_RANGE);
-  const lastButton = Math.min(lastPage, currentPage + PAGE_BUTTON_RANGE);
 
   // 다시 시도할 때도 기간을 지금 시각 기준으로 다시 잡음
   const retry = () => {
@@ -156,8 +157,9 @@ export default function UsageLogPage() {
       <PageHead>
         <PageTitle>사용 기록</PageTitle>
         <PageDescription>
-          API를 호출할 때마다 남는 기록입니다. 호출 시각, 메서드, 경로, 응답 코드,
-          응답 시간을 최신순으로 보고, API 경로, 분야, 단계로 찾을 수 있습니다.
+          API를 호출할 때마다 남는 기록입니다. 호출 시각, 메서드, 경로, 응답
+          코드, 응답 시간을 최신순으로 보고, API 경로, 분야, 단계로 찾을 수
+          있습니다.
         </PageDescription>
       </PageHead>
 
@@ -244,107 +246,80 @@ export default function UsageLogPage() {
         </AlertBar>
       )}
 
-      <UsageTable aria-label="사용 기록 목록">
-        <thead>
-          <tr>
-            <th scope="col">호출 시각</th>
-            <th scope="col">메서드</th>
-            <th scope="col">경로</th>
-            <th scope="col">응답 코드</th>
-            <th scope="col">응답 시간</th>
-            <th scope="col">프로젝트</th>
-            <th scope="col">키</th>
-            <th scope="col">신청자</th>
-            <th scope="col">상세</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((log) => (
-            <tr key={log.id}>
-              <td>{log.calledAt}</td>
-              <td>{log.method}</td>
-              <td title={log.route}>{log.route}</td>
-              <td>
-                <Status ok={log.status < 400}>{log.status}</Status>
-              </td>
-              <td>{log.durationMs}ms</td>
-              <td>{log.projectId ? `#${log.projectId}` : "—"}</td>
-              <td>{log.keyPrefix ? `${log.keyPrefix}•••` : "—"}</td>
-              <td>{log.userId ? `#${log.userId}` : "—"}</td>
-              <td>
-                <DetailLink
-                  href={`/usage-log/${log.id}`}
-                  aria-label={`${log.calledAt} 사용 기록 상세`}
-                >
-                  상세
-                </DetailLink>
-              </td>
-            </tr>
-          ))}
-          {rows.length === 0 && (
+      <TableScroll>
+        <UsageTable aria-label="사용 기록 목록">
+          <thead>
             <tr>
-              <EmptyCell colSpan={9}>
-                {errorText ? (
-                  <CellStatus role="alert">
-                    {errorText}
-                    <SearchButton type="button" onClick={retry}>
-                      다시 시도
-                    </SearchButton>
-                  </CellStatus>
-                ) : isCurrent ? (
-                  query.api ||
-                  query.field !== "all" ||
-                  query.level !== "all" ||
-                  query.method !== "all" ||
-                  query.status !== "all" ? (
-                    "조건에 맞는 사용 기록이 없습니다."
-                  ) : (
-                    "기간 안에 사용 기록이 없습니다."
-                  )
-                ) : (
-                  "사용 기록을 불러오는 중입니다."
-                )}
-              </EmptyCell>
+              <th scope="col">호출 시각</th>
+              <th scope="col">메서드</th>
+              <th scope="col">경로</th>
+              <th scope="col">응답 코드</th>
+              <th scope="col">응답 시간</th>
+              <th scope="col">프로젝트</th>
+              <th scope="col">키</th>
+              <th scope="col">신청자</th>
             </tr>
-          )}
-        </tbody>
-      </UsageTable>
+          </thead>
+          <tbody>
+            {rows.map((log) => (
+              <LinkRow
+                key={log.id}
+                onClick={followRowLink}
+                onAuxClick={openRowLinkInNewTab}
+              >
+                <td>
+                  <RowLink href={`/usage-log/${log.id}`} data-row-link>
+                    {/* 다른 목록처럼 분까지만. 초는 상세에서 봄 */}
+                    {log.calledAt.slice(0, 16)}
+                  </RowLink>
+                </td>
+                <td>{log.method}</td>
+                <td title={log.route}>{log.route}</td>
+                <td>
+                  <Status ok={log.status < 400}>{log.status}</Status>
+                </td>
+                <td>{log.durationMs}ms</td>
+                <td>{log.projectId ? `#${log.projectId}` : "—"}</td>
+                <td>{log.keyPrefix ? `${log.keyPrefix}•••` : "—"}</td>
+                <td>{log.userId ? `#${log.userId}` : "—"}</td>
+              </LinkRow>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <EmptyCell colSpan={8}>
+                  {errorText ? (
+                    <CellStatus role="alert">
+                      {errorText}
+                      <SearchButton type="button" onClick={retry}>
+                        다시 시도
+                      </SearchButton>
+                    </CellStatus>
+                  ) : isCurrent ? (
+                    query.api ||
+                    query.field !== "all" ||
+                    query.level !== "all" ||
+                    query.method !== "all" ||
+                    query.status !== "all" ? (
+                      "조건에 맞는 사용 기록이 없습니다."
+                    ) : (
+                      "기간 안에 사용 기록이 없습니다."
+                    )
+                  ) : (
+                    "사용 기록을 불러오는 중입니다."
+                  )}
+                </EmptyCell>
+              </tr>
+            )}
+          </tbody>
+        </UsageTable>
+      </TableScroll>
 
-      <Pager>
-        <Total role="status">
-          {data ? `전체 ${data.totalCount}건` : "불러오는 중"}
-        </Total>
-        <PageList aria-label="페이지">
-          <PageButton
-            type="button"
-            disabled={currentPage === 0}
-            onClick={() => goPage(currentPage - 1)}
-          >
-            이전
-          </PageButton>
-          {Array.from(
-            { length: lastButton - firstButton + 1 },
-            (_, index) => firstButton + index,
-          ).map((pageIndex) => (
-            <PageButton
-              key={pageIndex}
-              type="button"
-              aria-label={`${pageIndex + 1}페이지`}
-              aria-current={pageIndex === currentPage ? "page" : undefined}
-              onClick={() => goPage(pageIndex)}
-            >
-              {pageIndex + 1}
-            </PageButton>
-          ))}
-          <PageButton
-            type="button"
-            disabled={currentPage >= lastPage}
-            onClick={() => goPage(currentPage + 1)}
-          >
-            다음
-          </PageButton>
-        </PageList>
-      </Pager>
+      <Pager
+        page={currentPage + 1}
+        pageCount={lastPage + 1}
+        total={data ? `전체 ${data.totalCount}건` : "불러오는 중"}
+        onPageChange={(pageNumber) => goPage(pageNumber - 1)}
+      />
     </UsagePage>
   );
 }

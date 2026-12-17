@@ -6,7 +6,7 @@ import {
   ENDPOINT_ACCESS_LABELS,
   type EndpointGroup,
 } from "./all-content";
-import { APPLY_PATHS } from "./[category]/[endpointId]/apply-field-link";
+import { APPLY_PATHS } from "@/lib/apply-paths";
 import {
   ApplyButton,
   ApplyButtonDisabled,
@@ -65,6 +65,7 @@ export function EndpointListing({ groups }: { groups: EndpointGroup[] }) {
                 </EndpointGroupTitleRow>
                 <EndpointGroupMeta>
                   {group.access &&
+                    APPLY_PATHS[group.id] &&
                     `${ENDPOINT_ACCESS_DESCRIPTIONS[group.access]} · `}
                   API {group.endpoints.length}개
                 </EndpointGroupMeta>

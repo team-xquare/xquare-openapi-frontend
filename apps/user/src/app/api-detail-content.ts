@@ -1,6 +1,7 @@
 import type { InfoListItem } from "../components";
 import type { ApiField } from "@/lib/projects-api";
 import type { HttpMethod } from "./api-test-content";
+import { applyPathForField } from "@/lib/apply-paths";
 
 export interface ApiResponseExample {
   code: string;
@@ -57,7 +58,9 @@ const accessInfoFor = (
 ): InfoListItem[] => {
   const [stage, approval, unit] = {
     public: [
-      "공개 API — 활용신청하면 승인 없이 바로 호출할 수 있습니다.",
+      hasApplyPage
+        ? "공개 API — 활용신청하면 승인 없이 바로 호출할 수 있습니다."
+        : "공개 API — 활용신청 화면이 준비되면 승인 없이 신청해 호출할 수 있습니다.",
       "승인 없음",
       `${name} 분야 (공개) — 프로젝트에서 ${name} 분야를 신청하면 이 API를 그 프로젝트의 API 키로 바로 호출할 수 있습니다.`,
     ],
@@ -177,9 +180,19 @@ const createDetail = (spec: DetailSpec): ApiDetail => {
       { label: "제약조건", value: spec.constraint, isHalf: true },
       { label: "기준일", value: DETAIL_BASE_DATE, isHalf: true },
     ],
-    // 시간표는 아직 신청서가 없음
-    accessInfo: accessInfoFor(spec.level, name, spec.field !== "TIMETABLE"),
-    parameters: spec.parameters,
+    // 신청서가 없는 분야(시간표)는 활용신청 화면이 준비 중
+    accessInfo: accessInfoFor(
+      spec.level,
+      name,
+      applyPathForField(spec.field) !== undefined,
+    ),
+    parameters: [
+      {
+        label: "X-API-Key",
+        value: "STRING (Header) · 필수. 신청한 프로젝트의 API 키입니다.",
+      },
+      ...spec.parameters,
+    ],
     responses: [
       {
         code: "200",

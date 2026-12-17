@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { Xquare_colors, Xquare_fonts } from "../../../index";
+import { Xquare_colors, Xquare_theme, Xquare_fonts } from "../../../index";
 
 export const CodeBlockWrap = styled.figure`
   display: flex;
@@ -10,7 +10,7 @@ export const CodeBlockWrap = styled.figure`
 `;
 
 export const CodeBlockLabel = styled.figcaption`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 14px;
   font-weight: 700;
   line-height: 20px;
@@ -19,7 +19,8 @@ export const CodeBlockLabel = styled.figcaption`
 export const CodeBlockPre = styled.pre`
   background-color: ${Xquare_colors.purple[700]};
   border-radius: 8px;
-  color: ${Xquare_colors.white};
+  box-shadow: 0 0 0 1px ${Xquare_theme.edge};
+  color: ${Xquare_theme.onCode};
   font-family: ${Xquare_fonts.mono};
   font-size: 14px;
   line-height: 22px;
@@ -37,6 +38,6 @@ export const CodeBlockCode = styled.code`
 
 export const CodeBlockLine = styled.span<{ isHighlighted: boolean }>`
   color: ${(props) =>
-    props.isHighlighted ? Xquare_colors.purple[500] : "inherit"};
+    props.isHighlighted ? Xquare_theme.accentText : "inherit"};
   white-space: pre-wrap;
 `;

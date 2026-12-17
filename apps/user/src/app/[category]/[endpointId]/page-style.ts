@@ -1,11 +1,11 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../../index";
+import { Xquare_colors, Xquare_theme } from "../../../index";
 
 const CONTENT_WIDTH = "1180px";
 const CONTENT_SIDE_PADDING = "24px";
 
-export const ApiDetailContainer = styled.main`
+export const ApiDetailContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 48px;
@@ -31,7 +31,7 @@ export const ApiBadgeList = styled.div`
 `;
 
 export const ApiDetailTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 32px;
   font-weight: 700;
   line-height: 48px;
@@ -54,7 +54,7 @@ export const ApiTestLinkRow = styled.div`
   justify-content: space-between;
 
   p {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-size: 16px;
     line-height: 24px;
     margin: 0;
@@ -62,9 +62,9 @@ export const ApiTestLinkRow = styled.div`
 `;
 
 export const ApplyFieldLink = styled(Link)`
-  background-color: ${Xquare_colors.blue[500]};
+  background-color: ${Xquare_theme.primary};
   border-radius: 8px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   flex-shrink: 0;
   font-size: 16px;
   font-weight: 700;
@@ -87,7 +87,7 @@ export const DetailSectionContainer = styled.section`
 `;
 
 export const DetailSectionTitle = styled.h2`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 24px;
   font-weight: 700;
   line-height: 36px;
@@ -113,7 +113,7 @@ export const DetailReport = styled.div`
 `;
 
 export const DetailReportTitle = styled.h3`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 19px;
   font-weight: 700;
   line-height: 28.5px;
@@ -133,7 +133,7 @@ export const CodeFold = styled.details`
 
 export const CodeFoldSummary = styled.summary`
   align-items: center;
-  color: ${Xquare_colors.purple[500]};
+  color: ${Xquare_theme.accentText};
   cursor: pointer;
   display: inline-flex;
   font-weight: 500;
@@ -160,7 +160,7 @@ export const CodeFoldSummary = styled.summary`
 export const CodeBox = styled.pre`
   background-color: ${Xquare_colors.gray[700]};
   border-radius: 12px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onCode};
   font: inherit;
   font-size: 16px;
   line-height: 24px;
@@ -173,7 +173,7 @@ export const CodeBox = styled.pre`
 // 공지 상세의 '← 공지사항 목록'처럼 제목 위 작은 텍스트 링크
 export const BackLink = styled(Link)`
   align-self: flex-start;
-  color: ${Xquare_colors.purple[500]};
+  color: ${Xquare_theme.accentText};
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
@@ -187,7 +187,7 @@ export const BackLink = styled(Link)`
 
 // 이용 조건의 '내 신청 상태' 값
 export const StatusLine = styled.span`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
 `;
 
 export const StatusList = styled.ul`
@@ -200,7 +200,7 @@ export const StatusList = styled.ul`
 `;
 
 export const StatusLink = styled(Link)`
-  color: ${Xquare_colors.blue[500]};
+  color: ${Xquare_theme.link};
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -209,7 +209,7 @@ export const StatusLink = styled(Link)`
 export const StatusRetryButton = styled.button`
   background: none;
   border: 0;
-  color: ${Xquare_colors.blue[500]};
+  color: ${Xquare_theme.link};
   cursor: pointer;
   font: inherit;
   font-weight: 700;
