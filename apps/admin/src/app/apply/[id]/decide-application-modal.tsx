@@ -62,7 +62,7 @@ export function DecideApplicationModal({
       </ModalTitle>
       <ModalDescription id={`${id}-description`}>
         {isApprove
-          ? "승인하면 이 프로젝트에서 해당 분야 API를 바로 호출할 수 있습니다."
+          ? "승인하면 이 프로젝트가 이 분야 데이터를 바로 쓸 수 있습니다."
           : "아래 반려 사유가 신청자에게 그대로 보입니다."}
       </ModalDescription>
       <ModalSummary>

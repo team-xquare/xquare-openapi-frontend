@@ -72,6 +72,8 @@ export interface ApplicationSummary {
   // 목록 응답에만 있음 (상세 응답에는 applicant가 따로 있음)
   applicantName?: string | null;
   applicationType?: ApplicationType;
+  // 승인 · 반려된 시각. 대기 중이면 null
+  decidedAt?: string | null;
 }
 
 export interface ApplicationPage {
@@ -155,6 +157,7 @@ export async function fetchApplications(
       appliedAt: formatDateTime(item.appliedAt),
       applicantName: item.applicantName,
       applicationType: item.applicationType,
+      decidedAt: item.decidedAt ? formatDateTime(item.decidedAt) : null,
     })),
     totalCount: response.totalCount,
     totalPage: response.totalPage,
