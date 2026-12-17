@@ -5,12 +5,13 @@ import styled from "@emotion/styled";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar/sidebar";
 import { DESKTOP, NARROW } from "../components/sidebar/sidebar-style";
-import { api, TOKEN_STORAGE_KEY } from "../lib/api";
+import { api, setForbiddenHandler, TOKEN_STORAGE_KEY } from "../lib/api";
 import {
   getAdminHome,
   loadMyInfo,
   logout,
   NOT_ADMIN_REASON,
+  recheckRole,
   resetMyInfo,
   useMyInfo,
 } from "../lib/my-info";
@@ -98,6 +99,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     };
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  // 화면을 쓰다 403을 받으면 역할을 다시 확인함
+  useEffect(() => {
+    setForbiddenHandler(recheckRole);
+    return () => setForbiddenHandler(null);
   }, []);
 
   // 페이지를 옮기면 포커스가 사이드바에 남지 않게 새 본문의 첫 제목으로 옮김 (첫 화면은 그대로)

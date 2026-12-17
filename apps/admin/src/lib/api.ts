@@ -20,4 +20,14 @@ export const api = createApiClient({
     allowUnload();
     window.location.replace("/login");
   },
+  // 열어 둔 화면에서 권한이 바뀌었으면 그 역할에 맞는 화면으로 보냄
+  onForbidden: () => forbiddenHandler?.(),
 });
+
+// 403을 받았을 때 할 일. 내 정보(React 상태)를 다루므로 클라이언트 쪽(AppLayout)에서 등록함.
+// api.ts는 서버 쪽 모듈도 쓰므로 여기서 my-info를 import하지 않음
+let forbiddenHandler: (() => void) | null = null;
+
+export function setForbiddenHandler(handler: (() => void) | null) {
+  forbiddenHandler = handler;
+}
