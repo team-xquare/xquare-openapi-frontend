@@ -96,8 +96,9 @@ export function SupervisionForm({
   const [date, setDate] = useState(startDate);
   const [teachers, setTeachers] = useState(initialTeachers);
   const [dateError, setDateError] = useState("");
-  // 이미 배정이 있어 막힌 날짜. 날짜를 바꾸면 링크가 사라짐
+  // 이미 배정이 있어 막힌 날짜. 날짜를 고르면 미리 확인하고, 날짜를 바꾸면 안내가 사라짐
   const [duplicateDate, setDuplicateDate] = useState("");
+  const isTaken = duplicateDate !== "" && duplicateDate === date;
   const [floorsError, setFloorsError] = useState("");
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -123,6 +124,7 @@ export function SupervisionForm({
       setDate(supervision?.date ?? initialDate);
       setTeachers(toFloorTeachers(supervision));
       setDateError("");
+      setDuplicateDate("");
       setFloorsError("");
       setIsDeleteOpen(false);
       setSubmitting(false);
@@ -136,6 +138,23 @@ export function SupervisionForm({
   useEffect(() => {
     if (dateError) dateInputRef.current?.focus();
   }, [dateError]);
+
+  // 날짜를 고르면 저장 전에 그 날짜에 배정이 있는지 확인. 날짜를 빨리 바꾸면 앞 요청을 취소해
+  // 마지막 날짜의 결과만 남김. 수정 화면의 자기 날짜는 겹침이 아님.
+  // 확인에 실패하면 저장할 때 다시 확인하므로 따로 알리지 않음
+  useEffect(() => {
+    if (date === "" || date === supervision?.date) return;
+    const request = new AbortController();
+    fetchSupervisionDay(date, request.signal)
+      .then((existing) => {
+        if (request.signal.aborted) return;
+        setDuplicateDate(
+          existing.id !== null && existing.id !== supervision?.id ? date : "",
+        );
+      })
+      .catch(() => {});
+    return () => request.abort();
+  }, [date, supervision?.date, supervision?.id]);
 
   // 교직원 목록을 못 불러왔거나 목록에 없는 교직원도 이미 배정된 값은 이름으로 보이도록 합침
   const choices = mergeTeachers(
@@ -162,7 +181,7 @@ export function SupervisionForm({
   ];
   const hasTeacher = FLOORS.some((floor) => teachers[floor] !== "");
   // 비어 있는 칸은 버튼을 막지 않고 누를 때 문구로 알림. 수정 화면의 `바뀐 것 없음`만 버튼을 막음
-  const canSave = (!supervision || isChanged) && !submitting;
+  const canSave = (!supervision || isChanged) && !submitting && !isTaken;
 
   // 등록 화면은 `저장하고 계속 등록` 뒤 다음 날짜로 넘어가므로 입력값 자체를 견줌
   const { leaveModal, confirmLeave, leave, markSaved } = useLeaveGuard(
@@ -273,9 +292,11 @@ export function SupervisionForm({
               value={date}
               required
               disabled={submitting}
-              aria-invalid={dateError ? true : undefined}
+              aria-invalid={dateError || isTaken ? true : undefined}
               aria-describedby={
-                dateError ? `${id}-date-hint ${id}-date-error` : `${id}-date-hint`
+                dateError || isTaken
+                  ? `${id}-date-hint ${id}-date-error`
+                  : `${id}-date-hint`
               }
               onChange={(event) => {
                 setDate(event.target.value);
@@ -283,12 +304,12 @@ export function SupervisionForm({
               }}
             />
             <Hint id={`${id}-date-hint`}>
-              같은 날짜가 이미 등록돼 있으면 저장할 때 막힙니다.
+              같은 날짜가 이미 등록돼 있으면 저장할 수 없습니다.
             </Hint>
-            {dateError && (
+            {(dateError || isTaken) && (
               <ErrorText id={`${id}-date-error`} role="alert">
-                {dateError}
-                {duplicateDate === date && (
+                {dateError || "이미 등록된 날짜입니다."}
+                {isTaken && (
                   <ErrorLink href={`/supervisor/${date}/edit`}>
                     그 날짜 수정하기
                   </ErrorLink>
@@ -413,7 +434,7 @@ export function SupervisionForm({
               <SecondaryButton
                 type="submit"
                 data-continue="true"
-                disabled={submitting}
+                disabled={submitting || isTaken}
               >
                 저장하고 계속 등록
               </SecondaryButton>
