@@ -4,8 +4,10 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type FormEvent,
 } from "react";
 import { flushSync } from "react-dom";
@@ -71,6 +73,20 @@ const toMenuText = (meal?: MealResponse): MenuText => ({
   dinner: meal?.dinner.join("\n") ?? "",
 });
 
+// 수정 화면의 `복제해서 새로 등록`이 메뉴를 넘기는 곳. 메뉴는 길어서 주소에 넣지 않음
+const MEAL_COPY_KEY = "admin:meal-copy";
+
+const parseCopiedMenu = (saved: string | null): MenuText | null => {
+  try {
+    const value = JSON.parse(saved ?? "null");
+    return MEAL_TIMES.every(({ key }) => typeof value?.[key] === "string")
+      ? value
+      : null;
+  } catch {
+    return null;
+  }
+};
+
 // 줄바꿈 · 쉼표 · 탭(엑셀에서 가로로 복사)으로 메뉴를 나눔. 닭강정(1,5,6)처럼
 // 괄호 안의 알레르기 번호 쉼표는 나누지 않음. 빈 칸과 앞뒤 공백은 메뉴로 보지 않고,
 // 붙여 넣은 제어 문자는 서버가 받지 않아 연속 공백과 함께 한 칸으로 바꿈
@@ -113,17 +129,19 @@ async function fetchMealOn(date: string, signal?: AbortSignal) {
 }
 
 // 등록과 수정이 같은 폼을 씀. meal이 있으면 수정 화면
-// 등록 화면은 목록·홈의 `입력`에서 넘어온 날짜(initialDate)를 미리 채움
+// 등록 화면은 목록·홈의 `입력`에서 넘어온 날짜(initialDate)와 복제한 메뉴(copiedMenu)를 미리 채움
 export function MealForm({
   meal,
   initialDate = "",
+  copiedMenu,
 }: {
   meal?: MealResponse;
   initialDate?: string;
+  copiedMenu?: MenuText;
 }) {
   const id = useId();
   const startDate = meal?.date ?? initialDate;
-  const initialMenu = toMenuText(meal);
+  const initialMenu = copiedMenu ?? toMenuText(meal);
   const [date, setDate] = useState(startDate);
   const [menu, setMenu] = useState(initialMenu);
   const [dateError, setDateError] = useState("");
@@ -149,7 +167,7 @@ export function MealForm({
       requestRef.current?.abort();
       requestRef.current = null;
       setDate(meal?.date ?? initialDate);
-      setMenu(toMenuText(meal));
+      setMenu(copiedMenu ?? toMenuText(meal));
       setDateError("");
       setDuplicateDate("");
       setSubmitting(false);
@@ -157,7 +175,7 @@ export function MealForm({
       setSaved("");
       setDeleting(false);
     };
-  }, [meal, initialDate]);
+  }, [meal, initialDate, copiedMenu]);
 
   // 날짜를 고르면 저장 전에 그 날짜에 급식이 있는지 확인. 날짜를 빨리 바꾸면 앞 요청을 취소해
   // 마지막 날짜의 결과만 남김. 수정 화면의 자기 날짜는 겹침이 아님.
@@ -199,6 +217,12 @@ export function MealForm({
     "/meal",
   );
   const goToList = () => leave("/meal");
+  // 저장된 메뉴로 새 등록 화면을 채움
+  const copyToNew = () => {
+    if (!meal) return;
+    sessionStorage.setItem(MEAL_COPY_KEY, JSON.stringify(toMenuText(meal)));
+    leave("/meal/new?copy");
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -291,6 +315,15 @@ export function MealForm({
               : "날짜를 골라 급식 메뉴를 등록합니다."}
           </PageDescription>
         </PageHeading>
+        {meal && (
+          <SecondaryButton
+            type="button"
+            disabled={submitting}
+            onClick={() => confirmLeave(copyToNew)}
+          >
+            복제해서 새로 등록
+          </SecondaryButton>
+        )}
       </PageHead>
 
       <MealFormBox onSubmit={handleSubmit} noValidate>
@@ -451,6 +484,30 @@ export function MealForm({
       )}
       {leaveModal}
     </MealPage>
+  );
+}
+
+// 등록 화면. `복제해서 새로 등록`(?copy)으로 왔으면 복제한 메뉴를 채우고 날짜는 비워 둠.
+// 복제한 메뉴는 브라우저 저장소에만 있어 서버 렌더에는 없으므로, 읽히면 폼을 새로 그림
+export function MealNewForm({
+  initialDate,
+  copied,
+}: {
+  initialDate: string;
+  copied: boolean;
+}) {
+  const saved = useSyncExternalStore(
+    () => () => {},
+    () => (copied ? sessionStorage.getItem(MEAL_COPY_KEY) : null),
+    () => null,
+  );
+  const copiedMenu = useMemo(() => parseCopiedMenu(saved) ?? undefined, [saved]);
+  return (
+    <MealForm
+      key={saved ?? ""}
+      initialDate={initialDate}
+      copiedMenu={copiedMenu}
+    />
   );
 }
 
