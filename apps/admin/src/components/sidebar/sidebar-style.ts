@@ -198,6 +198,7 @@ export const SidebarSectionTitle = styled.h2`
 export const SidebarFooter = styled.footer`
   align-items: center;
   display: flex;
+  gap: 12px;
   justify-content: space-between;
   flex: 0 0 auto;
   min-height: 60px;
@@ -207,7 +208,28 @@ export const SidebarFooter = styled.footer`
   line-height: 1.4;
 `;
 
+// 푸터 왼쪽의 이름 · 역할. 긴 이름은 말줄임으로 잘라 로그아웃 버튼을 밀지 않게 함
+export const SidebarAccount = styled.div`
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span:nth-of-type(2) {
+    color: ${Xquare_colors.purple[500]};
+    font-size: 12px;
+    font-weight: 400;
+  }
+`;
+
 export const LogoutButton = styled.button`
+  flex: 0 0 auto;
   appearance: none;
   background: transparent;
   border: 0;

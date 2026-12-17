@@ -11,6 +11,11 @@ export const HomePage = styled.div`
   gap: 20px;
   padding: 48px 58px 64px;
   word-break: keep-all;
+
+  /* 좁은 화면에서는 좌우 여백을 줄여 본문 폭을 확보함 */
+  ${NARROW} {
+    padding: 32px 20px 48px;
+  }
 `;
 
 // 카드 사이는 20px, 머리말과 현황 사이만 32px
@@ -184,6 +189,28 @@ export const TodayList = styled.dl`
     /* 띄어쓰기 없는 긴 글은 keep-all이어도 아무 데서나 줄을 바꿔 화면을 밀지 않게 함 */
     overflow-wrap: anywhere;
   }
+
+  /* 폰 폭에서는 이름표를 값 위에 두어 값 칸이 좁아지지 않게 함 */
+  @media (max-width: 760px) {
+    div {
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    dt {
+      flex-basis: auto;
+    }
+  }
+`;
+
+// 오늘 학사 일정을 한 줄에 하나씩
+export const TodayLines = styled.ul`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 `;
 
 export const IssueList = styled.ul`
