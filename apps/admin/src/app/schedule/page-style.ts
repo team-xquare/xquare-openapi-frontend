@@ -258,7 +258,7 @@ export const NoLesson = styled.span`
 export const ScheduleFormBox = styled.form`
   display: flex;
   flex-direction: column;
-  max-width: 704px;
+  max-width: 944px;
 `;
 
 export const FieldHint = styled.p`
@@ -270,6 +270,9 @@ export const FieldHint = styled.p`
 
 // 비어 있을 때 브라우저가 보여주는 "연도-월-일"을 placeholder처럼 흐리게
 export const DateInput = styled(TitleInput)`
+  /* 달력 아이콘이 날짜에서 너무 멀어지지 않게 함 */
+  max-width: 360px;
+
   &[data-empty] {
     color: ${Xquare_colors.slate[600]};
   }

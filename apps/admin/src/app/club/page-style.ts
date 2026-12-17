@@ -202,7 +202,7 @@ export const Muted = styled.span`
 export const ClubFormBox = styled.form`
   display: flex;
   flex-direction: column;
-  max-width: 824px;
+  max-width: 944px;
 `;
 
 // Figma에서 버튼은 입력 카드 아래 30px에 있음

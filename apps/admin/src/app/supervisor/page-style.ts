@@ -170,11 +170,14 @@ export const Muted = styled.span`
 export const SupervisionFormBox = styled.form`
   display: flex;
   flex-direction: column;
-  max-width: 704px;
+  max-width: 944px;
 `;
 
 // 비어 있을 때(required라 :invalid) 날짜 자리 글자를 안내 문구 색으로 보임
 export const DateInput = styled(TitleInput)`
+  /* 달력 아이콘이 날짜에서 너무 멀어지지 않게 함 */
+  max-width: 360px;
+
   &:invalid {
     color: ${Xquare_colors.slate[400]};
   }
