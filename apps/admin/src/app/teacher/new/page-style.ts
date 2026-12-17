@@ -30,6 +30,7 @@ export const SaveAndContinueButton = styled(SaveButton)`
   background: ${Xquare_colors.white};
   border: 1px solid ${Xquare_colors.slate[400]};
   color: ${Xquare_colors.slate[900]};
+  font-weight: 500;
 
   &:hover:not(:disabled) {
     background: ${Xquare_colors.slate[50]};

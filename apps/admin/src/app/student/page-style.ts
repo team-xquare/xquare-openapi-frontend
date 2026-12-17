@@ -29,7 +29,8 @@ const BUTTON = `
   cursor: pointer;
   display: inline-flex;
   font: inherit;
-  height: 48px;
+  font-size: 15px;
+  height: 44px;
   justify-content: center;
   padding: 0 20px;
   white-space: nowrap;
@@ -113,6 +114,7 @@ export const SearchButton = styled.button`
   background: ${Xquare_colors.white};
   border: ${STRONG_BORDER};
   color: ${Xquare_colors.slate[900]};
+  font-weight: 500;
 `;
 
 export const Notice = styled.p`

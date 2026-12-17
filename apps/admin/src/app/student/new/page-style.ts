@@ -25,11 +25,17 @@ const ACTION_BUTTON = `
   border-radius: 8px;
   display: inline-flex;
   font: inherit;
-  font-size: 14px;
-  font-weight: 400;
-  height: 40px;
+  font-size: 15px;
+  font-weight: 500;
+  height: 44px;
   justify-content: center;
   padding: 0 20px;
+  white-space: nowrap;
+
+  /* 390px에서 등록 화면 버튼 셋이 한 줄에 들어가게 함 */
+  @media (max-width: 600px) {
+    padding: 0 16px;
+  }
 
   /* 저장 · 삭제 요청 중 */
   &:disabled,
@@ -195,6 +201,7 @@ export const ErrorText = styled.p`
 export const Actions = styled.div`
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   margin-top: 6px;
@@ -229,6 +236,7 @@ export const SaveButton = styled.button`
   border: 0;
   color: ${Xquare_colors.white};
   cursor: pointer;
+  font-weight: 700;
 
   &:hover:not(:disabled) {
     background: ${Xquare_colors.purple[700]};

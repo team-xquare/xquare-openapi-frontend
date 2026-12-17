@@ -28,8 +28,8 @@ const BUTTON = `
   cursor: pointer;
   display: inline-flex;
   font: inherit;
-  font-size: 14px;
-  height: 48px;
+  font-size: 15px;
+  height: 44px;
   justify-content: center;
   padding: 0 20px;
   white-space: nowrap;
@@ -104,6 +104,7 @@ export const SearchButton = styled.button`
   background: ${Xquare_colors.white};
   border: ${STRONG_BORDER};
   color: ${Xquare_colors.slate[900]};
+  font-weight: 500;
 `;
 
 // 목록을 불러오지 못했을 때 표 칸 안의 다시 시도 버튼. 검색 버튼과 같은 모양
