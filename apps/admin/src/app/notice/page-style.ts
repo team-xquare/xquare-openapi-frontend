@@ -78,6 +78,12 @@ export const PageHead = styled.header`
   gap: 16px;
   justify-content: space-between;
   margin-bottom: 32px;
+
+  /* 등록 버튼이 설명 자리를 좁혀 여러 줄로 꺾이지 않게 아래로 내림 */
+  ${NARROW} {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 `;
 
 export const PageHeading = styled.div`
