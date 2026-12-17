@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 import { Xquare_colors } from "../../styles/colors";
-import { NARROW } from "../../components/sidebar/sidebar-style";
+import { LAPTOP, NARROW } from "../../components/sidebar/sidebar-style";
 import {
   FormActions,
   NoticeTable,
@@ -165,6 +165,33 @@ export const ClubTable = styled(NoticeTable)`
 
   th:nth-of-type(6) {
     width: auto;
+  }
+
+  /* 노트북 폭에서는 고정 칸 합 820px이 본문보다 넓어, 칸을 글자에 맞게 줄이고 동아리명이 남는 폭을 가짐 */
+  ${LAPTOP} {
+    th:nth-of-type(1) {
+      width: auto;
+    }
+
+    th:nth-of-type(2) {
+      width: 90px;
+    }
+
+    th:nth-of-type(3) {
+      width: 96px;
+    }
+
+    th:nth-of-type(4) {
+      width: 80px;
+    }
+
+    th:nth-of-type(5) {
+      width: 112px;
+    }
+
+    th:nth-of-type(6) {
+      width: 120px;
+    }
   }
 `;
 

@@ -1,7 +1,7 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
-import { NARROW } from "../../components/sidebar/sidebar-style";
+import { LAPTOP, NARROW } from "../../components/sidebar/sidebar-style";
 
 const BORDER_STRONG = `1px solid ${Xquare_colors.slate[400]}`;
 const BORDER_DEFAULT = `1px solid ${Xquare_colors.slate[200]}`;
@@ -186,6 +186,21 @@ export const NoticeTable = styled.table`
 
   th:nth-of-type(4) {
     width: 202px;
+  }
+
+  /* 노트북 폭에서는 나머지 칸을 글자에 맞게 줄여 제목 칸을 넓힘 */
+  ${LAPTOP} {
+    th:nth-of-type(2) {
+      width: 120px;
+    }
+
+    th:nth-of-type(3) {
+      width: 160px;
+    }
+
+    th:nth-of-type(4) {
+      width: 120px;
+    }
   }
 
   td {

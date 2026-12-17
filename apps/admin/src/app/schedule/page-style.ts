@@ -1,6 +1,5 @@
 import styled from "@emotion/styled";
 import { Xquare_colors } from "../../styles/colors";
-import { NARROW } from "../../components/sidebar/sidebar-style";
 import { TitleInput } from "../notice/page-style";
 
 // 머리말, 버튼, 입력칸, 행 동작, 삭제 모달은 공지 화면 스타일(../notice/page-style)을 같이 씀
@@ -190,10 +189,9 @@ export const TimetableControls = styled.div`
 // 교시 · 월~금. 요일 칸이 남는 폭을 똑같이 나눔
 export const TimetableTable = styled.table`
   ${TABLE}
-  /* 좁은 화면에서만 표를 가로 스크롤로 넘기고, 칸이 말줄임으로 뭉개지지 않을 폭을 줌 */
-  ${NARROW} {
-    min-width: 720px;
-  }
+  /* 본문이 이보다 좁으면 요일 칸을 뭉개지 않고 표만 가로로 스크롤 */
+  min-width: 720px;
+
   thead th:first-of-type {
     width: 120px;
   }
