@@ -121,6 +121,8 @@ export interface ApiClientOptions {
   storage: TokenStorage;
   // 토큰 재발급까지 실패해 다시 로그인해야 할 때 (로그인 화면으로 보내기 등)
   onSessionExpired?: () => void;
+  // 토큰을 붙인 요청이 403일 때. 그사이 권한이 바뀌었을 수 있어 화면이 권한을 다시 확인할 수 있게 함
+  onForbidden?: (error: ApiError) => void;
   // 테스트에서 가짜 fetch를 넣을 때
   fetch?: typeof fetch;
   // 같은 저장소를 쓰는 탭끼리 재발급을 하나씩 하게 하는 잠금 이름 (보통 토큰 저장 키)
@@ -464,7 +466,13 @@ export function createApiClient(options: ApiClientOptions) {
       response = await send(path, prepared, retryToken);
     }
 
-    if (!response.ok) throw await toError(response);
+    if (!response.ok) {
+      const error = await toError(response);
+      if (useAuth && usedToken && response.status === 403) {
+        options.onForbidden?.(error);
+      }
+      throw error;
+    }
     init.onResponse?.(response);
     return parse<T>(response);
   }

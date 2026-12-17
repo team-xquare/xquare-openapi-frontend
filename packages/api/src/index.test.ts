@@ -258,6 +258,28 @@ test("INVALID_TOKEN이 아닌 401 · 403은 재발급하지 않고 그대로 던
   assert.deepEqual(current(), OLD);
 });
 
+test("토큰을 붙인 요청이 403이면 onForbidden을 부르고, 토큰 없이 보낸 요청은 부르지 않음", async () => {
+  const { storage } = memoryStorage(OLD);
+  const { fetchFn } = fakeFetch(() =>
+    json(403, { code: "FORBIDDEN", message: "권한이 없습니다." }),
+  );
+  const forbidden: string[] = [];
+  const api = createApiClient({
+    baseUrl: BASE,
+    storage,
+    fetch: fetchFn,
+    onForbidden: (error) => {
+      forbidden.push(error.code);
+    },
+  });
+
+  await assert.rejects(api.delete("/students/1"), ApiError);
+  assert.deepEqual(forbidden, ["FORBIDDEN"]);
+
+  await assert.rejects(api.get("/public", { auth: false }), ApiError);
+  assert.deepEqual(forbidden, ["FORBIDDEN"]);
+});
+
 test("재발급 뒤에도 401이면 더 반복하지 않고 에러를 던짐", async () => {
   const { storage, current } = memoryStorage(OLD);
   let expired = 0;
