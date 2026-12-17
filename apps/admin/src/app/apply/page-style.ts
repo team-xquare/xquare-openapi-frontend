@@ -1,5 +1,4 @@
 import styled from "@emotion/styled";
-import { NARROW } from "../../components/sidebar/sidebar-style";
 import { Xquare_colors } from "../../styles/colors";
 import type { AccessTier } from "./apply-content";
 
@@ -118,10 +117,8 @@ export const CellStatus = styled.div`
 `;
 
 export const ApplicationTable = styled.table`
-  /* 좁은 화면에서는 칸이 글자 한두 개로 뭉개지지 않게 최소 폭을 두고 표만 가로로 스크롤 */
-  ${NARROW} {
-    min-width: 760px;
-  }
+  /* 칸이 7개라 사이드바를 펼친 1024~1439px에서도 뭉개지지 않게 최소 폭을 두고 표만 가로로 스크롤 */
+  min-width: 960px;
 
   border-collapse: collapse;
   table-layout: fixed;
@@ -138,23 +135,22 @@ export const ApplicationTable = styled.table`
     text-align: left;
   }
 
-  th:nth-of-type(1) {
-    width: 34%;
-  }
   th:nth-of-type(2) {
     width: 7%;
   }
   th:nth-of-type(3) {
-    width: 12%;
+    width: 11%;
   }
   th:nth-of-type(4) {
     width: 10%;
   }
-  th:nth-of-type(5) {
-    width: 19%;
-  }
+  /* 날짜 "2026-11-24 19:39"가 잘리지 않는 폭. 남는 폭은 프로젝트 칸이 가짐 */
+  th:nth-of-type(5),
   th:nth-of-type(6) {
-    width: 18%;
+    width: 168px;
+  }
+  th:nth-of-type(7) {
+    width: 12%;
   }
 
   td {

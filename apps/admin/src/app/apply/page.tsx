@@ -259,6 +259,7 @@ export default function ApplyListPage() {
               <th scope="col">상태</th>
               <th scope="col">신청자</th>
               <th scope="col">신청일시</th>
+              <th scope="col">처리일시</th>
               <th scope="col">구분</th>
             </tr>
           </thead>
@@ -288,6 +289,7 @@ export default function ApplyListPage() {
                   </td>
                   <td>{application.applicantName ?? "—"}</td>
                   <td>{application.appliedAt}</td>
+                  <td>{application.decidedAt ?? "—"}</td>
                   <td>
                     {application.applicationType
                       ? TYPE_LABELS[application.applicationType]
@@ -298,7 +300,7 @@ export default function ApplyListPage() {
             })}
             {rows.length === 0 && (
               <tr>
-                <EmptyCell colSpan={6}>
+                <EmptyCell colSpan={7}>
                   {errorHere ? (
                     <CellStatus role="alert">
                       {errorHere}
