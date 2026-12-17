@@ -40,7 +40,8 @@ import {
   FilterBar,
   FilterSelect,
   Heading,
-  LeaderBadge,
+  LeaderTag,
+  NameCell,
   Notice,
   OfficeInput,
   PageDescription,
@@ -250,7 +251,6 @@ export default function TeacherListPage() {
               <th>교무실</th>
               <th>직책</th>
               <th>담당 동아리</th>
-              <th>부장</th>
               <th>관리</th>
             </tr>
           </thead>
@@ -262,9 +262,12 @@ export default function TeacherListPage() {
                 onAuxClick={openRowLinkInNewTab}
               >
                 <td>
-                  <RowLink href={`/teacher/${teacher.id}/edit`} data-row-link>
-                    {teacher.name}
-                  </RowLink>
+                  <NameCell>
+                    <RowLink href={`/teacher/${teacher.id}/edit`} data-row-link>
+                      {teacher.name}
+                    </RowLink>
+                    {teacher.isManager && <LeaderTag>부장</LeaderTag>}
+                  </NameCell>
                 </td>
                 <td>
                   {formatHomeroom(teacher) ?? <Unassigned>담임 아님</Unassigned>}
@@ -291,7 +294,6 @@ export default function TeacherListPage() {
                     <Unassigned>없음</Unassigned>
                   )}
                 </td>
-                <td>{teacher.isManager && <LeaderBadge>부장</LeaderBadge>}</td>
                 <td>
                   <RowActions>
                     <RowEditLink
@@ -313,7 +315,7 @@ export default function TeacherListPage() {
             ))}
             {rows.length === 0 && (
               <tr>
-                <EmptyCell colSpan={8}>
+                <EmptyCell colSpan={7}>
                   {loadError ? (
                     <CellStatus role="alert">
                       {loadError}

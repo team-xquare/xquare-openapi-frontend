@@ -1,7 +1,6 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
-import { NARROW } from "../../components/sidebar/sidebar-style";
 
 const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
 const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
@@ -121,10 +120,8 @@ export const TeacherTable = styled.table`
   table-layout: fixed;
   width: 100%;
 
-  /* 좁은 화면에서만 표를 가로 스크롤로 넘기고, 칸이 말줄임으로 뭉개지지 않을 폭을 줌 */
-  ${NARROW} {
-    min-width: 960px;
-  }
+  /* 본문이 이보다 좁으면 칸이 말줄임으로 뭉개지지 않게 표만 가로로 스크롤 */
+  min-width: 960px;
 
   th {
     background: ${Xquare_colors.slate[50]};
@@ -138,28 +135,25 @@ export const TeacherTable = styled.table`
   }
 
   th:nth-of-type(1) {
-    width: 10%;
+    width: 16%;
   }
   th:nth-of-type(2) {
-    width: 12%;
+    width: 13%;
   }
   th:nth-of-type(3) {
-    width: 10%;
+    width: 11%;
   }
   th:nth-of-type(4) {
-    width: 12%;
+    width: 14%;
   }
   th:nth-of-type(5) {
-    width: 12%;
+    width: 13%;
   }
   th:nth-of-type(6) {
-    width: 12%;
+    width: 17%;
   }
   th:nth-of-type(7) {
-    width: 8%;
-  }
-  th:nth-of-type(8) {
-    width: 14%;
+    width: 16%;
   }
 
   td {
@@ -178,14 +172,29 @@ export const Unassigned = styled.span`
   color: ${Xquare_colors.slate[400]};
 `;
 
-export const LeaderBadge = styled.span`
-  background: ${Xquare_colors.purple[100]};
-  border-radius: 999px;
-  color: ${Xquare_colors.purple[400]};
-  display: inline-flex;
-  font-size: 13px;
-  font-weight: 700;
-  padding: 6px 12px;
+// 이름 옆에 부장 태그를 둠. 이름이 길면 태그 대신 이름을 줄임
+export const NameCell = styled.div`
+  align-items: center;
+  display: flex;
+  gap: 8px;
+
+  a {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+`;
+
+// user 앱 태그처럼 배경 없는 얇은 테두리 태그
+export const LeaderTag = styled.span`
+  border: 1px solid ${Xquare_colors.slate[400]};
+  border-radius: 4px;
+  color: ${Xquare_colors.slate[600]};
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  padding: 1px 8px;
 `;
 
 export const EmptyCell = styled.td`
