@@ -41,9 +41,9 @@ import {
 } from "./page-style";
 
 const ACCESS_TEXT = {
-  공개: "공개 — 이메일 인증·승인 없이 신청하면 바로 사용",
-  교내: "교내 — 신청하면 자동 승인",
-  제한: "제한 — 개인정보가 들어가거나 민감한 데이터라 관리자 승인이 있어야 호출할 수 있습니다",
+  공개: "공개 — 인증 · 승인 없이 바로 사용",
+  교내: "교내 — 이메일 인증 후 자동 승인",
+  제한: "제한 — 개인정보가 들어 있어 관리자가 승인해야 사용",
 } as const;
 
 // 공개 · 교내는 신청하면 바로 승인되므로 처리 시각 대신 이 문구를 보여 줌
@@ -249,7 +249,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
           <dd>{fieldLabel(shown.field)}</dd>
         </DetailRow>
         <DetailRow>
-          <dt>접근 단계</dt>
+          <dt>단계</dt>
           <dd>
             <TierValue $tier={tier}>
               {ACCESS_TEXT[tier]}
