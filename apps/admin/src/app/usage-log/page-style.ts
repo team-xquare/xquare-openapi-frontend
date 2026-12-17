@@ -134,10 +134,8 @@ export const SearchButton = styled.button`
 `;
 
 export const UsageTable = styled.table`
-  /* 좁은 화면에서는 칸이 글자 한두 개로 뭉개지지 않게 최소 폭을 두고 표만 가로로 스크롤 */
-  ${NARROW} {
-    min-width: 900px;
-  }
+  /* 칸이 8개라 사이드바를 펼친 1024~1439px에서도 뭉개지지 않게 최소 폭을 두고 표만 가로로 스크롤 */
+  min-width: 1020px;
 
   border-collapse: collapse;
   table-layout: fixed;
@@ -154,31 +152,21 @@ export const UsageTable = styled.table`
     text-align: left;
   }
 
-  /* 본문 884px(1280px 화면)에서 시각·메서드·응답 코드·응답 시간이 잘리지 않게 나눈 비율.
-     경로 · 프로젝트 · 키 · 신청자 열은 길면 말줄임으로 줄입니다. */
+  /* 시각 · 메서드 · 응답 코드 · 응답 시간 · 번호 · 키가 잘리지 않는 폭. 남는 폭은 경로 칸이 가짐 */
   th:nth-of-type(1) {
-    width: 18%;
+    width: 152px;
   }
-  th:nth-of-type(2) {
-    width: 8%;
-  }
-  th:nth-of-type(3) {
-    width: 26%;
-  }
-  th:nth-of-type(4) {
-    width: 9%;
-  }
+  th:nth-of-type(2),
   th:nth-of-type(5) {
-    width: 9%;
+    width: 92px;
   }
-  th:nth-of-type(6) {
-    width: 9%;
+  th:nth-of-type(4),
+  th:nth-of-type(6),
+  th:nth-of-type(8) {
+    width: 84px;
   }
   th:nth-of-type(7) {
-    width: 12%;
-  }
-  th:nth-of-type(8) {
-    width: 9%;
+    width: 148px;
   }
 
   td {
