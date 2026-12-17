@@ -33,6 +33,11 @@ export const UsagePage = styled.div`
   min-height: 100vh;
   padding: 48px 58px 64px;
   word-break: keep-all;
+
+  /* 좁은 화면에서는 좌우 여백을 줄여 본문 폭을 확보함 */
+  ${NARROW} {
+    padding: 32px 20px 48px;
+  }
 `;
 
 export const PageHead = styled.header`
