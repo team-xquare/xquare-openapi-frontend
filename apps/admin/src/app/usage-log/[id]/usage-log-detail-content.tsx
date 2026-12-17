@@ -10,7 +10,7 @@ import {
   usageLogErrorMessage,
   type UsageLogDetail,
 } from "../usage-log-content";
-import { SearchButton, Status } from "../page-style";
+import { RoutePath, SearchButton, Status } from "../page-style";
 import {
   ActionBar,
   BackLink,
@@ -132,7 +132,7 @@ export function UsageLogDetailContent({ id }: { id: string }) {
         <DetailRow>
           <dt>API</dt>
           <dd>
-            {log.method} {log.route}
+            {log.method} <RoutePath>{log.route}</RoutePath>
           </dd>
         </DetailRow>
         <DetailRow>

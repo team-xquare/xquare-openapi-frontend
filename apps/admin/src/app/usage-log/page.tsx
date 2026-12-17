@@ -41,6 +41,7 @@ import {
   PageDescription,
   PageHead,
   PageTitle,
+  RoutePath,
   SearchButton,
   SearchInput,
   Status,
@@ -396,7 +397,9 @@ export default function UsageLogPage() {
                   </RowLink>
                 </td>
                 <td>{log.method}</td>
-                <td title={log.route}>{log.route}</td>
+                <td title={log.route}>
+                  <RoutePath>{log.route}</RoutePath>
+                </td>
                 <td>
                   <Status ok={log.status < 400}>{log.status}</Status>
                 </td>

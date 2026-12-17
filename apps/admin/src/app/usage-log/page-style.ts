@@ -181,6 +181,12 @@ export const UsageTable = styled.table`
   }
 `;
 
+// API 경로. user 앱 Xquare_fonts.mono에서 admin이 불러오지 않는 Roboto Mono만 뺀 글꼴
+export const RoutePath = styled.span`
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+`;
+
 // 응답 코드는 성공이면 초록, 실패면 빨강으로 구분
 export const Status = styled.span<{ ok: boolean }>`
   color: ${({ ok }) => (ok ? OK_COLOR : Xquare_colors.red[600])};
