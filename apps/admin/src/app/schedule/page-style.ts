@@ -1,6 +1,5 @@
 import styled from "@emotion/styled";
 import { Xquare_colors } from "../../styles/colors";
-import { NARROW } from "../../components/sidebar/sidebar-style";
 import { TitleInput } from "../notice/page-style";
 
 // 머리말, 버튼, 입력칸, 행 동작, 삭제 모달은 공지 화면 스타일(../notice/page-style)을 같이 씀
@@ -163,17 +162,16 @@ const TABLE = `
 // 날짜 · 제목 · 설명 · 관리. 설명 칸이 남는 폭을 채움
 export const ScheduleTable = styled.table`
   ${TABLE}
-  /* 좁은 화면에서만 표를 가로 스크롤로 넘기고, 칸이 말줄임으로 뭉개지지 않을 폭을 줌 */
-  ${NARROW} {
-    min-width: 844px;
-  }
+  /* 본문이 이보다 좁으면 제목 · 설명 칸을 뭉개지 않고 표만 가로로 스크롤 */
+  min-width: 760px;
 
+  /* 여러 날 일정 "2026-11-30 ~ 2026-12-04"가 끝나는 날까지 다 보이는 폭 */
   th:nth-of-type(1) {
-    width: 160px;
+    width: 216px;
   }
 
   th:nth-of-type(2) {
-    width: 360px;
+    width: 36%;
   }
 
   th:nth-of-type(4) {
@@ -191,10 +189,9 @@ export const TimetableControls = styled.div`
 // 교시 · 월~금. 요일 칸이 남는 폭을 똑같이 나눔
 export const TimetableTable = styled.table`
   ${TABLE}
-  /* 좁은 화면에서만 표를 가로 스크롤로 넘기고, 칸이 말줄임으로 뭉개지지 않을 폭을 줌 */
-  ${NARROW} {
-    min-width: 720px;
-  }
+  /* 본문이 이보다 좁으면 요일 칸을 뭉개지 않고 표만 가로로 스크롤 */
+  min-width: 720px;
+
   thead th:first-of-type {
     width: 120px;
   }
@@ -261,7 +258,7 @@ export const NoLesson = styled.span`
 export const ScheduleFormBox = styled.form`
   display: flex;
   flex-direction: column;
-  max-width: 704px;
+  max-width: 944px;
 `;
 
 export const FieldHint = styled.p`
@@ -273,6 +270,9 @@ export const FieldHint = styled.p`
 
 // 비어 있을 때 브라우저가 보여주는 "연도-월-일"을 placeholder처럼 흐리게
 export const DateInput = styled(TitleInput)`
+  /* 달력 아이콘이 날짜에서 너무 멀어지지 않게 함 */
+  max-width: 360px;
+
   &[data-empty] {
     color: ${Xquare_colors.slate[600]};
   }

@@ -1,7 +1,7 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
-import { NARROW } from "../../components/sidebar/sidebar-style";
+import { LAPTOP, NARROW } from "../../components/sidebar/sidebar-style";
 
 const BORDER_STRONG = `1px solid ${Xquare_colors.slate[400]}`;
 const BORDER_DEFAULT = `1px solid ${Xquare_colors.slate[200]}`;
@@ -70,6 +70,11 @@ export const NoticePage = styled.div`
   flex-direction: column;
   padding: 48px 58px 64px;
   word-break: keep-all;
+
+  /* 좁은 화면에서 좌우 여백 58px은 본문 자리를 너무 먹어 줄임 */
+  ${NARROW} {
+    padding: 32px 20px 48px;
+  }
 `;
 
 export const PageHead = styled.header`
@@ -78,6 +83,12 @@ export const PageHead = styled.header`
   gap: 16px;
   justify-content: space-between;
   margin-bottom: 32px;
+
+  /* 등록 버튼이 설명 자리를 좁혀 여러 줄로 꺾이지 않게 아래로 내림 */
+  ${NARROW} {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 `;
 
 export const PageHeading = styled.div`
@@ -188,6 +199,21 @@ export const NoticeTable = styled.table`
     width: 202px;
   }
 
+  /* 노트북 폭에서는 나머지 칸을 글자에 맞게 줄여 제목 칸을 넓힘 */
+  ${LAPTOP} {
+    th:nth-of-type(2) {
+      width: 120px;
+    }
+
+    th:nth-of-type(3) {
+      width: 160px;
+    }
+
+    th:nth-of-type(4) {
+      width: 120px;
+    }
+  }
+
   td {
     border-bottom: ${BORDER_DEFAULT};
     color: ${Xquare_colors.slate[900]};
@@ -291,12 +317,15 @@ export const FormNote = styled.div`
 export const FormActions = styled.div`
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   justify-content: space-between;
   padding-top: 30px;
 `;
 
 export const ActionGroup = styled.div`
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 `;
 

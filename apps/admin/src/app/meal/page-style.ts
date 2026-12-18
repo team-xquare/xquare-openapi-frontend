@@ -1,12 +1,10 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
-import { RowDeleteButton } from "../../components/row-link";
 import { NARROW } from "../../components/sidebar/sidebar-style";
 import {
   ContentTextarea,
   FormActions,
-  NoticePage,
   NoticeTable,
   SecondaryButton,
   TitleInput,
@@ -18,13 +16,6 @@ const BORDER_STRONG = `1px solid ${Xquare_colors.slate[400]}`;
 
 // Figma 급식 목록의 `미등록` 글자색. 색상 토큰에 없어 이 화면에만 둠
 const WARNING_TEXT = "#B45309";
-
-// 좁은 화면에서 좌우 여백 58px은 표 자리를 너무 먹어 줄임
-export const MealPage = styled(NoticePage)`
-  ${NARROW} {
-    padding: 32px 20px 48px;
-  }
-`;
 
 export const FilterBar = styled.form`
   align-items: center;
@@ -154,23 +145,17 @@ export const MenuNone = styled.span`
   color: ${Xquare_colors.slate[400]};
 `;
 
-// 지우는 버튼이 목록에서 튀지 않게 평소엔 회색, 올렸을 때만 빨강
-export const MealDeleteButton = styled(RowDeleteButton)`
-  color: ${Xquare_colors.slate[600]};
-
-  &:hover {
-    color: ${Xquare_colors.red[600]};
-  }
-`;
-
 export const MealFormBox = styled.form`
   display: flex;
   flex-direction: column;
-  max-width: 824px;
+  max-width: 944px;
 `;
 
 // 비어 있을 때(required라 :invalid) 날짜 자리 글자를 안내 문구 색으로 보임
 export const DateInput = styled(TitleInput)`
+  /* 달력 아이콘이 날짜에서 너무 멀어지지 않게 함 */
+  max-width: 360px;
+
   &:invalid {
     color: ${Xquare_colors.slate[400]};
   }

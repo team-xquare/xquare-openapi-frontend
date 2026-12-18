@@ -49,12 +49,18 @@ export const RowEditLink = styled(Link)`
   color: ${Xquare_colors.purple[400]};
 `;
 
+// 행마다 반복되는 삭제가 목록에서 튀지 않게 평소엔 회색, 올리거나 키보드로 왔을 때만 빨강
 export const RowDeleteButton = styled.button`
   ${ROW_ACTION_HIT_AREA}
   appearance: none;
   background: transparent;
   border: 0;
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_colors.slate[600]};
   cursor: pointer;
   font-weight: 500;
+
+  &:hover,
+  &:focus-visible {
+    color: ${Xquare_colors.red[600]};
+  }
 `;

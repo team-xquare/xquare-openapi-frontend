@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 import { Xquare_colors } from "../../styles/colors";
-import { NARROW } from "../../components/sidebar/sidebar-style";
+import { LAPTOP, NARROW } from "../../components/sidebar/sidebar-style";
 import { FormActions, NoticeTable, TitleInput } from "../notice/page-style";
 
 // 머리말, 버튼, 입력칸, 폼 카드, 삭제 모달은 공지 화면 스타일(../notice/page-style)을 같이 씀
@@ -133,17 +133,24 @@ export const SupervisionTable = styled(NoticeTable)`
     width: auto;
   }
 
-  /* 사이드바를 펼친 노트북 폭(1024~1439px)은 본문이 870px 안팎이라 고정 칸 합 920px이 넘침.
-     이 폭에서는 날짜 · 층 칸을 줄여 관리 칸이 120px 이상 남게 함 */
-  @media (min-width: 1024px) and (max-width: 1439.98px) {
+  /* 노트북 폭에서는 고정 칸 합 920px이 본문보다 넓어, 칸을 글자에 맞게 줄이고 층 칸이 남는 폭을 나눠 가짐 */
+  ${LAPTOP} {
     th:nth-of-type(1) {
-      width: 130px;
+      width: 120px;
+    }
+
+    th:nth-of-type(2) {
+      width: 64px;
     }
 
     th:nth-of-type(3),
     th:nth-of-type(4),
     th:nth-of-type(5) {
-      width: 160px;
+      width: auto;
+    }
+
+    th:nth-of-type(6) {
+      width: 120px;
     }
   }
 
@@ -163,11 +170,14 @@ export const Muted = styled.span`
 export const SupervisionFormBox = styled.form`
   display: flex;
   flex-direction: column;
-  max-width: 704px;
+  max-width: 944px;
 `;
 
 // 비어 있을 때(required라 :invalid) 날짜 자리 글자를 안내 문구 색으로 보임
 export const DateInput = styled(TitleInput)`
+  /* 달력 아이콘이 날짜에서 너무 멀어지지 않게 함 */
+  max-width: 360px;
+
   &:invalid {
     color: ${Xquare_colors.slate[400]};
   }
