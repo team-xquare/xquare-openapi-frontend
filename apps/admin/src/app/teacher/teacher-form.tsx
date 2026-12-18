@@ -52,6 +52,7 @@ import {
   SaveButton,
   SmallLink,
 } from "../student/new/page-style";
+import { SelectBox } from "../club/page-style";
 import {
   BottomActions,
   Checkbox,
@@ -63,6 +64,7 @@ import {
   SelectionNote,
   TeacherField as Field,
   TeacherFieldLabel as FieldLabel,
+  TeacherSelect as Select,
   TwoFields,
 } from "./new/page-style";
 
@@ -328,23 +330,26 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
           <FieldLabel htmlFor={`${id}-subject`}>
             담당 과목<Required>*</Required>
           </FieldLabel>
-          <select
-            id={`${id}-subject`}
-            aria-describedby={`${id}-subject-note`}
-            required
-            disabled={submitting}
-            value={subject}
-            onChange={(event) =>
-              setSubject(event.target.value as TeacherSubject | "")
-            }
-          >
-            <option value="">과목을 선택하세요</option>
-            {TEACHER_SUBJECTS.map((option) => (
-              <option key={option} value={option}>
-                {TEACHER_SUBJECT_LABELS[option]}
-              </option>
-            ))}
-          </select>
+          <SelectBox>
+            <Select
+              id={`${id}-subject`}
+              aria-describedby={`${id}-subject-note`}
+              required
+              disabled={submitting}
+              value={subject}
+              data-empty={subject === "" ? "" : undefined}
+              onChange={(event) =>
+                setSubject(event.target.value as TeacherSubject | "")
+              }
+            >
+              <option value="">과목을 선택하세요</option>
+              {TEACHER_SUBJECTS.map((option) => (
+                <option key={option} value={option}>
+                  {TEACHER_SUBJECT_LABELS[option]}
+                </option>
+              ))}
+            </Select>
+          </SelectBox>
           <SelectionNote id={`${id}-subject-note`}>
             {TEACHER_SUBJECT_NOTE}
           </SelectionNote>
@@ -387,23 +392,26 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
           <FieldLabel htmlFor={`${id}-position`}>
             직책<Required>*</Required>
           </FieldLabel>
-          <select
-            id={`${id}-position`}
-            aria-describedby={`${id}-position-note`}
-            required
-            disabled={submitting}
-            value={position}
-            onChange={(event) =>
-              setPosition(event.target.value as TeacherPosition | "")
-            }
-          >
-            <option value="">직책을 선택하세요</option>
-            {TEACHER_POSITIONS.map((option) => (
-              <option key={option} value={option}>
-                {TEACHER_POSITION_LABELS[option]}
-              </option>
-            ))}
-          </select>
+          <SelectBox>
+            <Select
+              id={`${id}-position`}
+              aria-describedby={`${id}-position-note`}
+              required
+              disabled={submitting}
+              value={position}
+              data-empty={position === "" ? "" : undefined}
+              onChange={(event) =>
+                setPosition(event.target.value as TeacherPosition | "")
+              }
+            >
+              <option value="">직책을 선택하세요</option>
+              {TEACHER_POSITIONS.map((option) => (
+                <option key={option} value={option}>
+                  {TEACHER_POSITION_LABELS[option]}
+                </option>
+              ))}
+            </Select>
+          </SelectBox>
           <SelectionNote id={`${id}-position-note`}>
             {TEACHER_POSITION_NOTE}
           </SelectionNote>
@@ -434,37 +442,43 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
           <Field>
             <FieldLabel htmlFor={`${id}-grade`}>담당 학년</FieldLabel>
             {/* 담임이면 학년 · 반을 둘 다 골라야 저장됨 */}
-            <select
-              id={`${id}-grade`}
-              required={isHomeroom}
-              disabled={!isHomeroom || submitting}
-              value={grade}
-              onChange={(event) => setGrade(event.target.value)}
-            >
-              <option value="">선택</option>
-              {TEACHER_GRADES.map((option) => (
-                <option key={option} value={option}>
-                  {option}학년
-                </option>
-              ))}
-            </select>
+            <SelectBox>
+              <Select
+                id={`${id}-grade`}
+                required={isHomeroom}
+                disabled={!isHomeroom || submitting}
+                value={grade}
+                data-empty={grade === "" ? "" : undefined}
+                onChange={(event) => setGrade(event.target.value)}
+              >
+                <option value="">선택</option>
+                {TEACHER_GRADES.map((option) => (
+                  <option key={option} value={option}>
+                    {option}학년
+                  </option>
+                ))}
+              </Select>
+            </SelectBox>
           </Field>
           <Field>
             <FieldLabel htmlFor={`${id}-class`}>담당 반</FieldLabel>
-            <select
-              id={`${id}-class`}
-              required={isHomeroom}
-              disabled={!isHomeroom || submitting}
-              value={classNumber}
-              onChange={(event) => setClassNumber(event.target.value)}
-            >
-              <option value="">선택</option>
-              {classNumbers.map((option) => (
-                <option key={option} value={option}>
-                  {option}반
-                </option>
-              ))}
-            </select>
+            <SelectBox>
+              <Select
+                id={`${id}-class`}
+                required={isHomeroom}
+                disabled={!isHomeroom || submitting}
+                value={classNumber}
+                data-empty={classNumber === "" ? "" : undefined}
+                onChange={(event) => setClassNumber(event.target.value)}
+              >
+                <option value="">선택</option>
+                {classNumbers.map((option) => (
+                  <option key={option} value={option}>
+                    {option}반
+                  </option>
+                ))}
+              </Select>
+            </SelectBox>
           </Field>
         </TwoFields>
         <Note>담임 체크를 끄면 두 칸이 빈 값으로 저장됩니다.</Note>

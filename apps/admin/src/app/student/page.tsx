@@ -21,7 +21,6 @@ import { Pager } from "@/components/pager";
 import {
   EmptyCell,
   FilterBar,
-  FilterSelect,
   Heading,
   Notice,
   PageDescription,
@@ -34,6 +33,7 @@ import {
   StudentPage,
   StudentTable,
 } from "./page-style";
+import { Select, SelectBox } from "../club/page-style";
 import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 
 const PAGE_SIZE = 20;
@@ -173,27 +173,31 @@ export default function StudentListPage() {
           aria-label="학생 이름 또는 학번 검색"
           onChange={(event) => setKeyword(event.target.value)}
         />
-        <FilterSelect
-          aria-label="학년 필터"
-          value={grade}
-          onChange={(event) => setGrade(event.target.value)}
-        >
-          <option value="all">학년 전체</option>
-          <option value="1">1학년</option>
-          <option value="2">2학년</option>
-          <option value="3">3학년</option>
-        </FilterSelect>
-        <FilterSelect
-          aria-label="반 필터"
-          value={classNumber}
-          onChange={(event) => setClassNumber(event.target.value)}
-        >
-          <option value="all">반 전체</option>
-          <option value="1">1반</option>
-          <option value="2">2반</option>
-          <option value="3">3반</option>
-          <option value="4">4반</option>
-        </FilterSelect>
+        <SelectBox width={196}>
+          <Select
+            aria-label="학년 필터"
+            value={grade}
+            onChange={(event) => setGrade(event.target.value)}
+          >
+            <option value="all">학년 전체</option>
+            <option value="1">1학년</option>
+            <option value="2">2학년</option>
+            <option value="3">3학년</option>
+          </Select>
+        </SelectBox>
+        <SelectBox width={196}>
+          <Select
+            aria-label="반 필터"
+            value={classNumber}
+            onChange={(event) => setClassNumber(event.target.value)}
+          >
+            <option value="all">반 전체</option>
+            <option value="1">1반</option>
+            <option value="2">2반</option>
+            <option value="3">3반</option>
+            <option value="4">4반</option>
+          </Select>
+        </SelectBox>
         <SearchButton type="submit">검색</SearchButton>
       </FilterBar>
 

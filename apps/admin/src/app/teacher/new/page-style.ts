@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import { Xquare_colors } from "../../../styles/colors";
+import { Select } from "../../club/page-style";
 import {
   Actions,
   Field,
@@ -12,11 +13,24 @@ import {
 export const TeacherField = Field.withComponent("div");
 export const TeacherFieldLabel = FieldLabel.withComponent("label");
 
+// 동아리 폼과 같은 선택 상자. 고를 수 없을 때만 회색으로 채움
+export const TeacherSelect = styled(Select)`
+  font-weight: 400;
+
+  &:disabled {
+    background: ${Xquare_colors.slate[200]};
+    border-color: ${Xquare_colors.slate[200]};
+    color: ${Xquare_colors.slate[600]};
+    opacity: 1;
+  }
+`;
+
 // 저장 버튼 옆의 `저장하고 계속 등록`. 저장 버튼과 같은 크기에 보조 버튼 색을 씀
 export const SaveAndContinueButton = styled(SaveButton)`
   background: ${Xquare_colors.white};
   border: 1px solid ${Xquare_colors.slate[400]};
   color: ${Xquare_colors.slate[900]};
+  font-weight: 500;
 
   &:hover:not(:disabled) {
     background: ${Xquare_colors.slate[50]};
@@ -87,13 +101,13 @@ export const TwoFields = styled.div`
 export const BottomActions = styled(Actions)`
   justify-content: flex-start;
   margin-top: 34px;
-  max-width: 810px;
+  max-width: 944px;
   width: 100%;
 `;
 
 export const EditBottomActions = styled(Actions)`
   margin-top: 34px;
-  max-width: 810px;
+  max-width: 944px;
   width: 100%;
 `;
 

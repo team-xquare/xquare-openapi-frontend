@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../../styles/colors";
+import { NARROW } from "../../../components/sidebar/sidebar-style";
 
 const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
 const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
@@ -25,11 +26,17 @@ const ACTION_BUTTON = `
   border-radius: 8px;
   display: inline-flex;
   font: inherit;
-  font-size: 14px;
-  font-weight: 400;
-  height: 40px;
+  font-size: 15px;
+  font-weight: 500;
+  height: 44px;
   justify-content: center;
   padding: 0 20px;
+  white-space: nowrap;
+
+  /* 390px에서 등록 화면 버튼 셋이 한 줄에 들어가게 함 */
+  @media (max-width: 600px) {
+    padding: 0 16px;
+  }
 
   /* 저장 · 삭제 요청 중 */
   &:disabled,
@@ -45,7 +52,7 @@ export const RegisterPage = styled.div`
   padding: 48px 58px 64px;
   word-break: keep-all;
 
-  @media (max-width: 760px) {
+  ${NARROW} {
     padding: 32px 20px 48px;
   }
 `;
@@ -67,6 +74,7 @@ export const PageDescription = styled.p`
   color: ${Xquare_colors.slate[600]};
   font-size: 15px;
   margin: 0;
+  overflow-wrap: anywhere;
 `;
 
 export const RegisterForm = styled.form`
@@ -75,7 +83,7 @@ export const RegisterForm = styled.form`
   display: flex;
   flex-direction: column;
   gap: 28px;
-  max-width: 810px;
+  max-width: 944px;
   padding: 36px 38px;
 
   @media (max-width: 760px) {
@@ -101,8 +109,7 @@ export const Field = styled.label`
   font-size: 14px;
   font-weight: 700;
   gap: 8px;
-  input,
-  select {
+  input {
     ${CONTROL}
   }
 `;
@@ -152,7 +159,9 @@ export const ClubRow = styled.div`
     align-items: stretch;
     flex-direction: column;
 
+    /* 세로로 쌓이면 flex: 1이 높이에 걸려 칸이 눌림 */
     input {
+      flex: none;
       width: 100%;
     }
   }
@@ -196,6 +205,7 @@ export const ErrorText = styled.p`
 export const Actions = styled.div`
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   margin-top: 6px;
@@ -230,6 +240,7 @@ export const SaveButton = styled.button`
   border: 0;
   color: ${Xquare_colors.white};
   cursor: pointer;
+  font-weight: 700;
 
   &:hover:not(:disabled) {
     background: ${Xquare_colors.purple[700]};

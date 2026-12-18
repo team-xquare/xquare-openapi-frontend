@@ -36,11 +36,12 @@ import {
   formatHomeroom,
 } from "./teacher-content";
 import {
+  Dash,
   EmptyCell,
   FilterBar,
-  FilterSelect,
   Heading,
-  LeaderBadge,
+  LeaderTag,
+  NameCell,
   Notice,
   OfficeInput,
   PageDescription,
@@ -52,8 +53,9 @@ import {
   SearchInput,
   TeacherPage,
   TeacherTable,
-  Unassigned,
 } from "./page-style";
+import { Select, SelectBox } from "../club/page-style";
+import { VisuallyHidden } from "../notice/page-style";
 import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 
 const PAGE_SIZE = 20;
@@ -66,6 +68,16 @@ const FILTER_SUBJECTS: TeacherSubject[] = [
   "ALGEBRA",
   "MUSIC",
 ];
+
+// 빈 칸은 "—"로 보이고, 스크린리더에는 뜻을 읽어 줌
+function Unassigned({ label }: { label: string }) {
+  return (
+    <>
+      <Dash aria-hidden="true">—</Dash>
+      <VisuallyHidden>{label}</VisuallyHidden>
+    </>
+  );
+}
 
 export default function TeacherListPage() {
   const router = useRouter();
@@ -188,44 +200,50 @@ export default function TeacherListPage() {
           aria-label="교직원 이름 검색"
           onChange={(event) => setKeyword(event.target.value)}
         />
-        <FilterSelect
-          aria-label="학년 필터"
-          value={grade}
-          onChange={(event) => setGrade(event.target.value)}
-        >
-          <option value="all">학년 전체</option>
-          {TEACHER_GRADES.map((option) => (
-            <option key={option} value={option}>
-              {option}학년
-            </option>
-          ))}
-        </FilterSelect>
-        <FilterSelect
-          aria-label="반 필터"
-          value={classNumber}
-          onChange={(event) => setClassNumber(event.target.value)}
-        >
-          <option value="all">반 전체</option>
-          {TEACHER_CLASS_NUMBERS.map((option) => (
-            <option key={option} value={option}>
-              {option}반
-            </option>
-          ))}
-        </FilterSelect>
-        <FilterSelect
-          aria-label="과목 필터"
-          value={subject}
-          onChange={(event) =>
-            setSubject(event.target.value as TeacherSubject | "all")
-          }
-        >
-          <option value="all">과목 전체</option>
-          {FILTER_SUBJECTS.map((option) => (
-            <option key={option} value={option}>
-              {TEACHER_SUBJECT_LABELS[option]}
-            </option>
-          ))}
-        </FilterSelect>
+        <SelectBox width={156}>
+          <Select
+            aria-label="학년 필터"
+            value={grade}
+            onChange={(event) => setGrade(event.target.value)}
+          >
+            <option value="all">학년 전체</option>
+            {TEACHER_GRADES.map((option) => (
+              <option key={option} value={option}>
+                {option}학년
+              </option>
+            ))}
+          </Select>
+        </SelectBox>
+        <SelectBox width={156}>
+          <Select
+            aria-label="반 필터"
+            value={classNumber}
+            onChange={(event) => setClassNumber(event.target.value)}
+          >
+            <option value="all">반 전체</option>
+            {TEACHER_CLASS_NUMBERS.map((option) => (
+              <option key={option} value={option}>
+                {option}반
+              </option>
+            ))}
+          </Select>
+        </SelectBox>
+        <SelectBox width={156}>
+          <Select
+            aria-label="과목 필터"
+            value={subject}
+            onChange={(event) =>
+              setSubject(event.target.value as TeacherSubject | "all")
+            }
+          >
+            <option value="all">과목 전체</option>
+            {FILTER_SUBJECTS.map((option) => (
+              <option key={option} value={option}>
+                {TEACHER_SUBJECT_LABELS[option]}
+              </option>
+            ))}
+          </Select>
+        </SelectBox>
         <OfficeInput
           value={office}
           placeholder="교무실"
@@ -250,7 +268,6 @@ export default function TeacherListPage() {
               <th>교무실</th>
               <th>직책</th>
               <th>담당 동아리</th>
-              <th>부장</th>
               <th>관리</th>
             </tr>
           </thead>
@@ -262,18 +279,21 @@ export default function TeacherListPage() {
                 onAuxClick={openRowLinkInNewTab}
               >
                 <td>
-                  <RowLink href={`/teacher/${teacher.id}/edit`} data-row-link>
-                    {teacher.name}
-                  </RowLink>
+                  <NameCell>
+                    <RowLink href={`/teacher/${teacher.id}/edit`} data-row-link>
+                      {teacher.name}
+                    </RowLink>
+                    {teacher.isManager && <LeaderTag>부장</LeaderTag>}
+                  </NameCell>
                 </td>
                 <td>
-                  {formatHomeroom(teacher) ?? <Unassigned>담임 아님</Unassigned>}
+                  {formatHomeroom(teacher) ?? <Unassigned label="담임 아님" />}
                 </td>
                 <td>
                   {teacher.subject ? (
                     TEACHER_SUBJECT_LABELS[teacher.subject]
                   ) : (
-                    <Unassigned>없음</Unassigned>
+                    <Unassigned label="없음" />
                   )}
                 </td>
                 <td>{teacher.office}</td>
@@ -281,17 +301,16 @@ export default function TeacherListPage() {
                   {teacher.position ? (
                     TEACHER_POSITION_LABELS[teacher.position]
                   ) : (
-                    <Unassigned>없음</Unassigned>
+                    <Unassigned label="없음" />
                   )}
                 </td>
                 <td>
                   {teacher.club ? (
                     teacher.club.name
                   ) : (
-                    <Unassigned>없음</Unassigned>
+                    <Unassigned label="없음" />
                   )}
                 </td>
-                <td>{teacher.isManager && <LeaderBadge>부장</LeaderBadge>}</td>
                 <td>
                   <RowActions>
                     <RowEditLink
@@ -313,7 +332,7 @@ export default function TeacherListPage() {
             ))}
             {rows.length === 0 && (
               <tr>
-                <EmptyCell colSpan={8}>
+                <EmptyCell colSpan={7}>
                   {loadError ? (
                     <CellStatus role="alert">
                       {loadError}
