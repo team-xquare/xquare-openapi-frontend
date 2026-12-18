@@ -30,7 +30,8 @@ const BUTTON = `
   cursor: pointer;
   display: inline-flex;
   font: inherit;
-  height: 48px;
+  font-size: 15px;
+  height: 44px;
   justify-content: center;
   padding: 0 20px;
   white-space: nowrap;
@@ -41,6 +42,10 @@ export const StudentPage = styled.div`
   flex-direction: column;
   padding: 48px 58px 64px;
   word-break: keep-all;
+
+  ${NARROW} {
+    padding: 32px 20px 48px;
+  }
 `;
 
 export const PageHead = styled.header`
@@ -102,18 +107,12 @@ export const SearchInput = styled.input`
   }
 `;
 
-export const FilterSelect = styled.select`
-  ${CONTROL}
-  cursor: pointer;
-  padding: 0 38px 0 16px;
-  width: 196px;
-`;
-
 export const SearchButton = styled.button`
   ${BUTTON}
   background: ${Xquare_colors.white};
   border: ${STRONG_BORDER};
   color: ${Xquare_colors.slate[900]};
+  font-weight: 500;
 `;
 
 export const Notice = styled.p`
@@ -127,19 +126,18 @@ export const StudentTable = styled.table`
   table-layout: fixed;
   width: 100%;
 
-  /* 좁은 화면에서만 표를 가로 스크롤로 넘기고, 칸이 말줄임으로 뭉개지지 않을 폭을 줌 */
-  ${NARROW} {
-    min-width: 760px;
-  }
+  /* 본문이 이보다 좁으면 칸이 말줄임으로 뭉개지지 않게 표만 가로로 스크롤 */
+  min-width: 860px;
 
   th {
     background: ${Xquare_colors.slate[50]};
     border-bottom: ${BORDER};
     color: ${Xquare_colors.slate[600]};
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
-    height: 56px;
-    padding: 0 18px;
+    /* 머리줄 48px + 구분선 1px (공지 표와 같음) */
+    height: 49px;
+    padding: 0 16px;
     text-align: left;
   }
 
@@ -164,9 +162,10 @@ export const StudentTable = styled.table`
     border-bottom: ${BORDER};
     color: ${Xquare_colors.slate[900]};
     font-size: 14px;
-    height: 66px;
+    /* 행 56px + 구분선 1px */
+    height: 57px;
     overflow: hidden;
-    padding: 0 18px;
+    padding: 0 16px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

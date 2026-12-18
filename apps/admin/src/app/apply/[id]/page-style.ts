@@ -2,7 +2,6 @@ import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_colors } from "../../../styles/colors";
 import { NARROW } from "../../../components/sidebar/sidebar-style";
-import type { AccessTier } from "../apply-content";
 
 const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
 const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
@@ -12,6 +11,11 @@ export const DetailPage = styled.div`
   flex-direction: column;
   padding: 48px 58px 64px;
   word-break: keep-all;
+
+  /* 좁은 화면에서는 좌우 여백을 줄여 본문 폭을 확보함 */
+  ${NARROW} {
+    padding: 32px 20px 48px;
+  }
 `;
 
 export const PageHead = styled.header`
@@ -198,11 +202,6 @@ export const ActionMessage = styled.p<{ $isError: boolean }>`
   /* 안내가 없을 때도 자리를 남겨 둬야 스크린 리더가 새 안내를 읽음 */
   min-height: 1.5em;
   text-align: right;
-`;
-
-export const TierValue = styled.span<{ $tier: AccessTier }>`
-  color: ${({ $tier }) =>
-    $tier === "제한" ? Xquare_colors.orange[600] : Xquare_colors.slate[900]};
 `;
 
 // 활용신청을 불러오는 중이거나 불러오지 못했을 때

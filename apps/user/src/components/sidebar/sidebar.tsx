@@ -161,7 +161,8 @@ function Sidebar({ navItems }: SidebarProps) {
       menuRef.current?.querySelector<HTMLElement>("a[href], button")?.focus();
     });
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeMenu();
+      // 테마 메뉴처럼 안쪽에서 Esc를 이미 처리했으면(preventDefault) 드로어는 그대로 둠
+      if (event.key === "Escape" && !event.defaultPrevented) closeMenu();
     };
     const narrow = window.matchMedia(NARROW.replace("@media ", ""));
     const onNarrowChange = (event: MediaQueryListEvent) => {
@@ -204,6 +205,7 @@ function Sidebar({ navItems }: SidebarProps) {
       >
         <ChevronIcon direction="right" />
       </SidebarExpandButton>
+      <ThemeSwitch placement="collapsed" />
       <SidebarTopBar>
         <SidebarMenuButton
           ref={menuButtonRef}

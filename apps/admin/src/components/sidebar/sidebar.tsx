@@ -33,6 +33,7 @@ import {
   SidebarCount,
   SidebarSectionTitle,
   SidebarFooter,
+  SidebarAccount,
   LogoutButton,
   SidebarMenuButton,
   SidebarTopBar,
@@ -254,7 +255,15 @@ export function Sidebar() {
             )}
           </SidebarNav>
           <SidebarFooter>
-            <span>{myInfo?.name}</span>
+            {/* 누가 로그인했는지 이름과 역할을 작게 보여 줌. 내 정보를 받기 전에는 비워 둠 */}
+            <SidebarAccount>
+              {myInfo && (
+                <>
+                  <span title={myInfo.name}>{myInfo.name}</span>
+                  <span>{isAdmin ? "데이터 관리자" : "일정 관리자"}</span>
+                </>
+              )}
+            </SidebarAccount>
             <LogoutButton
               type="button"
               onClick={() => {

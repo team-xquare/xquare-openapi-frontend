@@ -1,6 +1,7 @@
 import { ApiError } from "@xquare/api";
 import { api } from "@/lib/api";
 import { withQuery } from "@/lib/query";
+import type { TagTone } from "@/components/tag";
 
 export type AccessTier = "공개" | "교내" | "제한";
 
@@ -72,6 +73,8 @@ export interface ApplicationSummary {
   // 목록 응답에만 있음 (상세 응답에는 applicant가 따로 있음)
   applicantName?: string | null;
   applicationType?: ApplicationType;
+  // 승인 · 반려된 시각. 대기 중이면 null
+  decidedAt?: string | null;
 }
 
 export interface ApplicationPage {
@@ -98,6 +101,18 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
   PENDING: "승인 대기",
   APPROVED: "승인 완료",
   REJECTED: "반려",
+};
+
+// 단계 · 상태 태그 색
+export const TIER_TONES: Record<AccessTier, TagTone> = {
+  공개: "public",
+  교내: "school",
+  제한: "restricted",
+};
+export const STATUS_TONES: Record<ApplicationStatus, TagTone> = {
+  PENDING: "pending",
+  APPROVED: "approved",
+  REJECTED: "rejected",
 };
 
 export const TYPE_LABELS: Record<ApplicationType, string> = {
@@ -155,6 +170,7 @@ export async function fetchApplications(
       appliedAt: formatDateTime(item.appliedAt),
       applicantName: item.applicantName,
       applicationType: item.applicationType,
+      decidedAt: item.decidedAt ? formatDateTime(item.decidedAt) : null,
     })),
     totalCount: response.totalCount,
     totalPage: response.totalPage,

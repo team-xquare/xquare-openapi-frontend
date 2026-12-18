@@ -7,6 +7,7 @@ import {
   LoadStatus,
 } from "@/components/request-status/request-status-style";
 import {
+  LinkRow,
   RowActions,
   RowDeleteButton,
   RowEditLink,
@@ -14,6 +15,7 @@ import {
   followRowLink,
   openRowLinkInNewTab,
 } from "@/components/row-link";
+import { TableScroll } from "@/components/table-scroll/table-scroll-style";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import { fetchMeals, type MealResponse } from "@/lib/meals-api";
@@ -33,23 +35,18 @@ import {
   PageTitle,
   PrimaryLink,
   SecondaryButton,
+  VisuallyHidden,
 } from "../notice/page-style";
 import { DeleteMealModal } from "./delete-meal-modal";
 import {
   DayBadge,
-  DayCard,
-  DayHead,
-  DayList,
-  DayTitle,
-  EmptyText,
   FilterBar,
   ListHint,
-  MealColumn,
-  MealColumns,
+  MealTable,
+  MenuCell,
   MenuNone,
   Select,
   SelectBox,
-  SmallLink,
   Weekday,
 } from "./page-style";
 
@@ -208,104 +205,121 @@ function MealMonthList({ today }: { today: string }) {
         </CellStatus>
       )}
 
-      {/* 불러오기 전에는 모든 날이 미등록으로 보이지 않도록 날짜 카드 대신 상태 문구를 둠 */}
+      {/* 불러오기 전에는 모든 날이 미등록으로 보이지 않도록 표 대신 상태 문구를 둠 */}
       {meals ? (
-        <DayList aria-label={`${period.year}년 ${period.month}월 급식`}>
-          {days.map(({ date, weekday, weekend, meal }) => {
-            // 급식 없음으로 저장한 날(noMeal)은 행이 있어도 메뉴 대신 급식 없음으로 보여 줌
-            const state = meal?.noMeal
-              ? "off"
-              : meal
-                ? "registered"
-                : weekend
+        <TableScroll>
+          <MealTable aria-label={`${period.year}년 ${period.month}월 급식`}>
+            <thead>
+              <tr>
+                <th scope="col">날짜</th>
+                {MEAL_TIMES.map(({ key, label }) => (
+                  <th key={key} scope="col">
+                    {label}
+                  </th>
+                ))}
+                <th scope="col">
+                  <VisuallyHidden>관리</VisuallyHidden>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {days.map(({ date, weekday, weekend, meal }) => {
+                // 급식 없음으로 저장한 날(noMeal)은 행이 있어도 메뉴 대신 급식 없음으로 보여 줌
+                const state = meal?.noMeal
                   ? "off"
-                  : "empty";
-            // 카드를 누르면 등록된 날은 수정, 미등록 평일은 입력 화면으로 감
-            const href = meal
-              ? `/meal/${date}/edit`
-              : state === "empty"
-                ? `/meal/new?date=${date}`
-                : null;
-
-            return (
-              <DayCard
-                key={date}
-                data-state={state}
-                data-clickable={href ? "" : undefined}
-                onClick={href ? followRowLink : undefined}
-                onAuxClick={href ? openRowLinkInNewTab : undefined}
-              >
-                <DayHead>
-                  <DayTitle>
-                    {href ? (
-                      <RowLink href={href} data-row-link>
-                        {date}
-                      </RowLink>
-                    ) : (
-                      date
-                    )}
+                  : meal
+                    ? "registered"
+                    : weekend
+                      ? "off"
+                      : "empty";
+                // 행을 누르면 등록된 날은 수정, 미등록 평일은 입력 화면으로 감
+                const href = meal
+                  ? `/meal/${date}/edit`
+                  : state === "empty"
+                    ? `/meal/new?date=${date}`
+                    : null;
+                const [, month, day] = date.split("-").map(Number);
+                const label = (
+                  <>
+                    {month}/{day}
                     <Weekday data-weekend={weekend ? "" : undefined}>
-                      {weekday}
+                      ({weekday})
                     </Weekday>
-                    {state === "empty" && (
-                      <DayBadge data-tone="warning">미등록</DayBadge>
-                    )}
-                    {state === "off" && <DayBadge>급식 없음</DayBadge>}
-                  </DayTitle>
-                  {meal && (
-                    <RowActions>
-                      <RowEditLink
-                        href={`/meal/${date}/edit`}
-                        aria-label={`${date} 급식 수정`}
-                      >
-                        수정
-                      </RowEditLink>
-                      <RowDeleteButton
-                        type="button"
-                        aria-label={`${date} 급식 삭제`}
-                        onClick={() => setDeleteTarget(meal)}
-                      >
-                        삭제
-                      </RowDeleteButton>
-                    </RowActions>
-                  )}
-                  {state === "empty" && (
-                    <SmallLink
-                      href={`/meal/new?date=${date}`}
-                      aria-label={`${date} 급식 입력`}
-                    >
-                      입력
-                    </SmallLink>
-                  )}
-                </DayHead>
+                  </>
+                );
+                const Row = href ? LinkRow : "tr";
 
-                {meal && !meal.noMeal && (
-                  <MealColumns>
-                    {MEAL_TIMES.map(({ key, label }) => (
-                      <MealColumn key={key} aria-label={`${date} ${label}`}>
-                        <h3>{label}</h3>
-                        {meal[key].length > 0 ? (
-                          <ul>
-                            {meal[key].map((item, index) => (
-                              <li key={`${item}-${index}`}>{item}</li>
-                            ))}
-                          </ul>
+                return (
+                  <Row
+                    key={date}
+                    data-state={state}
+                    onClick={href ? followRowLink : undefined}
+                    onAuxClick={href ? openRowLinkInNewTab : undefined}
+                  >
+                    <td>
+                      {href ? (
+                        <RowLink href={href} data-row-link>
+                          {label}
+                        </RowLink>
+                      ) : (
+                        label
+                      )}
+                    </td>
+                    {meal && !meal.noMeal ? (
+                      MEAL_TIMES.map(({ key, label: time }) => (
+                        <MenuCell key={key} aria-label={`${date} ${time}`}>
+                          {meal[key].length > 0 ? (
+                            meal[key].join(" · ")
+                          ) : (
+                            <MenuNone>없음</MenuNone>
+                          )}
+                        </MenuCell>
+                      ))
+                    ) : (
+                      <td colSpan={MEAL_TIMES.length}>
+                        {state === "empty" ? (
+                          <DayBadge data-tone="warning">미등록</DayBadge>
                         ) : (
-                          <MenuNone>없음</MenuNone>
+                          <DayBadge>급식 없음</DayBadge>
                         )}
-                      </MealColumn>
-                    ))}
-                  </MealColumns>
-                )}
-                {state === "empty" && (
-                  <EmptyText>
-                    아직 등록된 급식이 없습니다. 입력을 눌러 채우세요.
-                  </EmptyText>
-                )}
-              </DayCard>
-            );
-          })}
-        </DayList>
+                      </td>
+                    )}
+                    <td>
+                      {meal ? (
+                        <RowActions>
+                          <RowEditLink
+                            href={`/meal/${date}/edit`}
+                            aria-label={`${date} 급식 수정`}
+                          >
+                            수정
+                          </RowEditLink>
+                          <RowDeleteButton
+                            type="button"
+                            aria-label={`${date} 급식 삭제`}
+                            onClick={() => setDeleteTarget(meal)}
+                          >
+                            삭제
+                          </RowDeleteButton>
+                        </RowActions>
+                      ) : (
+                        state === "empty" && (
+                          <RowActions>
+                            <RowEditLink
+                              href={`/meal/new?date=${date}`}
+                              aria-label={`${date} 급식 입력`}
+                            >
+                              입력
+                            </RowEditLink>
+                          </RowActions>
+                        )
+                      )}
+                    </td>
+                  </Row>
+                );
+              })}
+            </tbody>
+          </MealTable>
+        </TableScroll>
       ) : error ? (
         <LoadStatus role="alert">
           <p>{error}</p>

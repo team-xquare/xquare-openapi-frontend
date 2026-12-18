@@ -5,12 +5,15 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import { Pager } from "@/components/pager";
+import { Tag } from "@/components/tag";
 import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 import {
   fieldLabel,
   FIELD_LABELS,
   LEVEL_LABELS,
   STATUS_LABELS,
+  STATUS_TONES,
+  TIER_TONES,
   TYPE_LABELS,
   fetchApplications,
   type ApplicationField,
@@ -32,14 +35,13 @@ import {
   EmptyCell,
   FilterBar,
   FilterSelect,
+  FilterSelectBox,
   PageDescription,
   PageHead,
   PageTitle,
   RetryButton,
   SearchButton,
   SearchInput,
-  StatusText,
-  TierText,
   TitleCount,
 } from "./page-style";
 
@@ -172,11 +174,10 @@ export default function ApplyListPage() {
           )}
         </PageTitle>
         <PageDescription>
-          교내 분야(일정 · 자습 감독 · 동아리)는 신청하면 자동 승인되고, 제한
-          분야(학생 · 교직원 — 개인정보가 들어가거나 민감한 데이터)는 관리자가
-          사용 목적을 보고 승인하거나 반려합니다. API 키는 프로젝트마다
-          하나이며, 프로젝트의 첫 신청 때 발급되고, 승인은 분야의 상태만
-          바꿉니다.
+          학생 · 교직원 분야는 개인정보가 들어 있어 관리자가 사용 목적을 보고
+          승인하거나 반려합니다. 일정 · 자습 감독 · 동아리 분야는 신청하면 자동으로
+          승인됩니다. 승인해도 API 키를 새로 주지 않고, 프로젝트가 이미 받은
+          키로 그 분야를 쓸 수 있게 됩니다.
         </PageDescription>
       </PageHead>
 
@@ -189,54 +190,62 @@ export default function ApplyListPage() {
           value={keywordInput}
           onChange={(event) => setKeywordInput(event.target.value)}
         />
-        <FilterSelect
-          aria-label="분야 필터"
-          value={fieldFilter}
-          onChange={changeFilter(setFieldFilter)}
-        >
-          <option value="">분야 전체</option>
-          {(Object.keys(FIELD_LABELS) as ApplicationField[]).map((field) => (
-            <option key={field} value={field}>
-              {FIELD_LABELS[field]}
-            </option>
-          ))}
-        </FilterSelect>
-        <FilterSelect
-          aria-label="구분 필터"
-          value={typeFilter}
-          onChange={changeFilter(setTypeFilter)}
-        >
-          <option value="">구분 전체</option>
-          {(Object.keys(TYPE_LABELS) as ApplicationType[]).map((type) => (
-            <option key={type} value={type}>
-              {TYPE_LABELS[type]}
-            </option>
-          ))}
-        </FilterSelect>
-        <FilterSelect
-          aria-label="상태 필터"
-          value={statusFilter}
-          onChange={changeFilter(setStatusFilter)}
-        >
-          <option value="">상태 전체</option>
-          {(Object.keys(STATUS_LABELS) as ApplicationStatus[]).map((status) => (
-            <option key={status} value={status}>
-              {STATUS_LABELS[status]}
-            </option>
-          ))}
-        </FilterSelect>
-        <FilterSelect
-          aria-label="단계 필터"
-          value={levelFilter}
-          onChange={changeFilter(setLevelFilter)}
-        >
-          <option value="">단계 전체</option>
-          {(Object.keys(LEVEL_LABELS) as ApplicationLevel[]).map((level) => (
-            <option key={level} value={level}>
-              {LEVEL_LABELS[level]}
-            </option>
-          ))}
-        </FilterSelect>
+        <FilterSelectBox>
+          <FilterSelect
+            aria-label="분야 필터"
+            value={fieldFilter}
+            onChange={changeFilter(setFieldFilter)}
+          >
+            <option value="">분야 전체</option>
+            {(Object.keys(FIELD_LABELS) as ApplicationField[]).map((field) => (
+              <option key={field} value={field}>
+                {FIELD_LABELS[field]}
+              </option>
+            ))}
+          </FilterSelect>
+        </FilterSelectBox>
+        <FilterSelectBox>
+          <FilterSelect
+            aria-label="구분 필터"
+            value={typeFilter}
+            onChange={changeFilter(setTypeFilter)}
+          >
+            <option value="">구분 전체</option>
+            {(Object.keys(TYPE_LABELS) as ApplicationType[]).map((type) => (
+              <option key={type} value={type}>
+                {TYPE_LABELS[type]}
+              </option>
+            ))}
+          </FilterSelect>
+        </FilterSelectBox>
+        <FilterSelectBox>
+          <FilterSelect
+            aria-label="상태 필터"
+            value={statusFilter}
+            onChange={changeFilter(setStatusFilter)}
+          >
+            <option value="">상태 전체</option>
+            {(Object.keys(STATUS_LABELS) as ApplicationStatus[]).map((status) => (
+              <option key={status} value={status}>
+                {STATUS_LABELS[status]}
+              </option>
+            ))}
+          </FilterSelect>
+        </FilterSelectBox>
+        <FilterSelectBox>
+          <FilterSelect
+            aria-label="단계 필터"
+            value={levelFilter}
+            onChange={changeFilter(setLevelFilter)}
+          >
+            <option value="">단계 전체</option>
+            {(Object.keys(LEVEL_LABELS) as ApplicationLevel[]).map((level) => (
+              <option key={level} value={level}>
+                {LEVEL_LABELS[level]}
+              </option>
+            ))}
+          </FilterSelect>
+        </FilterSelectBox>
         <SearchButton type="submit">검색</SearchButton>
       </FilterBar>
 
@@ -259,6 +268,7 @@ export default function ApplyListPage() {
               <th scope="col">상태</th>
               <th scope="col">신청자</th>
               <th scope="col">신청일시</th>
+              <th scope="col">처리일시</th>
               <th scope="col">구분</th>
             </tr>
           </thead>
@@ -277,17 +287,18 @@ export default function ApplyListPage() {
                     </RowLink>
                   </td>
                   <td>
-                    <TierText $tier={application.tier}>
+                    <Tag $tone={TIER_TONES[application.tier]}>
                       {application.tier}
-                    </TierText>
+                    </Tag>
                   </td>
                   <td>
-                    <StatusText $status={application.status}>
+                    <Tag $tone={STATUS_TONES[application.status]}>
                       {STATUS_LABELS[application.status]}
-                    </StatusText>
+                    </Tag>
                   </td>
                   <td>{application.applicantName ?? "—"}</td>
                   <td>{application.appliedAt}</td>
+                  <td>{application.decidedAt ?? "—"}</td>
                   <td>
                     {application.applicationType
                       ? TYPE_LABELS[application.applicationType]
@@ -298,7 +309,7 @@ export default function ApplyListPage() {
             })}
             {rows.length === 0 && (
               <tr>
-                <EmptyCell colSpan={6}>
+                <EmptyCell colSpan={7}>
                   {errorHere ? (
                     <CellStatus role="alert">
                       {errorHere}

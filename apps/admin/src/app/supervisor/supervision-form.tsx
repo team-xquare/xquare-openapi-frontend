@@ -4,8 +4,10 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type FormEvent,
 } from "react";
 import { flushSync } from "react-dom";
@@ -70,34 +72,61 @@ import { useTeacherChoices } from "./use-teacher-choices";
 // 선택 칸은 교직원 id를 글자로 다루고, 미배정은 빈 문자열로 둠
 type FloorTeachers = Record<Floor, string>;
 
-const teacherIdOf = (supervision: Supervision | undefined, floor: Floor) => {
-  const teacher = supervision?.teachers[floor];
+// 층별 감독 교직원. 수정할 배정이나 복제한 배정에서 가져옴
+type AssignedTeachers = Supervision["teachers"];
+
+const teacherIdOf = (assigned: AssignedTeachers | undefined, floor: Floor) => {
+  const teacher = assigned?.[floor];
   return teacher ? String(teacher.id) : "";
 };
 
-const toFloorTeachers = (supervision?: Supervision): FloorTeachers => ({
-  2: teacherIdOf(supervision, 2),
-  3: teacherIdOf(supervision, 3),
-  4: teacherIdOf(supervision, 4),
+const toFloorTeachers = (assigned?: AssignedTeachers): FloorTeachers => ({
+  2: teacherIdOf(assigned, 2),
+  3: teacherIdOf(assigned, 3),
+  4: teacherIdOf(assigned, 4),
 });
 
+// 수정 화면의 `복제해서 새로 등록`이 층별 교직원을 넘기는 곳
+const SUPERVISION_COPY_KEY = "admin:supervision-copy";
+
+const parseCopiedTeachers = (saved: string | null): AssignedTeachers | null => {
+  try {
+    const value = JSON.parse(saved ?? "null");
+    if (typeof value !== "object" || value === null) return null;
+    const valid = FLOORS.every((floor) => {
+      const teacher = value[floor];
+      return (
+        teacher === undefined ||
+        (typeof teacher?.id === "number" && typeof teacher?.name === "string")
+      );
+    });
+    return valid ? value : null;
+  } catch {
+    return null;
+  }
+};
+
 // 등록과 수정이 같은 폼을 씀. supervision이 있으면 수정 화면
-// 등록 화면은 홈의 `배정`에서 넘어온 날짜(initialDate)를 미리 채움
+// 등록 화면은 홈의 `배정`에서 넘어온 날짜(initialDate)와 복제한 층별 교직원(copiedTeachers)을 미리 채움
 export function SupervisionForm({
   supervision,
   initialDate = "",
+  copiedTeachers,
 }: {
   supervision?: Supervision;
   initialDate?: string;
+  copiedTeachers?: AssignedTeachers;
 }) {
   const id = useId();
   const startDate = supervision?.date ?? initialDate;
-  const initialTeachers = toFloorTeachers(supervision);
+  const assigned = supervision?.teachers ?? copiedTeachers;
+  const initialTeachers = toFloorTeachers(assigned);
   const [date, setDate] = useState(startDate);
   const [teachers, setTeachers] = useState(initialTeachers);
   const [dateError, setDateError] = useState("");
-  // 이미 배정이 있어 막힌 날짜. 날짜를 바꾸면 링크가 사라짐
+  // 이미 배정이 있어 막힌 날짜. 날짜를 고르면 미리 확인하고, 날짜를 바꾸면 안내가 사라짐
   const [duplicateDate, setDuplicateDate] = useState("");
+  const isTaken = duplicateDate !== "" && duplicateDate === date;
   const [floorsError, setFloorsError] = useState("");
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -121,15 +150,16 @@ export function SupervisionForm({
       requestRef.current?.abort();
       requestRef.current = null;
       setDate(supervision?.date ?? initialDate);
-      setTeachers(toFloorTeachers(supervision));
+      setTeachers(toFloorTeachers(supervision?.teachers ?? copiedTeachers));
       setDateError("");
+      setDuplicateDate("");
       setFloorsError("");
       setIsDeleteOpen(false);
       setSubmitting(false);
       setError("");
       setSaved("");
     };
-  }, [supervision, initialDate]);
+  }, [supervision, initialDate, copiedTeachers]);
 
   // 같은 날짜 문구가 뜨면 날짜 칸으로 포커스를 옮김.
   // 확인하는 동안은 칸이 막혀 있어서 저장 중 상태가 풀린 뒤에 옮김
@@ -137,10 +167,27 @@ export function SupervisionForm({
     if (dateError) dateInputRef.current?.focus();
   }, [dateError]);
 
+  // 날짜를 고르면 저장 전에 그 날짜에 배정이 있는지 확인. 날짜를 빨리 바꾸면 앞 요청을 취소해
+  // 마지막 날짜의 결과만 남김. 수정 화면의 자기 날짜는 겹침이 아님.
+  // 확인에 실패하면 저장할 때 다시 확인하므로 따로 알리지 않음
+  useEffect(() => {
+    if (date === "" || date === supervision?.date) return;
+    const request = new AbortController();
+    fetchSupervisionDay(date, request.signal)
+      .then((existing) => {
+        if (request.signal.aborted) return;
+        setDuplicateDate(
+          existing.id !== null && existing.id !== supervision?.id ? date : "",
+        );
+      })
+      .catch(() => {});
+    return () => request.abort();
+  }, [date, supervision?.date, supervision?.id]);
+
   // 교직원 목록을 못 불러왔거나 목록에 없는 교직원도 이미 배정된 값은 이름으로 보이도록 합침
   const choices = mergeTeachers(
     teacherChoices ?? [],
-    FLOORS.flatMap((floor) => supervision?.teachers[floor] ?? []),
+    FLOORS.flatMap((floor) => assigned?.[floor] ?? []),
   );
 
   // 비워 둔 층은 미배정으로 저장되지만, 서버가 배정을 한 층 이상 요구해서 모두 비우면 저장하지 않음
@@ -162,7 +209,7 @@ export function SupervisionForm({
   ];
   const hasTeacher = FLOORS.some((floor) => teachers[floor] !== "");
   // 비어 있는 칸은 버튼을 막지 않고 누를 때 문구로 알림. 수정 화면의 `바뀐 것 없음`만 버튼을 막음
-  const canSave = (!supervision || isChanged) && !submitting;
+  const canSave = (!supervision || isChanged) && !submitting && !isTaken;
 
   // 등록 화면은 `저장하고 계속 등록` 뒤 다음 날짜로 넘어가므로 입력값 자체를 견줌
   const { leaveModal, confirmLeave, leave, markSaved } = useLeaveGuard(
@@ -170,6 +217,15 @@ export function SupervisionForm({
     "/supervisor",
   );
   const goToList = () => leave("/supervisor");
+  // 저장된 층별 교직원으로 새 등록 화면을 채움
+  const copyToNew = () => {
+    if (!supervision) return;
+    sessionStorage.setItem(
+      SUPERVISION_COPY_KEY,
+      JSON.stringify(supervision.teachers),
+    );
+    leave("/supervisor/new?copy");
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -258,6 +314,15 @@ export function SupervisionForm({
               : "날짜를 정하고 층별 감독 교직원을 배정합니다."}
           </PageDescription>
         </PageHeading>
+        {supervision && (
+          <SecondaryButton
+            type="button"
+            disabled={submitting}
+            onClick={() => confirmLeave(copyToNew)}
+          >
+            복제해서 새로 등록
+          </SecondaryButton>
+        )}
       </PageHead>
 
       <SupervisionFormBox onSubmit={handleSubmit} noValidate>
@@ -273,9 +338,11 @@ export function SupervisionForm({
               value={date}
               required
               disabled={submitting}
-              aria-invalid={dateError ? true : undefined}
+              aria-invalid={dateError || isTaken ? true : undefined}
               aria-describedby={
-                dateError ? `${id}-date-hint ${id}-date-error` : `${id}-date-hint`
+                dateError || isTaken
+                  ? `${id}-date-hint ${id}-date-error`
+                  : `${id}-date-hint`
               }
               onChange={(event) => {
                 setDate(event.target.value);
@@ -283,12 +350,12 @@ export function SupervisionForm({
               }}
             />
             <Hint id={`${id}-date-hint`}>
-              같은 날짜가 이미 등록돼 있으면 저장할 때 막힙니다.
+              같은 날짜가 이미 등록돼 있으면 저장할 수 없습니다.
             </Hint>
-            {dateError && (
+            {(dateError || isTaken) && (
               <ErrorText id={`${id}-date-error`} role="alert">
-                {dateError}
-                {duplicateDate === date && (
+                {dateError || "이미 등록된 날짜입니다."}
+                {isTaken && (
                   <ErrorLink href={`/supervisor/${date}/edit`}>
                     그 날짜 수정하기
                   </ErrorLink>
@@ -413,7 +480,7 @@ export function SupervisionForm({
               <SecondaryButton
                 type="submit"
                 data-continue="true"
-                disabled={submitting}
+                disabled={submitting || isTaken}
               >
                 저장하고 계속 등록
               </SecondaryButton>
@@ -431,6 +498,33 @@ export function SupervisionForm({
       )}
       {leaveModal}
     </SupervisionPage>
+  );
+}
+
+// 등록 화면. `복제해서 새로 등록`(?copy)으로 왔으면 복제한 층별 교직원을 채우고 날짜는 비워 둠.
+// 복제한 값은 브라우저 저장소에만 있어 서버 렌더에는 없으므로, 읽히면 폼을 새로 그림
+export function SupervisionNewForm({
+  initialDate,
+  copied,
+}: {
+  initialDate: string;
+  copied: boolean;
+}) {
+  const saved = useSyncExternalStore(
+    () => () => {},
+    () => (copied ? sessionStorage.getItem(SUPERVISION_COPY_KEY) : null),
+    () => null,
+  );
+  const copiedTeachers = useMemo(
+    () => parseCopiedTeachers(saved) ?? undefined,
+    [saved],
+  );
+  return (
+    <SupervisionForm
+      key={saved ?? ""}
+      initialDate={initialDate}
+      copiedTeachers={copiedTeachers}
+    />
   );
 }
 
