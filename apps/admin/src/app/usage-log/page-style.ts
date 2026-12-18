@@ -33,6 +33,11 @@ export const UsagePage = styled.div`
   min-height: 100vh;
   padding: 48px 58px 64px;
   word-break: keep-all;
+
+  /* 좁은 화면에서는 좌우 여백을 줄여 본문 폭을 확보함 */
+  ${NARROW} {
+    padding: 32px 20px 48px;
+  }
 `;
 
 export const PageHead = styled.header`
@@ -76,13 +81,33 @@ export const SearchInput = styled.input`
   }
 `;
 
-export const FilterSelect = styled.select`
-  ${CONTROL}
-  cursor: pointer;
+// 기본 화살표 대신 다른 관리 화면과 같은 ▾ 글자를 오른쪽에 그림
+export const FilterSelectBox = styled.span`
+  display: inline-flex;
   flex: none;
-  padding: 0 38px 0 16px;
+  max-width: 100%;
+  position: relative;
   /* "응답 코드 전체" 같은 가장 긴 옵션이 잘리지 않는 폭 */
   width: 176px;
+
+  &::after {
+    color: ${Xquare_colors.slate[600]};
+    content: "▾";
+    font-size: 14px;
+    pointer-events: none;
+    position: absolute;
+    right: 17px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+`;
+
+export const FilterSelect = styled.select`
+  ${CONTROL}
+  appearance: none;
+  cursor: pointer;
+  padding: 0 40px 0 16px;
+  width: 100%;
 `;
 
 export const DateInput = styled.input`
@@ -129,10 +154,8 @@ export const SearchButton = styled.button`
 `;
 
 export const UsageTable = styled.table`
-  /* 좁은 화면에서는 칸이 글자 한두 개로 뭉개지지 않게 최소 폭을 두고 표만 가로로 스크롤 */
-  ${NARROW} {
-    min-width: 900px;
-  }
+  /* 칸이 8개라 사이드바를 펼친 1024~1439px에서도 뭉개지지 않게 최소 폭을 두고 표만 가로로 스크롤 */
+  min-width: 1020px;
 
   border-collapse: collapse;
   table-layout: fixed;
@@ -142,50 +165,48 @@ export const UsageTable = styled.table`
     background: ${Xquare_colors.slate[50]};
     border-bottom: ${BORDER};
     color: ${Xquare_colors.slate[600]};
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
-    height: 56px;
+    /* 공지 표와 같은 높이. 머리줄 48px + 구분선 1px */
+    height: 49px;
     padding: 0 12px;
     text-align: left;
   }
 
-  /* 본문 884px(1280px 화면)에서 시각·메서드·응답 코드·응답 시간이 잘리지 않게 나눈 비율.
-     경로 · 프로젝트 · 키 · 신청자 열은 길면 말줄임으로 줄입니다. */
+  /* 시각 · 메서드 · 응답 코드 · 응답 시간 · 번호 · 키가 잘리지 않는 폭. 남는 폭은 경로 칸이 가짐 */
   th:nth-of-type(1) {
-    width: 18%;
+    width: 152px;
   }
-  th:nth-of-type(2) {
-    width: 8%;
-  }
-  th:nth-of-type(3) {
-    width: 26%;
-  }
-  th:nth-of-type(4) {
-    width: 9%;
-  }
+  th:nth-of-type(2),
   th:nth-of-type(5) {
-    width: 9%;
+    width: 92px;
   }
-  th:nth-of-type(6) {
-    width: 9%;
+  th:nth-of-type(4),
+  th:nth-of-type(6),
+  th:nth-of-type(8) {
+    width: 84px;
   }
   th:nth-of-type(7) {
-    width: 12%;
-  }
-  th:nth-of-type(8) {
-    width: 9%;
+    width: 148px;
   }
 
   td {
     border-bottom: ${BORDER};
     color: ${Xquare_colors.slate[900]};
-    font-size: 15px;
-    height: 66px;
+    font-size: 14px;
+    /* 행 56px + 구분선 1px */
+    height: 57px;
     overflow: hidden;
     padding: 0 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+`;
+
+// API 경로. user 앱 Xquare_fonts.mono에서 admin이 불러오지 않는 Roboto Mono만 뺀 글꼴
+export const RoutePath = styled.span`
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 `;
 
 // 응답 코드는 성공이면 초록, 실패면 빨강으로 구분

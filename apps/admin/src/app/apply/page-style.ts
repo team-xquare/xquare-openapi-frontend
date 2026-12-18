@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
+import { NARROW } from "../../components/sidebar/sidebar-style";
 import { Xquare_colors } from "../../styles/colors";
-import type { AccessTier } from "./apply-content";
 
 const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
 const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
@@ -29,6 +29,11 @@ export const ApplyPage = styled.div`
   min-height: 100vh;
   padding: 48px 58px 64px;
   word-break: keep-all;
+
+  /* 좁은 화면에서는 좌우 여백을 줄여 본문 폭을 확보함 */
+  ${NARROW} {
+    padding: 32px 20px 48px;
+  }
 `;
 
 export const PageHead = styled.header`
@@ -78,11 +83,32 @@ export const SearchInput = styled.input`
   }
 `;
 
+// 기본 화살표 대신 다른 관리 화면과 같은 ▾ 글자를 오른쪽에 그림
+export const FilterSelectBox = styled.span`
+  display: inline-flex;
+  flex: none;
+  max-width: 100%;
+  position: relative;
+  width: 184px;
+
+  &::after {
+    color: ${Xquare_colors.slate[600]};
+    content: "▾";
+    font-size: 14px;
+    pointer-events: none;
+    position: absolute;
+    right: 17px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+`;
+
 export const FilterSelect = styled.select`
   ${CONTROL}
+  appearance: none;
   cursor: pointer;
-  padding: 0 38px 0 16px;
-  width: 184px;
+  padding: 0 40px 0 16px;
+  width: 100%;
 `;
 
 export const SearchButton = styled.button`
@@ -128,15 +154,17 @@ export const ApplicationTable = styled.table`
     background: ${Xquare_colors.slate[50]};
     border-bottom: ${BORDER};
     color: ${Xquare_colors.slate[600]};
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
-    height: 56px;
+    /* 공지 표와 같은 높이. 머리줄 48px + 구분선 1px */
+    height: 49px;
     padding: 0 12px;
     text-align: left;
   }
 
+  /* 단계 태그가 잘리지 않는 폭 */
   th:nth-of-type(2) {
-    width: 7%;
+    width: 80px;
   }
   th:nth-of-type(3) {
     width: 11%;
@@ -156,34 +184,14 @@ export const ApplicationTable = styled.table`
   td {
     border-bottom: ${BORDER};
     color: ${Xquare_colors.slate[900]};
-    font-size: 15px;
-    height: 66px;
+    font-size: 14px;
+    /* 행 56px + 구분선 1px */
+    height: 57px;
     overflow: hidden;
     padding: 0 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-`;
-
-// 단계: 제한은 주황, 공개 · 교내는 회색
-export const TierText = styled.span<{ $tier: AccessTier }>`
-  color: ${({ $tier }) =>
-    $tier === "제한"
-      ? Xquare_colors.orange[600]
-      : Xquare_colors.slate[600]};
-`;
-
-// 상태: 승인 대기는 주황, 승인은 초록, 반려는 빨강
-export const StatusText = styled.span<{
-  $status: "PENDING" | "APPROVED" | "REJECTED";
-}>`
-  color: ${({ $status }) =>
-    $status === "PENDING"
-      ? Xquare_colors.orange[600]
-      : $status === "APPROVED"
-        ? Xquare_colors.green[700]
-        : Xquare_colors.red[600]};
-  font-weight: 700;
 `;
 
 export const EmptyCell = styled.td`

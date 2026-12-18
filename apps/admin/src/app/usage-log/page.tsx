@@ -38,9 +38,11 @@ import {
   EmptyCell,
   FilterBar,
   FilterSelect,
+  FilterSelectBox,
   PageDescription,
   PageHead,
   PageTitle,
+  RoutePath,
   SearchButton,
   SearchInput,
   Status,
@@ -219,25 +221,27 @@ export default function UsageLogPage() {
           value={apiSearch}
           onChange={(event) => setApiSearch(event.target.value)}
         />
-        <FilterSelect
-          aria-label="기간 필터"
-          value={periodFilter}
-          onChange={(event) => {
-            const period = event.target.value;
-            setPeriodFilter(period);
-            // 처음 직접 지정을 고르면 최근 7일(오늘 포함)로 채워 둠
-            if (period === CUSTOM_PERIOD && !fromDate) {
-              const today = seoulToday();
-              setFromDate(addDays(today, -6));
-              setToDate(today);
-            }
-          }}
-        >
-          <option value="1d">최근 1일</option>
-          <option value="7d">최근 7일</option>
-          <option value="30d">최근 30일</option>
-          <option value={CUSTOM_PERIOD}>직접 지정</option>
-        </FilterSelect>
+        <FilterSelectBox>
+          <FilterSelect
+            aria-label="기간 필터"
+            value={periodFilter}
+            onChange={(event) => {
+              const period = event.target.value;
+              setPeriodFilter(period);
+              // 처음 직접 지정을 고르면 최근 7일(오늘 포함)로 채워 둠
+              if (period === CUSTOM_PERIOD && !fromDate) {
+                const today = seoulToday();
+                setFromDate(addDays(today, -6));
+                setToDate(today);
+              }
+            }}
+          >
+            <option value="1d">최근 1일</option>
+            <option value="7d">최근 7일</option>
+            <option value="30d">최근 30일</option>
+            <option value={CUSTOM_PERIOD}>직접 지정</option>
+          </FilterSelect>
+        </FilterSelectBox>
         {/* 서버가 한 번에 31일까지만 받아 끝 날짜를 시작 날짜 + 30일까지로 막음 (검색 때 브라우저가 검사) */}
         {periodFilter === CUSTOM_PERIOD && (
           <>
@@ -265,58 +269,66 @@ export default function UsageLogPage() {
             />
           </>
         )}
-        <FilterSelect
-          aria-label="분야 필터"
-          title="분야를 고르면 공개 급식처럼 분야가 없는 기록은 빠집니다"
-          value={fieldFilter}
-          onChange={(event) => setFieldFilter(event.target.value)}
-        >
-          <option value="all">분야 전체</option>
-          {Object.entries(USAGE_FIELD_LABELS).map(([field, label]) => (
-            <option key={field} value={field}>
-              {label}
-            </option>
-          ))}
-        </FilterSelect>
-        <FilterSelect
-          aria-label="단계 필터"
-          value={levelFilter}
-          onChange={(event) => setLevelFilter(event.target.value)}
-        >
-          <option value="all">단계 전체</option>
-          {Object.entries(ACCESS_LEVEL_LABELS).map(([level, label]) => (
-            <option key={level} value={level}>
-              {label}
-            </option>
-          ))}
-        </FilterSelect>
-        <FilterSelect
-          aria-label="메서드 필터"
-          value={methodFilter}
-          onChange={(event) => setMethodFilter(event.target.value)}
-        >
-          <option value="all">메서드 전체</option>
-          <option value="GET">GET</option>
-          <option value="POST">POST</option>
-          <option value="PUT">PUT</option>
-          <option value="PATCH">PATCH</option>
-          <option value="DELETE">DELETE</option>
-          <option value="HEAD">HEAD</option>
-          <option value="OPTIONS">OPTIONS</option>
-          <option value="OTHER">기타</option>
-        </FilterSelect>
-        <FilterSelect
-          aria-label="응답 코드 필터"
-          value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value)}
-        >
-          <option value="all">응답 코드 전체</option>
-          {[200, 201, 400, 401, 403, 404, 429, 500].map((code) => (
-            <option key={code} value={String(code)}>
-              {code}
-            </option>
-          ))}
-        </FilterSelect>
+        <FilterSelectBox>
+          <FilterSelect
+            aria-label="분야 필터"
+            title="분야를 고르면 공개 급식처럼 분야가 없는 기록은 빠집니다"
+            value={fieldFilter}
+            onChange={(event) => setFieldFilter(event.target.value)}
+          >
+            <option value="all">분야 전체</option>
+            {Object.entries(USAGE_FIELD_LABELS).map(([field, label]) => (
+              <option key={field} value={field}>
+                {label}
+              </option>
+            ))}
+          </FilterSelect>
+        </FilterSelectBox>
+        <FilterSelectBox>
+          <FilterSelect
+            aria-label="단계 필터"
+            value={levelFilter}
+            onChange={(event) => setLevelFilter(event.target.value)}
+          >
+            <option value="all">단계 전체</option>
+            {Object.entries(ACCESS_LEVEL_LABELS).map(([level, label]) => (
+              <option key={level} value={level}>
+                {label}
+              </option>
+            ))}
+          </FilterSelect>
+        </FilterSelectBox>
+        <FilterSelectBox>
+          <FilterSelect
+            aria-label="메서드 필터"
+            value={methodFilter}
+            onChange={(event) => setMethodFilter(event.target.value)}
+          >
+            <option value="all">메서드 전체</option>
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="PUT">PUT</option>
+            <option value="PATCH">PATCH</option>
+            <option value="DELETE">DELETE</option>
+            <option value="HEAD">HEAD</option>
+            <option value="OPTIONS">OPTIONS</option>
+            <option value="OTHER">기타</option>
+          </FilterSelect>
+        </FilterSelectBox>
+        <FilterSelectBox>
+          <FilterSelect
+            aria-label="응답 코드 필터"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+          >
+            <option value="all">응답 코드 전체</option>
+            {[200, 201, 400, 401, 403, 404, 429, 500].map((code) => (
+              <option key={code} value={String(code)}>
+                {code}
+              </option>
+            ))}
+          </FilterSelect>
+        </FilterSelectBox>
         <SearchButton
           type="button"
           aria-expanded={detailOpen}
@@ -396,7 +408,9 @@ export default function UsageLogPage() {
                   </RowLink>
                 </td>
                 <td>{log.method}</td>
-                <td title={log.route}>{log.route}</td>
+                <td title={log.route}>
+                  <RoutePath>{log.route}</RoutePath>
+                </td>
                 <td>
                   <Status ok={log.status < 400}>{log.status}</Status>
                 </td>
