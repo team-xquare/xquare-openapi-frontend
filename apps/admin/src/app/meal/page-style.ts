@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
 import { NARROW } from "../../components/sidebar/sidebar-style";
 import {
-  ContentTextarea,
   FormActions,
   NoticeTable,
   SecondaryButton,
@@ -169,31 +168,66 @@ export const DateInput = styled(TitleInput)`
   }
 `;
 
-// 한 줄에 메뉴 하나. Figma 입력칸 높이(7줄)에 맞춤
-export const MenuTextarea = styled(ContentTextarea)`
-  height: auto;
-  padding: 12px 16px;
-`;
-
-// 입력한 메뉴가 나뉘는 모양을 보여 주는 테두리 태그
-export const MenuChips = styled.ul`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+// 끼니마다 메뉴 입력칸 목록. 칸이 많아도 길게 늘어지지 않게 폭이 되는 만큼 옆으로 놓음
+export const MenuList = styled.ul`
+  display: grid;
+  gap: 8px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   list-style: none;
   margin: 0;
   padding: 0;
 `;
 
-export const MenuChip = styled.li`
-  border: 1px solid ${Xquare_colors.slate[400]};
-  border-radius: 999px;
-  color: ${Xquare_colors.slate[900]};
-  font-size: 13px;
-  line-height: normal;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  padding: 4px 10px;
+export const MenuItem = styled.li`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+`;
+
+export const MenuRow = styled.div`
+  align-items: center;
+  display: flex;
+`;
+
+export const MenuInput = styled(TitleInput)`
+  flex: 1;
+  min-width: 0;
+`;
+
+// 칸을 지우는 X. 목록의 삭제 버튼처럼 평소 회색, 올리거나 포커스했을 때만 빨강
+export const MenuRemoveButton = styled.button`
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: ${Xquare_colors.slate[600]};
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 48px;
+  justify-content: center;
+  padding: 0;
+  width: 44px;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    color: ${Xquare_colors.red[600]};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+`;
+
+export const MenuAddButton = styled(SecondaryButton)`
+  align-self: flex-start;
 `;
 
 export const ErrorText = styled.p`
