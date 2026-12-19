@@ -54,15 +54,22 @@ import { DeleteScheduleModal } from "./delete-schedule-modal";
 import { DateInput, FieldHint, ScheduleFormBox } from "./page-style";
 
 // 등록과 수정이 같은 폼을 씀. schedule이 있으면 수정 화면
-export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
+// 등록 화면은 캘린더에서 누른 날짜(initialDate)를 미리 채움
+export function ScheduleForm({
+  schedule,
+  initialDate = "",
+}: {
+  schedule?: Schedule;
+  initialDate?: string;
+}) {
   const id = useId();
-  const initialDate = schedule?.date ?? "";
+  const startDate = schedule?.date ?? initialDate;
   // 하루짜리 일정은 종료일 칸을 비워 둠
   const initialEndDate =
     schedule && schedule.endDate > schedule.date ? schedule.endDate : "";
   const initialTitle = schedule?.title ?? "";
   const initialDescription = schedule?.description ?? "";
-  const [date, setDate] = useState(initialDate);
+  const [date, setDate] = useState(startDate);
   const [endDate, setEndDate] = useState(initialEndDate);
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState(initialDescription);
@@ -82,7 +89,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
 
   // 앞뒤 공백만 바꾼 것은 바뀐 내용으로 보지 않음
   const isChanged =
-    date !== initialDate ||
+    date !== startDate ||
     endDate !== initialEndDate ||
     title.trim() !== initialTitle.trim() ||
     description.trim() !== initialDescription.trim();
@@ -95,7 +102,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
     return () => {
       requestRef.current?.abort();
       requestRef.current = null;
-      setDate(initialDate);
+      setDate(startDate);
       setEndDate(initialEndDate);
       setTitle(initialTitle);
       setDescription(initialDescription);
@@ -107,7 +114,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
       setEndDateError("");
       setTitleError("");
     };
-  }, [initialDate, initialEndDate, initialTitle, initialDescription]);
+  }, [startDate, initialEndDate, initialTitle, initialDescription]);
 
   // 등록 화면은 `저장하고 계속 등록` 뒤에도 날짜가 남으므로 입력값 자체를 견줌
   const { leaveModal, confirmLeave, leave, markSaved } = useLeaveGuard(
