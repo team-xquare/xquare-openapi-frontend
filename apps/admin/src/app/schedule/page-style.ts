@@ -1,5 +1,7 @@
 import styled from "@emotion/styled";
+import Link from "next/link";
 import { Xquare_colors } from "../../styles/colors";
+import { CALENDAR_MAX_LANES } from "../schedule-content";
 import { TitleInput } from "../notice/page-style";
 
 // 머리말, 버튼, 입력칸, 행 동작, 삭제 모달은 공지 화면 스타일(../notice/page-style)을 같이 씀
@@ -176,6 +178,239 @@ export const ScheduleTable = styled.table`
 
   th:nth-of-type(4) {
     width: 124px;
+  }
+`;
+
+// 조회 조건 줄 오른쪽 끝의 리스트 · 캘린더 전환
+export const ViewSwitch = styled.div`
+  display: flex;
+  margin-left: auto;
+`;
+
+export const ViewButton = styled.button`
+  background: ${Xquare_colors.white};
+  border: ${BORDER_STRONG};
+  color: ${Xquare_colors.slate[600]};
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  height: 44px;
+  padding: 0 16px;
+  white-space: nowrap;
+
+  &:first-of-type {
+    border-radius: 8px 0 0 8px;
+  }
+
+  /* 맞닿은 테두리가 두 줄로 보이지 않게 겹침 */
+  &:last-of-type {
+    border-radius: 0 8px 8px 0;
+    margin-left: -1px;
+  }
+
+  &[aria-pressed="true"] {
+    background: ${Xquare_colors.purple[100]};
+    border-color: ${Xquare_colors.purple[400]};
+    color: ${Xquare_colors.purple[400]};
+    font-weight: 700;
+    position: relative;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline-offset: 2px;
+    position: relative;
+  }
+`;
+
+// 캘린더 위의 불러오는 중 · 실패 · 일정 없음 안내
+export const CalendarStatus = styled.div`
+  color: ${Xquare_colors.slate[600]};
+  font-size: 14px;
+  padding: 12px 0;
+  text-align: center;
+`;
+
+// 일곱 칸이 40px 남짓으로 좁아지는 휴대폰 폭
+const PHONE = "@media (max-width: 600px)";
+
+// 휴대폰에서는 카드 여백을 줄여 날짜 칸을 넓힘
+export const CalendarCard = styled(Card)`
+  ${PHONE} {
+    padding: 16px 8px;
+  }
+`;
+
+export const CalendarBox = styled.div`
+  border: ${BORDER_DEFAULT};
+  border-radius: 8px;
+  overflow: hidden;
+`;
+
+const WEEK_COLUMNS = `
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+`;
+
+export const CalendarWeekdays = styled.div`
+  ${WEEK_COLUMNS}
+  background: ${Xquare_colors.slate[50]};
+  color: ${Xquare_colors.slate[600]};
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 36px;
+  text-align: center;
+`;
+
+// 한 주. 1행은 날짜 숫자, 그 아래는 일정 줄과 "+N" 줄, 마지막은 남는 자리
+export const CalendarWeekRow = styled.ul`
+  ${WEEK_COLUMNS}
+  border-top: ${BORDER_DEFAULT};
+  grid-template-rows: 36px repeat(${CALENDAR_MAX_LANES + 1}, auto) minmax(8px, 1fr);
+  /* 막대의 z-index가 캘린더 밖에 영향을 주지 않게 함 */
+  isolation: isolate;
+  list-style: none;
+  margin: 0;
+  min-height: 112px;
+  padding: 0;
+
+  ${PHONE} {
+    min-height: 88px;
+  }
+`;
+
+// 안의 링크들이 한 주 격자에 바로 놓이게 함
+export const DayItem = styled.li`
+  display: contents;
+`;
+
+const DAY_CELL = `
+  /* 왼쪽 구분선. 일요일 칸의 선은 캘린더 테두리 밖이라 잘림 */
+  box-shadow: -1px 0 0 ${Xquare_colors.slate[200]};
+  grid-row: 1 / -1;
+`;
+
+export const BlankDay = styled.li`
+  ${DAY_CELL}
+  background: ${Xquare_colors.slate[50]};
+`;
+
+// 칸 전체가 눌리는 등록 링크
+export const DayLink = styled(Link)`
+  ${DAY_CELL}
+  color: ${Xquare_colors.slate[900]};
+  padding: 6px;
+
+  &:hover {
+    background: ${Xquare_colors.slate[50]};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline-offset: -2px;
+  }
+`;
+
+export const DayNumber = styled.span`
+  border-radius: 12px;
+  display: block;
+  font-size: 13px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  width: 24px;
+
+  [aria-current="date"] > & {
+    background: ${Xquare_colors.purple[400]};
+    color: ${Xquare_colors.white};
+    font-weight: 700;
+  }
+`;
+
+// 걸친 날만큼 이어지는 일정 막대. 앞뒤 주 · 달로 이어지는 쪽은 칸 끝까지 붙임
+export const ScheduleBar = styled(Link)`
+  align-items: center;
+  background: ${Xquare_colors.purple[100]};
+  border-radius: 4px;
+  color: ${Xquare_colors.slate[900]};
+  display: flex;
+  font-size: 13px;
+  height: 28px;
+  line-height: 1.2;
+  margin: 0 4px 4px;
+  min-width: 0;
+  padding: 0 8px;
+  /* 뒤에 오는 날짜 칸보다 위에 놓음 */
+  z-index: 1;
+
+  &[data-continues-before] {
+    border-bottom-left-radius: 0;
+    border-top-left-radius: 0;
+    margin-left: 0;
+  }
+
+  &[data-continues-after] {
+    border-bottom-right-radius: 0;
+    border-top-right-radius: 0;
+    margin-right: 0;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline-offset: -2px;
+  }
+
+  /* 휴대폰에서는 글자를 줄이고 두 줄까지 보여 줌 */
+  ${PHONE} {
+    font-size: 11px;
+    height: 36px;
+    margin: 0 1px 2px;
+    padding: 0 3px;
+  }
+`;
+
+export const ScheduleBarTitle = styled.span`
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  ${PHONE} {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    display: -webkit-box;
+    white-space: normal;
+    word-break: break-all;
+  }
+`;
+
+export const MoreLink = styled(Link)`
+  border-radius: 4px;
+  color: ${Xquare_colors.slate[600]};
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 28px;
+  margin: 0 4px 4px;
+  padding: 0 8px;
+  z-index: 1;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline-offset: -2px;
+  }
+
+  ${PHONE} {
+    line-height: 36px;
+    margin: 0 1px 2px;
+    padding: 0;
+    text-align: center;
   }
 `;
 

@@ -1,4 +1,5 @@
 import type { ScheduleResponse } from "@/lib/schedules-api";
+import { getMonthDates, getWeekday } from "./meal-content";
 
 export {
   SCHEDULE_CONTENT_MAX_LENGTH,
@@ -67,4 +68,112 @@ export const getMonthRange = ({ year, month }: Month) => {
     startDate: `${year}-${pad(month)}-01`,
     finishDate: `${year}-${pad(month)}-${pad(lastDay)}`,
   };
+};
+
+export type ScheduleView = "list" | "calendar";
+
+export const toScheduleView = (param: string | null): ScheduleView =>
+  param === "calendar" ? "calendar" : "list";
+
+// 캘린더로 보던 중이면 주소에 남겨, 상세 · 등록 · 수정에 갔다가 목록으로 와도 캘린더가 열리게 함
+export const withScheduleView = (href: string, view: ScheduleView) =>
+  view === "calendar"
+    ? `${href}${href.includes("?") ? "&" : "?"}view=calendar`
+    : href;
+
+// 주소의 달 (YYYY-MM)
+export const MONTH_PARAM = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+// 상세 화면 주소. 보던 달이 시작한 달과 다르면(달을 걸친 일정) 함께 남겨, 목록으로 올 때 보던 달이 열리게 함
+export const toScheduleHref = (
+  { id, date }: Schedule,
+  view: ScheduleView,
+  month: string | null,
+) =>
+  withScheduleView(
+    month && month !== date.slice(0, 7)
+      ? `/schedule/${id}?month=${month}`
+      : `/schedule/${id}`,
+    view,
+  );
+
+// 캘린더의 요일 순서 (일요일 시작)
+export const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+// 캘린더 한 칸에 보이는 일정 줄 수. 넘치면 "+N"으로 줄임
+export const CALENDAR_MAX_LANES = 3;
+
+// 한 주 안에서 이어지는 일정 막대
+export interface CalendarBar {
+  schedule: Schedule;
+  // 막대가 시작하는 요일(0 ~ 6)과 이어지는 날 수
+  column: number;
+  span: number;
+  // 위에서 몇 번째 줄인지
+  lane: number;
+  // 앞뒤 주(달)에서 이어지는 일정인지
+  continuesBefore: boolean;
+  continuesAfter: boolean;
+}
+
+export interface CalendarWeek {
+  // 일 ~ 토. 앞뒤 달의 날은 일정을 불러오지 않으므로 null로 비움
+  dates: (string | null)[];
+  bars: CalendarBar[];
+  // 요일마다 줄이 모자라 감춘 일정 수
+  hiddenCounts: number[];
+}
+
+// 그 달을 주 단위로 나누고, 일정을 주마다 이어지는 막대로 바꿈.
+// 날짜는 모두 YYYY-MM-DD 글자로 견줘서 시간대에 흔들리지 않음
+export const buildCalendarWeeks = (
+  { year, month }: Month,
+  schedules: Schedule[],
+): CalendarWeek[] => {
+  const days = getMonthDates(year, month);
+  const cells: (string | null)[] = [
+    ...Array<null>(WEEKDAYS.indexOf(getWeekday(days[0]))).fill(null),
+    ...days,
+  ];
+  while (cells.length % 7 !== 0) cells.push(null);
+  // 먼저 시작한 일정, 같은 날이면 긴 일정부터 윗줄에 둠
+  const sorted = [...schedules].sort(
+    (a, b) =>
+      a.date.localeCompare(b.date) || b.endDate.localeCompare(a.endDate),
+  );
+
+  return Array.from({ length: cells.length / 7 }, (_, weekIndex) => {
+    const dates = cells.slice(weekIndex * 7, weekIndex * 7 + 7);
+    const bars: CalendarBar[] = [];
+    const hiddenCounts = dates.map(() => 0);
+    // 줄마다 이미 막대가 놓인 마지막 요일
+    const laneEnds: number[] = [];
+
+    for (const schedule of sorted) {
+      const columns = dates.flatMap((date, column) =>
+        date && schedule.date <= date && date <= schedule.endDate
+          ? [column]
+          : [],
+      );
+      if (columns.length === 0) continue;
+      const column = columns[0];
+      const lastColumn = columns[columns.length - 1];
+      const free = laneEnds.findIndex((end) => end < column);
+      const lane = free === -1 ? laneEnds.length : free;
+      laneEnds[lane] = lastColumn;
+      if (lane >= CALENDAR_MAX_LANES) {
+        columns.forEach((hidden) => (hiddenCounts[hidden] += 1));
+        continue;
+      }
+      bars.push({
+        schedule,
+        column,
+        span: columns.length,
+        lane,
+        continuesBefore: schedule.date < dates[column]!,
+        continuesAfter: schedule.endDate > dates[lastColumn]!,
+      });
+    }
+    return { dates, bars, hiddenCounts };
+  });
 };

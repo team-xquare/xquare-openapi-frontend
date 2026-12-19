@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError, isNotFoundError } from "@/lib/api-error";
 import { fetchSchedule } from "@/lib/schedules-api";
@@ -10,7 +10,13 @@ import {
   LoadButton,
   RejectButton,
 } from "../../apply/[id]/page-style";
-import { toSchedule, type Schedule } from "../../schedule-content";
+import {
+  MONTH_PARAM,
+  toSchedule,
+  toScheduleView,
+  withScheduleView,
+  type Schedule,
+} from "../../schedule-content";
 import {
   BackLink,
   DetailCard,
@@ -36,6 +42,11 @@ export function ScheduleDetailContent({ id }: { id: string }) {
   // 숫자가 아닌 id는 서버에 묻지 않고 없는 일정으로 봄
   const validId = /^\d+$/.test(id);
   const router = useRouter();
+  // 캘린더에서 왔으면 목록으로 · 수정에도 이어서 남김
+  const searchParams = useSearchParams();
+  const view = toScheduleView(searchParams.get("view"));
+  // 달을 걸친 일정을 시작한 달이 아닌 달에서 열었으면 그 달
+  const monthParam = searchParams.get("month");
   // 어느 id의 결과인지 함께 둠. id가 바뀌면 새로 받을 때까지 불러오는 중
   const [state, setState] = useState<State | null>(null);
   // 바뀌면 다시 불러옴 (다시 시도)
@@ -98,7 +109,7 @@ export function ScheduleDetailContent({ id }: { id: string }) {
           </ScheduleDescription>
         </PageHead>
         <ScheduleActionBar>
-          <BackLink href="/schedule">목록으로</BackLink>
+          <BackLink href={withScheduleView("/schedule", view)}>목록으로</BackLink>
           {current?.kind === "error" && (
             <LoadButton
               type="button"
@@ -116,7 +127,14 @@ export function ScheduleDetailContent({ id }: { id: string }) {
   }
 
   const { schedule } = current;
-  const listHref = `/schedule?month=${schedule.date.slice(0, 7)}`;
+  const listHref = withScheduleView(
+    `/schedule?month=${
+      monthParam && MONTH_PARAM.test(monthParam)
+        ? monthParam
+        : schedule.date.slice(0, 7)
+    }`,
+    view,
+  );
 
   return (
     <DetailPage>
@@ -150,7 +168,11 @@ export function ScheduleDetailContent({ id }: { id: string }) {
           <RejectButton type="button" onClick={() => setIsDeleteOpen(true)}>
             삭제
           </RejectButton>
-          <EditLink href={`/schedule/${schedule.id}/edit`}>수정</EditLink>
+          <EditLink
+            href={withScheduleView(`/schedule/${schedule.id}/edit`, view)}
+          >
+            수정
+          </EditLink>
         </ActionGroup>
       </ScheduleActionBar>
 

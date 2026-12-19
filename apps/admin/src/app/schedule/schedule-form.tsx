@@ -9,7 +9,7 @@ import {
   type FormEvent,
 } from "react";
 import { flushSync } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   FormError,
   FormSuccess,
@@ -29,6 +29,8 @@ import {
   SCHEDULE_TITLE_MAX_LENGTH,
   spanDays,
   toSchedule,
+  toScheduleView,
+  withScheduleView,
   type Schedule,
 } from "../schedule-content";
 import {
@@ -69,6 +71,12 @@ export function ScheduleForm({
     schedule && schedule.endDate > schedule.date ? schedule.endDate : "";
   const initialTitle = schedule?.title ?? "";
   const initialDescription = schedule?.description ?? "";
+  // 캘린더에서 왔으면 나갈 때도 캘린더로 감
+  const view = toScheduleView(useSearchParams().get("view"));
+  const listHref = withScheduleView(
+    startDate ? `/schedule?month=${startDate.slice(0, 7)}` : "/schedule",
+    view,
+  );
   const [date, setDate] = useState(startDate);
   const [endDate, setEndDate] = useState(initialEndDate);
   const [title, setTitle] = useState(initialTitle);
@@ -119,11 +127,12 @@ export function ScheduleForm({
   // 등록 화면은 `저장하고 계속 등록` 뒤에도 날짜가 남으므로 입력값 자체를 견줌
   const { leaveModal, confirmLeave, leave, markSaved } = useLeaveGuard(
     schedule ? isChanged : { date, endDate, title, description },
-    "/schedule",
+    listHref,
   );
-  const goToList = () => leave("/schedule");
+  const goToList = () => leave(listHref);
   // 저장하면 그 일정이 있는 달의 목록을 열어 바로 확인할 수 있게 함
-  const goToSavedMonth = () => leave(`/schedule?month=${date.slice(0, 7)}`);
+  const goToSavedMonth = () =>
+    leave(withScheduleView(`/schedule?month=${date.slice(0, 7)}`, view));
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -385,6 +394,7 @@ export function ScheduleForm({
 // 수정 화면. 일정을 불러온 뒤 같은 폼을 띄움
 export function ScheduleEditForm({ id }: { id: string }) {
   const router = useRouter();
+  const view = toScheduleView(useSearchParams().get("view"));
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [loadError, setLoadError] = useState<{
     message: string;
@@ -454,7 +464,9 @@ export function ScheduleEditForm({ id }: { id: string }) {
                 다시 시도
               </SecondaryButton>
             )}
-            <PrimaryLink href="/schedule">목록으로</PrimaryLink>
+            <PrimaryLink href={withScheduleView("/schedule", view)}>
+              목록으로
+            </PrimaryLink>
           </ActionGroup>
         </LoadStatus>
       ) : (
