@@ -264,7 +264,7 @@ function ScheduleList() {
                     onAuxClick={openRowLinkInNewTab}
                   >
                     <td>
-                      <RowLink href={`/schedule/${schedule.id}/edit`} data-row-link>
+                      <RowLink href={`/schedule/${schedule.id}`} data-row-link>
                         {schedule.endDate > schedule.date
                           ? `${schedule.date} ~ ${schedule.endDate}`
                           : schedule.date}
