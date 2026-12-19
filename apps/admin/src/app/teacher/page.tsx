@@ -280,7 +280,7 @@ export default function TeacherListPage() {
               >
                 <td>
                   <NameCell>
-                    <RowLink href={`/teacher/${teacher.id}/edit`} data-row-link>
+                    <RowLink href={`/teacher/${teacher.id}`} data-row-link>
                       {teacher.name}
                     </RowLink>
                     {teacher.isManager && <LeaderTag>부장</LeaderTag>}

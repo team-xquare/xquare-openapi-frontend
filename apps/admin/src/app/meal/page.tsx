@@ -232,9 +232,9 @@ function MealMonthList({ today }: { today: string }) {
                     : weekend
                       ? "off"
                       : "empty";
-                // 행을 누르면 등록된 날은 수정, 미등록 평일은 입력 화면으로 감
+                // 행을 누르면 등록된 날은 상세, 미등록 평일은 입력 화면으로 감
                 const href = meal
-                  ? `/meal/${date}/edit`
+                  ? `/meal/${date}`
                   : state === "empty"
                     ? `/meal/new?date=${date}`
                     : null;

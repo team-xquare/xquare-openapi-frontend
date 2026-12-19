@@ -265,7 +265,7 @@ export default function SupervisorListPage() {
               >
                 <td>
                   <RowLink
-                    href={`/supervisor/${supervision.date}/edit`}
+                    href={`/supervisor/${supervision.date}`}
                     data-row-link
                   >
                     {supervision.date}

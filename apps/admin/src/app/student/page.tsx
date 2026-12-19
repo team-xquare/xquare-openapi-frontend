@@ -202,8 +202,8 @@ export default function StudentListPage() {
       </FilterBar>
 
       <Notice>
-        생일은 개인정보라 목록에 표시하지 않고 수정 화면에서만 보입니다. 소속
-        동아리는 읽기 전용이며 동아리 관리에서 바꿉니다.
+        생일은 개인정보라 목록에 표시하지 않고 상세 · 수정 화면에서만 보입니다.
+        소속 동아리는 읽기 전용이며 동아리 관리에서 바꿉니다.
       </Notice>
 
       <TableScroll>
@@ -225,7 +225,7 @@ export default function StudentListPage() {
                 onAuxClick={openRowLinkInNewTab}
               >
                 <td>
-                  <RowLink href={`/student/${student.id}/edit`} data-row-link>
+                  <RowLink href={`/student/${student.id}`} data-row-link>
                     {student.grade}학년 {student.classNum}반 {student.number}번
                   </RowLink>
                 </td>
