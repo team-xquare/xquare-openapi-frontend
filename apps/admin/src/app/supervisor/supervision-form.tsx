@@ -17,6 +17,7 @@ import {
   FormSuccess,
   LoadStatus,
 } from "@/components/request-status/request-status-style";
+import { SearchSelect } from "@/components/search-select";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError, isNotFoundError } from "@/lib/api-error";
 import {
@@ -62,8 +63,6 @@ import {
   FloorList,
   FloorRow,
   Hint,
-  Select,
-  SelectBox,
   SupervisionFormActions,
   SupervisionFormBox,
 } from "./page-style";
@@ -134,7 +133,7 @@ export function SupervisionForm({
   // `저장하고 계속 등록`으로 방금 등록한 배정 안내
   const [saved, setSaved] = useState("");
   const dateInputRef = useRef<HTMLInputElement>(null);
-  const firstFloorRef = useRef<HTMLSelectElement>(null);
+  const firstFloorRef = useRef<HTMLInputElement>(null);
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
   const requestRef = useRef<AbortController | null>(null);
   const {
@@ -189,6 +188,10 @@ export function SupervisionForm({
     teacherChoices ?? [],
     FLOORS.flatMap((floor) => assigned?.[floor] ?? []),
   );
+  const teacherOptions = choices.map((teacher) => ({
+    value: String(teacher.id),
+    label: teacher.label ?? teacher.name,
+  }));
 
   // 비워 둔 층은 미배정으로 저장되지만, 서버가 배정을 한 층 이상 요구해서 모두 비우면 저장하지 않음
   const isChanged =
@@ -375,36 +378,29 @@ export function SupervisionForm({
                     <FloorLabel htmlFor={`${id}-floor-${floor}`}>
                       {floor}층
                     </FloorLabel>
-                    <SelectBox>
-                      <Select
-                        ref={floor === FLOORS[0] ? firstFloorRef : undefined}
-                        id={`${id}-floor-${floor}`}
-                        value={teachers[floor]}
-                        disabled={submitting}
-                        aria-invalid={floorsError ? true : undefined}
-                        aria-describedby={
-                          floorsError
-                            ? `${id}-floors-hint ${id}-floors-error`
-                            : `${id}-floors-hint`
-                        }
-                        data-empty={teachers[floor] === "" ? "" : undefined}
-                        onChange={(event) => {
-                          setTeachers((prev) => ({
-                            ...prev,
-                            [floor]: event.target.value,
-                          }));
-                          setFloorsError("");
-                        }}
-                      >
-                        {/* 안내 문구를 고르면 다시 미배정으로 돌아감 */}
-                        <option value="">교직원을 선택하세요</option>
-                        {choices.map((teacher) => (
-                          <option key={teacher.id} value={String(teacher.id)}>
-                            {teacher.label ?? teacher.name}
-                          </option>
-                        ))}
-                      </Select>
-                    </SelectBox>
+                    <SearchSelect
+                      ref={floor === FLOORS[0] ? firstFloorRef : undefined}
+                      id={`${id}-floor-${floor}`}
+                      value={teachers[floor]}
+                      options={teacherOptions}
+                      placeholder="교직원 이름 검색"
+                      status={
+                        teacherChoices === null
+                          ? teacherError || "교직원 목록을 불러오는 중입니다."
+                          : undefined
+                      }
+                      disabled={submitting}
+                      aria-invalid={floorsError ? true : undefined}
+                      aria-describedby={
+                        floorsError
+                          ? `${id}-floors-hint ${id}-floors-error`
+                          : `${id}-floors-hint`
+                      }
+                      onChange={(value) => {
+                        setTeachers((prev) => ({ ...prev, [floor]: value }));
+                        setFloorsError("");
+                      }}
+                    />
                   </FloorRow>
                 );
               })}
