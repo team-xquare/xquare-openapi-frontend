@@ -33,6 +33,7 @@ import {
   AlertBar,
   CellStatus,
   DateInput,
+  DetailFilterRow,
   IdField,
   IdInput,
   EmptyCell,
@@ -215,7 +216,7 @@ export default function UsageLogPage() {
       <FilterBar role="search" onSubmit={handleSearch}>
         <SearchInput
           type="search"
-          placeholder="API 경로로 검색 (예: /notices)"
+          placeholder="API 경로 (예: /notices)"
           aria-label="API 경로 검색"
           maxLength={API_SEARCH_MAX_LENGTH}
           value={apiSearch}
@@ -329,45 +330,47 @@ export default function UsageLogPage() {
             ))}
           </FilterSelect>
         </FilterSelectBox>
-        <SearchButton
-          type="button"
-          aria-expanded={detailOpen}
-          onClick={() => setDetailToggle(!detailOpen)}
-        >
-          {/* 접어 둬도 조건이 걸려 있으면 개수를 보여 숨은 조건으로 결과가 줄어든 걸 알게 함 */}
-          상세 조건
-          {detailCount > 0 && ` (${detailCount})`}
-        </SearchButton>
-        {/* 서버는 번호로만 거름. 목록에 "#12"로 보이니 앞의 #는 붙여도 됨 */}
-        {detailOpen && (
-          <>
-            <IdField>
-              프로젝트 #
-              <IdInput
-                inputMode="numeric"
-                pattern={ID_PATTERN}
-                title="숫자로 입력합니다 (예: 12)"
-                placeholder="예: 12"
-                aria-label="프로젝트 번호"
-                value={projectIdInput}
-                onChange={(event) => setProjectIdInput(event.target.value)}
-              />
-            </IdField>
-            <IdField>
-              신청자 #
-              <IdInput
-                inputMode="numeric"
-                pattern={ID_PATTERN}
-                title="숫자로 입력합니다 (예: 12)"
-                placeholder="예: 12"
-                aria-label="신청자 번호"
-                value={userIdInput}
-                onChange={(event) => setUserIdInput(event.target.value)}
-              />
-            </IdField>
-          </>
-        )}
-        <SearchButton type="submit">검색</SearchButton>
+        <DetailFilterRow>
+          <SearchButton
+            type="button"
+            aria-expanded={detailOpen}
+            onClick={() => setDetailToggle(!detailOpen)}
+          >
+            {/* 접어 둬도 조건이 걸려 있으면 개수를 보여 숨은 조건으로 결과가 줄어든 걸 알게 함 */}
+            상세 조건
+            {detailCount > 0 && ` (${detailCount})`}
+          </SearchButton>
+          {/* 서버는 번호로만 거름. 목록에 "#12"로 보이니 앞의 #는 붙여도 됨 */}
+          {detailOpen && (
+            <>
+              <IdField>
+                프로젝트 #
+                <IdInput
+                  inputMode="numeric"
+                  pattern={ID_PATTERN}
+                  title="숫자로 입력합니다 (예: 12)"
+                  placeholder="예: 12"
+                  aria-label="프로젝트 번호"
+                  value={projectIdInput}
+                  onChange={(event) => setProjectIdInput(event.target.value)}
+                />
+              </IdField>
+              <IdField>
+                신청자 #
+                <IdInput
+                  inputMode="numeric"
+                  pattern={ID_PATTERN}
+                  title="숫자로 입력합니다 (예: 12)"
+                  placeholder="예: 12"
+                  aria-label="신청자 번호"
+                  value={userIdInput}
+                  onChange={(event) => setUserIdInput(event.target.value)}
+                />
+              </IdField>
+            </>
+          )}
+          <SearchButton type="submit">검색</SearchButton>
+        </DetailFilterRow>
       </FilterBar>
 
       {/* 목록이 이미 보이는데 다시 불러오기가 실패하면 빈 행 자리가 없어 표 위에 알림 */}

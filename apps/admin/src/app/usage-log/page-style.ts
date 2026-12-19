@@ -70,9 +70,19 @@ export const FilterBar = styled.form`
   margin-bottom: 20px;
 `;
 
+// 상세 조건 버튼부터 검색 버튼까지는 늘 다음 줄에 모아 둠
+export const DetailFilterRow = styled.div`
+  align-items: center;
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+`;
+
 export const SearchInput = styled.input`
   ${CONTROL}
-  flex: 1 1 240px;
+  flex: 1 1 220px;
   min-width: 0;
   padding: 0 16px;
 
@@ -87,8 +97,8 @@ export const FilterSelectBox = styled.span`
   flex: none;
   max-width: 100%;
   position: relative;
-  /* "응답 코드 전체" 같은 가장 긴 옵션이 잘리지 않는 폭 */
-  width: 176px;
+  /* "응답 코드 전체" 같은 가장 긴 옵션이 잘리지 않고, 1440px에서 검색칸과 선택칸 다섯 개가 한 줄에 들어가는 폭 */
+  width: 152px;
 
   &::after {
     color: ${Xquare_colors.slate[600]};
@@ -96,7 +106,7 @@ export const FilterSelectBox = styled.span`
     font-size: 14px;
     pointer-events: none;
     position: absolute;
-    right: 17px;
+    right: 14px;
     top: 50%;
     transform: translateY(-50%);
   }
@@ -106,7 +116,7 @@ export const FilterSelect = styled.select`
   ${CONTROL}
   appearance: none;
   cursor: pointer;
-  padding: 0 40px 0 16px;
+  padding: 0 32px 0 16px;
   width: 100%;
 `;
 
