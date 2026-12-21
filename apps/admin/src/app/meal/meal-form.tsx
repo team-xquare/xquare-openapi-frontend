@@ -8,7 +8,9 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ClipboardEvent,
   type FormEvent,
+  type KeyboardEvent,
 } from "react";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -59,27 +61,34 @@ import {
   Hint,
   MealFormActions,
   MealFormBox,
-  MenuChip,
-  MenuChips,
-  MenuTextarea,
+  MenuAddButton,
+  MenuInput,
+  MenuItem,
+  MenuList,
+  MenuRemoveButton,
+  MenuRow,
   SecondaryLink,
 } from "./page-style";
 
-type MenuText = Record<MealTime, string>;
+// 끼니마다 입력칸에 적힌 글. 한 칸이 메뉴 하나
+type MenuCells = Record<MealTime, string[]>;
 
-const toMenuText = (meal?: MealResponse): MenuText => ({
-  breakfast: meal?.breakfast.join("\n") ?? "",
-  lunch: meal?.lunch.join("\n") ?? "",
-  dinner: meal?.dinner.join("\n") ?? "",
+// 메뉴가 없는 끼니는 바로 적을 수 있게 빈 칸 하나로 시작함
+const toCells = (items: string[] = []) => (items.length > 0 ? items : [""]);
+
+const toMenuCells = (meal?: MealResponse): MenuCells => ({
+  breakfast: toCells(meal?.breakfast),
+  lunch: toCells(meal?.lunch),
+  dinner: toCells(meal?.dinner),
 });
 
 // 수정 화면의 `복제해서 새로 등록`이 메뉴를 넘기는 곳. 메뉴는 길어서 주소에 넣지 않음
 const MEAL_COPY_KEY = "admin:meal-copy";
 
-const parseCopiedMenu = (saved: string | null): MenuText | null => {
+const parseCopiedMenu = (saved: string | null): MenuCells | null => {
   try {
     const value = JSON.parse(saved ?? "null");
-    return MEAL_TIMES.every(({ key }) => typeof value?.[key] === "string")
+    return MEAL_TIMES.every(({ key }) => Array.isArray(value?.[key]))
       ? value
       : null;
   } catch {
@@ -87,40 +96,37 @@ const parseCopiedMenu = (saved: string | null): MenuText | null => {
   }
 };
 
-// 줄바꿈 · 쉼표 · 탭(엑셀에서 가로로 복사)으로 메뉴를 나눔. 닭강정(1,5,6)처럼
-// 괄호 안의 알레르기 번호 쉼표는 나누지 않음. 빈 칸과 앞뒤 공백은 메뉴로 보지 않고,
-// 붙여 넣은 제어 문자는 서버가 받지 않아 연속 공백과 함께 한 칸으로 바꿈
-const toLines = (text: string) =>
-  text
-    .split(/\n|\t|,(?![^(]*\))/)
-    .map((line) => line.replace(/\s+/g, " ").trim())
-    .filter(Boolean);
+// 앞뒤 공백은 메뉴로 보지 않고, 붙여 넣은 제어 문자는 서버가 받지 않아
+// 연속 공백과 함께 한 칸으로 바꿈
+const toItem = (cell: string) => cell.replace(/\s+/g, " ").trim();
 
-// 엑셀에서 여러 줄 셀을 복사하면 셀 전체가 큰따옴표로 감싸이고 안의 "는 ""로 와서 되돌림.
-// 줄바꿈이 있고 앞뒤가 "일 때만 엑셀 셀로 봄. 아니면 null
-const unquoteExcelCell = (text: string) => {
-  const trimmed = text.trim();
-  if (
-    !trimmed.includes("\n") ||
-    trimmed.length < 2 ||
-    !trimmed.startsWith('"') ||
-    !trimmed.endsWith('"')
-  ) {
-    return null;
-  }
-  return trimmed.slice(1, -1).replace(/""/g, '"');
+// 저장할 메뉴. 빈 칸은 버림
+const toItems = (cells: string[]) => cells.map(toItem).filter(Boolean);
+
+// 붙여 넣은 글을 줄 · 탭(엑셀에서 가로로 복사)마다 메뉴 하나로 나눔. 한 줄이면 null.
+// 엑셀은 줄바꿈이 든 셀을 큰따옴표로 감싸고 안의 "를 ""로 바꿔 복사하므로 먼저 되돌림
+const splitPastedMenu = (text: string) => {
+  const normalized = text.replace(/\r\n?/g, "\n").trim();
+  if (!/[\n\t]/.test(normalized)) return null;
+  return toItems(
+    normalized
+      .replace(
+        /(^|[\n\t])"((?:[^"]|"")*)"(?=[\n\t]|$)/g,
+        (match, before: string, cell: string) =>
+          /[\n\t]/.test(cell) ? before + cell.replace(/""/g, '"') : match,
+      )
+      .split(/[\n\t]/),
+  );
 };
 
 // 서버가 끼니마다 메뉴 20개, 메뉴 하나는 50자까지만 받아서 저장 전에 막음
-const getMenuError = (lines: string[], label: string) => {
-  if (lines.length > MEAL_MENU_MAX_COUNT) {
-    return `${label} 메뉴는 ${MEAL_MENU_MAX_COUNT}개까지 입력할 수 있습니다.`;
-  }
-  if (lines.some((line) => line.length > MEAL_MENU_MAX_LENGTH)) {
-    return `${label} 메뉴 하나는 ${MEAL_MENU_MAX_LENGTH}자까지 입력할 수 있습니다.`;
-  }
-  return "";
-};
+const isTooLong = (cell: string) => toItem(cell).length > MEAL_MENU_MAX_LENGTH;
+
+// 앞에서부터 세어 20개를 넘긴 칸이나 너무 긴 칸. 빈 칸은 저장하지 않아 세지 않음
+const isInvalidCell = (cells: string[], index: number) =>
+  isTooLong(cells[index]) ||
+  (toItem(cells[index]) !== "" &&
+    toItems(cells.slice(0, index + 1)).length > MEAL_MENU_MAX_COUNT);
 
 // 그 날짜의 급식. 하루에 한 건이라 없으면 null
 async function fetchMealOn(date: string, signal?: AbortSignal) {
@@ -137,11 +143,11 @@ export function MealForm({
 }: {
   meal?: MealResponse;
   initialDate?: string;
-  copiedMenu?: MenuText;
+  copiedMenu?: MenuCells;
 }) {
   const id = useId();
   const startDate = meal?.date ?? initialDate;
-  const initialMenu = copiedMenu ?? toMenuText(meal);
+  const initialMenu = copiedMenu ?? toMenuCells(meal);
   const [date, setDate] = useState(startDate);
   const [menu, setMenu] = useState(initialMenu);
   const [dateError, setDateError] = useState("");
@@ -154,9 +160,6 @@ export function MealForm({
   const [saved, setSaved] = useState("");
   const [deleting, setDeleting] = useState(false);
   const dateInputRef = useRef<HTMLInputElement>(null);
-  const menuRefs = useRef<Partial<Record<MealTime, HTMLTextAreaElement | null>>>(
-    {},
-  );
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
   const requestRef = useRef<AbortController | null>(null);
 
@@ -167,7 +170,7 @@ export function MealForm({
       requestRef.current?.abort();
       requestRef.current = null;
       setDate(meal?.date ?? initialDate);
-      setMenu(copiedMenu ?? toMenuText(meal));
+      setMenu(copiedMenu ?? toMenuCells(meal));
       setDateError("");
       setDuplicateDate("");
       setSubmitting(false);
@@ -192,36 +195,103 @@ export function MealForm({
     return () => request.abort();
   }, [date, meal?.date]);
 
-  // 끼니마다 나눈 메뉴. 태그 · 검사 · 저장이 모두 이 값을 씀
+  // 끼니마다 저장할 메뉴. 빈 칸을 뺀 값으로 검사 · 저장이 모두 이 값을 씀
   const menuItems = Object.fromEntries(
-    MEAL_TIMES.map(({ key }) => [key, toLines(menu[key])]),
+    MEAL_TIMES.map(({ key }) => [key, toItems(menu[key])]),
   ) as Record<MealTime, string[]>;
-  const menuErrors = Object.fromEntries(
-    MEAL_TIMES.map(({ key, label }) => [
-      key,
-      getMenuError(menuItems[key], label),
-    ]),
-  ) as Record<MealTime, string>;
   const isChanged =
     date !== startDate ||
     MEAL_TIMES.some(
       ({ key }) =>
-        menuItems[key].join("\n") !== toLines(initialMenu[key]).join("\n"),
+        menuItems[key].join("\n") !== toItems(initialMenu[key]).join("\n"),
     );
   // 수정 화면의 `바뀐 것 없음`만 버튼을 막음. 세 끼를 모두 비우면 급식 없음으로 저장됨
   const canSave = (!meal || isChanged) && !submitting && !isTaken;
 
-  // 등록 화면은 `저장하고 계속 등록` 뒤 다음 날짜로 넘어가므로 입력값 자체를 견줌
+  // 등록 화면은 `저장하고 계속 등록` 뒤 다음 날짜로 넘어가므로 입력값 자체를 견줌.
+  // 빈 칸만 늘린 것은 작성 중으로 보지 않음
   const { leaveModal, confirmLeave, leave, markSaved } = useLeaveGuard(
-    meal ? isChanged : { date, menu },
+    meal ? isChanged : { date, menuItems },
     "/meal",
   );
   const goToList = () => leave("/meal");
   // 저장된 메뉴로 새 등록 화면을 채움
   const copyToNew = () => {
     if (!meal) return;
-    sessionStorage.setItem(MEAL_COPY_KEY, JSON.stringify(toMenuText(meal)));
+    sessionStorage.setItem(MEAL_COPY_KEY, JSON.stringify(toMenuCells(meal)));
     leave("/meal/new?copy");
+  };
+
+  const cellId = (key: MealTime, index: number) => `${id}-${key}-${index}`;
+  const addButtonId = (key: MealTime) => `${id}-${key}-add`;
+
+  // 칸을 바꾼 화면이 그려진 뒤에 포커스를 옮김
+  const changeCells = (key: MealTime, cells: string[], focusId: string) => {
+    flushSync(() => setMenu((prev) => ({ ...prev, [key]: cells })));
+    document.getElementById(focusId)?.focus();
+  };
+
+  const addCell = (key: MealTime) => {
+    const cells = menu[key];
+    if (cells.length >= MEAL_MENU_MAX_COUNT) return;
+    changeCells(key, [...cells, ""], cellId(key, cells.length));
+  };
+
+  // 지운 자리에 온 칸, 없으면 앞 칸, 칸이 하나도 없으면 추가 버튼으로 포커스를 옮김
+  const removeCell = (key: MealTime, index: number) => {
+    const cells = menu[key].filter((_, cellIndex) => cellIndex !== index);
+    changeCells(
+      key,
+      cells,
+      cells.length > 0
+        ? cellId(key, Math.min(index, cells.length - 1))
+        : addButtonId(key),
+    );
+  };
+
+  // Enter는 저장이 아니라 다음 칸으로 감. 마지막 칸이면 새 칸을 만들되 빈 칸을 또 늘리지 않음
+  const handleMenuKeyDown = (
+    event: KeyboardEvent<HTMLInputElement>,
+    key: MealTime,
+    index: number,
+  ) => {
+    // 한글 조합을 끝내는 Enter는 넘김. Safari는 이 Enter를 isComposing 없이 keyCode 229로 보냄
+    if (
+      event.key !== "Enter" ||
+      event.nativeEvent.isComposing ||
+      event.keyCode === 229
+    ) {
+      return;
+    }
+    event.preventDefault();
+    if (index < menu[key].length - 1) {
+      document.getElementById(cellId(key, index + 1))?.focus();
+    } else if (toItem(menu[key][index]) !== "") {
+      addCell(key);
+    }
+  };
+
+  // 여러 줄을 붙여 넣으면 줄마다 칸으로 나눔. 칸에 있던 글은 앞 칸에 남김.
+  // 20개를 넘어도 버리지 않고 모두 보여 준 뒤 저장을 막음
+  const handleMenuPaste = (
+    event: ClipboardEvent<HTMLInputElement>,
+    key: MealTime,
+    index: number,
+  ) => {
+    const pasted = splitPastedMenu(event.clipboardData.getData("text/plain"));
+    if (!pasted) return;
+    event.preventDefault();
+    if (pasted.length === 0) return;
+    const { value, selectionStart, selectionEnd } = event.currentTarget;
+    const rest =
+      value.slice(0, selectionStart ?? value.length) +
+      value.slice(selectionEnd ?? value.length);
+    const cells = toItem(rest) === "" ? pasted : [rest, ...pasted];
+    changeCells(
+      key,
+      menu[key].toSpliced(index, 1, ...cells),
+      cellId(key, index + cells.length - 1),
+    );
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -230,11 +300,15 @@ export function MealForm({
     // 어느 버튼으로 제출했는지로 `저장하고 계속 등록`을 알아봄. 수정 화면에는 그 버튼이 없음
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const keepGoing = !meal && submitter?.dataset.continue === "true";
-    const invalidMenu = MEAL_TIMES.find(({ key }) => menuErrors[key]);
-    if (date === "" || invalidMenu) {
+    const invalidCellId = MEAL_TIMES.flatMap(({ key }) =>
+      menu[key].flatMap((_, index) =>
+        isInvalidCell(menu[key], index) ? [cellId(key, index)] : [],
+      ),
+    )[0];
+    if (date === "" || invalidCellId) {
       setDateError(date === "" ? "날짜를 선택하세요." : "");
       if (date === "") dateInputRef.current?.focus();
-      else if (invalidMenu) menuRefs.current[invalidMenu.key]?.focus();
+      else document.getElementById(invalidCellId)?.focus();
       return;
     }
 
@@ -264,7 +338,7 @@ export function MealForm({
         }
       }
 
-      // 나눈 메뉴를 끼니마다 배열로 보냄
+      // 끼니마다 메뉴를 배열로 보냄
       const body: MealRequest = {
         date,
         breakfast: menuItems.breakfast,
@@ -282,7 +356,7 @@ export function MealForm({
           // 메뉴를 비우고 다음 평일로 넘김. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
           flushSync(() => {
             setDate(getNextDate(date));
-            setMenu(toMenuText());
+            setMenu(toMenuCells());
             setSubmitting(false);
             setSaved(`${date} 급식 등록됨`);
           });
@@ -365,67 +439,124 @@ export function MealForm({
             )}
           </FormField>
 
-          {MEAL_TIMES.map(({ key, label }, index) => (
-            <FormField key={key}>
-              <FieldLabel htmlFor={`${id}-${key}`}>{label}</FieldLabel>
-              <MenuTextarea
-                ref={(element) => {
-                  menuRefs.current[key] = element;
-                }}
-                id={`${id}-${key}`}
-                rows={7}
-                value={menu[key]}
-                placeholder="메뉴를 쉼표(,)나 줄바꿈으로 나눠 입력하세요"
-                disabled={submitting}
-                aria-invalid={menuErrors[key] ? true : undefined}
-                aria-describedby={
-                  menuErrors[key]
-                    ? `${id}-menu-hint ${id}-${key}-error`
-                    : `${id}-menu-hint`
-                }
-                onChange={(event) =>
-                  setMenu((prev) => ({ ...prev, [key]: event.target.value }))
-                }
-                onPaste={(event) => {
-                  const cell = unquoteExcelCell(
-                    event.clipboardData.getData("text/plain"),
-                  );
-                  if (cell === null) return;
-                  event.preventDefault();
-                  const { value, selectionStart, selectionEnd } =
-                    event.currentTarget;
-                  const next =
-                    value.slice(0, selectionStart) +
-                    cell +
-                    value.slice(selectionEnd);
-                  setMenu((prev) => ({ ...prev, [key]: next }));
-                }}
-              />
-              {/* 어떻게 나뉘어 저장될지 입력하면서 바로 보이게 함 */}
-              {menuItems[key].length > 0 && (
-                <MenuChips aria-label={`${label} 메뉴`}>
-                  {menuItems[key].map((item, itemIndex) => (
-                    <MenuChip key={itemIndex}>{item}</MenuChip>
-                  ))}
-                </MenuChips>
-              )}
-              {/* Figma처럼 안내는 첫 칸(조식) 아래에만 두고 세 칸이 같이 가리킴 */}
-              {index === 0 && (
-                <Hint id={`${id}-menu-hint`}>
-                  쉼표(,)나 줄바꿈으로 나눈 항목 하나하나가 메뉴 하나로
-                  저장됩니다(끼니마다{" "}
-                  {MEAL_MENU_MAX_COUNT}개, 메뉴 하나는 {MEAL_MENU_MAX_LENGTH}자까지).
-                  없는 끼니는 비워 두세요. 세 끼를 모두 비우면 그 날은 급식 없음으로
-                  저장됩니다.
-                </Hint>
-              )}
-              {menuErrors[key] && (
-                <ErrorText id={`${id}-${key}-error`} role="alert">
-                  {menuErrors[key]}
-                </ErrorText>
-              )}
-            </FormField>
-          ))}
+          {MEAL_TIMES.map(({ key, label }, mealIndex) => {
+            const cells = menu[key];
+            const overCount = menuItems[key].length - MEAL_MENU_MAX_COUNT;
+            const isFull = cells.length >= MEAL_MENU_MAX_COUNT;
+            return (
+              <FormField
+                key={key}
+                role="group"
+                aria-labelledby={`${id}-${key}-label`}
+                aria-describedby={`${id}-menu-hint`}
+              >
+                <FieldLabel as="span" id={`${id}-${key}-label`}>
+                  {label}
+                </FieldLabel>
+                {/* Figma처럼 안내는 첫 끼니(조식)에만 두고 세 끼니가 같이 가리킴 */}
+                {mealIndex === 0 && (
+                  <Hint id={`${id}-menu-hint`}>
+                    한 칸에 메뉴 하나씩 적습니다. 여러 줄을 붙여 넣으면 줄마다
+                    칸으로 나뉩니다. 세 끼를 모두 비우면 급식 없음으로 저장됩니다.
+                  </Hint>
+                )}
+                {cells.length > 0 && (
+                  <MenuList>
+                    {cells.map((cell, index) => {
+                      const tooLong = isTooLong(cell);
+                      const invalid = isInvalidCell(cells, index);
+                      const errorId = tooLong
+                        ? `${cellId(key, index)}-error`
+                        : `${id}-${key}-error`;
+                      return (
+                        <MenuItem key={index}>
+                          <MenuRow>
+                            <MenuInput
+                              id={cellId(key, index)}
+                              type="text"
+                              autoComplete="off"
+                              aria-label={`${label} 메뉴 ${index + 1}`}
+                              value={cell}
+                              disabled={submitting}
+                              aria-invalid={invalid ? true : undefined}
+                              aria-describedby={invalid ? errorId : undefined}
+                              onChange={(event) =>
+                                setMenu((prev) => ({
+                                  ...prev,
+                                  [key]: prev[key].with(
+                                    index,
+                                    event.target.value,
+                                  ),
+                                }))
+                              }
+                              onKeyDown={(event) =>
+                                handleMenuKeyDown(event, key, index)
+                              }
+                              onPaste={(event) =>
+                                handleMenuPaste(event, key, index)
+                              }
+                            />
+                            <MenuRemoveButton
+                              type="button"
+                              aria-label={`${label} 메뉴 ${index + 1} 지우기`}
+                              disabled={submitting}
+                              onClick={() => removeCell(key, index)}
+                            >
+                              <svg
+                                aria-hidden="true"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 16 16"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                              >
+                                <path d="M4 4l8 8M12 4l-8 8" />
+                              </svg>
+                            </MenuRemoveButton>
+                          </MenuRow>
+                          {tooLong && (
+                            <ErrorText id={errorId} role="alert">
+                              {label} {index + 1}번째 메뉴가{" "}
+                              {MEAL_MENU_MAX_LENGTH}자를 넘었습니다.
+                            </ErrorText>
+                          )}
+                        </MenuItem>
+                      );
+                    })}
+                  </MenuList>
+                )}
+                {overCount > 0 && (
+                  <ErrorText id={`${id}-${key}-error`} role="alert">
+                    {label} 메뉴는 {MEAL_MENU_MAX_COUNT}개까지 저장할 수
+                    있습니다. {overCount}개를 지우세요.
+                  </ErrorText>
+                )}
+                <MenuAddButton
+                  id={addButtonId(key)}
+                  type="button"
+                  aria-label={`${label} 메뉴 추가`}
+                  aria-describedby={
+                    overCount > 0
+                      ? `${id}-${key}-error`
+                      : isFull
+                        ? `${id}-${key}-full`
+                        : undefined
+                  }
+                  disabled={submitting || isFull}
+                  onClick={() => addCell(key)}
+                >
+                  + 메뉴 추가
+                </MenuAddButton>
+                {isFull && overCount <= 0 && (
+                  <Hint id={`${id}-${key}-full`}>
+                    끼니마다 {MEAL_MENU_MAX_COUNT}칸까지 추가할 수 있습니다.
+                  </Hint>
+                )}
+              </FormField>
+            );
+          })}
 
           {meal && !isChanged && !submitting && (
             <Hint id={`${id}-unchanged`}>바꾼 내용이 없어 저장할 수 없습니다.</Hint>
