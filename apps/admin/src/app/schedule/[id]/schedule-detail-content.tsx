@@ -11,8 +11,9 @@ import {
   RejectButton,
 } from "../../apply/[id]/page-style";
 import {
-  MONTH_PARAM,
+  toListMonth,
   toSchedule,
+  toScheduleHref,
   toScheduleView,
   withScheduleView,
   type Schedule,
@@ -128,11 +129,7 @@ export function ScheduleDetailContent({ id }: { id: string }) {
 
   const { schedule } = current;
   const listHref = withScheduleView(
-    `/schedule?month=${
-      monthParam && MONTH_PARAM.test(monthParam)
-        ? monthParam
-        : schedule.date.slice(0, 7)
-    }`,
+    `/schedule?month=${toListMonth(monthParam, schedule.date, schedule.endDate)}`,
     view,
   );
 
@@ -168,9 +165,7 @@ export function ScheduleDetailContent({ id }: { id: string }) {
           <RejectButton type="button" onClick={() => setIsDeleteOpen(true)}>
             삭제
           </RejectButton>
-          <EditLink
-            href={withScheduleView(`/schedule/${schedule.id}/edit`, view)}
-          >
+          <EditLink href={toScheduleHref(schedule, view, monthParam, "/edit")}>
             수정
           </EditLink>
         </ActionGroup>

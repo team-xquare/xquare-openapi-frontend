@@ -84,18 +84,34 @@ export const withScheduleView = (href: string, view: ScheduleView) =>
 // 주소의 달 (YYYY-MM)
 export const MONTH_PARAM = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-// 상세 화면 주소. 보던 달이 시작한 달과 다르면(달을 걸친 일정) 함께 남겨, 목록으로 올 때 보던 달이 열리게 함
+// 목록에서 열 달. 보던 달에 일정이 걸쳐 있으면 그 달, 아니면 일정이 시작한 달
+export const toListMonth = (
+  viewed: string | null,
+  date: string,
+  endDate: string,
+) =>
+  viewed &&
+  MONTH_PARAM.test(viewed) &&
+  date.slice(0, 7) <= viewed &&
+  viewed <= (endDate || date).slice(0, 7)
+    ? viewed
+    : date.slice(0, 7);
+
+// 상세 · 수정 화면 주소. 보던 달이 시작한 달과 다르면(달을 걸친 일정) 함께 남겨, 목록으로 올 때 보던 달이 열리게 함
 export const toScheduleHref = (
-  { id, date }: Schedule,
+  { id, date, endDate }: Schedule,
   view: ScheduleView,
   month: string | null,
-) =>
-  withScheduleView(
-    month && month !== date.slice(0, 7)
-      ? `/schedule/${id}?month=${month}`
-      : `/schedule/${id}`,
+  page: "" | "/edit" = "",
+) => {
+  const listMonth = toListMonth(month, date, endDate);
+  return withScheduleView(
+    listMonth !== date.slice(0, 7)
+      ? `/schedule/${id}${page}?month=${listMonth}`
+      : `/schedule/${id}${page}`,
     view,
   );
+};
 
 // 캘린더의 요일 순서 (일요일 시작)
 export const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];

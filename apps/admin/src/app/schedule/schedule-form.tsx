@@ -28,6 +28,7 @@ import {
   SCHEDULE_MAX_SPAN_DAYS,
   SCHEDULE_TITLE_MAX_LENGTH,
   spanDays,
+  toListMonth,
   toSchedule,
   toScheduleView,
   withScheduleView,
@@ -71,10 +72,14 @@ export function ScheduleForm({
     schedule && schedule.endDate > schedule.date ? schedule.endDate : "";
   const initialTitle = schedule?.title ?? "";
   const initialDescription = schedule?.description ?? "";
-  // 캘린더에서 왔으면 나갈 때도 캘린더로 감
-  const view = toScheduleView(useSearchParams().get("view"));
+  // 캘린더에서 왔으면 나갈 때도 캘린더로 감. 달을 걸친 일정은 보던 달(month)로 돌아감
+  const searchParams = useSearchParams();
+  const view = toScheduleView(searchParams.get("view"));
+  const viewedMonth = searchParams.get("month");
   const listHref = withScheduleView(
-    startDate ? `/schedule?month=${startDate.slice(0, 7)}` : "/schedule",
+    startDate
+      ? `/schedule?month=${toListMonth(viewedMonth, startDate, schedule?.endDate ?? "")}`
+      : "/schedule",
     view,
   );
   const [date, setDate] = useState(startDate);
@@ -130,9 +135,14 @@ export function ScheduleForm({
     listHref,
   );
   const goToList = () => leave(listHref);
-  // 저장하면 그 일정이 있는 달의 목록을 열어 바로 확인할 수 있게 함
+  // 저장하면 그 일정이 있는 달의 목록을 열어 바로 확인할 수 있게 함. 보던 달에 아직 걸쳐 있으면 그 달
   const goToSavedMonth = () =>
-    leave(withScheduleView(`/schedule?month=${date.slice(0, 7)}`, view));
+    leave(
+      withScheduleView(
+        `/schedule?month=${toListMonth(viewedMonth, date, endDate)}`,
+        view,
+      ),
+    );
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -213,7 +223,9 @@ export function ScheduleForm({
     <SchedulePage>
       <PageHead>
         <PageHeading>
-          <PageTitle>{schedule ? "학사 일정 수정" : "학사 일정 등록"}</PageTitle>
+          <PageTitle>
+            {schedule ? "학사 일정 수정" : "학사 일정 등록"}
+          </PageTitle>
           <PageDescription>
             {schedule
               ? `${schedule.endDate > schedule.date ? `${schedule.date} ~ ${schedule.endDate}` : schedule.date} · ${schedule.title}`
