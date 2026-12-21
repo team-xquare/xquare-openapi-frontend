@@ -17,6 +17,7 @@ import {
   FormSuccess,
   LoadStatus,
 } from "@/components/request-status/request-status-style";
+import { SearchSelect } from "@/components/search-select";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError, isNotFoundError } from "@/lib/api-error";
 import {
@@ -713,24 +714,23 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
 
           <FormField>
             <FieldLabel htmlFor={`${id}-teacher`}>담당 선생님</FieldLabel>
-            <SelectBox>
-              <Select
-                id={`${id}-teacher`}
-                value={teacherId}
-                disabled={submitting}
-                aria-describedby={`${id}-teacher-hint`}
-                data-empty={teacherId === "" ? "" : undefined}
-                onChange={(event) => setTeacherId(event.target.value)}
-              >
-                {/* 선택하지 않아도 되므로 안내 문구를 골라 지정을 풀 수 있게 둠 */}
-                <option value="">교직원을 선택하세요</option>
-                {teacherOptions.map((option) => (
-                  <option key={option.id} value={String(option.id)}>
-                    {option.label ?? option.name}
-                  </option>
-                ))}
-              </Select>
-            </SelectBox>
+            <SearchSelect
+              id={`${id}-teacher`}
+              value={teacherId}
+              options={teacherOptions.map((option) => ({
+                value: String(option.id),
+                label: option.label ?? option.name,
+              }))}
+              placeholder="교직원 이름 검색"
+              status={
+                teachers === null
+                  ? teachersError || "교직원 목록을 불러오는 중입니다."
+                  : undefined
+              }
+              disabled={submitting}
+              aria-describedby={`${id}-teacher-hint`}
+              onChange={setTeacherId}
+            />
             <Hint id={`${id}-teacher-hint`}>
               선택하지 않아도 됩니다. 지정하면 교직원 관리의 담당 동아리에
               반영되며, 이미 다른 동아리를 맡은 교직원은 목록에 나오지 않습니다.
