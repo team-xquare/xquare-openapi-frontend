@@ -9,7 +9,7 @@ import {
   type FormEvent,
 } from "react";
 import { flushSync } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   FormError,
   FormSuccess,
@@ -28,7 +28,10 @@ import {
   SCHEDULE_MAX_SPAN_DAYS,
   SCHEDULE_TITLE_MAX_LENGTH,
   spanDays,
+  toListMonth,
   toSchedule,
+  toScheduleView,
+  withScheduleView,
   type Schedule,
 } from "../schedule-content";
 import {
@@ -54,15 +57,32 @@ import { DeleteScheduleModal } from "./delete-schedule-modal";
 import { DateInput, FieldHint, ScheduleFormBox } from "./page-style";
 
 // 등록과 수정이 같은 폼을 씀. schedule이 있으면 수정 화면
-export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
+// 등록 화면은 캘린더에서 누른 날짜(initialDate)를 미리 채움
+export function ScheduleForm({
+  schedule,
+  initialDate = "",
+}: {
+  schedule?: Schedule;
+  initialDate?: string;
+}) {
   const id = useId();
-  const initialDate = schedule?.date ?? "";
+  const startDate = schedule?.date ?? initialDate;
   // 하루짜리 일정은 종료일 칸을 비워 둠
   const initialEndDate =
     schedule && schedule.endDate > schedule.date ? schedule.endDate : "";
   const initialTitle = schedule?.title ?? "";
   const initialDescription = schedule?.description ?? "";
-  const [date, setDate] = useState(initialDate);
+  // 캘린더에서 왔으면 나갈 때도 캘린더로 감. 달을 걸친 일정은 보던 달(month)로 돌아감
+  const searchParams = useSearchParams();
+  const view = toScheduleView(searchParams.get("view"));
+  const viewedMonth = searchParams.get("month");
+  const listHref = withScheduleView(
+    startDate
+      ? `/schedule?month=${toListMonth(viewedMonth, startDate, schedule?.endDate ?? "")}`
+      : "/schedule",
+    view,
+  );
+  const [date, setDate] = useState(startDate);
   const [endDate, setEndDate] = useState(initialEndDate);
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState(initialDescription);
@@ -82,7 +102,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
 
   // 앞뒤 공백만 바꾼 것은 바뀐 내용으로 보지 않음
   const isChanged =
-    date !== initialDate ||
+    date !== startDate ||
     endDate !== initialEndDate ||
     title.trim() !== initialTitle.trim() ||
     description.trim() !== initialDescription.trim();
@@ -95,7 +115,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
     return () => {
       requestRef.current?.abort();
       requestRef.current = null;
-      setDate(initialDate);
+      setDate(startDate);
       setEndDate(initialEndDate);
       setTitle(initialTitle);
       setDescription(initialDescription);
@@ -107,16 +127,22 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
       setEndDateError("");
       setTitleError("");
     };
-  }, [initialDate, initialEndDate, initialTitle, initialDescription]);
+  }, [startDate, initialEndDate, initialTitle, initialDescription]);
 
   // 등록 화면은 `저장하고 계속 등록` 뒤에도 날짜가 남으므로 입력값 자체를 견줌
   const { leaveModal, confirmLeave, leave, markSaved } = useLeaveGuard(
     schedule ? isChanged : { date, endDate, title, description },
-    "/schedule",
+    listHref,
   );
-  const goToList = () => leave("/schedule");
-  // 저장하면 그 일정이 있는 달의 목록을 열어 바로 확인할 수 있게 함
-  const goToSavedMonth = () => leave(`/schedule?month=${date.slice(0, 7)}`);
+  const goToList = () => leave(listHref);
+  // 저장하면 그 일정이 있는 달의 목록을 열어 바로 확인할 수 있게 함. 보던 달에 아직 걸쳐 있으면 그 달
+  const goToSavedMonth = () =>
+    leave(
+      withScheduleView(
+        `/schedule?month=${toListMonth(viewedMonth, date, endDate)}`,
+        view,
+      ),
+    );
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -197,7 +223,9 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
     <SchedulePage>
       <PageHead>
         <PageHeading>
-          <PageTitle>{schedule ? "학사 일정 수정" : "학사 일정 등록"}</PageTitle>
+          <PageTitle>
+            {schedule ? "학사 일정 수정" : "학사 일정 등록"}
+          </PageTitle>
           <PageDescription>
             {schedule
               ? `${schedule.endDate > schedule.date ? `${schedule.date} ~ ${schedule.endDate}` : schedule.date} · ${schedule.title}`
@@ -378,6 +406,7 @@ export function ScheduleForm({ schedule }: { schedule?: Schedule }) {
 // 수정 화면. 일정을 불러온 뒤 같은 폼을 띄움
 export function ScheduleEditForm({ id }: { id: string }) {
   const router = useRouter();
+  const view = toScheduleView(useSearchParams().get("view"));
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [loadError, setLoadError] = useState<{
     message: string;
@@ -447,7 +476,9 @@ export function ScheduleEditForm({ id }: { id: string }) {
                 다시 시도
               </SecondaryButton>
             )}
-            <PrimaryLink href="/schedule">목록으로</PrimaryLink>
+            <PrimaryLink href={withScheduleView("/schedule", view)}>
+              목록으로
+            </PrimaryLink>
           </ActionGroup>
         </LoadStatus>
       ) : (

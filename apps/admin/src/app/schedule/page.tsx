@@ -28,12 +28,17 @@ import { useToday } from "@/lib/use-today";
 import {
   dedupeSchedules,
   getMonthRange,
+  MONTH_PARAM,
   isSchoolSchedule,
   monthOf,
   toMonthKey,
   toSchedule,
+  toScheduleHref,
+  toScheduleView,
+  withScheduleView,
   type Month,
   type Schedule,
+  type ScheduleView,
 } from "../schedule-content";
 import {
   EmptyCell,
@@ -48,6 +53,8 @@ import {
 } from "../notice/page-style";
 import { DeleteScheduleModal } from "./delete-schedule-modal";
 import {
+  CalendarCard,
+  CalendarStatus,
   Card,
   CardHead,
   CardHeading,
@@ -59,9 +66,17 @@ import {
   ScheduleTable,
   Select,
   SelectBox,
+  ViewButton,
+  ViewSwitch,
 } from "./page-style";
 import { TableScroll } from "../../components/table-scroll/table-scroll-style";
+import { ScheduleCalendar } from "./schedule-calendar";
 import { TimetableCard } from "./timetable-card";
+
+const VIEWS: { value: ScheduleView; label: string }[] = [
+  { value: "list", label: "리스트" },
+  { value: "calendar", label: "캘린더" },
+];
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 
@@ -75,9 +90,6 @@ interface LoadError {
   monthKey: string;
   message: string;
 }
-
-// 일정을 저장한 뒤에는 /schedule?month=YYYY-MM으로 와서 그 달 목록을 보여 줌
-const MONTH_PARAM = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 // useSearchParams는 미리 그릴 때 Suspense 안에 있어야 하므로, 제목과 안내는 밖에 두어 첫 화면에도 보이게 함
 export default function ScheduleListPage() {
@@ -94,13 +106,27 @@ export default function ScheduleListPage() {
               : "학사 일정을 관리합니다."}
           </PageDescription>
         </PageHeading>
-        <PrimaryLink href="/schedule/new">학사 일정 등록</PrimaryLink>
+        <Suspense
+          fallback={<PrimaryLink href="/schedule/new">학사 일정 등록</PrimaryLink>}
+        >
+          <NewScheduleLink />
+        </Suspense>
       </PageHead>
 
       <Suspense fallback={<FilterHint>일정을 불러오는 중입니다.</FilterHint>}>
         <ScheduleList />
       </Suspense>
     </SchedulePage>
+  );
+}
+
+// 캘린더에서 등록하러 갔다가 저장하면 캘린더로 돌아오게 함
+function NewScheduleLink() {
+  const view = toScheduleView(useSearchParams().get("view"));
+  return (
+    <PrimaryLink href={withScheduleView("/schedule/new", view)}>
+      학사 일정 등록
+    </PrimaryLink>
   );
 }
 
@@ -113,8 +139,11 @@ function ScheduleList() {
   const [picked, setPicked] = useState<Month | null>(null);
   // 고르는 중인 값. 조회 버튼을 눌러야 적용됨
   const [draft, setDraft] = useState<Month | null>(null);
+  // 일정을 저장한 뒤에는 /schedule?month=YYYY-MM으로 옴.
   // 이 화면은 다른 곳에 갔다 와도 상태가 남으므로, 주소의 달이 바뀔 때마다 그 달로 맞춤
-  const monthParam = useSearchParams().get("month");
+  const searchParams = useSearchParams();
+  const monthParam = searchParams.get("month");
+  const view = toScheduleView(searchParams.get("view"));
   const [appliedParam, setAppliedParam] = useState(monthParam);
   if (monthParam !== appliedParam) {
     setAppliedParam(monthParam);
@@ -185,8 +214,40 @@ function ScheduleList() {
     if (!shown) return;
     setPicked(shown);
     // 주소에도 남겨, 같은 달에서 다시 저장해 돌아왔을 때도 그 달로 맞춰지게 함
-    router.replace(`/schedule?month=${toMonthKey(shown)}`);
+    router.replace(
+      withScheduleView(`/schedule?month=${toMonthKey(shown)}`, view),
+    );
   };
+
+  // 보기는 주소에만 둬서 새로고침하거나 뒤로 와도 그대로 열림. 보던 달도 함께 남김
+  const changeView = (next: ScheduleView) =>
+    router.replace(
+      withScheduleView(
+        monthKey ? `/schedule?month=${monthKey}` : "/schedule",
+        next,
+      ),
+      { scroll: false },
+    );
+
+  // 리스트와 캘린더가 같이 쓰는 안내. 이미 보이는 일정이 있어도 다시 불러오다 실패하면 알림
+  const scheduleStatus = scheduleLoadError ? (
+    <CellStatus role="alert">
+      {scheduleLoadError}
+      <SecondaryButton
+        type="button"
+        onClick={() => {
+          setScheduleError(null);
+          setScheduleReloadKey((key) => key + 1);
+        }}
+      >
+        다시 시도
+      </SecondaryButton>
+    </CellStatus>
+  ) : scheduleRows === null ? (
+    "학사 일정을 불러오는 중입니다."
+  ) : scheduleRows.length === 0 ? (
+    `${filter?.month}월에 등록된 학사 일정이 없습니다.`
+  ) : null;
 
   return (
     <>
@@ -231,97 +292,115 @@ function ScheduleList() {
         <SecondaryButton type="submit" disabled={!shown}>
           조회
         </SecondaryButton>
+        <ViewSwitch role="group" aria-label="보기 방식">
+          {VIEWS.map(({ value, label }) => (
+            <ViewButton
+              key={value}
+              type="button"
+              aria-pressed={view === value}
+              onClick={() => changeView(value)}
+            >
+              {label}
+            </ViewButton>
+          ))}
+        </ViewSwitch>
       </FilterBar>
 
-      <FilterHint>등록한 일정은 이 화면에서 수정·삭제할 수 있습니다.</FilterHint>
+      <FilterHint>
+        {view === "calendar"
+          ? "날짜를 누르면 그날 일정을 등록합니다."
+          : "등록한 일정은 이 화면에서 수정·삭제할 수 있습니다."}
+      </FilterHint>
 
       <CardList>
-        <Card aria-labelledby={`${id}-schedule`}>
-          <CardHead>
-            <CardHeading>
-              <CardTitle id={`${id}-schedule`}>학사 일정</CardTitle>
-              <CardMeta>학교 입력</CardMeta>
-            </CardHeading>
-          </CardHead>
+        {view === "calendar" ? (
+          <CalendarCard aria-labelledby={`${id}-schedule`}>
+            <CardHead>
+              <CardHeading>
+                {/* 위의 선택 상자는 조회 전에도 바뀌므로 지금 보이는 달을 적음 */}
+                <CardTitle id={`${id}-schedule`}>
+                  {filter && `${filter.year}년 ${filter.month}월 `}학사 일정
+                </CardTitle>
+              </CardHeading>
+            </CardHead>
+            {scheduleStatus && <CalendarStatus>{scheduleStatus}</CalendarStatus>}
+            {filter && scheduleRows && (
+              <ScheduleCalendar
+                month={filter}
+                schedules={scheduleRows}
+                today={today}
+              />
+            )}
+          </CalendarCard>
+        ) : (
+          <Card aria-labelledby={`${id}-schedule`}>
+            <CardHead>
+              <CardHeading>
+                <CardTitle id={`${id}-schedule`}>학사 일정</CardTitle>
+                <CardMeta>학교 입력</CardMeta>
+              </CardHeading>
+            </CardHead>
 
-          <TableScroll>
-            <ScheduleTable aria-labelledby={`${id}-schedule`}>
-              <thead>
-                <tr>
-                  <th scope="col">날짜</th>
-                  <th scope="col">제목</th>
-                  <th scope="col">설명</th>
-                  <th scope="col">
-                    <VisuallyHidden>관리</VisuallyHidden>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {scheduleRows?.map((schedule) => (
-                  <LinkRow
-                    key={schedule.id}
-                    onClick={followRowLink}
-                    onAuxClick={openRowLinkInNewTab}
-                  >
-                    <td>
-                      <RowLink href={`/schedule/${schedule.id}/edit`} data-row-link>
-                        {schedule.endDate > schedule.date
-                          ? `${schedule.date} ~ ${schedule.endDate}`
-                          : schedule.date}
-                      </RowLink>
-                    </td>
-                    <td title={schedule.title}>{schedule.title}</td>
-                    <td title={schedule.description}>{schedule.description}</td>
-                    <td>
-                      <RowActions>
-                        <RowEditLink
-                          href={`/schedule/${schedule.id}/edit`}
-                          aria-label={`${schedule.title} 수정`}
-                        >
-                          수정
-                        </RowEditLink>
-                        <RowDeleteButton
-                          type="button"
-                          aria-label={`${schedule.title} 삭제`}
-                          onClick={() => setDeleteTarget(schedule)}
-                        >
-                          삭제
-                        </RowDeleteButton>
-                      </RowActions>
-                    </td>
-                  </LinkRow>
-                ))}
-                {/* 이미 보이는 행이 있어도 다시 불러오다 실패하면 알리고 다시 시도할 수 있게 함 */}
-                {(scheduleLoadError ||
-                  scheduleRows === null ||
-                  scheduleRows.length === 0) && (
+            <TableScroll>
+              <ScheduleTable aria-labelledby={`${id}-schedule`}>
+                <thead>
                   <tr>
-                    <EmptyCell colSpan={4}>
-                      {scheduleLoadError ? (
-                        <CellStatus role="alert">
-                          {scheduleLoadError}
-                          <SecondaryButton
-                            type="button"
-                            onClick={() => {
-                              setScheduleError(null);
-                              setScheduleReloadKey((key) => key + 1);
-                            }}
-                          >
-                            다시 시도
-                          </SecondaryButton>
-                        </CellStatus>
-                      ) : scheduleRows === null ? (
-                        "학사 일정을 불러오는 중입니다."
-                      ) : (
-                        `${filter?.month}월에 등록된 학사 일정이 없습니다.`
-                      )}
-                    </EmptyCell>
+                    <th scope="col">날짜</th>
+                    <th scope="col">제목</th>
+                    <th scope="col">설명</th>
+                    <th scope="col">
+                      <VisuallyHidden>관리</VisuallyHidden>
+                    </th>
                   </tr>
-                )}
-              </tbody>
-            </ScheduleTable>
-          </TableScroll>
-        </Card>
+                </thead>
+                <tbody>
+                  {scheduleRows?.map((schedule) => (
+                    <LinkRow
+                      key={schedule.id}
+                      onClick={followRowLink}
+                      onAuxClick={openRowLinkInNewTab}
+                    >
+                      <td>
+                        <RowLink
+                          href={toScheduleHref(schedule, "list", monthKey)}
+                          data-row-link
+                        >
+                          {schedule.endDate > schedule.date
+                            ? `${schedule.date} ~ ${schedule.endDate}`
+                            : schedule.date}
+                        </RowLink>
+                      </td>
+                      <td title={schedule.title}>{schedule.title}</td>
+                      <td title={schedule.description}>{schedule.description}</td>
+                      <td>
+                        <RowActions>
+                          <RowEditLink
+                            href={`/schedule/${schedule.id}/edit`}
+                            aria-label={`${schedule.title} 수정`}
+                          >
+                            수정
+                          </RowEditLink>
+                          <RowDeleteButton
+                            type="button"
+                            aria-label={`${schedule.title} 삭제`}
+                            onClick={() => setDeleteTarget(schedule)}
+                          >
+                            삭제
+                          </RowDeleteButton>
+                        </RowActions>
+                      </td>
+                    </LinkRow>
+                  ))}
+                  {scheduleStatus && (
+                    <tr>
+                      <EmptyCell colSpan={4}>{scheduleStatus}</EmptyCell>
+                    </tr>
+                  )}
+                </tbody>
+              </ScheduleTable>
+            </TableScroll>
+          </Card>
+        )}
 
         {isAdmin && <TimetableCard />}
       </CardList>
