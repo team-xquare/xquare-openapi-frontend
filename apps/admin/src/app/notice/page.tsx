@@ -173,7 +173,7 @@ export default function NoticeListPage() {
                 onAuxClick={openRowLinkInNewTab}
               >
                 <td title={notice.title}>
-                  <RowLink href={`/notice/${notice.id}/edit`} data-row-link>
+                  <RowLink href={`/notice/${notice.id}`} data-row-link>
                     {notice.title}
                   </RowLink>
                 </td>

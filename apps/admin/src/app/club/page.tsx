@@ -220,7 +220,7 @@ export default function ClubListPage() {
                 onAuxClick={openRowLinkInNewTab}
               >
                 <td title={club.name}>
-                  <RowLink href={`/club/${club.id}/edit`} data-row-link>
+                  <RowLink href={`/club/${club.id}`} data-row-link>
                     {club.name}
                   </RowLink>
                 </td>
