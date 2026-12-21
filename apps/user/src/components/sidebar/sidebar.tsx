@@ -161,7 +161,8 @@ function Sidebar({ navItems }: SidebarProps) {
       menuRef.current?.querySelector<HTMLElement>("a[href], button")?.focus();
     });
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeMenu();
+      // 키 확인 창처럼 안쪽에서 Esc를 이미 처리했으면(preventDefault) 메뉴는 그대로 둠
+      if (event.key === "Escape" && !event.defaultPrevented) closeMenu();
     };
     const narrow = window.matchMedia(NARROW.replace("@media ", ""));
     const onNarrowChange = (event: MediaQueryListEvent) => {
