@@ -255,7 +255,14 @@ export function MealForm({
     key: MealTime,
     index: number,
   ) => {
-    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    // 한글 조합을 끝내는 Enter는 넘김. Safari는 이 Enter를 isComposing 없이 keyCode 229로 보냄
+    if (
+      event.key !== "Enter" ||
+      event.nativeEvent.isComposing ||
+      event.keyCode === 229
+    ) {
+      return;
+    }
     event.preventDefault();
     if (index < menu[key].length - 1) {
       document.getElementById(cellId(key, index + 1))?.focus();
