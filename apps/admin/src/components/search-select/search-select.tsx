@@ -176,9 +176,6 @@ export function SearchSelect({
       close();
     } else if (key === "Enter") {
       if (active) pick(active.value);
-    } else if (key === "Tab") {
-      // 치거나 옮겨서 표시된 항목을 고르고 다음 칸으로 감
-      if (active && (isTyping || movedValue !== null)) pick(active.value);
     } else if (
       !event.shiftKey &&
       ["ArrowDown", "ArrowUp", "Home", "End"].includes(key)
