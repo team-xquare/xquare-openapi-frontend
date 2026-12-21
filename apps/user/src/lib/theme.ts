@@ -23,14 +23,16 @@ export function readThemeChoice(): ThemeChoice {
   }
 }
 
-export function applyTheme(choice: ThemeChoice) {
+// 고른 값을 지금 실제로 보이는 모드로 바꿈 ('시스템'이면 기기 설정)
+export function resolveTheme(choice: ThemeChoice): "light" | "dark" {
   const isDark =
     choice === "dark" ||
     (choice === "system" && window.matchMedia(DARK_QUERY).matches);
-  document.documentElement.setAttribute(
-    "data-theme",
-    isDark ? "dark" : "light",
-  );
+  return isDark ? "dark" : "light";
+}
+
+export function applyTheme(choice: ThemeChoice) {
+  document.documentElement.setAttribute("data-theme", resolveTheme(choice));
 }
 
 export function setThemeChoice(choice: ThemeChoice) {
