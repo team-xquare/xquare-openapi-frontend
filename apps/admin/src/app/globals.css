@@ -24,6 +24,7 @@
   --color-pending: #a85600;
   --color-warning: #b45309;
   --color-top-bar-text: #0b001a;
+  --color-top-bar-hover: #0b001a;
   --color-tag-success-line: #0c804866;
   --color-tag-pending-line: #a8560066;
   --color-tag-danger-line: #c6282866;
@@ -54,6 +55,7 @@
   --color-pending: #f0a45c;
   --color-warning: #f0a45c;
   --color-top-bar-text: #e7e9ec;
+  --color-top-bar-hover: #b794ff;
   --color-tag-success-line: #2f6b48;
   --color-tag-pending-line: #7a4a1c;
   --color-tag-danger-line: #7a3333;

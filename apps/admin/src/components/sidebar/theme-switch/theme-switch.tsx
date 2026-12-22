@@ -30,12 +30,12 @@ export function ThemeSwitch({
   return (
     <Container>
       <Button type="button" onClick={toggle}>
-        <ThemeSwitchState mode="light">
+        <ThemeSwitchState $mode="light">
           <SunIcon />
           라이트 모드
           <ThemeSwitchHint>, 누르면 다크 모드로 바꾸기</ThemeSwitchHint>
         </ThemeSwitchState>
-        <ThemeSwitchState mode="dark">
+        <ThemeSwitchState $mode="dark">
           <MoonIcon />
           다크 모드
           <ThemeSwitchHint>, 누르면 라이트 모드로 바꾸기</ThemeSwitchHint>

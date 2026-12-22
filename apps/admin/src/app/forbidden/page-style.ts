@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 
 export const ForbiddenBox = styled.div`
   align-items: center;
@@ -11,21 +11,21 @@ export const ForbiddenBox = styled.div`
 `;
 
 export const StatusCode = styled.p`
-  color: ${Xquare_colors.purple[400]};
+  color: ${Xquare_theme.accentText};
   font-size: 72px;
   font-weight: 700;
   margin: 0;
 `;
 
 export const ForbiddenTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 28px;
   font-weight: 700;
   margin: 0;
 `;
 
 export const ForbiddenDescription = styled.div`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 16px;
   max-width: 420px;
 

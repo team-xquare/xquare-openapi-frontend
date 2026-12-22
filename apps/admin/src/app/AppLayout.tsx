@@ -21,7 +21,7 @@ import {
   resetMyInfo,
   useMyInfo,
 } from "../lib/my-info";
-import { Xquare_colors } from "../styles/colors";
+import { Xquare_theme } from "../styles/colors";
 import { SIDEBAR_COLLAPSED_SELECTOR } from "../lib/sidebar-collapse";
 import { applyTheme, readThemeChoice, subscribeTheme } from "../lib/theme";
 
@@ -200,10 +200,10 @@ const Shell = styled.div`
 
 // 화면 밖에 있다가 Tab으로 포커스를 받으면 왼쪽 위에 나타남
 const SkipLink = styled.a`
-  background: ${Xquare_colors.white};
-  border: 2px solid ${Xquare_colors.purple[400]};
+  background: ${Xquare_theme.bg};
+  border: 2px solid ${Xquare_theme.accentFocus};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 14px;
   font-weight: 600;
   left: 8px;
@@ -227,13 +227,13 @@ const Page = styled.main<{ $withSidebar: boolean }>`
     outline: none;
   }
 
-  /* 사이드바를 접었을 때 맨 위에 펼치기 버튼 자리(56px) 흰 줄을 붙여 둬서,
+  /* 사이드바를 접었을 때 맨 위에 펼치기 버튼 자리(56px) 배경색 줄을 붙여 둬서,
      스크롤해도 내용이 버튼 밑으로 지나가지 않고 이 줄 밑으로 지나감 */
   ${({ $withSidebar }) =>
     $withSidebar
       ? `${DESKTOP} {
           ${SIDEBAR_COLLAPSED_SELECTOR} &::before {
-            background: ${Xquare_colors.white};
+            background: ${Xquare_theme.bg};
             content: "";
             display: block;
             height: 56px;
@@ -248,7 +248,7 @@ const Page = styled.main<{ $withSidebar: boolean }>`
 // 권한 확인 중 · 실패 문구
 const CheckStatus = styled.div`
   align-items: center;
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -262,10 +262,10 @@ const CheckStatus = styled.div`
 
 const RetryButton = styled.button`
   appearance: none;
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.slate[400]};
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.borderStrong};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   padding: 8px 16px;
 `;

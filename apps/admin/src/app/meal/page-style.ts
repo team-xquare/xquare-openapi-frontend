@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 import { NARROW } from "../../components/sidebar/sidebar-style";
 import {
   FormActions,
@@ -11,10 +11,7 @@ import {
 
 // 머리말, 버튼, 입력칸, 폼 카드, 삭제 모달은 공지 화면 스타일(../notice/page-style)을 같이 씀
 
-const BORDER_STRONG = `1px solid ${Xquare_colors.slate[400]}`;
-
-// Figma 급식 목록의 `미등록` 글자색. 색상 토큰에 없어 이 화면에만 둠
-const WARNING_TEXT = "#B45309";
+const BORDER_STRONG = `1px solid ${Xquare_theme.borderStrong}`;
 
 export const FilterBar = styled.form`
   align-items: center;
@@ -36,7 +33,7 @@ export const SelectBox = styled("span", {
   width: ${({ width }) => width}px;
 
   &::after {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     content: "▾";
     font-size: 14px;
     pointer-events: none;
@@ -49,10 +46,10 @@ export const SelectBox = styled("span", {
 
 export const Select = styled.select`
   appearance: none;
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER_STRONG};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   font: inherit;
   font-size: 15px;
@@ -61,18 +58,18 @@ export const Select = styled.select`
   width: 100%;
 
   &:focus {
-    border-color: ${Xquare_colors.purple[400]};
+    border-color: ${Xquare_theme.accentFocus};
     outline: none;
   }
 
   /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
   &:focus-visible {
-    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
+    box-shadow: 0 0 0 1px ${Xquare_theme.accentFocus};
   }
 `;
 
 export const Hint = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 13px;
   line-height: normal;
   margin: 0;
@@ -108,7 +105,7 @@ export const MealTable = styled(NoticeTable)`
   /* 미등록 · 급식 없음 날은 옅은 배경 */
   tr[data-state="empty"] td,
   tr[data-state="off"] td {
-    background: ${Xquare_colors.slate[50]};
+    background: ${Xquare_theme.surface};
   }
 `;
 
@@ -124,24 +121,24 @@ export const MenuCell = styled.td`
 `;
 
 export const Weekday = styled.span`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
 
   &[data-weekend] {
-    color: ${Xquare_colors.red[600]};
+    color: ${Xquare_theme.danger};
   }
 `;
 
 export const DayBadge = styled.span`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-weight: 700;
 
   &[data-tone="warning"] {
-    color: ${WARNING_TEXT};
+    color: ${Xquare_theme.warning};
   }
 `;
 
 export const MenuNone = styled.span`
-  color: ${Xquare_colors.slate[400]};
+  color: ${Xquare_theme.textHint};
 `;
 
 export const MealFormBox = styled.form`
@@ -156,11 +153,11 @@ export const DateInput = styled(TitleInput)`
   max-width: 360px;
 
   &:invalid {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_theme.textHint};
   }
 
   &[aria-invalid="true"] {
-    border-color: ${Xquare_colors.red[500]};
+    border-color: ${Xquare_theme.dangerLine};
   }
 
   &::-webkit-calendar-picker-indicator {
@@ -201,7 +198,7 @@ export const MenuRemoveButton = styled.button`
   background: transparent;
   border: 0;
   border-radius: 8px;
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   cursor: pointer;
   display: inline-flex;
   flex: 0 0 auto;
@@ -212,11 +209,11 @@ export const MenuRemoveButton = styled.button`
 
   &:hover:not(:disabled),
   &:focus-visible {
-    color: ${Xquare_colors.red[600]};
+    color: ${Xquare_theme.danger};
   }
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline: 2px solid ${Xquare_theme.accentFocus};
     outline-offset: -2px;
   }
 
@@ -231,7 +228,7 @@ export const MenuAddButton = styled(SecondaryButton)`
 `;
 
 export const ErrorText = styled.p`
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
   font-size: 13px;
   line-height: normal;
   margin: 0;

@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 import { NARROW } from "../sidebar/sidebar-style";
 
 // 전체 건수는 왼쪽, 페이지 버튼은 가운데.
@@ -19,7 +19,7 @@ export const PagerBox = styled.div`
 `;
 
 export const PagerTotal = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 14px;
   line-height: normal;
   margin: 0;
@@ -42,7 +42,7 @@ export const PageButton = styled.button`
   background: transparent;
   border: 0;
   border-radius: 8px;
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   cursor: pointer;
   font: inherit;
   font-size: 14px;
@@ -51,18 +51,18 @@ export const PageButton = styled.button`
   padding: 0 12px;
 
   &[aria-current="page"] {
-    background: ${Xquare_colors.purple[100]};
-    color: ${Xquare_colors.purple[400]};
+    background: ${Xquare_theme.accentSoft};
+    color: ${Xquare_theme.accentText};
     font-weight: 700;
   }
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline: 2px solid ${Xquare_theme.accentFocus};
     outline-offset: 2px;
   }
 
   &:disabled {
-    color: ${Xquare_colors.slate[400]};
+    color: ${Xquare_theme.textHint};
     cursor: not-allowed;
   }
 `;

@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 
 // 본문보다 넓은 목록 표는 화면 대신 표만 가로로 스크롤 (본문에 들어가는 표는 스크롤이 생기지 않음)
 // 표에는 칸이 말줄임으로 뭉개지지 않을 만큼의 min-width를 줌
@@ -13,7 +13,7 @@ export const TableScroll = styled.div`
   padding: 4px;
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline: 2px solid ${Xquare_theme.accentFocus};
     outline-offset: 2px;
   }
 `;

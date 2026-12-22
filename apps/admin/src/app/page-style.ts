@@ -1,9 +1,9 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../styles/colors";
+import { Xquare_theme } from "../styles/colors";
 import { NARROW } from "../components/sidebar/sidebar-style";
 
-const BORDER_DEFAULT = `1px solid ${Xquare_colors.slate[200]}`;
+const BORDER_DEFAULT = `1px solid ${Xquare_theme.border}`;
 
 export const HomePage = styled.div`
   display: flex;
@@ -27,7 +27,7 @@ export const PageHead = styled.header`
 `;
 
 export const PageTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 28px;
   font-weight: 700;
   line-height: normal;
@@ -35,14 +35,14 @@ export const PageTitle = styled.h1`
 `;
 
 export const PageDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 15px;
   line-height: normal;
   margin: 0;
 `;
 
 const CARD = `
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER_DEFAULT};
   border-radius: 12px;
   display: flex;
@@ -65,7 +65,7 @@ export const StatCard = styled.div<{ isWarning?: boolean }>`
   line-height: normal;
 
   dt {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-size: 13px;
     font-weight: 700;
   }
@@ -76,13 +76,13 @@ export const StatCard = styled.div<{ isWarning?: boolean }>`
 
   dd:first-of-type {
     color: ${({ isWarning }) =>
-      isWarning ? Xquare_colors.red[600] : Xquare_colors.slate[900]};
+      isWarning ? Xquare_theme.danger : Xquare_theme.text};
     font-size: 24px;
     font-weight: 700;
   }
 
   dd:last-of-type {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-size: 13px;
   }
 `;
@@ -115,23 +115,23 @@ export const CardHead = styled.div`
 `;
 
 export const CardTitle = styled.h2`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 18px;
   font-weight: 700;
   margin: 0;
 `;
 
 export const CardMeta = styled.span`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 13px;
 `;
 
 const SMALL_BUTTON = `
   align-items: center;
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.slate[400]};
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.borderStrong};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   display: inline-flex;
   flex: 0 0 auto;
   font-size: 14px;
@@ -142,7 +142,7 @@ const SMALL_BUTTON = `
   white-space: nowrap;
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline: 2px solid ${Xquare_theme.accentFocus};
     outline-offset: 2px;
   }
 `;
@@ -177,13 +177,13 @@ export const TodayList = styled.dl`
   }
 
   dt {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     flex: 0 0 90px;
     font-weight: 700;
   }
 
   dd {
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     margin: 0;
     min-width: 0;
     /* 띄어쓰기 없는 긴 글은 keep-all이어도 아무 데서나 줄을 바꿔 화면을 밀지 않게 함 */
@@ -224,7 +224,7 @@ export const IssueList = styled.ul`
 
 export const IssueItem = styled.li`
   align-items: center;
-  background: ${Xquare_colors.slate[50]};
+  background: ${Xquare_theme.surface};
   border-radius: 8px;
   display: flex;
   gap: 12px;
@@ -240,13 +240,13 @@ export const IssueText = styled.div`
   min-width: 0;
 
   strong {
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     font-size: 14px;
     font-weight: 700;
   }
 
   p {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-size: 13px;
     margin: 0;
   }
@@ -259,7 +259,7 @@ export const RecentNoticeTable = styled.table`
 
   th {
     border-bottom: ${BORDER_DEFAULT};
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-size: 13px;
     font-weight: 700;
     height: 48px;
@@ -277,7 +277,7 @@ export const RecentNoticeTable = styled.table`
 
   td {
     border-bottom: ${BORDER_DEFAULT};
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     font-size: 14px;
     height: 56px;
     overflow: hidden;
@@ -304,6 +304,6 @@ export const RecentNoticeTable = styled.table`
 `;
 
 export const EmptyCell = styled.td`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   text-align: center;
 `;

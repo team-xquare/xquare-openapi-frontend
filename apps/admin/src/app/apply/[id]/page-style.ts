@@ -1,10 +1,10 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../../styles/colors";
+import { Xquare_theme } from "../../../styles/colors";
 import { NARROW } from "../../../components/sidebar/sidebar-style";
 
-const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
-const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
+const BORDER = `1px solid ${Xquare_theme.border}`;
+const STRONG_BORDER = `1px solid ${Xquare_theme.borderStrong}`;
 
 export const DetailPage = styled.div`
   display: flex;
@@ -26,7 +26,7 @@ export const PageHead = styled.header`
 `;
 
 export const PageTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 28px;
   font-weight: 700;
   line-height: normal;
@@ -34,7 +34,7 @@ export const PageTitle = styled.h1`
 `;
 
 export const PageDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 16px;
   line-height: normal;
   margin: 0;
@@ -65,13 +65,13 @@ export const DetailRow = styled.div`
   }
 
   dt {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-weight: 700;
     font-size: 14px;
   }
 
   dd {
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     margin: 0;
     font-size: 15px;
     /* 끊을 곳이 없는 긴 값(프로젝트 이름 · 서비스 URL 등)이 카드 밖으로 넘치지 않게 함 */
@@ -83,7 +83,7 @@ export const BackLink = styled(Link)`
   align-items: center;
   border: ${STRONG_BORDER};
   border-radius: 9px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   display: inline-flex;
   font-size: 15px;
   padding: 13px 0;
@@ -92,8 +92,8 @@ export const BackLink = styled(Link)`
 
   &:hover,
   &:focus-visible {
-    border-color: ${Xquare_colors.purple[400]};
-    color: ${Xquare_colors.purple[400]};
+    border-color: ${Xquare_theme.accentFocus};
+    color: ${Xquare_theme.accentText};
     outline: none;
   }
 `;
@@ -120,7 +120,7 @@ const ACTION_BUTTON = `
   width: 114px;
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline: 2px solid ${Xquare_theme.accentFocus};
     outline-offset: 3px;
   }
 
@@ -132,24 +132,24 @@ const ACTION_BUTTON = `
 
 export const RejectButton = styled.button`
   ${ACTION_BUTTON}
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.red[600]};
-  color: ${Xquare_colors.red[600]};
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.danger};
+  color: ${Xquare_theme.danger};
 `;
 
 export const ApproveButton = styled.button`
   ${ACTION_BUTTON}
-  background: ${Xquare_colors.purple[400]};
-  border: 1px solid ${Xquare_colors.purple[400]};
-  color: ${Xquare_colors.white};
+  background: ${Xquare_theme.accent};
+  border: 1px solid ${Xquare_theme.accent};
+  color: ${Xquare_theme.onAccent};
 `;
 
 // 처리한 뒤 다음 승인 대기 신청으로 가는 링크. 승인 버튼과 같은 모양
 export const NextLink = styled(Link)`
   ${ACTION_BUTTON}
-  background: ${Xquare_colors.purple[400]};
-  border: 1px solid ${Xquare_colors.purple[400]};
-  color: ${Xquare_colors.white};
+  background: ${Xquare_theme.accent};
+  border: 1px solid ${Xquare_theme.accent};
+  color: ${Xquare_theme.onAccent};
   display: inline-flex;
   justify-content: center;
   padding: 13px 20px;
@@ -157,16 +157,16 @@ export const NextLink = styled(Link)`
 `;
 
 export const NextNote = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 14px;
   margin: 0;
 `;
 
 export const ReasonTextarea = styled.textarea`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${STRONG_BORDER};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font: inherit;
   font-size: 15px;
   min-height: 96px;
@@ -175,19 +175,19 @@ export const ReasonTextarea = styled.textarea`
   width: 100%;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
   }
 
   &:focus-visible {
-    border-color: ${Xquare_colors.purple[400]};
-    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
+    border-color: ${Xquare_theme.accentFocus};
+    box-shadow: 0 0 0 1px ${Xquare_theme.accentFocus};
     outline: none;
   }
 `;
 
 export const ReasonHelp = styled.p<{ $isError?: boolean }>`
   color: ${({ $isError }) =>
-    $isError ? Xquare_colors.red[600] : Xquare_colors.slate[600]};
+    $isError ? Xquare_theme.danger : Xquare_theme.textSub};
   font-size: 13px;
   margin: 8px 0 0;
 `;
@@ -195,7 +195,7 @@ export const ReasonHelp = styled.p<{ $isError?: boolean }>`
 // 승인 · 반려 결과 안내 (성공은 초록, 실패는 빨강)
 export const ActionMessage = styled.p<{ $isError: boolean }>`
   color: ${({ $isError }) =>
-    $isError ? Xquare_colors.red[600] : Xquare_colors.green[700]};
+    $isError ? Xquare_theme.danger : Xquare_theme.success};
   font-size: 14px;
   margin: 16px 0 0;
   max-width: 1080px;
@@ -206,7 +206,7 @@ export const ActionMessage = styled.p<{ $isError: boolean }>`
 
 // 활용신청을 불러오는 중이거나 불러오지 못했을 때
 export const LoadStatus = styled.div`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 14px;
 
   p {
@@ -215,10 +215,10 @@ export const LoadStatus = styled.div`
 `;
 
 export const LoadButton = styled.button`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${STRONG_BORDER};
   border-radius: 9px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   font: inherit;
   font-size: 15px;
@@ -227,19 +227,19 @@ export const LoadButton = styled.button`
 
   &:hover,
   &:focus-visible {
-    border-color: ${Xquare_colors.purple[400]};
-    color: ${Xquare_colors.purple[400]};
+    border-color: ${Xquare_theme.accentFocus};
+    color: ${Xquare_theme.accentText};
     outline: none;
   }
 `;
 
 // 승인 확인 모달. 공지 · 일정 삭제 확인 모달과 같은 모양
 export const ModalDialog = styled.dialog`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: 0;
   border-radius: 16px;
-  box-shadow: 0 8px 24px ${Xquare_colors.black}1F;
-  color: ${Xquare_colors.slate[900]};
+  box-shadow: 0 8px 24px ${Xquare_theme.shadow};
+  color: ${Xquare_theme.text};
   margin: auto;
   max-width: calc(100vw - 40px);
   padding: 32px;
@@ -247,7 +247,7 @@ export const ModalDialog = styled.dialog`
   word-break: keep-all;
 
   &::backdrop {
-    background: ${Xquare_colors.black}80;
+    background: ${Xquare_theme.backdrop};
   }
 `;
 
@@ -259,7 +259,7 @@ export const ModalTitle = styled.h2`
 `;
 
 export const ModalDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 14px;
   line-height: 20px;
   margin: 8px 0 0;
@@ -272,7 +272,7 @@ export const ModalSummary = styled.dl`
   margin: 20px 0 0;
 
   dt {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-size: 14px;
   }
 
@@ -314,28 +314,28 @@ const MODAL_BUTTON = `
   white-space: nowrap;
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline: 2px solid ${Xquare_theme.accentFocus};
     outline-offset: 2px;
   }
 `;
 
 export const ModalCancelButton = styled.button`
   ${MODAL_BUTTON}
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${STRONG_BORDER};
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
 `;
 
 export const ModalApproveButton = styled.button`
   ${MODAL_BUTTON}
-  background: ${Xquare_colors.purple[400]};
+  background: ${Xquare_theme.accent};
   border: 0;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
 `;
 
 export const ModalRejectButton = styled.button`
   ${MODAL_BUTTON}
-  background: ${Xquare_colors.red[600]};
+  background: ${Xquare_theme.dangerFill};
   border: 0;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
 `;

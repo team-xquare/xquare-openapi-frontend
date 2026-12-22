@@ -72,6 +72,7 @@ export const Xquare_theme = {
   warning: "var(--color-warning)",
   // 좁은 화면 윗줄 · 펼치기 버튼의 진한 글씨 (라이트는 사이드바 배경색)
   topBarText: "var(--color-top-bar-text)",
+  topBarHover: "var(--color-top-bar-hover)",
   // 태그 테두리. 라이트는 글자색을 옅게(40%) 씀
   tagSuccessLine: "var(--color-tag-success-line)",
   tagPendingLine: "var(--color-tag-pending-line)",

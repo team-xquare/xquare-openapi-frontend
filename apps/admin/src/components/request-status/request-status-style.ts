@@ -1,11 +1,11 @@
 import styled from "@emotion/styled";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 
 // API를 불러오거나 저장할 때의 상태 문구 (공지 관리와 같은 모양)
 
 // 삭제 확인 모달 안의 실패 문구
 export const ModalError = styled.p`
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
   font-size: 13px;
   line-height: normal;
   margin: 12px 0 0;
@@ -13,7 +13,7 @@ export const ModalError = styled.p`
 
 // 저장 실패 문구. 입력 카드와 버튼 사이에 둠
 export const FormError = styled.p`
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
   font-size: 13px;
   line-height: normal;
   margin: 16px 0 0;
@@ -31,7 +31,7 @@ export const CellStatus = styled.div`
 // 수정 화면에서 데이터를 불러오는 중이거나 불러오지 못했을 때
 export const LoadStatus = styled.div`
   align-items: flex-start;
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   display: flex;
   flex-direction: column;
   font-size: 14px;
@@ -44,7 +44,7 @@ export const LoadStatus = styled.div`
 
 // 저장하고 계속 등록한 뒤의 성공 문구. 저장 실패 문구와 같은 자리에 둠
 export const FormSuccess = styled.p`
-  color: ${Xquare_colors.green[700]};
+  color: ${Xquare_theme.success};
   font-size: 13px;
   line-height: normal;
   margin: 16px 0 0;

@@ -1,16 +1,16 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 import { NARROW } from "../../components/sidebar/sidebar-style";
 
-const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
-const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
+const BORDER = `1px solid ${Xquare_theme.border}`;
+const STRONG_BORDER = `1px solid ${Xquare_theme.borderStrong}`;
 
 const CONTROL = `
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${STRONG_BORDER};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font: inherit;
   font-size: 15px;
   height: 48px;
@@ -18,8 +18,8 @@ const CONTROL = `
   max-width: 100%;
 
   &:focus-visible {
-    border-color: ${Xquare_colors.purple[400]};
-    outline: 2px solid ${Xquare_colors.purple[100]};
+    border-color: ${Xquare_theme.accentFocus};
+    outline: 2px solid ${Xquare_theme.accentSoft};
     outline-offset: 0;
   }
 `;
@@ -62,30 +62,30 @@ export const Heading = styled.div`
 `;
 
 export const PageTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 28px;
   font-weight: 700;
   margin: 0;
 `;
 
 export const PageDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 15px;
   margin: 0;
 `;
 
 export const PrimaryButton = styled.button`
   ${BUTTON}
-  background: ${Xquare_colors.purple[400]};
+  background: ${Xquare_theme.accent};
   border: 0;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   font-weight: 700;
 `;
 
 export const PrimaryLink = styled(Link)`
   ${BUTTON}
-  background: ${Xquare_colors.purple[400]};
-  color: ${Xquare_colors.white};
+  background: ${Xquare_theme.accent};
+  color: ${Xquare_theme.onAccent};
   font-weight: 700;
 `;
 
@@ -103,20 +103,20 @@ export const SearchInput = styled.input`
   width: 322px;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
   }
 `;
 
 export const SearchButton = styled.button`
   ${BUTTON}
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${STRONG_BORDER};
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-weight: 500;
 `;
 
 export const Notice = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 14px;
   margin: 0 0 24px;
 `;
@@ -130,9 +130,9 @@ export const StudentTable = styled.table`
   min-width: 860px;
 
   th {
-    background: ${Xquare_colors.slate[50]};
+    background: ${Xquare_theme.surface};
     border-bottom: ${BORDER};
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-size: 13px;
     font-weight: 700;
     /* 머리줄 48px + 구분선 1px (공지 표와 같음) */
@@ -160,7 +160,7 @@ export const StudentTable = styled.table`
 
   td {
     border-bottom: ${BORDER};
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     font-size: 14px;
     /* 행 56px + 구분선 1px */
     height: 57px;

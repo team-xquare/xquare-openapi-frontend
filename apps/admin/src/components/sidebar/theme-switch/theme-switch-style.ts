@@ -29,13 +29,13 @@ export const ThemeSwitchCollapsedContainer = styled.div`
 
 // 서버에서는 모드를 몰라 두 표시를 다 그리고, 첫 그리기 전에 정해지는 html의 data-theme으로 고름.
 // 숨긴 쪽은 display: none이라 스크린 리더에도 읽히지 않음
-export const ThemeSwitchState = styled.span<{ mode: "light" | "dark" }>`
+export const ThemeSwitchState = styled.span<{ $mode: "light" | "dark" }>`
   align-items: center;
-  display: ${(props) => (props.mode === "light" ? "inline-flex" : "none")};
+  display: ${(props) => (props.$mode === "light" ? "inline-flex" : "none")};
   gap: 8px;
 
   [data-theme="dark"] & {
-    display: ${(props) => (props.mode === "dark" ? "inline-flex" : "none")};
+    display: ${(props) => (props.$mode === "dark" ? "inline-flex" : "none")};
   }
 `;
 
@@ -98,7 +98,7 @@ export const ThemeSwitchCollapsedButton = styled.button`
 
   &:hover,
   &:focus-visible {
-    color: ${Xquare_theme.topBarText};
+    color: ${Xquare_theme.topBarHover};
   }
 
   &:focus-visible {

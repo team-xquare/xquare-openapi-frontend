@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_colors, Xquare_theme } from "../../styles/colors";
 
 // Figma 소개 영역의 "DSM Open API 관리자" 글자색. 색상 토큰에 없는 값이라 따로 둠
 const INTRO_SUBTITLE_COLOR = "#C4B5FD";
@@ -82,16 +82,16 @@ const BUTTON = `
   white-space: nowrap;
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline: 2px solid ${Xquare_theme.accentFocus};
     outline-offset: 2px;
   }
 `;
 
 const PRIMARY = `
   ${BUTTON}
-  background: ${Xquare_colors.purple[400]};
+  background: ${Xquare_theme.accent};
   border: 0;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
 
   &:disabled {
     cursor: not-allowed;
@@ -109,9 +109,9 @@ export const PrimaryLink = styled(Link)`
 
 const SECONDARY = `
   ${BUTTON}
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.slate[400]};
-  color: ${Xquare_colors.slate[900]};
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.borderStrong};
+  color: ${Xquare_theme.text};
 `;
 
 export const SecondaryAnchor = styled.a`

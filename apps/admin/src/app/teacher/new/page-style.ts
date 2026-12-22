@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { Xquare_colors } from "../../../styles/colors";
+import { Xquare_theme } from "../../../styles/colors";
 import { Select } from "../../club/page-style";
 import {
   Actions,
@@ -18,27 +18,27 @@ export const TeacherSelect = styled(Select)`
   font-weight: 400;
 
   &:disabled {
-    background: ${Xquare_colors.slate[200]};
-    border-color: ${Xquare_colors.slate[200]};
-    color: ${Xquare_colors.slate[600]};
+    background: ${Xquare_theme.surfaceDisabled};
+    border-color: ${Xquare_theme.border};
+    color: ${Xquare_theme.textSub};
     opacity: 1;
   }
 `;
 
 // 저장 버튼 옆의 `저장하고 계속 등록`. 저장 버튼과 같은 크기에 보조 버튼 색을 씀
 export const SaveAndContinueButton = styled(SaveButton)`
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.slate[400]};
-  color: ${Xquare_colors.slate[900]};
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.borderStrong};
+  color: ${Xquare_theme.text};
   font-weight: 500;
 
   &:hover:not(:disabled) {
-    background: ${Xquare_colors.slate[50]};
+    background: ${Xquare_theme.surface};
   }
 `;
 
 export const SelectionNote = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 13px;
   font-weight: 400;
   line-height: 1.4;
@@ -53,7 +53,7 @@ export const CheckboxGroup = styled.div`
 
 export const CheckboxLabel = styled.label`
   align-items: center;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   display: flex;
   font-size: 14px;
   font-weight: 400;
@@ -61,9 +61,9 @@ export const CheckboxLabel = styled.label`
 `;
 
 export const Checkbox = styled.input`
-  accent-color: ${Xquare_colors.purple[400]};
+  accent-color: ${Xquare_theme.accent};
   appearance: none;
-  border: 1px solid ${Xquare_colors.slate[400]};
+  border: 1px solid ${Xquare_theme.borderStrong};
   border-radius: 4px;
   height: 20px;
   margin: 0;
@@ -71,12 +71,12 @@ export const Checkbox = styled.input`
   width: 20px;
 
   &:checked {
-    background: ${Xquare_colors.purple[400]};
-    border-color: ${Xquare_colors.purple[400]};
+    background: ${Xquare_theme.accent};
+    border-color: ${Xquare_theme.accent};
   }
 
   &:checked::after {
-    border: solid ${Xquare_colors.white};
+    border: solid ${Xquare_theme.onAccent};
     border-width: 0 2px 2px 0;
     content: "";
     height: 10px;

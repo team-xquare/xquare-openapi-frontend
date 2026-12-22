@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef } from "react";
 import styled from "@emotion/styled";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 import { ModalError } from "../request-status/request-status-style";
 
 export type DeleteModalRelation = {
@@ -151,7 +151,7 @@ export function DeleteModal({
 
 const Overlay = styled.div`
   align-items: center;
-  background: ${Xquare_colors.black}80;
+  background: ${Xquare_theme.backdrop};
   display: flex;
   inset: 0;
   justify-content: center;
@@ -165,26 +165,26 @@ const Dialog = styled.div`
 `;
 
 const Panel = styled.div`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border-radius: 16px;
-  box-shadow: 0 16px 48px ${Xquare_colors.black}24;
+  box-shadow: 0 16px 48px ${Xquare_theme.shadowStrong};
   padding: 34px 36px 28px;
 `;
 
 const Heading = styled.h2`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 22px;
   margin: 0 0 12px;
 `;
 
 const Description = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 15px;
   margin: 0 0 18px;
 `;
 
 const Relations = styled.div`
-  background: ${Xquare_colors.slate[50]};
+  background: ${Xquare_theme.surface};
   border-radius: 10px;
   display: grid;
   gap: 14px;
@@ -192,13 +192,13 @@ const Relations = styled.div`
 `;
 
 const Relation = styled.div`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   display: grid;
   font-size: 13px;
   gap: 4px;
 
   strong {
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     font-size: 14px;
   }
 `;
@@ -211,10 +211,10 @@ const Actions = styled.div`
 `;
 
 const CancelButton = styled.button`
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.slate[400]};
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.borderStrong};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   font: inherit;
   font-size: 14px;
@@ -228,10 +228,10 @@ const CancelButton = styled.button`
 `;
 
 const ConfirmButton = styled.button`
-  background: ${Xquare_colors.red[600]};
+  background: ${Xquare_theme.dangerFill};
   border: 0;
   border-radius: 8px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   cursor: pointer;
   font: inherit;
   font-size: 14px;
