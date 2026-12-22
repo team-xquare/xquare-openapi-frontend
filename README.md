@@ -64,10 +64,12 @@ systemctl enable --now xquare-openapi-deploy.timer
 - 다른 폴더에 clone했으면 `.service` 파일의 `WorkingDirectory` · `ExecStart` 경로를 바꿔 주세요
 - 로그: `journalctl -u xquare-openapi-deploy -n 50`. 다음 확인 시각: `systemctl list-timers xquare-openapi-deploy.timer`
 - CI가 아직 돌고 있으면 기다렸다가 다음 확인 때 배포해요. CI가 실패한 커밋은 배포하지 않아요
-- 빌드가 실패하거나 앱이 1분 안에 응답하지 않으면 그 커밋은 다시 시도하지 않고, 다음 커밋을 기다려요. 빌드가 실패하면 이전 버전이 계속 떠 있어요. 같은 커밋을 다시 시도하려면 `.deploy-failed`를 지워요
+- 빌드 · 컨테이너 시작이 실패하거나 앱이 1분 안에 응답하지 않으면 그 커밋은 다시 시도하지 않고, 다음 커밋을 기다려요. 빌드가 실패하면 이전 버전이 계속 떠 있지만, 띄운 뒤 응답하지 않으면 새 버전이 떠 있는 채로 남아요. 같은 커밋을 다시 시도하려면 `.deploy-failed`를 지워요
 - `.env`는 서버에만 두고 저장소에는 올리지 않아요. 값을 바꾼 뒤 `.deployed`를 지우면 다음 확인 때 다시 빌드해요
 - 서버 포트는 `.env`의 `USER_PORT` · `ADMIN_PORT`(기본 3000 · 3001)예요. 도메인 연결은 서버의 프록시에서 해요
-- CI 결과는 토큰 없이 GitHub 공개 API로 확인해요 (IP당 시간에 60번). 새 커밋이 있을 때만 물어봐서 넘지 않아요
+- CI 결과는 토큰 없이 GitHub 공개 API로 확인해요 (IP당 시간에 60번). 배포할 커밋이 남아 있을 때만 2분마다 한 번(시간에 30번) 물어봐요. CI가 실패한 커밋이 develop 끝에 있으면 다음 커밋까지 계속 물어봐요
+- 배포 폴더에서 `.env` · `compose.override.yaml` 말고 git에 없는 파일은 배포할 때 지워져요
+- develop에 머지된 `deploy/deploy.sh`가 서버에서 root로 돌아요. develop 머지 권한은 서버 권한과 같다고 보면 돼요
 
 ## API 호출
 
