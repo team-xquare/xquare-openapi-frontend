@@ -1,0 +1,55 @@
+name: CI
+
+# PR이 각각 통과해도 합쳐진 뒤 깨질 수 있어 develop · main 푸시에서도 돌림
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+# 같은 PR에 새 커밋이 오면 이전 실행은 취소. develop · main 푸시는 취소하지 않고 끝까지 돌림
+concurrency:
+  group: ci-${{ github.event.pull_request.number || format('{0}-{1}', github.ref, github.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: lint · 타입 · 테스트
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      # 두 앱의 타입 검사는 아래 이미지 빌드의 next build가 함
+      - run: npx tsc -p packages/api
+      - run: npm test
+
+  image:
+    name: ${{ matrix.app }} 이미지 빌드
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [user, admin]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # 빌드되는지만 보고 이미지는 올리지 않음. 주소는 빌드 검사용 값
+      - run: >-
+          docker build
+          --build-arg APP=${{ matrix.app }}
+          --build-arg NEXT_PUBLIC_API_BASE_URL=https://openapi-backend-stag.dsmhs.kr
+          --build-arg NEXT_PUBLIC_OPEN_API_DOCS_URL=http://localhost:3000
+          .
