@@ -1,0 +1,10 @@
+# 2분마다 develop을 확인해 새 커밋이 있으면 배포함
+[Unit]
+Description=xquare-openapi-frontend develop 자동 배포 확인
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=2min
+
+[Install]
+WantedBy=timers.target

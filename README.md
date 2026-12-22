@@ -45,6 +45,32 @@ docker build --build-arg APP=admin \
 - admin은 `NEXT_PUBLIC_OPEN_API_DOCS_URL`(403 화면의 "Open API 문서로" 링크)이 없으면 빌드가 멈춰요. user 앱을 먼저 배포해서 주소를 받아 넣어 주세요
 - 상태 확인은 `GET /`으로 해요
 
+### 자동 배포 (develop → 스테이징)
+
+스테이징 서버가 2분마다 develop을 확인해요. 새 커밋이 있고 그 커밋의 CI가 통과했으면 그 커밋으로 맞추고 `docker compose`로 두 앱을 다시 띄워요. 서버가 GitHub에서 가져가는 방식이라 GitHub 시크릿이나 SSH 키는 필요 없어요.
+
+서버에서 처음 한 번 준비해요. docker · docker compose · git · curl · python3가 있어야 해요.
+
+```bash
+git clone -b develop https://github.com/team-xquare/xquare-openapi-frontend.git /root/xquare-openapi-frontend
+cd /root/xquare-openapi-frontend
+cp deploy.env.example .env      # 백엔드 주소 · user 앱 공개 주소 · 포트를 채워요
+DEPLOY_SKIP_CI=1 ./deploy/deploy.sh   # 첫 배포를 손으로 한 번 해 봐요
+cp deploy/xquare-openapi-deploy.service deploy/xquare-openapi-deploy.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now xquare-openapi-deploy.timer
+```
+
+- 다른 폴더에 clone했으면 `.service` 파일의 `WorkingDirectory` · `ExecStart` 경로를 바꿔 주세요
+- 로그: `journalctl -u xquare-openapi-deploy -n 50`. 다음 확인 시각: `systemctl list-timers xquare-openapi-deploy.timer`
+- CI가 아직 돌고 있으면 기다렸다가 다음 확인 때 배포해요. CI가 실패한 커밋은 배포하지 않아요
+- 빌드 · 컨테이너 시작이 실패하거나 앱이 1분 안에 응답하지 않으면 그 커밋은 다시 시도하지 않고, 다음 커밋을 기다려요. 빌드가 실패하면 이전 버전이 계속 떠 있지만, 띄운 뒤 응답하지 않으면 새 버전이 떠 있는 채로 남아요. 같은 커밋을 다시 시도하려면 `.deploy-failed`를 지워요
+- `.env`는 서버에만 두고 저장소에는 올리지 않아요. 값을 바꾼 뒤 `.deployed`를 지우면 다음 확인 때 다시 빌드해요
+- 서버 포트는 `.env`의 `USER_PORT` · `ADMIN_PORT`(기본 3000 · 3001)예요. 도메인 연결은 서버의 프록시에서 해요
+- CI 결과는 토큰 없이 GitHub 공개 API로 확인해요 (IP당 시간에 60번). 배포할 커밋이 남아 있을 때만 2분마다 한 번(시간에 30번) 물어봐요. CI가 실패한 커밋이 develop 끝에 있으면 다음 커밋까지 계속 물어봐요
+- 배포 폴더에서 `.env` · `compose.override.yaml` 말고 git에 없는 파일은 배포할 때 지워져요
+- develop에 머지된 `deploy/deploy.sh`가 서버에서 root로 돌아요. develop 머지 권한은 서버 권한과 같다고 보면 돼요
+
 ## API 호출
 
 API는 앱마다 만들어 둔 `api`로 불러요. 로그인 토큰을 붙이고, 액세스 토큰이 만료되면(401 `INVALID_TOKEN`) 알아서 재발급한 뒤 한 번 다시 요청해요.

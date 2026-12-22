@@ -16,3 +16,10 @@
 **/npm-debug.log*
 coverage
 README.md
+compose.yaml
+deploy.env.example
+.github
+deploy
+.deployed
+.deploy-failed
+.deploy.lock

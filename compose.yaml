@@ -1,0 +1,25 @@
+# 서버에서 user · admin 두 앱을 같이 띄움: docker compose up -d --build
+# 빌드 값은 같은 폴더의 .env에서 읽음 (deploy.env.example을 복사해 채움). 값이 없으면 빌드 전에 멈춤
+services:
+  user:
+    build:
+      context: .
+      args:
+        APP: user
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:?.env에 NEXT_PUBLIC_API_BASE_URL이 필요합니다}
+    image: xquare-openapi-user
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-0.0.0.0}:${USER_PORT:-3000}:3000"
+
+  admin:
+    build:
+      context: .
+      args:
+        APP: admin
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:?.env에 NEXT_PUBLIC_API_BASE_URL이 필요합니다}
+        NEXT_PUBLIC_OPEN_API_DOCS_URL: ${NEXT_PUBLIC_OPEN_API_DOCS_URL:?.env에 NEXT_PUBLIC_OPEN_API_DOCS_URL이 필요합니다}
+    image: xquare-openapi-admin
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-0.0.0.0}:${ADMIN_PORT:-3001}:3000"
