@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -8,13 +9,25 @@ import {
   type FormEvent,
 } from "react";
 import { flushSync } from "react-dom";
+import { SearchSelect } from "@/components/search-select";
 import { errorMessage, isAbortError } from "@/lib/api-error";
-import { createStudent, STUDENT_NAME_MAX_LENGTH } from "@/lib/students-api";
+import type { ClubResponse } from "@/lib/clubs-api";
+import {
+  createStudent,
+  STUDENT_NAME_MAX_LENGTH,
+  updateStudent,
+} from "@/lib/students-api";
 import { useLeaveGuard } from "@/lib/use-leave-guard";
 import {
   FormError,
   FormSuccess,
 } from "@/components/request-status/request-status-style";
+import { fetchAllClubs } from "../../club-content";
+import {
+  ClubMoveError,
+  findStudentId,
+  moveStudentClub,
+} from "../student-club";
 import {
   parseStudentNumber,
   STUDENT_EMAIL_INPUT_PATTERN,
@@ -29,7 +42,7 @@ import {
   ActionGroup,
   Calculated,
   CancelLink,
-  ClubRow,
+  ClubSelectField,
   ErrorText,
   FieldLabel,
   HelpText,
@@ -38,12 +51,10 @@ import {
   PageDescription,
   PageHead,
   PageTitle,
-  ReadonlyInput,
   RegisterForm,
   RegisterPage,
   Required,
   SaveButton,
-  SmallLink,
   StudentField as Field,
   StudentFieldLabel,
 } from "./page-style";
@@ -54,6 +65,12 @@ export default function StudentRegisterPage() {
   const [name, setName] = useState("");
   const [birthday, setBirthday] = useState("");
   const [email, setEmail] = useState("");
+  const [clubId, setClubId] = useState("");
+  // 동아리 선택지. 불러오기 전에는 null
+  const [clubs, setClubs] = useState<ClubResponse[] | null>(null);
+  const [clubsError, setClubsError] = useState("");
+  // 등록은 됐는데 동아리에 넣지 못했을 때 그 학생 id. 다시 저장하면 새로 등록하지 않고 이 학생을 고침
+  const [createdId, setCreatedId] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   // `저장하고 계속 등록`으로 방금 등록한 학생 안내
@@ -72,9 +89,26 @@ export default function StudentRegisterPage() {
   const parsedNumber = parseStudentNumber(studentNumber);
   // 취소는 링크라 따로 감싸지 않아도 확인 창이 뜸
   const { leaveModal, leave, markSaved } = useLeaveGuard(
-    { studentNumber, name, birthday, email },
+    { studentNumber, name, birthday, email, clubId },
     "/student",
   );
+
+  // 다른 화면에서 돌아와 다시 보일 때도 다시 받아 그사이 생긴 동아리를 반영함
+  useEffect(() => {
+    const request = new AbortController();
+    fetchAllClubs(request.signal)
+      .then((list) => {
+        setClubs(list);
+        setClubsError("");
+      })
+      .catch((loadError: unknown) => {
+        if (isAbortError(loadError) || request.signal.aborted) return;
+        setClubsError(
+          errorMessage(loadError, "동아리 목록을 불러오지 못했습니다."),
+        );
+      });
+    return () => request.abort();
+  }, []);
 
   // 다른 페이지로 이동해도 화면이 숨겨진 채 상태가 남으므로,
   // 다시 들어오면 빈 폼으로 보이도록 숨겨질 때 초기화
@@ -86,6 +120,8 @@ export default function StudentRegisterPage() {
       setName("");
       setBirthday("");
       setEmail("");
+      setClubId("");
+      setCreatedId(null);
       setSubmitting(false);
       setError("");
       setSaved("");
@@ -119,20 +155,66 @@ export default function StudentRegisterPage() {
     setSubmitting(true);
     setError("");
     setSaved("");
+    const clubName = clubs?.find((club) => String(club.id) === clubId)?.name;
+    // 등록한 학생을 찾지 못해 동아리에 넣지 못함. 다시 저장하면 학생이 하나 더 생기므로 폼을 비우고 알림
+    let notFoundError = "";
     try {
-      await createStudent(body, request.signal);
+      let savedId = createdId;
+      if (savedId !== null) {
+        await updateStudent(savedId, body, request.signal);
+      } else {
+        await createStudent(body, request.signal);
+        // 동아리를 고르지 않았으면 id가 필요 없어 찾지 않음
+        if (clubId) {
+          // 찾다가 실패해도 학생은 이미 등록돼 못 찾은 것과 같이 다룸
+          savedId = await findStudentId(body, request.signal).catch(
+            (findError: unknown) => {
+              if (isAbortError(findError)) throw findError;
+              return null;
+            },
+          );
+          setCreatedId(savedId);
+          if (savedId === null) {
+            notFoundError = `${body.name}(${body.studentNumber}) 학생은 등록했지만 찾지 못해 ${clubName} 동아리에는 넣지 못했습니다. 학생 목록에서 ${body.name}을(를) 열어 소속 동아리를 골라 주세요.`;
+          }
+        }
+      }
+      // 학생을 등록한 뒤 동아리 구성원 명단에 넣음. 실패하면 학생은 이미 등록됐음을 알림
+      if (clubId && savedId !== null) {
+        try {
+          await moveStudentClub({
+            studentId: savedId,
+            fromId: null,
+            toId: Number(clubId),
+            signal: request.signal,
+          });
+        } catch (moveError) {
+          if (isAbortError(moveError) || request.signal.aborted) return;
+          setError(
+            `${body.name} 학생은 등록했지만 ${clubName} 동아리에는 넣지 못했습니다. ${
+              moveError instanceof ClubMoveError
+                ? moveError.message
+                : errorMessage(moveError, "다시 시도해 주세요.")
+            } 저장을 다시 누르면 학생을 새로 등록하지 않고 동아리에 넣는 것만 다시 시도합니다.`,
+          );
+          return;
+        }
+      }
       if (!request.signal.aborted) {
         // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
         requestRef.current = null;
-        if (keepGoing) {
+        if (keepGoing || notFoundError) {
           // 폼을 비우고 이어서 등록. 저장 중에 막혀 있던 칸을 먼저 풀어야 포커스가 감
           flushSync(() => {
             setStudentNumber("");
             setName("");
             setBirthday("");
             setEmail("");
+            setClubId("");
+            setCreatedId(null);
             setSubmitting(false);
             setSaved(`${body.name}(${body.studentNumber}) 등록됨`);
+            setError(notFoundError);
           });
           inputRefs.current.studentNumber?.focus();
           markSaved();
@@ -157,7 +239,8 @@ export default function StudentRegisterPage() {
       <PageHead>
         <PageTitle>학생 등록</PageTitle>
         <PageDescription>
-          새 학생을 등록합니다. 동아리는 등록 후 동아리 관리에서 넣습니다.
+          새 학생을 등록합니다. 소속 동아리를 고르면 그 동아리 구성원으로
+          넣습니다.
         </PageDescription>
       </PageHead>
 
@@ -307,24 +390,34 @@ export default function StudentRegisterPage() {
             </ErrorText>
           )}
         </Field>
-        <Field>
+        <ClubSelectField>
           <StudentFieldLabel htmlFor={`${id}-club`}>
             소속 동아리
           </StudentFieldLabel>
-          <ClubRow>
-            <ReadonlyInput
-              id={`${id}-club`}
-              aria-describedby={`${id}-club-note`}
-              readOnly
-              value="아직 소속 동아리가 없습니다"
-            />
-            <SmallLink href="/club">동아리에서 관리</SmallLink>
-          </ClubRow>
+          <SearchSelect
+            id={`${id}-club`}
+            value={clubId}
+            options={(clubs ?? []).map((club) => ({
+              value: String(club.id),
+              label: club.name,
+            }))}
+            placeholder="소속 없음"
+            emptyLabel="소속 없음"
+            status={
+              clubs === null
+                ? clubsError || "동아리 목록을 불러오는 중입니다."
+                : undefined
+            }
+            disabled={submitting}
+            aria-describedby={`${id}-club-note`}
+            onChange={setClubId}
+          />
           <Note id={`${id}-club-note`}>
-            읽기 전용입니다. 동아리 관리에서 구성원을 추가·제거하면 여기에
-            반영됩니다.
+            고르지 않아도 됩니다. 동아리 이름을 쳐서 찾을 수 있고, 저장하면 그
+            동아리 구성원 명단에 넣습니다.
           </Note>
-        </Field>
+          {clubsError && <ErrorText role="alert">{clubsError}</ErrorText>}
+        </ClubSelectField>
 
         {error && <FormError role="alert">{error}</FormError>}
         {saved && <FormSuccess role="status">{saved}</FormSuccess>}

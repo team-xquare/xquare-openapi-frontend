@@ -25,8 +25,6 @@ export interface SearchSelectOption {
   label: string;
 }
 
-const EMPTY_OPTION: SearchSelectOption = { value: "", label: "선택 안 함" };
-
 const LIST_MAX_HEIGHT = 320;
 const LIST_MIN_HEIGHT = 120;
 // 목록과 화면 끝 사이 간격. 위쪽은 좁은 화면의 메뉴 버튼 줄에 가리지 않을 만큼 둠
@@ -56,7 +54,7 @@ function measurePlacement(input: HTMLElement) {
 
 /**
  * 글자를 쳐서 목록을 거를 수 있는 선택 칸. 값이 빈 문자열이면 고르지 않은 것이고,
- * 목록 맨 위 `선택 안 함`을 고르거나 글자를 모두 지우고 나가면 빈 값이 됨.
+ * 목록 맨 위 `선택 안 함`(emptyLabel)을 고르거나 글자를 모두 지우고 나가면 빈 값이 됨.
  * 고르지 않고 나가면 친 글자를 버리고 원래 값을 다시 보여 줌
  */
 export function SearchSelect({
@@ -65,6 +63,7 @@ export function SearchSelect({
   value,
   options,
   placeholder,
+  emptyLabel = "선택 안 함",
   status,
   disabled,
   onChange,
@@ -76,6 +75,8 @@ export function SearchSelect({
   value: string;
   options: SearchSelectOption[];
   placeholder: string;
+  // 빈 값 항목의 이름
+  emptyLabel?: string;
   // 선택지를 다 받지 못했을 때(불러오는 중 · 실패) 목록 안에 보일 문구
   status?: string;
   disabled?: boolean;
@@ -101,7 +102,7 @@ export function SearchSelect({
   const keyword = toKeyword(query ?? "");
   const visibleOptions = keyword
     ? options.filter((option) => toKeyword(option.label).includes(keyword))
-    : [EMPTY_OPTION, ...options];
+    : [{ value: "", label: emptyLabel }, ...options];
   const findVisible = (target: string | null) =>
     visibleOptions.find((option) => option.value === target);
   // 치기 전에는 지금 값, 친 뒤에는 첫 결과(모두 지웠으면 `선택 안 함`)에서 시작

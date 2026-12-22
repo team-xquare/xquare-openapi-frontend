@@ -203,7 +203,7 @@ export default function StudentListPage() {
 
       <Notice>
         생일은 개인정보라 목록에 표시하지 않고 상세 · 수정 화면에서만 보입니다.
-        소속 동아리는 읽기 전용이며 동아리 관리에서 바꿉니다.
+        소속 동아리는 학생 등록 · 수정 화면이나 동아리 관리에서 바꿉니다.
       </Notice>
 
       <TableScroll>

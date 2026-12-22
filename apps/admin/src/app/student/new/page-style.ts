@@ -124,6 +124,12 @@ export const FieldLabel = styled.span`
 // 같은 모양의 div와 label을 씀
 export const StudentField = Field.withComponent("div");
 export const StudentFieldLabel = FieldLabel.withComponent("label");
+// 검색 선택 칸은 오른쪽 ▾ 자리를 비워 둠. Field의 입력칸 여백이 덮어써서 다시 줌
+export const ClubSelectField = styled(StudentField)`
+  input {
+    padding-right: 40px;
+  }
+`;
 
 export const Required = styled.span`
   color: ${Xquare_colors.red[600]};
