@@ -43,3 +43,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 서버 자동 배포 기록
+.deployed
+.deploy-failed
+.deploy.lock

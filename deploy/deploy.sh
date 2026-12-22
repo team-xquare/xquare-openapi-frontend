@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# 서버에서 develop 최신 커밋을 받아 user · admin을 다시 띄움. 바뀐 게 없으면 아무것도 안 함
+# 타이머(deploy/xquare-openapi-deploy.timer)가 2분마다 부르고, 손으로 실행해도 됨: ./deploy/deploy.sh
+# 이 파일도 git이 바꾸므로, 끝까지 읽은 뒤 실행되게 함수로 감쌈
+
+# 커밋의 CI(develop 푸시) 결과를 success · failure · pending 중 하나로 출력함
+# 토큰 없이 공개 API를 씀(IP당 시간에 60번). 새 커밋이 있을 때만 부르므로 넘지 않음
+ci_status() {
+  local repo="${DEPLOY_REPO:-team-xquare/xquare-openapi-frontend}" body
+  body="$(curl -fsS --max-time 20 -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/$repo/actions/runs?head_sha=$1&event=push&per_page=20" 2>/dev/null)" \
+    || { echo pending; return 0; }
+  printf '%s' "$body" | python3 -c '
+import json, sys
+runs = [r for r in json.load(sys.stdin).get("workflow_runs", []) if r.get("name") == "CI"]
+if not runs:
+    print("pending")
+else:
+    run = max(runs, key=lambda r: r.get("run_attempt", 1))
+    if run.get("status") != "completed":
+        print("pending")
+    else:
+        print("success" if run.get("conclusion") == "success" else "failure")
+' 2>/dev/null || echo pending
+}
+
+main() {
+  set -euo pipefail
+  local branch="${DEPLOY_BRANCH:-develop}"
+  cd "$(dirname "$0")/.."
+
+  # 타이머와 손 실행이 겹치지 않게 함
+  exec 9> .deploy.lock
+  if ! flock -n 9; then
+    echo "다른 배포가 진행 중이라 넘어갑니다"
+    return 0
+  fi
+
+  test -f .env || { echo ".env가 없습니다. deploy.env.example을 .env로 복사해 채워 주세요"; return 1; }
+
+  git fetch --quiet origin "$branch"
+  local target deployed
+  target="$(git rev-parse "origin/$branch")"
+  deployed="$(cat .deployed 2>/dev/null || true)"
+  # 이미 배포한 커밋이고 두 컨테이너가 떠 있으면 할 일 없음
+  if [ "$target" = "$deployed" ] && [ "$(docker compose ps -q --status running | wc -l)" -eq 2 ]; then
+    return 0
+  fi
+  # 빌드가 실패한 커밋은 새 커밋이 올 때까지 다시 빌드하지 않음
+  if [ "$target" = "$(cat .deploy-failed 2>/dev/null || true)" ]; then
+    return 0
+  fi
+
+  # 그 커밋의 develop 푸시 CI가 통과했을 때만 배포함. 손으로 건너뛰려면 DEPLOY_SKIP_CI=1
+  if [ "${DEPLOY_SKIP_CI:-0}" != 1 ]; then
+    local ci
+    ci="$(ci_status "$target")"
+    case "$ci" in
+      success) ;;
+      failure) echo "CI가 실패한 커밋이라 배포하지 않습니다: ${target:0:7}"; return 0 ;; # CI를 다시 돌려 통과하면 그때 배포함
+      *) return 0 ;; # 아직 도는 중이거나 GitHub에 묻지 못함: 다음 확인 때 다시 봄
+    esac
+  fi
+
+  echo "배포 시작: ${target:0:7} ($branch)"
+  # 그 커밋으로 맞추고, 남은 파일이 이미지에 들어가지 않게 지움 (.env와 배포 기록은 남김)
+  git checkout --quiet --force --detach "$target"
+  git clean -fdxq -e .env -e .deployed -e .deploy-failed -e .deploy.lock
+
+  # 먼저 빌드만 함. 실패하면 지금 떠 있는 컨테이너는 그대로 둠
+  if ! docker compose build; then
+    echo "$target" > .deploy-failed
+    echo "빌드 실패: ${target:0:7}. 이전 버전이 계속 떠 있습니다"
+    return 1
+  fi
+  docker compose up -d --remove-orphans
+
+  # 두 앱이 컨테이너 안에서 응답할 때까지 최대 1분 기다림
+  local app i
+  for app in user admin; do
+    for i in $(seq 1 30); do
+      if docker compose exec -T "$app" wget -q -O /dev/null http://127.0.0.1:3000/ < /dev/null; then
+        echo "$app 응답 확인"
+        continue 2
+      fi
+      sleep 2
+    done
+    echo "$target" > .deploy-failed
+    echo "$app 이(가) 1분 안에 응답하지 않습니다"
+    docker compose logs --tail 50 "$app"
+    return 1
+  done
+
+  echo "$target" > .deployed
+  rm -f .deploy-failed
+  docker image prune -f > /dev/null
+  docker builder prune -f --filter until=168h > /dev/null
+  echo "배포 끝: ${target:0:7}"
+}
+
+main "$@"

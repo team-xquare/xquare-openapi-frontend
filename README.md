@@ -47,33 +47,27 @@ docker build --build-arg APP=admin \
 
 ### 자동 배포 (develop → 스테이징)
 
-develop에 머지되고 CI가 통과하면 `Deploy` 워크플로가 SSH로 스테이징 서버에 접속해 그 커밋으로 맞추고 `docker compose up -d --build`로 두 앱을 다시 띄워요. 두 앱이 응답하지 않으면 Actions에서 실패로 보여요. Actions 탭에서 `Deploy`를 직접 실행할 수도 있어요 (develop에서만).
+스테이징 서버가 2분마다 develop을 확인해요. 새 커밋이 있고 그 커밋의 CI가 통과했으면 그 커밋으로 맞추고 `docker compose`로 두 앱을 다시 띄워요. 서버가 GitHub에서 가져가는 방식이라 GitHub 시크릿이나 SSH 키는 필요 없어요.
 
-서버에서 처음 한 번 준비해요.
+서버에서 처음 한 번 준비해요. docker · docker compose · git · curl · python3가 있어야 해요.
 
 ```bash
-# docker · docker compose · git이 있고, 배포 계정이 docker를 쓸 수 있어야 해요 (docker 그룹)
-git clone https://github.com/team-xquare/xquare-openapi-frontend.git <배포 폴더>
-cd <배포 폴더>
-cp deploy.env.example .env   # 백엔드 주소 · user 앱 공개 주소 · 포트를 채워요
-docker compose up -d --build # 첫 배포를 손으로 한 번 해 봐요
+git clone -b develop https://github.com/team-xquare/xquare-openapi-frontend.git /root/xquare-openapi-frontend
+cd /root/xquare-openapi-frontend
+cp deploy.env.example .env      # 백엔드 주소 · user 앱 공개 주소 · 포트를 채워요
+DEPLOY_SKIP_CI=1 ./deploy/deploy.sh   # 첫 배포를 손으로 한 번 해 봐요
+cp deploy/xquare-openapi-deploy.service deploy/xquare-openapi-deploy.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now xquare-openapi-deploy.timer
 ```
 
-GitHub 저장소 Settings → Secrets and variables → Actions에 넣어요.
-
-| 시크릿 | 값 |
-| --- | --- |
-| `DEPLOY_HOST` | 서버 IP나 주소 |
-| `DEPLOY_USER` | SSH로 접속할 계정 |
-| `DEPLOY_PATH` | 서버의 배포 폴더 (위에서 clone한 곳) |
-| `DEPLOY_PORT` | SSH 포트. 22면 넣지 않아도 돼요 |
-| `DEPLOY_SSH_KEY` | 배포 전용 개인 키. `ssh-keygen -t ed25519 -f deploy_key -N ""`로 만들고, `deploy_key.pub`을 서버 계정의 `~/.ssh/authorized_keys`에 넣어요 |
-| `DEPLOY_KNOWN_HOSTS` | `ssh-keyscan -p <포트> -H <DEPLOY_HOST에 넣은 값 그대로>` 결과. 이 키와 다른 서버에는 접속하지 않아요 |
-
-- `.env`는 서버에만 두고 저장소에는 올리지 않아요. 값을 바꾸면 `Deploy`를 다시 실행해야 반영돼요
+- 다른 폴더에 clone했으면 `.service` 파일의 `WorkingDirectory` · `ExecStart` 경로를 바꿔 주세요
+- 로그: `journalctl -u xquare-openapi-deploy -n 50`. 다음 확인 시각: `systemctl list-timers xquare-openapi-deploy.timer`
+- CI가 아직 돌고 있으면 기다렸다가 다음 확인 때 배포해요. CI가 실패한 커밋은 배포하지 않아요
+- 빌드가 실패하거나 앱이 1분 안에 응답하지 않으면 그 커밋은 다시 시도하지 않고, 다음 커밋을 기다려요. 빌드가 실패하면 이전 버전이 계속 떠 있어요. 같은 커밋을 다시 시도하려면 `.deploy-failed`를 지워요
+- `.env`는 서버에만 두고 저장소에는 올리지 않아요. 값을 바꾼 뒤 `.deployed`를 지우면 다음 확인 때 다시 빌드해요
 - 서버 포트는 `.env`의 `USER_PORT` · `ADMIN_PORT`(기본 3000 · 3001)예요. 도메인 연결은 서버의 프록시에서 해요
-- CI가 늦게 끝나 옛 커밋 차례가 와도 develop의 마지막 커밋이 아니면 배포하지 않고 넘어가요
-- `Deploy` 워크플로는 기본 브랜치(develop)에 있는 파일로 돌아요. 워크플로를 고치면 develop에 머지돼야 반영돼요. GitHub `staging` 환경에 브랜치 제한을 걸 거면 develop을 허용해 주세요
+- CI 결과는 토큰 없이 GitHub 공개 API로 확인해요 (IP당 시간에 60번). 새 커밋이 있을 때만 물어봐서 넘지 않아요
 
 ## API 호출
 

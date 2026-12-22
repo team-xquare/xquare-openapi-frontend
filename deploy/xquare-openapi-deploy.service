@@ -1,0 +1,12 @@
+# deploy.sh를 한 번 실행함. 타이머가 부름. 로그: journalctl -u xquare-openapi-deploy
+# WorkingDirectory · ExecStart의 경로는 서버의 저장소 폴더에 맞춤
+[Unit]
+Description=xquare-openapi-frontend develop 자동 배포
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/xquare-openapi-frontend
+ExecStart=/root/xquare-openapi-frontend/deploy/deploy.sh
+TimeoutStartSec=30min
