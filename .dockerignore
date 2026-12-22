@@ -16,3 +16,6 @@
 **/npm-debug.log*
 coverage
 README.md
+compose.yaml
+deploy.env.example
+.github
