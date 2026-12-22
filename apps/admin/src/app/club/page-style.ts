@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 import { LAPTOP, NARROW } from "../../components/sidebar/sidebar-style";
 import {
   FormActions,
@@ -10,12 +10,12 @@ import {
 
 // 머리말, 버튼, 입력칸, 폼 카드는 공지 화면 스타일(../notice/page-style)을 같이 씀
 
-const BORDER_STRONG = `1px solid ${Xquare_colors.slate[400]}`;
-const BORDER_DEFAULT = `1px solid ${Xquare_colors.slate[200]}`;
+const BORDER_STRONG = `1px solid ${Xquare_theme.borderStrong}`;
+const BORDER_DEFAULT = `1px solid ${Xquare_theme.border}`;
 
 const FOCUS_RING = `
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline: 2px solid ${Xquare_theme.accentFocus};
     outline-offset: 2px;
   }
 `;
@@ -64,7 +64,7 @@ export const SelectBox = styled("span", {
   width: ${({ width }) => (width ? `${width}px` : "100%")};
 
   &::after {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     content: "▾";
     font-size: 14px;
     pointer-events: none;
@@ -78,10 +78,10 @@ export const SelectBox = styled("span", {
 // 값이 비어 있으면(data-empty) 안내 문구 색으로 보임
 export const Select = styled.select`
   appearance: none;
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER_STRONG};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   font: inherit;
   font-size: 15px;
@@ -90,25 +90,25 @@ export const Select = styled.select`
   width: 100%;
 
   &[data-empty] {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
   }
 
   option {
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
   }
 
   &[aria-invalid="true"] {
-    border-color: ${Xquare_colors.red[500]};
+    border-color: ${Xquare_theme.dangerLine};
   }
 
   &:focus {
-    border-color: ${Xquare_colors.purple[400]};
+    border-color: ${Xquare_theme.accentFocus};
     outline: none;
   }
 
   /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
   &:focus-visible {
-    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
+    box-shadow: 0 0 0 1px ${Xquare_theme.accentFocus};
   }
 
   &:disabled {
@@ -117,7 +117,7 @@ export const Select = styled.select`
 `;
 
 export const Hint = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 13px;
   line-height: normal;
   margin: 0;
@@ -196,7 +196,7 @@ export const ClubTable = styled(NoticeTable)`
 `;
 
 export const Muted = styled.span`
-  color: ${Xquare_colors.slate[400]};
+  color: ${Xquare_theme.textHint};
 `;
 
 export const ClubFormBox = styled.form`
@@ -223,10 +223,10 @@ export const LogoField = styled.div`
 
 export const LogoBox = styled.div`
   align-items: center;
-  background: ${Xquare_colors.slate[50]};
+  background: ${Xquare_theme.surface};
   border: ${BORDER_STRONG};
   border-radius: 10px;
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   display: flex;
   flex: 0 0 auto;
   font-size: 13px;
@@ -256,13 +256,13 @@ export const SmallButton = styled(SecondaryButton)`
 `;
 
 export const FileName = styled.span`
-  color: ${Xquare_colors.slate[400]};
+  color: ${Xquare_theme.textHint};
   font-size: 12px;
   word-break: break-all;
 `;
 
 export const ErrorText = styled.p`
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
   font-size: 13px;
   line-height: normal;
   margin: 0;
@@ -285,7 +285,7 @@ export const MemberSearch = styled.div`
 `;
 
 export const MemberSearchLabel = styled.label`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 13px;
   font-weight: 600;
   line-height: normal;
@@ -322,24 +322,24 @@ export const ResultText = styled.div`
   line-height: normal;
 
   strong {
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     font-size: 14px;
     font-weight: 500;
   }
 
   span {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-size: 12px;
   }
 
   /* 이미 추가된 학생은 이름도 흐리게 */
   &[data-added] strong {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
   }
 `;
 
 export const ResultStatus = styled.span`
-  color: ${Xquare_colors.slate[400]};
+  color: ${Xquare_theme.textHint};
   flex: 0 0 auto;
   font-size: 14px;
   font-weight: 700;
@@ -347,7 +347,7 @@ export const ResultStatus = styled.span`
 
 export const AddButton = styled.button`
   ${TEXT_BUTTON}
-  color: ${Xquare_colors.purple[400]};
+  color: ${Xquare_theme.accentText};
   flex: 0 0 auto;
   font-size: 14px;
   font-weight: 700;
@@ -355,7 +355,7 @@ export const AddButton = styled.button`
 
 // 찾은 학생이 더 있을 때 결과 맨 아래에 두는 `더 보기`
 export const ResultMore = styled.li`
-  border-top: 1px solid ${Xquare_colors.slate[200]};
+  border-top: 1px solid ${Xquare_theme.border};
   display: flex;
   justify-content: center;
   margin-top: 4px;
@@ -364,20 +364,20 @@ export const ResultMore = styled.li`
 
 export const MoreButton = styled.button`
   ${TEXT_BUTTON}
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 14px;
   font-weight: 700;
 `;
 
 export const ResultEmpty = styled.li`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 14px;
   padding: 14px 12px;
 `;
 
 // 학생 검색 실패 문구
 export const ResultError = styled(ResultEmpty)`
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
 `;
 
 export const MemberHead = styled.div`
@@ -391,13 +391,13 @@ export const MemberHead = styled.div`
   min-height: 36px;
 
   strong {
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     font-size: 14px;
     font-weight: 700;
   }
 
   span {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-size: 13px;
   }
 `;
@@ -418,8 +418,8 @@ export const MemberTable = styled.table`
   width: 100%;
 
   th {
-    background: ${Xquare_colors.slate[50]};
-    color: ${Xquare_colors.slate[600]};
+    background: ${Xquare_theme.surface};
+    color: ${Xquare_theme.textSub};
     font-size: 13px;
     font-weight: 700;
     height: 44px;
@@ -445,7 +445,7 @@ export const MemberTable = styled.table`
 
   td {
     border-top: ${BORDER_DEFAULT};
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     font-size: 14px;
     height: 53px;
     overflow: hidden;
@@ -455,7 +455,7 @@ export const MemberTable = styled.table`
   }
 
   td:nth-of-type(3) {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
   }
 
   tr[data-leader] td:nth-of-type(2) {
@@ -465,7 +465,7 @@ export const MemberTable = styled.table`
 
 export const LeaderRadio = styled.input`
   appearance: none;
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER_STRONG};
   border-radius: 50%;
   cursor: pointer;
@@ -475,7 +475,7 @@ export const LeaderRadio = styled.input`
   width: 18px;
 
   &:checked {
-    border: 5px solid ${Xquare_colors.purple[400]};
+    border: 5px solid ${Xquare_theme.accent};
   }
 
   ${FOCUS_RING}
@@ -483,31 +483,31 @@ export const LeaderRadio = styled.input`
 `;
 
 export const LeaderBadge = styled.span`
-  color: ${Xquare_colors.purple[400]};
+  color: ${Xquare_theme.accentText};
   font-size: 12px;
   font-weight: 700;
 `;
 
 export const RemoveButton = styled.button`
   ${TEXT_BUTTON}
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
   font-size: 14px;
   font-weight: 500;
 `;
 
 export const MemberEmpty = styled.td`
   && {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     text-align: center;
   }
 `;
 
 // Figma 공통 · 삭제 확인 모달 · 동아리
 export const ClubModalDialog = styled.dialog`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: 0;
   border-radius: 16px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   margin: auto;
   max-width: calc(100vw - 40px);
   padding: 32px 32px 24px;
@@ -527,14 +527,14 @@ export const ClubModalTitle = styled.h2`
 `;
 
 export const ClubModalDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 15px;
   line-height: normal;
   margin: 14px 0 0;
 `;
 
 export const EffectList = styled.ul`
-  background: ${Xquare_colors.slate[50]};
+  background: ${Xquare_theme.surface};
   border-radius: 10px;
   display: flex;
   flex-direction: column;
@@ -550,7 +550,7 @@ export const EffectItem = styled.li`
   gap: 10px;
 
   &::before {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     content: "·";
     font-size: 14px;
     font-weight: 700;
@@ -568,7 +568,7 @@ export const EffectItem = styled.li`
   }
 
   span {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-size: 13px;
   }
 `;
@@ -582,10 +582,10 @@ export const ClubModalActions = styled.form`
 
 export const ModalDangerButton = styled.button`
   align-items: center;
-  background: ${Xquare_colors.red[600]};
+  background: ${Xquare_theme.dangerFill};
   border: 0;
   border-radius: 8px;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   cursor: pointer;
   display: inline-flex;
   font-size: 15px;

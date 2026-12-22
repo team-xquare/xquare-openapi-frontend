@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 import { PrimaryButton } from "../../components/auth-layout/auth-layout-style";
 
 export const LoginForm = styled.form`
@@ -11,7 +11,7 @@ export const LoginForm = styled.form`
 `;
 
 export const LoginTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 28px;
   font-weight: 700;
   line-height: normal;
@@ -25,16 +25,16 @@ export const LoginField = styled.div`
 `;
 
 export const LoginLabel = styled.label`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 14px;
   font-weight: 700;
   line-height: normal;
 `;
 
 export const LoginInput = styled.input`
-  border: 1px solid ${Xquare_colors.slate[400]};
+  border: 1px solid ${Xquare_theme.borderStrong};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font: inherit;
   font-size: 15px;
   height: 48px;
@@ -42,17 +42,17 @@ export const LoginInput = styled.input`
   width: 100%;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
   }
 
   &:focus {
-    border-color: ${Xquare_colors.purple[400]};
+    border-color: ${Xquare_theme.accentFocus};
     outline: none;
   }
 
   /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
   &:focus-visible {
-    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
+    box-shadow: 0 0 0 1px ${Xquare_theme.accentFocus};
   }
 `;
 
@@ -61,14 +61,14 @@ export const LoginButton = styled(PrimaryButton)`
 `;
 
 export const LoginError = styled.p`
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
   font-size: 13px;
   line-height: normal;
   margin: 0;
 `;
 
 export const LoginNote = styled.div`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 13px;
   line-height: normal;
 

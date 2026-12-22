@@ -1,13 +1,13 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 import { CALENDAR_MAX_LANES } from "../schedule-content";
 import { TitleInput } from "../notice/page-style";
 
 // 머리말, 버튼, 입력칸, 행 동작, 삭제 모달은 공지 화면 스타일(../notice/page-style)을 같이 씀
 
-const BORDER_STRONG = `1px solid ${Xquare_colors.slate[400]}`;
-const BORDER_DEFAULT = `1px solid ${Xquare_colors.slate[200]}`;
+const BORDER_STRONG = `1px solid ${Xquare_theme.borderStrong}`;
+const BORDER_DEFAULT = `1px solid ${Xquare_theme.border}`;
 
 export const FilterBar = styled.form`
   align-items: center;
@@ -29,7 +29,7 @@ export const SelectBox = styled("span", {
   width: ${({ width }) => width}px;
 
   &::after {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     content: "▾";
     font-size: 14px;
     pointer-events: none;
@@ -42,10 +42,10 @@ export const SelectBox = styled("span", {
 
 export const Select = styled.select`
   appearance: none;
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER_STRONG};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   font: inherit;
   font-size: 15px;
@@ -54,17 +54,17 @@ export const Select = styled.select`
   width: 100%;
 
   &:focus {
-    border-color: ${Xquare_colors.purple[400]};
+    border-color: ${Xquare_theme.accentFocus};
     outline: none;
   }
 
   /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
   &:focus-visible {
-    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
+    box-shadow: 0 0 0 1px ${Xquare_theme.accentFocus};
   }
 
   option {
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
   }
 `;
 
@@ -82,7 +82,7 @@ export const SmallSelect = styled(Select)`
 `;
 
 export const FilterHint = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 13px;
   line-height: normal;
   margin: 0 0 20px;
@@ -95,7 +95,7 @@ export const CardList = styled.div`
 `;
 
 export const Card = styled.section`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER_DEFAULT};
   border-radius: 12px;
   display: flex;
@@ -121,14 +121,14 @@ export const CardHeading = styled.div`
 `;
 
 export const CardTitle = styled.h2`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 18px;
   font-weight: 700;
   margin: 0;
 `;
 
 export const CardMeta = styled.span`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 13px;
 `;
 
@@ -138,9 +138,9 @@ const TABLE = `
   width: 100%;
 
   th {
-    background: ${Xquare_colors.slate[50]};
+    background: ${Xquare_theme.surface};
     border-bottom: ${BORDER_DEFAULT};
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-size: 13px;
     font-weight: 700;
     /* 공지 표와 같이 높이에 아래 구분선 1px을 포함 (머리줄 48px, 행 56px) */
@@ -151,7 +151,7 @@ const TABLE = `
 
   td {
     border-bottom: ${BORDER_DEFAULT};
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     font-size: 14px;
     height: 57px;
     overflow: hidden;
@@ -188,9 +188,9 @@ export const ViewSwitch = styled.div`
 `;
 
 export const ViewButton = styled.button`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER_STRONG};
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   cursor: pointer;
   font: inherit;
   font-size: 15px;
@@ -209,15 +209,15 @@ export const ViewButton = styled.button`
   }
 
   &[aria-pressed="true"] {
-    background: ${Xquare_colors.purple[100]};
-    border-color: ${Xquare_colors.purple[400]};
-    color: ${Xquare_colors.purple[400]};
+    background: ${Xquare_theme.accentSoft};
+    border-color: ${Xquare_theme.accentFocus};
+    color: ${Xquare_theme.accentText};
     font-weight: 700;
     position: relative;
   }
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline: 2px solid ${Xquare_theme.accentFocus};
     outline-offset: 2px;
     position: relative;
   }
@@ -225,7 +225,7 @@ export const ViewButton = styled.button`
 
 // 캘린더 위의 불러오는 중 · 실패 · 일정 없음 안내
 export const CalendarStatus = styled.div`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 14px;
   padding: 12px 0;
   text-align: center;
@@ -254,8 +254,8 @@ const WEEK_COLUMNS = `
 
 export const CalendarWeekdays = styled.div`
   ${WEEK_COLUMNS}
-  background: ${Xquare_colors.slate[50]};
-  color: ${Xquare_colors.slate[600]};
+  background: ${Xquare_theme.surface};
+  color: ${Xquare_theme.textSub};
   font-size: 13px;
   font-weight: 700;
   line-height: 36px;
@@ -286,27 +286,27 @@ export const DayItem = styled.li`
 
 const DAY_CELL = `
   /* 왼쪽 구분선. 일요일 칸의 선은 캘린더 테두리 밖이라 잘림 */
-  box-shadow: -1px 0 0 ${Xquare_colors.slate[200]};
+  box-shadow: -1px 0 0 ${Xquare_theme.border};
   grid-row: 1 / -1;
 `;
 
 export const BlankDay = styled.li`
   ${DAY_CELL}
-  background: ${Xquare_colors.slate[50]};
+  background: ${Xquare_theme.surface};
 `;
 
 // 칸 전체가 눌리는 등록 링크
 export const DayLink = styled(Link)`
   ${DAY_CELL}
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   padding: 6px;
 
   &:hover {
-    background: ${Xquare_colors.slate[50]};
+    background: ${Xquare_theme.surface};
   }
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline: 2px solid ${Xquare_theme.accentFocus};
     outline-offset: -2px;
   }
 `;
@@ -321,8 +321,8 @@ export const DayNumber = styled.span`
   width: 24px;
 
   [aria-current="date"] > & {
-    background: ${Xquare_colors.purple[400]};
-    color: ${Xquare_colors.white};
+    background: ${Xquare_theme.accent};
+    color: ${Xquare_theme.onAccent};
     font-weight: 700;
   }
 `;
@@ -330,9 +330,9 @@ export const DayNumber = styled.span`
 // 걸친 날만큼 이어지는 일정 막대. 앞뒤 주 · 달로 이어지는 쪽은 칸 끝까지 붙임
 export const ScheduleBar = styled(Link)`
   align-items: center;
-  background: ${Xquare_colors.purple[100]};
+  background: ${Xquare_theme.accentSoft};
   border-radius: 4px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   display: flex;
   font-size: 13px;
   height: 28px;
@@ -360,7 +360,7 @@ export const ScheduleBar = styled(Link)`
   }
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline: 2px solid ${Xquare_theme.accentFocus};
     outline-offset: -2px;
   }
 
@@ -389,7 +389,7 @@ export const ScheduleBarTitle = styled.span`
 
 export const MoreLink = styled(Link)`
   border-radius: 4px;
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 13px;
   font-weight: 700;
   line-height: 28px;
@@ -402,7 +402,7 @@ export const MoreLink = styled(Link)`
   }
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline: 2px solid ${Xquare_theme.accentFocus};
     outline-offset: -2px;
   }
 
@@ -432,13 +432,13 @@ export const TimetableTable = styled.table`
   }
 
   thead th[data-today] {
-    color: ${Xquare_colors.purple[400]};
+    color: ${Xquare_theme.accentText};
   }
 
   /* 교시 칸은 행 머리지만 본문 행과 같은 모양 */
   tbody th {
     background: none;
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     font-size: 14px;
     font-weight: 500;
   }
@@ -451,7 +451,7 @@ export const TimetableTable = styled.table`
 `;
 
 export const TimetableDate = styled.span`
-  color: ${Xquare_colors.slate[400]};
+  color: ${Xquare_theme.textHint};
   font-size: 12px;
   font-weight: 400;
   /* 앞의 공백(약 3px)과 합쳐 요일과 6px 간격 */
@@ -470,7 +470,7 @@ export const CellStack = styled.div`
 `;
 
 export const CellSub = styled.span`
-  color: ${Xquare_colors.slate[400]};
+  color: ${Xquare_theme.textHint};
   font-size: 12px;
   font-weight: 400;
 `;
@@ -481,13 +481,13 @@ export const LessonSubject = styled.span`
   gap: 6px;
 
   &[data-changed] {
-    color: ${Xquare_colors.purple[400]};
+    color: ${Xquare_theme.accentText};
     font-weight: 500;
   }
 `;
 
 export const NoLesson = styled.span`
-  color: ${Xquare_colors.slate[400]};
+  color: ${Xquare_theme.textHint};
 `;
 
 export const ScheduleFormBox = styled.form`
@@ -497,7 +497,7 @@ export const ScheduleFormBox = styled.form`
 `;
 
 export const FieldHint = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 13px;
   line-height: normal;
   margin: 0;
@@ -509,6 +509,6 @@ export const DateInput = styled(TitleInput)`
   max-width: 360px;
 
   &[data-empty] {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
   }
 `;

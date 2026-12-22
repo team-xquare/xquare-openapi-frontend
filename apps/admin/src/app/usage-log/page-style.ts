@@ -1,19 +1,16 @@
 import styled from "@emotion/styled";
 import { NARROW } from "../../components/sidebar/sidebar-style";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 
 // 활용신청 목록(apply/page-style.ts)과 같은 모양을 쓰되, 그쪽 파일이 따로 바뀌는 중이라 여기에 복사해 둡니다.
-const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
-const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
-// admin 팔레트에 초록이 없어 성공 응답 색은 이 화면에서만 씁니다.
-// 흰 배경 글자 대비 4.5:1 이상(WCAG AA)이 되도록 고른 값 (5.0:1)
-const OK_COLOR = "#0C8048";
+const BORDER = `1px solid ${Xquare_theme.border}`;
+const STRONG_BORDER = `1px solid ${Xquare_theme.borderStrong}`;
 
 const CONTROL = `
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${STRONG_BORDER};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font: inherit;
   font-size: 15px;
   height: 48px;
@@ -22,8 +19,8 @@ const CONTROL = `
   outline: none;
 
   &:focus-visible {
-    border-color: ${Xquare_colors.purple[400]};
-    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
+    border-color: ${Xquare_theme.accentFocus};
+    box-shadow: 0 0 0 1px ${Xquare_theme.accentFocus};
   }
 `;
 
@@ -48,7 +45,7 @@ export const PageHead = styled.header`
 `;
 
 export const PageTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 28px;
   font-weight: 700;
   line-height: normal;
@@ -56,7 +53,7 @@ export const PageTitle = styled.h1`
 `;
 
 export const PageDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 15px;
   line-height: normal;
   margin: 0;
@@ -87,7 +84,7 @@ export const SearchInput = styled.input`
   padding: 0 16px;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
   }
 `;
 
@@ -101,7 +98,7 @@ export const FilterSelectBox = styled.span`
   width: 152px;
 
   &::after {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     content: "▾";
     font-size: 14px;
     pointer-events: none;
@@ -130,7 +127,7 @@ export const DateInput = styled.input`
 // 값을 넣으면 placeholder가 사라지므로 칸 앞에 이름을 붙임
 export const IdField = styled.label`
   align-items: center;
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   display: inline-flex;
   font-size: 14px;
   font-weight: 700;
@@ -147,7 +144,7 @@ export const IdInput = styled.input`
   width: 112px;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
   }
 `;
 
@@ -158,8 +155,8 @@ export const SearchButton = styled.button`
 
   &:hover,
   &:focus-visible {
-    border-color: ${Xquare_colors.purple[400]};
-    color: ${Xquare_colors.purple[400]};
+    border-color: ${Xquare_theme.accentFocus};
+    color: ${Xquare_theme.accentText};
   }
 `;
 
@@ -172,9 +169,9 @@ export const UsageTable = styled.table`
   width: 100%;
 
   th {
-    background: ${Xquare_colors.slate[50]};
+    background: ${Xquare_theme.surface};
     border-bottom: ${BORDER};
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-size: 13px;
     font-weight: 700;
     /* 공지 표와 같은 높이. 머리줄 48px + 구분선 1px */
@@ -202,7 +199,7 @@ export const UsageTable = styled.table`
 
   td {
     border-bottom: ${BORDER};
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     font-size: 14px;
     /* 행 56px + 구분선 1px */
     height: 57px;
@@ -221,17 +218,17 @@ export const RoutePath = styled.span`
 
 // 응답 코드는 성공이면 초록, 실패면 빨강으로 구분
 export const Status = styled.span<{ ok: boolean }>`
-  color: ${({ ok }) => (ok ? OK_COLOR : Xquare_colors.red[600])};
+  color: ${({ ok }) => (ok ? Xquare_theme.success : Xquare_theme.danger)};
   font-weight: 700;
 `;
 
 // 목록 위에 띄우는 불러오기 실패 알림
 export const AlertBar = styled.div`
   align-items: center;
-  background: ${Xquare_colors.slate[50]};
+  background: ${Xquare_theme.surface};
   border: ${BORDER};
   border-radius: 8px;
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
   display: flex;
   flex-wrap: wrap;
   font-size: 15px;
@@ -248,7 +245,7 @@ export const CellStatus = styled.div`
 `;
 
 export const EmptyCell = styled.td`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   height: 120px !important;
   text-align: center;
 `;

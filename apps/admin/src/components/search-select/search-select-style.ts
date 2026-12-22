@@ -1,7 +1,7 @@
 import styled from "@emotion/styled";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 
-const BORDER_STRONG = `1px solid ${Xquare_colors.slate[400]}`;
+const BORDER_STRONG = `1px solid ${Xquare_theme.borderStrong}`;
 
 // 입력칸 모양은 폼의 다른 선택 칸(SelectBox · Select)과 같음
 export const SearchSelectBox = styled.span`
@@ -13,7 +13,7 @@ export const SearchSelectBox = styled.span`
   width: 100%;
 
   &::after {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     content: "▾";
     font-size: 14px;
     pointer-events: none;
@@ -25,10 +25,10 @@ export const SearchSelectBox = styled.span`
 `;
 
 export const SearchSelectInput = styled.input`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER_STRONG};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font: inherit;
   font-size: 15px;
   height: 48px;
@@ -38,22 +38,22 @@ export const SearchSelectInput = styled.input`
   width: 100%;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     opacity: 1;
   }
 
   &[aria-invalid="true"] {
-    border-color: ${Xquare_colors.red[500]};
+    border-color: ${Xquare_theme.dangerLine};
   }
 
   &:focus {
-    border-color: ${Xquare_colors.purple[400]};
+    border-color: ${Xquare_theme.accentFocus};
     outline: none;
   }
 
   /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
   &:focus-visible {
-    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
+    box-shadow: 0 0 0 1px ${Xquare_theme.accentFocus};
   }
 
   &:disabled {
@@ -62,7 +62,7 @@ export const SearchSelectInput = styled.input`
 `;
 
 export const Popup = styled.div`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER_STRONG};
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
@@ -90,7 +90,7 @@ export const OptionList = styled.ul`
 export const Option = styled.li`
   align-items: center;
   border-radius: 6px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   display: flex;
   font-size: 14px;
@@ -100,7 +100,7 @@ export const Option = styled.li`
   padding: 6px 12px;
 
   &[data-empty] {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
   }
 
   &[aria-selected="true"] {
@@ -108,17 +108,17 @@ export const Option = styled.li`
   }
 
   &:hover {
-    background: ${Xquare_colors.slate[50]};
+    background: ${Xquare_theme.surface};
   }
 
   /* Enter를 누르면 골라질 항목 */
   &[data-active] {
-    background: ${Xquare_colors.purple[100]};
+    background: ${Xquare_theme.accentSoft};
   }
 `;
 
 export const PopupStatus = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 14px;
   line-height: 20px;
   margin: 0;

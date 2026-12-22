@@ -1,15 +1,15 @@
 import styled from "@emotion/styled";
 import { NARROW } from "../../components/sidebar/sidebar-style";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 
-const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
-const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
+const BORDER = `1px solid ${Xquare_theme.border}`;
+const STRONG_BORDER = `1px solid ${Xquare_theme.borderStrong}`;
 
 const CONTROL = `
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${STRONG_BORDER};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font: inherit;
   font-size: 15px;
   height: 48px;
@@ -18,8 +18,8 @@ const CONTROL = `
   outline: none;
 
   &:focus-visible {
-    border-color: ${Xquare_colors.purple[400]};
-    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
+    border-color: ${Xquare_theme.accentFocus};
+    box-shadow: 0 0 0 1px ${Xquare_theme.accentFocus};
   }
 `;
 
@@ -44,7 +44,7 @@ export const PageHead = styled.header`
 `;
 
 export const PageTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 28px;
   font-weight: 700;
   line-height: normal;
@@ -53,13 +53,13 @@ export const PageTitle = styled.h1`
 
 // 제목 옆 총건수. 지금 조건(필터 · 검색)에 맞는 신청 수
 export const TitleCount = styled.span`
-  color: ${Xquare_colors.purple[400]};
+  color: ${Xquare_theme.accentText};
   font-size: 20px;
   margin-left: 10px;
 `;
 
 export const PageDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 15px;
   line-height: normal;
   margin: 0;
@@ -79,7 +79,7 @@ export const SearchInput = styled.input`
   width: min(100%, 420px);
 
   &::placeholder {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
   }
 `;
 
@@ -92,7 +92,7 @@ export const FilterSelectBox = styled.span`
   width: 184px;
 
   &::after {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     content: "▾";
     font-size: 14px;
     pointer-events: none;
@@ -118,8 +118,8 @@ export const SearchButton = styled.button`
 
   &:hover,
   &:focus-visible {
-    border-color: ${Xquare_colors.purple[400]};
-    color: ${Xquare_colors.purple[400]};
+    border-color: ${Xquare_theme.accentFocus};
+    color: ${Xquare_theme.accentText};
   }
 `;
 
@@ -131,8 +131,8 @@ export const RetryButton = styled.button`
 
   &:hover,
   &:focus-visible {
-    border-color: ${Xquare_colors.purple[400]};
-    color: ${Xquare_colors.purple[400]};
+    border-color: ${Xquare_theme.accentFocus};
+    color: ${Xquare_theme.accentText};
   }
 `;
 
@@ -151,9 +151,9 @@ export const ApplicationTable = styled.table`
   width: 100%;
 
   th {
-    background: ${Xquare_colors.slate[50]};
+    background: ${Xquare_theme.surface};
     border-bottom: ${BORDER};
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-size: 13px;
     font-weight: 700;
     /* 공지 표와 같은 높이. 머리줄 48px + 구분선 1px */
@@ -183,7 +183,7 @@ export const ApplicationTable = styled.table`
 
   td {
     border-bottom: ${BORDER};
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     font-size: 14px;
     /* 행 56px + 구분선 1px */
     height: 57px;
@@ -195,7 +195,7 @@ export const ApplicationTable = styled.table`
 `;
 
 export const EmptyCell = styled.td`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   height: 120px !important;
   text-align: center;
 `;

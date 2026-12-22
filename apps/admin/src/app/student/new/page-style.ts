@@ -1,24 +1,24 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../../styles/colors";
+import { Xquare_theme } from "../../../styles/colors";
 import { NARROW } from "../../../components/sidebar/sidebar-style";
 
-const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
-const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
+const BORDER = `1px solid ${Xquare_theme.border}`;
+const STRONG_BORDER = `1px solid ${Xquare_theme.borderStrong}`;
 const CONTROL = `
   border: ${STRONG_BORDER};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font: inherit;
   font-size: 15px;
   font-weight: 400;
   height: 48px;
   padding: 0 16px;
   width: 100%;
-  &:focus { border-color: ${Xquare_colors.purple[400]}; outline: none; }
-  &:focus-visible { box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]}; }
-  &[aria-invalid="true"] { border-color: ${Xquare_colors.red[500]}; }
-  &::placeholder { color: ${Xquare_colors.slate[600]}; }
+  &:focus { border-color: ${Xquare_theme.accentFocus}; outline: none; }
+  &:focus-visible { box-shadow: 0 0 0 1px ${Xquare_theme.accentFocus}; }
+  &[aria-invalid="true"] { border-color: ${Xquare_theme.dangerLine}; }
+  &::placeholder { color: ${Xquare_theme.textSub}; }
 `;
 
 const ACTION_BUTTON = `
@@ -65,13 +65,13 @@ export const PageHead = styled.header`
 `;
 
 export const PageTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 28px;
   margin: 0;
 `;
 
 export const PageDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 15px;
   margin: 0;
   overflow-wrap: anywhere;
@@ -103,7 +103,7 @@ export const NumberFields = styled.div`
 `;
 
 export const Field = styled.label`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   display: flex;
   flex-direction: column;
   font-size: 14px;
@@ -132,21 +132,21 @@ export const ClubSelectField = styled(StudentField)`
 `;
 
 export const Required = styled.span`
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
   margin-left: 4px;
 `;
 
 export const Calculated = styled.div`
   ${CONTROL}
   align-items: center;
-  background: ${Xquare_colors.slate[50]};
-  color: ${Xquare_colors.slate[600]};
+  background: ${Xquare_theme.surface};
+  color: ${Xquare_theme.textSub};
   display: flex;
   font-weight: 400;
 `;
 
 export const HelpText = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 13px;
   font-weight: 400;
   line-height: 1.45;
@@ -175,14 +175,14 @@ export const ClubRow = styled.div`
 
 export const ReadonlyInput = styled.input`
   ${CONTROL}
-  background: ${Xquare_colors.slate[50]};
+  background: ${Xquare_theme.surface};
 `;
 
 export const SmallLink = styled(Link)`
   align-items: center;
   border: ${STRONG_BORDER};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   display: inline-flex;
   flex: 0 0 auto;
   font-size: 14px;
@@ -193,7 +193,7 @@ export const SmallLink = styled(Link)`
 `;
 
 export const Note = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 13px;
   font-weight: 400;
   line-height: 1.4;
@@ -201,7 +201,7 @@ export const Note = styled.p`
 `;
 
 export const ErrorText = styled.p`
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
   font-size: 13px;
   font-weight: 400;
   line-height: normal;
@@ -224,36 +224,36 @@ export const ActionGroup = styled.div`
 
 export const DeleteButton = styled.button`
   ${ACTION_BUTTON}
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.red[600]};
-  color: ${Xquare_colors.red[600]};
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.danger};
+  color: ${Xquare_theme.danger};
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: ${Xquare_colors.red[500]}12;
+    background: ${Xquare_theme.dangerSoft};
   }
 `;
 
 export const CancelLink = styled(Link)`
   ${ACTION_BUTTON}
   border: ${STRONG_BORDER};
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
 `;
 
 export const SaveButton = styled.button`
   ${ACTION_BUTTON}
-  background: ${Xquare_colors.purple[400]};
+  background: ${Xquare_theme.accent};
   border: 0;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   cursor: pointer;
   font-weight: 700;
 
   &:hover:not(:disabled) {
-    background: ${Xquare_colors.purple[700]};
+    background: ${Xquare_theme.accentDeep};
   }
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline: 2px solid ${Xquare_theme.accentFocus};
     outline-offset: 2px;
   }
 `;
@@ -261,15 +261,15 @@ export const SaveButton = styled.button`
 // 수정할 학생을 불러오지 못했을 때의 다시 시도 버튼
 export const RetryButton = styled.button`
   ${ACTION_BUTTON}
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${STRONG_BORDER};
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
 `;
 
 // 수정할 학생을 불러오지 못했을 때 목록으로 가는 링크
 export const ListLink = styled(Link)`
   ${ACTION_BUTTON}
-  background: ${Xquare_colors.purple[400]};
-  color: ${Xquare_colors.white};
+  background: ${Xquare_theme.accent};
+  color: ${Xquare_theme.onAccent};
 `;

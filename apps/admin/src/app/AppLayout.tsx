@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import styled from "@emotion/styled";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar/sidebar";
@@ -15,8 +21,9 @@ import {
   resetMyInfo,
   useMyInfo,
 } from "../lib/my-info";
-import { Xquare_colors } from "../styles/colors";
+import { Xquare_theme } from "../styles/colors";
 import { SIDEBAR_COLLAPSED_SELECTOR } from "../lib/sidebar-collapse";
+import { applyTheme, readThemeChoice, subscribeTheme } from "../lib/theme";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지. 로그인 · 권한 확인 없이 열 수 있음
 const FULL_SCREEN_PATHS = ["/login", "/forbidden"];
@@ -99,6 +106,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     };
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  // 로그인 화면처럼 사이드바(테마 전환)가 없는 화면에서도 시스템 설정 · 다른 탭 변경을 따라감.
+  // 개발 모드에서 다시 마운트할 때 html의 data-theme이 지워지는 것도 여기서 다시 넣음
+  useLayoutEffect(() => {
+    const sync = () => applyTheme(readThemeChoice());
+    sync();
+    return subscribeTheme(sync);
   }, []);
 
   // 화면을 쓰다 403을 받으면 역할을 다시 확인함
@@ -185,10 +200,10 @@ const Shell = styled.div`
 
 // 화면 밖에 있다가 Tab으로 포커스를 받으면 왼쪽 위에 나타남
 const SkipLink = styled.a`
-  background: ${Xquare_colors.white};
-  border: 2px solid ${Xquare_colors.purple[400]};
+  background: ${Xquare_theme.bg};
+  border: 2px solid ${Xquare_theme.accentFocus};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 14px;
   font-weight: 600;
   left: 8px;
@@ -212,13 +227,13 @@ const Page = styled.main<{ $withSidebar: boolean }>`
     outline: none;
   }
 
-  /* 사이드바를 접었을 때 맨 위에 펼치기 버튼 자리(56px) 흰 줄을 붙여 둬서,
+  /* 사이드바를 접었을 때 맨 위에 펼치기 버튼 자리(56px) 배경색 줄을 붙여 둬서,
      스크롤해도 내용이 버튼 밑으로 지나가지 않고 이 줄 밑으로 지나감 */
   ${({ $withSidebar }) =>
     $withSidebar
       ? `${DESKTOP} {
           ${SIDEBAR_COLLAPSED_SELECTOR} &::before {
-            background: ${Xquare_colors.white};
+            background: ${Xquare_theme.bg};
             content: "";
             display: block;
             height: 56px;
@@ -233,7 +248,7 @@ const Page = styled.main<{ $withSidebar: boolean }>`
 // 권한 확인 중 · 실패 문구
 const CheckStatus = styled.div`
   align-items: center;
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -247,10 +262,10 @@ const CheckStatus = styled.div`
 
 const RetryButton = styled.button`
   appearance: none;
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.slate[400]};
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.borderStrong};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   cursor: pointer;
   padding: 8px 16px;
 `;

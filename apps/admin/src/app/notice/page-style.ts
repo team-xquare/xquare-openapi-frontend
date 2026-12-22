@@ -1,10 +1,10 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 import { LAPTOP, NARROW } from "../../components/sidebar/sidebar-style";
 
-const BORDER_STRONG = `1px solid ${Xquare_colors.slate[400]}`;
-const BORDER_DEFAULT = `1px solid ${Xquare_colors.slate[200]}`;
+const BORDER_STRONG = `1px solid ${Xquare_theme.borderStrong}`;
+const BORDER_DEFAULT = `1px solid ${Xquare_theme.border}`;
 
 const BUTTON = `
   align-items: center;
@@ -20,7 +20,7 @@ const BUTTON = `
   white-space: nowrap;
 
   &:focus-visible {
-    outline: 2px solid ${Xquare_colors.purple[400]};
+    outline: 2px solid ${Xquare_theme.accentFocus};
     outline-offset: 2px;
   }
 
@@ -32,36 +32,36 @@ const BUTTON = `
 
 const PRIMARY_BUTTON = `
   ${BUTTON}
-  background: ${Xquare_colors.purple[400]};
+  background: ${Xquare_theme.accent};
   border: 0;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   font-weight: 700;
 `;
 
 const FIELD = `
   border: ${BORDER_STRONG};
   border-radius: 8px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font: inherit;
   font-size: 15px;
   width: 100%;
 
   &::placeholder {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
   }
 
   &[aria-invalid="true"] {
-    border-color: ${Xquare_colors.red[500]};
+    border-color: ${Xquare_theme.dangerLine};
   }
 
   &:focus {
-    border-color: ${Xquare_colors.purple[400]};
+    border-color: ${Xquare_theme.accentFocus};
     outline: none;
   }
 
   /* 테두리 색만으로는 잘 안 보여 두께를 더함 */
   &:focus-visible {
-    box-shadow: 0 0 0 1px ${Xquare_colors.purple[400]};
+    box-shadow: 0 0 0 1px ${Xquare_theme.accentFocus};
   }
 `;
 
@@ -98,7 +98,7 @@ export const PageHeading = styled.div`
 `;
 
 export const PageTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 28px;
   font-weight: 700;
   line-height: normal;
@@ -106,7 +106,7 @@ export const PageTitle = styled.h1`
 `;
 
 export const PageDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 15px;
   line-height: normal;
   margin: 0;
@@ -124,17 +124,17 @@ export const PrimaryLink = styled(Link)`
 
 export const SecondaryButton = styled.button`
   ${BUTTON}
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER_STRONG};
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-weight: 500;
 `;
 
 export const DangerOutlineButton = styled.button`
   ${BUTTON}
-  background: ${Xquare_colors.white};
-  border: 1px solid ${Xquare_colors.red[500]};
-  color: ${Xquare_colors.red[600]};
+  background: ${Xquare_theme.bg};
+  border: 1px solid ${Xquare_theme.dangerLine};
+  color: ${Xquare_theme.danger};
   font-weight: 700;
 `;
 
@@ -154,7 +154,7 @@ export const SearchInput = styled.input`
 `;
 
 export const NoticeSaved = styled.p`
-  color: ${Xquare_colors.green[700]};
+  color: ${Xquare_theme.success};
   font-size: 14px;
   line-height: normal;
   margin: 0 0 16px;
@@ -175,9 +175,9 @@ export const NoticeTable = styled.table`
   }
 
   th {
-    background: ${Xquare_colors.slate[50]};
+    background: ${Xquare_theme.surface};
     border-bottom: ${BORDER_DEFAULT};
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-size: 13px;
     font-weight: 700;
     /* 겹친 테두리 표에서는 높이에 아래 구분선 1px이 들어가므로,
@@ -216,7 +216,7 @@ export const NoticeTable = styled.table`
 
   td {
     border-bottom: ${BORDER_DEFAULT};
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     font-size: 14px;
     /* 행 56px + 구분선 1px */
     height: 57px;
@@ -228,7 +228,7 @@ export const NoticeTable = styled.table`
 `;
 
 export const EmptyCell = styled.td`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   text-align: center;
 `;
 
@@ -248,7 +248,7 @@ export const NoticeFormBox = styled.form`
 `;
 
 export const FormCard = styled.div`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: ${BORDER_DEFAULT};
   border-radius: 12px;
   display: flex;
@@ -270,7 +270,7 @@ export const FieldLabelRow = styled.div`
 `;
 
 export const FieldLabel = styled.label`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   display: flex;
   font-size: 14px;
   font-weight: 700;
@@ -278,11 +278,11 @@ export const FieldLabel = styled.label`
 `;
 
 export const RequiredMark = styled.span`
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
 `;
 
 export const FieldCount = styled.span`
-  color: ${Xquare_colors.slate[400]};
+  color: ${Xquare_theme.textHint};
   font-size: 13px;
 `;
 
@@ -301,7 +301,7 @@ export const ContentTextarea = styled.textarea`
 `;
 
 export const FormNote = styled.div`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   display: flex;
   flex-direction: column;
   font-size: 13px;
@@ -331,18 +331,18 @@ export const ActionGroup = styled.div`
 
 // 디자인 시스템 Modal(Type=Danger)
 export const ModalDialog = styled.dialog`
-  background: ${Xquare_colors.white};
+  background: ${Xquare_theme.bg};
   border: 0;
   border-radius: 16px;
-  box-shadow: 0 8px 24px ${Xquare_colors.black}1F;
-  color: ${Xquare_colors.slate[900]};
+  box-shadow: 0 8px 24px ${Xquare_theme.shadow};
+  color: ${Xquare_theme.text};
   margin: auto;
   max-width: calc(100vw - 40px);
   padding: 32px;
   width: 480px;
 
   &::backdrop {
-    background: ${Xquare_colors.black}80;
+    background: ${Xquare_theme.backdrop};
   }
 `;
 
@@ -354,7 +354,7 @@ export const ModalTitle = styled.h2`
 `;
 
 export const ModalDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 14px;
   line-height: 20px;
   margin: 8px 0 0;
@@ -373,9 +373,9 @@ export const ModalCancelButton = styled(SecondaryButton)`
 
 export const ModalDangerButton = styled.button`
   ${BUTTON}
-  background: ${Xquare_colors.red[600]};
+  background: ${Xquare_theme.dangerFill};
   border: 0;
-  color: ${Xquare_colors.white};
+  color: ${Xquare_theme.onAccent};
   font-size: 14px;
   font-weight: 500;
 `;
@@ -394,7 +394,7 @@ export const PreviewDialog = styled(ModalDialog)`
 `;
 
 export const PreviewLabel = styled.p`
-  color: ${Xquare_colors.purple[400]};
+  color: ${Xquare_theme.accentText};
   font-size: 13px;
   font-weight: 700;
   line-height: normal;
@@ -402,7 +402,7 @@ export const PreviewLabel = styled.p`
 `;
 
 export const PreviewTitle = styled.h2`
-  color: ${Xquare_colors.black};
+  color: ${Xquare_theme.textBlack};
   font-size: 24px;
   font-weight: 600;
   line-height: normal;
@@ -410,7 +410,7 @@ export const PreviewTitle = styled.h2`
 `;
 
 export const PreviewMeta = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 14px;
   line-height: normal;
   margin: 0 0 20px;
@@ -420,7 +420,7 @@ export const PreviewMeta = styled.p`
 export const PreviewBody = styled.div`
   border-bottom: ${BORDER_DEFAULT};
   border-top: ${BORDER_DEFAULT};
-  color: ${Xquare_colors.black};
+  color: ${Xquare_theme.textBlack};
   font-size: 16px;
   line-height: 1.7;
   overflow-y: auto;
@@ -429,7 +429,7 @@ export const PreviewBody = styled.div`
 `;
 
 export const ModalError = styled.p`
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
   font-size: 13px;
   line-height: normal;
   margin: 12px 0 0;
@@ -437,7 +437,7 @@ export const ModalError = styled.p`
 
 // 저장 실패 문구. 입력 카드와 버튼 사이에 둠
 export const FormError = styled.p`
-  color: ${Xquare_colors.red[600]};
+  color: ${Xquare_theme.danger};
   font-size: 13px;
   line-height: normal;
   margin: 16px 0 0;
@@ -453,7 +453,7 @@ export const CellStatus = styled.div`
 // 수정 화면에서 공지를 불러오는 중이거나 불러오지 못했을 때
 export const LoadStatus = styled.div`
   align-items: flex-start;
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   display: flex;
   flex-direction: column;
   font-size: 14px;

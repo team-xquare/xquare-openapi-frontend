@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { Xquare_colors, type ColorGroup } from "../../styles/colors";
+import { Xquare_theme } from "../../styles/colors";
 
 export type TagTone =
   | "public"
@@ -9,17 +9,14 @@ export type TagTone =
   | "pending"
   | "rejected";
 
-// 테두리는 글자색을 옅게(40%) 써서 글자보다 튀지 않게 함
-const tone = (color: string | ColorGroup) => ({
-  text: `${color}`,
-  border: `${color}66`,
-});
+// 테두리는 글자색을 옅게(라이트 40%) 써서 글자보다 튀지 않게 함
+const tone = (text: string, border: string) => ({ text, border });
 
-const GREEN = tone(Xquare_colors.green[700]);
-const ORANGE = tone(Xquare_colors.orange[600]);
-const RED = tone(Xquare_colors.red[600]);
+const GREEN = tone(Xquare_theme.success, Xquare_theme.tagSuccessLine);
+const ORANGE = tone(Xquare_theme.pending, Xquare_theme.tagPendingLine);
+const RED = tone(Xquare_theme.danger, Xquare_theme.tagDangerLine);
 // admin 팔레트에는 user 공개 태그의 파랑이 없어 회색으로 둠
-const GRAY = tone(Xquare_colors.slate[600]);
+const GRAY = tone(Xquare_theme.textSub, Xquare_theme.tagNeutralLine);
 
 // user 앱 Tag와 같은 모양. 배경 없는 얇은 테두리에 단계 · 상태마다 색만 다름
 const TAG_TONES: Record<TagTone, { text: string; border: string }> = {

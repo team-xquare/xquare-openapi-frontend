@@ -1,10 +1,10 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { Xquare_colors } from "../../../styles/colors";
+import { Xquare_theme } from "../../../styles/colors";
 import { NARROW } from "../../../components/sidebar/sidebar-style";
 
-const BORDER = `1px solid ${Xquare_colors.slate[200]}`;
-const STRONG_BORDER = `1px solid ${Xquare_colors.slate[400]}`;
+const BORDER = `1px solid ${Xquare_theme.border}`;
+const STRONG_BORDER = `1px solid ${Xquare_theme.borderStrong}`;
 
 // 활용신청 상세(apply/[id]/page-style.ts)와 같은 모양
 export const DetailPage = styled.div`
@@ -27,7 +27,7 @@ export const PageHead = styled.header`
 `;
 
 export const PageTitle = styled.h1`
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   font-size: 28px;
   font-weight: 700;
   line-height: normal;
@@ -35,7 +35,7 @@ export const PageTitle = styled.h1`
 `;
 
 export const PageDescription = styled.p`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
   font-size: 16px;
   line-height: normal;
   margin: 0;
@@ -64,13 +64,13 @@ export const DetailRow = styled.div`
   }
 
   dt {
-    color: ${Xquare_colors.slate[600]};
+    color: ${Xquare_theme.textSub};
     font-weight: 700;
     font-size: 14px;
   }
 
   dd {
-    color: ${Xquare_colors.slate[900]};
+    color: ${Xquare_theme.text};
     margin: 0;
     font-size: 15px;
     overflow-wrap: anywhere;
@@ -78,14 +78,14 @@ export const DetailRow = styled.div`
 `;
 
 export const EmptyValue = styled.span`
-  color: ${Xquare_colors.slate[600]};
+  color: ${Xquare_theme.textSub};
 `;
 
 export const BackLink = styled(Link)`
   align-items: center;
   border: ${STRONG_BORDER};
   border-radius: 9px;
-  color: ${Xquare_colors.slate[900]};
+  color: ${Xquare_theme.text};
   display: inline-flex;
   font-size: 15px;
   padding: 13px 0;
@@ -94,8 +94,8 @@ export const BackLink = styled(Link)`
 
   &:hover,
   &:focus-visible {
-    border-color: ${Xquare_colors.purple[400]};
-    color: ${Xquare_colors.purple[400]};
+    border-color: ${Xquare_theme.accentFocus};
+    color: ${Xquare_theme.accentText};
     outline: none;
   }
 `;

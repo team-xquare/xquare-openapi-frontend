@@ -1,3 +1,67 @@
+/* 화면 색. 스타일 파일은 styles/colors.ts 의 Xquare_theme 으로 이 변수를 씀.
+   라이트 값은 원래 화면 색 그대로이고, 다크 값은 user 앱 다크 색에 맞춤 */
+:root {
+  color-scheme: light;
+  --color-bg: #ffffff;
+  --color-surface: #f9f9fb;
+  --color-surface-disabled: #e5e8eb;
+  --color-border: #e5e8eb;
+  --color-border-strong: #b1b8be;
+  --color-text: #1e2124;
+  --color-text-black: #000000;
+  --color-text-ink: #111111;
+  --color-text-sub: #5c646b;
+  --color-text-hint: #b1b8be;
+  --color-accent-text: #8a38f5;
+  --color-accent-focus: #8a38f5;
+  --color-accent-soft: #f2e9fe;
+  --color-accent-deep: #0b001a;
+  --color-danger: #c62828;
+  --color-danger-fill: #c62828;
+  --color-danger-line: #ff5353;
+  --color-danger-soft: #ff535312;
+  --color-success: #0c8048;
+  --color-pending: #a85600;
+  --color-warning: #b45309;
+  --color-top-bar-text: #0b001a;
+  --color-top-bar-hover: #0b001a;
+  --color-tag-success-line: #0c804866;
+  --color-tag-pending-line: #a8560066;
+  --color-tag-danger-line: #c6282866;
+  --color-tag-neutral-line: #5c646b66;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #141519;
+  --color-surface: #1c1e23;
+  --color-surface-disabled: #25282e;
+  --color-border: #33373e;
+  --color-border-strong: #4b515a;
+  --color-text: #e7e9ec;
+  --color-text-black: #e7e9ec;
+  --color-text-ink: #e7e9ec;
+  --color-text-sub: #a4acb4;
+  --color-text-hint: #767d86;
+  --color-accent-text: #b794ff;
+  --color-accent-focus: #b794ff;
+  --color-accent-soft: #2a2140;
+  --color-accent-deep: #6d28d9;
+  --color-danger: #ff8a8a;
+  --color-danger-fill: #e04848;
+  --color-danger-line: #ff8a8a;
+  --color-danger-soft: #ff8a8a1f;
+  --color-success: #4cc38a;
+  --color-pending: #f0a45c;
+  --color-warning: #f0a45c;
+  --color-top-bar-text: #e7e9ec;
+  --color-top-bar-hover: #b794ff;
+  --color-tag-success-line: #2f6b48;
+  --color-tag-pending-line: #7a4a1c;
+  --color-tag-danger-line: #7a3333;
+  --color-tag-neutral-line: #4b515a;
+}
+
 *,
 *::before,
 *::after {
@@ -6,9 +70,8 @@
 
 html,
 body {
-  background: #fff;
-  color: #111;
-  color-scheme: light;
+  background: var(--color-bg);
+  color: var(--color-text-ink);
   width: 100%;
   min-height: 100%;
   margin: 0;
@@ -33,6 +96,12 @@ button {
 
 button {
   font: inherit;
+}
+
+/* 배경을 정하지 않은 입력칸은 다크에서 브라우저 기본 회색 대신 화면 배경색을 씀 (라이트는 원래도 흰색).
+   :where로 우선순위를 0으로 둬서 스타일 파일에 적은 배경이 늘 이김 */
+:where(input:enabled, textarea:enabled, select:enabled) {
+  background-color: var(--color-bg);
 }
 
 a {
