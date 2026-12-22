@@ -39,6 +39,7 @@ import {
   SidebarTopBar,
   SidebarTopBarTitle,
 } from "./sidebar-style";
+import { ThemeSwitch } from "./theme-switch/theme-switch";
 
 const SIDEBAR_ID = "admin-sidebar";
 
@@ -200,6 +201,7 @@ export function Sidebar() {
       >
         <ChevronIcon direction="right" />
       </SidebarExpandButton>
+      <ThemeSwitch placement="collapsed" />
       <SidebarTopBar>
         <SidebarMenuButton
           ref={menuButtonRef}
@@ -254,6 +256,7 @@ export function Sidebar() {
               renderItem,
             )}
           </SidebarNav>
+          <ThemeSwitch />
           <SidebarFooter>
             {/* 누가 로그인했는지 이름과 역할을 작게 보여 줌. 내 정보를 받기 전에는 비워 둠 */}
             <SidebarAccount>

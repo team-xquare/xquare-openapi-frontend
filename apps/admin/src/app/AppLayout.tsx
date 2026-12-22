@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import styled from "@emotion/styled";
 import { usePathname, useRouter } from "next/navigation";
 import { Sidebar } from "../components/sidebar/sidebar";
@@ -17,6 +23,7 @@ import {
 } from "../lib/my-info";
 import { Xquare_colors } from "../styles/colors";
 import { SIDEBAR_COLLAPSED_SELECTOR } from "../lib/sidebar-collapse";
+import { applyTheme, readThemeChoice, subscribeTheme } from "../lib/theme";
 
 // 사이드바 없이 화면 전체를 쓰는 페이지. 로그인 · 권한 확인 없이 열 수 있음
 const FULL_SCREEN_PATHS = ["/login", "/forbidden"];
@@ -99,6 +106,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     };
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  // 로그인 화면처럼 사이드바(테마 전환)가 없는 화면에서도 시스템 설정 · 다른 탭 변경을 따라감.
+  // 개발 모드에서 다시 마운트할 때 html의 data-theme이 지워지는 것도 여기서 다시 넣음
+  useLayoutEffect(() => {
+    const sync = () => applyTheme(readThemeChoice());
+    sync();
+    return subscribeTheme(sync);
   }, []);
 
   // 화면을 쓰다 403을 받으면 역할을 다시 확인함
