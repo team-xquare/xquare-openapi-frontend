@@ -85,12 +85,22 @@ const toMenuCells = (meal?: MealResponse): MenuCells => ({
 // 수정 화면의 `복제해서 새로 등록`이 메뉴를 넘기는 곳. 메뉴는 길어서 주소에 넣지 않음
 const MEAL_COPY_KEY = "admin:meal-copy";
 
+// 저장소 값은 깨져 있을 수 있어 끼니마다 글자 배열인지 확인함. 깨졌으면 복제를 버림
+const isCells = (cells: unknown): cells is string[] =>
+  Array.isArray(cells) && cells.every((cell) => typeof cell === "string");
+
 const parseCopiedMenu = (saved: string | null): MenuCells | null => {
   try {
-    const value = JSON.parse(saved ?? "null");
-    return MEAL_TIMES.every(({ key }) => Array.isArray(value?.[key]))
-      ? value
-      : null;
+    const value = JSON.parse(saved ?? "null") as Partial<
+      Record<MealTime, unknown>
+    > | null;
+    const { breakfast, lunch, dinner } = value ?? {};
+    if (!isCells(breakfast) || !isCells(lunch) || !isCells(dinner)) return null;
+    return {
+      breakfast: toCells(breakfast),
+      lunch: toCells(lunch),
+      dinner: toCells(dinner),
+    };
   } catch {
     return null;
   }
