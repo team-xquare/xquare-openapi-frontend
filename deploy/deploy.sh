@@ -84,7 +84,7 @@ main() {
   local app i
   for app in user admin; do
     for i in $(seq 1 30); do
-      if docker compose exec -T "$app" wget -q -O /dev/null http://127.0.0.1:3000/ < /dev/null; then
+      if docker compose exec -T "$app" wget -q -T 5 -O /dev/null http://127.0.0.1:3000/ < /dev/null; then
         echo "$app 응답 확인"
         continue 2
       fi
