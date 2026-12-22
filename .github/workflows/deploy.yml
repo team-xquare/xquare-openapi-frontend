@@ -1,12 +1,12 @@
 name: Deploy
 
-# main CI가 통과하면 서버에 SSH로 접속해 그 커밋으로 맞추고 docker compose로 다시 띄움
+# develop CI가 통과하면 스테이징 서버에 SSH로 접속해 그 커밋으로 맞추고 docker compose로 다시 띄움
 # 필요한 저장소 시크릿과 서버 준비는 README의 "자동 배포"를 봄
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-    branches: [main]
+    branches: [develop]
   workflow_dispatch:
 
 permissions:
@@ -20,17 +20,18 @@ concurrency:
 jobs:
   deploy:
     name: 서버 배포
-    # CI가 통과한 main 푸시만 배포함. 수동 실행도 main에서만
+    # CI가 통과한 develop 푸시만 배포함. 수동 실행도 develop에서만
     if: >-
       (github.event_name == 'workflow_run'
         && github.event.workflow_run.conclusion == 'success'
         && github.event.workflow_run.event == 'push')
-      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop')
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: production
+    environment: staging
     env:
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      BRANCH: develop
     steps:
       - name: SSH 준비
         env:
@@ -49,24 +50,26 @@ jobs:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          # 22가 아니면 넣음 (비우면 22)
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
         run: |
           test -n "$DEPLOY_HOST" && test -n "$DEPLOY_USER" && test -n "$DEPLOY_PATH" \
             || { echo "::error::DEPLOY_HOST · DEPLOY_USER · DEPLOY_PATH 시크릿이 필요합니다"; exit 1; }
           [[ $SHA =~ ^[0-9a-f]{40}$ ]] || { echo "::error::커밋 값이 이상합니다: $SHA"; exit 1; }
           # ssh는 인자를 한 줄로 합쳐 서버 셸이 다시 나누므로, 공백 · 특수문자가 있어도 그대로 가게 감쌈
-          printf -v args '%q ' "$DEPLOY_PATH" "$SHA"
+          printf -v args '%q ' "$DEPLOY_PATH" "$SHA" "$BRANCH"
           # known_hosts에 있는 서버에만 접속함 (처음 보는 키면 멈춤)
-          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes \
+          ssh -i ~/.ssh/deploy_key -p "${DEPLOY_PORT:-22}" -o BatchMode=yes -o StrictHostKeyChecking=yes \
             "$DEPLOY_USER@$DEPLOY_HOST" "bash -s -- $args" <<'REMOTE'
           # 스크립트를 stdin으로 받으므로, 끝까지 다 읽은 뒤 실행되게 함수로 감쌈
           deploy() {
             set -euo pipefail
             cd "$1"
             test -f .env || { echo ".env가 없습니다. deploy.env.example을 .env로 복사해 채워 주세요"; exit 1; }
-            git fetch --quiet origin main
-            # CI가 늦게 끝난 옛 커밋이 새 배포를 덮지 않게, main 맨 끝 커밋일 때만 배포함
-            if [ "$(git rev-parse origin/main)" != "$2" ]; then
-              echo "$2 은(는) main의 마지막 커밋이 아니라 건너뜁니다"
+            git fetch --quiet origin "$3"
+            # CI가 늦게 끝난 옛 커밋이 새 배포를 덮지 않게, 배포 브랜치 맨 끝 커밋일 때만 배포함
+            if [ "$(git rev-parse "origin/$3")" != "$2" ]; then
+              echo "$2 은(는) $3의 마지막 커밋이 아니라 건너뜁니다"
               exit 0
             fi
             # 서버 폴더를 그 커밋으로 맞추고, 남은 파일이 이미지에 들어가지 않게 지움 (.env는 남김)

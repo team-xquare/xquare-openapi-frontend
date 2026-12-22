@@ -45,9 +45,9 @@ docker build --build-arg APP=admin \
 - admin은 `NEXT_PUBLIC_OPEN_API_DOCS_URL`(403 화면의 "Open API 문서로" 링크)이 없으면 빌드가 멈춰요. user 앱을 먼저 배포해서 주소를 받아 넣어 주세요
 - 상태 확인은 `GET /`으로 해요
 
-### 자동 배포 (main)
+### 자동 배포 (develop → 스테이징)
 
-main에 머지되고 CI가 통과하면 `Deploy` 워크플로가 SSH로 서버에 접속해 그 커밋으로 맞추고 `docker compose up -d --build`로 두 앱을 다시 띄워요. 두 앱이 응답하지 않으면 Actions에서 실패로 보여요. Actions 탭에서 `Deploy`를 직접 실행할 수도 있어요 (main에서만).
+develop에 머지되고 CI가 통과하면 `Deploy` 워크플로가 SSH로 스테이징 서버에 접속해 그 커밋으로 맞추고 `docker compose up -d --build`로 두 앱을 다시 띄워요. 두 앱이 응답하지 않으면 Actions에서 실패로 보여요. Actions 탭에서 `Deploy`를 직접 실행할 수도 있어요 (develop에서만).
 
 서버에서 처음 한 번 준비해요.
 
@@ -66,14 +66,14 @@ GitHub 저장소 Settings → Secrets and variables → Actions에 넣어요.
 | `DEPLOY_HOST` | 서버 IP나 주소 |
 | `DEPLOY_USER` | SSH로 접속할 계정 |
 | `DEPLOY_PATH` | 서버의 배포 폴더 (위에서 clone한 곳) |
+| `DEPLOY_PORT` | SSH 포트. 22면 넣지 않아도 돼요 |
 | `DEPLOY_SSH_KEY` | 배포 전용 개인 키. `ssh-keygen -t ed25519 -f deploy_key -N ""`로 만들고, `deploy_key.pub`을 서버 계정의 `~/.ssh/authorized_keys`에 넣어요 |
-| `DEPLOY_KNOWN_HOSTS` | `ssh-keyscan -H <DEPLOY_HOST에 넣은 값 그대로>` 결과. 이 키와 다른 서버에는 접속하지 않아요 |
+| `DEPLOY_KNOWN_HOSTS` | `ssh-keyscan -p <포트> -H <DEPLOY_HOST에 넣은 값 그대로>` 결과. 이 키와 다른 서버에는 접속하지 않아요 |
 
 - `.env`는 서버에만 두고 저장소에는 올리지 않아요. 값을 바꾸면 `Deploy`를 다시 실행해야 반영돼요
 - 서버 포트는 `.env`의 `USER_PORT` · `ADMIN_PORT`(기본 3000 · 3001)예요. 도메인 연결은 서버의 프록시에서 해요
-- SSH 포트는 22만 써요
-- CI가 늦게 끝나 옛 커밋 차례가 와도 main의 마지막 커밋이 아니면 배포하지 않고 넘어가요
-- `Deploy` 워크플로는 기본 브랜치(develop)에 있는 파일로 돌아요. 워크플로를 고치면 develop에 머지돼야 반영돼요. GitHub `production` 환경에 브랜치 제한을 걸 거면 develop도 허용해 주세요
+- CI가 늦게 끝나 옛 커밋 차례가 와도 develop의 마지막 커밋이 아니면 배포하지 않고 넘어가요
+- `Deploy` 워크플로는 기본 브랜치(develop)에 있는 파일로 돌아요. 워크플로를 고치면 develop에 머지돼야 반영돼요. GitHub `staging` 환경에 브랜치 제한을 걸 거면 develop을 허용해 주세요
 
 ## API 호출
 
