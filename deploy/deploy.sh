@@ -16,7 +16,7 @@ runs = [r for r in json.load(sys.stdin).get("workflow_runs", []) if r.get("name"
 if not runs:
     print("pending")
 else:
-    run = max(runs, key=lambda r: r.get("run_attempt", 1))
+    run = max(runs, key=lambda r: r.get("run_number", 0))  # 같은 커밋에 실행이 여럿이면 마지막 실행 (재시도는 같은 실행 안에서 반영됨)
     if run.get("status") != "completed":
         print("pending")
     else:
