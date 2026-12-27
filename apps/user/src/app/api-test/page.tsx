@@ -40,6 +40,7 @@ import {
   HistoryTime,
   MethodBadge,
   RequestBar,
+  ResponseCard,
   ResponseCodePanel,
   ResponseMeta,
   ResponseToolbar,
@@ -56,6 +57,8 @@ const REQUEST_TABS = ["Params", "Headers"];
 const RESPONSE_TABS = ["Body", "Headers", "cURL"];
 // 서버가 이 시간 안에 응답하지 않으면 요청을 멈춤
 const REQUEST_TIMEOUT_MS = 30000;
+// 두 칸이 한 줄로 쌓이는 폭 (page-style의 STACKED와 같음)
+const STACKED_QUERY = "(max-width: 1024px)";
 
 function parseUrl(url: string) {
   try {
@@ -170,6 +173,11 @@ export default function ApiTestPage() {
   const [isSending, setIsSending] = useState(false);
   // 지금 진행 중인 요청 (취소·시간 초과·화면 이동 때 멈추고, 늦게 온 이전 응답을 가려내는 데 씀)
   const abortRef = useRef<AbortController | null>(null);
+  const responseRef = useRef<HTMLElement>(null);
+  // 응답을 받은 횟수. 같은 결과가 두 번 와도 화면 읽기 프로그램이 다시 읽도록 알림 문구를 새로 붙이는 데 씀
+  const [responseCount, setResponseCount] = useState(0);
+  // 사용자가 직접 취소한 결과는 응답 칸으로 내려 주지 않음
+  const isCancelledRef = useRef(false);
   const [copyResult, setCopyResult] = useState<{
     target: "response" | "curl";
     ok: boolean;
@@ -191,6 +199,23 @@ export default function ApiTestPage() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
+
+  // 휴대폰처럼 칸이 쌓인 화면에서는 응답 칸이 한 화면 넘게 아래에 있어
+  // 응답(오류 포함)이 오면 응답 칸으로 내려 줌. 이미 보이거나 직접 취소했으면 움직이지 않음
+  useEffect(() => {
+    const card = responseRef.current;
+    if (!response || !card || isCancelledRef.current) return;
+    if (!window.matchMedia(STACKED_QUERY).matches) return;
+    const { top } = card.getBoundingClientRect();
+    if (top >= 0 && top < window.innerHeight * 0.6) return;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    card.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }, [response]);
 
   // 화면을 떠나면 진행 중인 요청을 멈추고 이후 상태 변경은 무시.
   // 화면 상태가 남아 있어서 보내는 중 표시도 여기서 풀어야 돌아왔을 때 다시 보낼 수 있음
@@ -247,6 +272,8 @@ export default function ApiTestPage() {
     try {
       fetchHeaders = new Headers(requestHeaders);
     } catch {
+      isCancelledRef.current = false;
+      setResponseCount((count) => count + 1);
       setResponse(
         failure(
           "입력 오류",
@@ -310,6 +337,8 @@ export default function ApiTestPage() {
     if (abortRef.current !== controller) return;
     abortRef.current = null;
 
+    isCancelledRef.current = result.errorLabel === "취소됨";
+    setResponseCount((count) => count + 1);
     setResponse(result);
     setHistory((prev) =>
       [
@@ -477,7 +506,7 @@ export default function ApiTestPage() {
         </ApiTestPanel>
 
         <ApiTestPanel>
-          <Card aria-labelledby="api-test-response">
+          <ResponseCard ref={responseRef} aria-labelledby="api-test-response">
             <CardHead>
               <h2 id="api-test-response">응답</h2>
               {response && (
@@ -541,8 +570,18 @@ export default function ApiTestPage() {
                   </FieldHint>
                 )}
               <ResponseCodePanel>{responseText}</ResponseCodePanel>
+              {/* 화면 읽기 프로그램에 응답이 왔음을 알림. 받을 때마다 문구를 새로 붙여 같은 결과도 다시 읽힘 */}
+              <CopyStatus role="status">
+                {response && (
+                  <span key={responseCount}>
+                    {response.status === 0
+                      ? `${response.errorLabel ?? "연결 실패"}: ${response.errorMessage ?? ""}`
+                      : `응답을 받았습니다. ${`${response.status} ${response.statusText}`.trim()}, ${response.duration} ms`}
+                  </span>
+                )}
+              </CopyStatus>
             </CardBody>
-          </Card>
+          </ResponseCard>
 
           <Card aria-labelledby="api-test-history">
             <CardHead>
