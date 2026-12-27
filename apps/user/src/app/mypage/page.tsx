@@ -619,6 +619,7 @@ export default function MyPage() {
           <ProjectDeleteModal
             projectName={deletingProject.name}
             hasApiKey={deletingProject.keyIssued}
+            keyPrefix={deletingProject.keyPrefix}
             areas={deletingProject.areas.map((area) => area.name)}
             onClose={() => setDeletingProject(null)}
             onDelete={async () => {
@@ -646,6 +647,7 @@ export default function MyPage() {
         {reissueProject && (
           <ReissueConfirmModal
             projectName={reissueProject.name}
+            keyPrefix={reissueProject.keyPrefix}
             onClose={() => setReissueProject(null)}
             areas={reissueProject.areas.map((area) => area.name)}
             onConfirm={() => {
@@ -681,6 +683,7 @@ export default function MyPage() {
         {renewProject && (
           <RenewConfirmModal
             projectName={renewProject.name}
+            keyPrefix={renewProject.keyPrefix}
             expiresAt={
               renewProject.expiresAt
                 ? formatProjectExpiry(renewProject.expiresAt, today)
