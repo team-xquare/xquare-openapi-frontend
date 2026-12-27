@@ -30,11 +30,14 @@ export function Modal({
   onConfirm,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   const id = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) dialog.showModal();
+    // showModal이 첫 버튼(확인)에 포커스를 주므로, Enter만 눌러 확인되지 않게 취소로 옮김
+    cancelRef.current?.focus();
   }, []);
 
   return (
@@ -55,7 +58,7 @@ export function Modal({
         <PrimaryButton type="submit" value="confirm">
           {confirmLabel}
         </PrimaryButton>
-        <SecondaryButton type="submit" value="cancel" autoFocus>
+        <SecondaryButton ref={cancelRef} type="submit" value="cancel">
           {cancelLabel}
         </SecondaryButton>
       </ModalActions>
