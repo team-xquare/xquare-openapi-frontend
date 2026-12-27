@@ -22,9 +22,13 @@ export interface UsageLog {
   accessLevel: string | null;
 }
 
-// 상세 조회 결과. 목록에 없는 신청자 아이디가 더해짐
+// 상세 조회 결과. 목록에 없는 신청자 아이디 · 분야 · 활용신청 번호가 더해짐
 export interface UsageLogDetail extends UsageLog {
   applicantUsername: string | null;
+  // 분야 조회 경로가 아니면 null
+  field: string | null;
+  // 이 프로젝트가 이 분야에 낸 활용신청. 없으면 null
+  applicationId: string | null;
 }
 
 export interface UsageLogPage {
@@ -79,6 +83,8 @@ interface UsageLogResponse {
 // 서버 상세 API 응답 (GET /admin/api-usage-logs/{logId})
 interface UsageLogDetailResponse extends UsageLogResponse {
   applicantUsername: string | null;
+  field: string | null;
+  applicationId: number | null;
 }
 
 interface UsageLogListResponse {
@@ -232,6 +238,8 @@ export async function fetchUsageLog(
   return {
     ...toUsageLog(response),
     applicantUsername: response.applicantUsername,
+    field: response.field,
+    applicationId: toIdText(response.applicationId),
   };
 }
 

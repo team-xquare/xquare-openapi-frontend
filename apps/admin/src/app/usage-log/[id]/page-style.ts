@@ -104,3 +104,15 @@ export const ActionBar = styled.div`
   margin-top: 34px;
   max-width: 1080px;
 `;
+
+// 상세 값 안의 링크 (활용신청 상세로 이동)
+export const InlineLink = styled(Link)`
+  color: ${Xquare_theme.accentText};
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:focus-visible {
+    outline: 2px solid ${Xquare_theme.accentFocus};
+    outline-offset: 2px;
+  }
+`;
