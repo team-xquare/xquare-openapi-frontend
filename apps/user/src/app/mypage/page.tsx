@@ -64,6 +64,7 @@ import {
   createProject,
   deleteProject,
   fetchProjects,
+  MAX_PROJECTS,
   type Area,
   type Level,
   type Project,
@@ -168,6 +169,17 @@ export default function MyPage() {
   // 재발급 요청 순번. 더 나중에 시작한 재발급이 먼저 반영됐다면 늦게 온 이전 응답(폐기된 키)은 무시함
   const reissueSeqRef = useRef(0);
   const appliedReissueSeqRef = useRef(0);
+  // 만들어서 5개가 차면 버튼이 꺼져 포커스가 사라지므로, 창이 닫힌 뒤 제한 안내로 옮김
+  const limitNoteRef = useRef<HTMLParagraphElement>(null);
+  const focusLimitNoteRef = useRef(false);
+  const atProjectLimit =
+    !isLoading && !loadError && projects.length >= MAX_PROJECTS;
+
+  useEffect(() => {
+    if (isCreateOpen || !focusLimitNoteRef.current) return;
+    focusLimitNoteRef.current = false;
+    limitNoteRef.current?.focus();
+  }, [isCreateOpen, atProjectLimit]);
 
   const loadProjects = useCallback(() => {
     const controller = new AbortController();
@@ -263,18 +275,33 @@ export default function MyPage() {
           <ProjectStack>
             <ProjectSectionHeader>
               <SectionTitle id="projects-title">
-                내 프로젝트 {isLoading ? "" : `${projects.length}개`}
+                내 프로젝트
+                {isLoading ? "" : ` ${projects.length}/${MAX_PROJECTS}개`}
               </SectionTitle>
               <CardActions>
                 <AddProjectButton
                   type="button"
-                  disabled={isLoading || loadError}
+                  disabled={isLoading || loadError || atProjectLimit}
+                  aria-describedby={
+                    atProjectLimit ? "project-limit-note" : undefined
+                  }
                   onClick={() => setIsCreateOpen(true)}
                 >
                   + 프로젝트 만들기
                 </AddProjectButton>
               </CardActions>
             </ProjectSectionHeader>
+
+            {atProjectLimit && (
+              <EmptyProjectNote
+                id="project-limit-note"
+                ref={limitNoteRef}
+                tabIndex={-1}
+              >
+                프로젝트는 {MAX_PROJECTS}개까지 만들 수 있습니다. 새로 만들려면
+                쓰지 않는 프로젝트를 먼저 삭제해주세요.
+              </EmptyProjectNote>
+            )}
 
             {isLoading && (
               <EmptyProjectNote>프로젝트를 불러오는 중입니다.</EmptyProjectNote>
@@ -517,6 +544,7 @@ export default function MyPage() {
             onClose={() => setIsCreateOpen(false)}
             onCreate={async (name) => {
               const created = await createProject({ name });
+              focusLimitNoteRef.current = projects.length + 1 >= MAX_PROJECTS;
               setProjects((current) => [
                 {
                   projectId: created.projectId,

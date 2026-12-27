@@ -22,8 +22,13 @@ import {
 } from "./project-selector-style";
 import styled from "@emotion/styled";
 import { Xquare_theme } from "../../styles/colors";
-import { createProject, fetchProjects } from "../mypage/project-api";
+import {
+  createProject,
+  fetchProjects,
+  MAX_PROJECTS,
+} from "../mypage/project-api";
 import { api } from "@/lib/api";
+import { ApiError } from "@xquare/api";
 
 interface ProjectSelectorProps {
   value: string;
@@ -115,10 +120,21 @@ export function CreateProjectModal({
         return;
       }
       dialogRef.current?.close("create");
-    } catch {
-      setError(
-        "프로젝트를 만들지 못했습니다. 입력값을 확인하고 다시 시도해주세요.",
-      );
+    } catch (caught: unknown) {
+      const code = caught instanceof ApiError ? caught.code : "";
+      if (code === "PROJECT_LIMIT_EXCEEDED") {
+        setError(
+          `프로젝트는 ${MAX_PROJECTS}개까지 만들 수 있습니다. 쓰지 않는 프로젝트를 ${mypage ? "" : "마이페이지에서 "}삭제한 뒤 다시 만들어주세요.`,
+        );
+      } else if (code === "PROJECT_NAME_DUPLICATED") {
+        setError(
+          "프로젝트를 만들지 못했습니다. 이미 있는 이름인지 확인해주세요.",
+        );
+      } else {
+        setError(
+          "프로젝트를 만들지 못했습니다. 입력값을 확인하고 다시 시도해주세요.",
+        );
+      }
     } finally {
       setIsSubmitting(false);
     }
