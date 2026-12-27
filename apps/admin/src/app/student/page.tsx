@@ -10,6 +10,8 @@ import { CellStatus } from "@/components/request-status/request-status-style";
 import {
   LinkRow,
   RowActions,
+  RowActionsCell,
+  RowActionsHead,
   RowDeleteButton,
   RowEditLink,
   RowLink,
@@ -214,7 +216,7 @@ export default function StudentListPage() {
               <th>이름</th>
               <th>학교 이메일</th>
               <th>소속 동아리</th>
-              <th>관리</th>
+              <RowActionsHead>관리</RowActionsHead>
             </tr>
           </thead>
           <tbody>
@@ -232,7 +234,7 @@ export default function StudentListPage() {
                 <td>{student.name}</td>
                 <td>{student.email}</td>
                 <td>{student.club?.name ?? "없음"}</td>
-                <td>
+                <RowActionsCell>
                   <RowActions>
                     <RowEditLink
                       href={`/student/${student.id}/edit`}
@@ -248,7 +250,7 @@ export default function StudentListPage() {
                       삭제
                     </RowDeleteButton>
                   </RowActions>
-                </td>
+                </RowActionsCell>
               </LinkRow>
             ))}
             {rows.length === 0 && (

@@ -12,6 +12,8 @@ import { CellStatus } from "@/components/request-status/request-status-style";
 import {
   LinkRow,
   RowActions,
+  RowActionsCell,
+  RowActionsHead,
   RowDeleteButton,
   RowEditLink,
   RowLink,
@@ -251,9 +253,9 @@ export default function SupervisorListPage() {
                   {floor}층
                 </th>
               ))}
-              <th scope="col">
+              <RowActionsHead scope="col">
                 <VisuallyHidden>관리</VisuallyHidden>
-              </th>
+              </RowActionsHead>
             </tr>
           </thead>
           <tbody>
@@ -277,7 +279,7 @@ export default function SupervisorListPage() {
                     {supervision.teachers[floor]?.name ?? <Muted>미배정</Muted>}
                   </td>
                 ))}
-                <td>
+                <RowActionsCell>
                   <RowActions>
                     <RowEditLink
                       href={`/supervisor/${supervision.date}/edit`}
@@ -293,7 +295,7 @@ export default function SupervisorListPage() {
                       삭제
                     </RowDeleteButton>
                   </RowActions>
-                </td>
+                </RowActionsCell>
               </LinkRow>
             ))}
             {rows.length === 0 && (

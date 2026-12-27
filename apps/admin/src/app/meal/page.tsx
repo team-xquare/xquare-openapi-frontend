@@ -9,6 +9,8 @@ import {
 import {
   LinkRow,
   RowActions,
+  RowActionsCell,
+  RowActionsHead,
   RowDeleteButton,
   RowEditLink,
   RowLink,
@@ -217,9 +219,9 @@ function MealMonthList({ today }: { today: string }) {
                     {label}
                   </th>
                 ))}
-                <th scope="col">
+                <RowActionsHead scope="col">
                   <VisuallyHidden>관리</VisuallyHidden>
-                </th>
+                </RowActionsHead>
               </tr>
             </thead>
             <tbody>
@@ -284,7 +286,7 @@ function MealMonthList({ today }: { today: string }) {
                         )}
                       </td>
                     )}
-                    <td>
+                    <RowActionsCell>
                       {meal ? (
                         <RowActions>
                           <RowEditLink
@@ -313,7 +315,7 @@ function MealMonthList({ today }: { today: string }) {
                           </RowActions>
                         )
                       )}
-                    </td>
+                    </RowActionsCell>
                   </Row>
                 );
               })}
