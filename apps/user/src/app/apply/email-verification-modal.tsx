@@ -317,7 +317,9 @@ export function EmailVerificationModal({
               ? "인증하고 재발급"
               : mode === "renew"
                 ? "인증하고 갱신"
-                : "인증하고 바로 사용"}
+                : category === "restricted"
+                  ? "인증하고 신청"
+                  : "인증하고 바로 사용"}
         </PrimaryButton>
         <SecondaryButton
           type="button"
