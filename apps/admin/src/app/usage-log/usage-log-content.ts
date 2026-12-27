@@ -43,7 +43,7 @@ export interface UsageLogQuery {
   from: string;
   to: string;
   method: string;
-  // "all" 또는 정확한 상태 코드
+  // "all", 정확한 상태 코드, 또는 STATUS_GROUP_LABELS의 묶음 (ERROR 등)
   status: string;
   // API 경로 일부 (예: "/notices"). 빈 문자열이면 거르지 않음
   api: string;
@@ -109,6 +109,12 @@ export const ACCESS_LEVEL_LABELS: Record<string, string> = {
   PUBLIC: "공개",
   SCHOOL: "교내",
   RESTRICTED: "제한",
+};
+// 응답 코드 묶음 (서버 statusGroup). 정확한 코드 대신 범위로 거름
+export const STATUS_GROUP_LABELS: Record<string, string> = {
+  ERROR: "오류 전체",
+  CLIENT_ERROR: "4xx 전체",
+  SERVER_ERROR: "5xx 전체",
 };
 // 서버가 받는 가장 큰 page 값
 export const MAX_PAGE_INDEX = 1000;
@@ -247,7 +253,11 @@ export async function fetchUsageLogs(
     size: String(PAGE_SIZE),
   });
   if (query.method !== "all") params.set("method", query.method);
-  if (query.status !== "all") params.set("status", query.status);
+  if (Object.hasOwn(STATUS_GROUP_LABELS, query.status)) {
+    params.set("statusGroup", query.status);
+  } else if (query.status !== "all") {
+    params.set("status", query.status);
+  }
   // 서버는 빈 문자열 · 공백만 있는 검색어를 400으로 막으므로 그런 값은 보내지 않음
   const apiSearch = query.api.trim();
   if (apiSearch) params.set("api", apiSearch);

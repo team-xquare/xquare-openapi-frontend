@@ -20,6 +20,7 @@ import {
   CUSTOM_MAX_DAYS,
   CUSTOM_PERIOD,
   MIN_CUSTOM_DATE,
+  STATUS_GROUP_LABELS,
   addDays,
   createDateRange,
   createUsageLogRange,
@@ -377,6 +378,12 @@ export default function UsageLogPage() {
             onChange={(event) => setStatusFilter(event.target.value)}
           >
             <option value="all">응답 코드 전체</option>
+            {/* 오류 전체는 4xx · 5xx 모두 */}
+            {Object.entries(STATUS_GROUP_LABELS).map(([group, label]) => (
+              <option key={group} value={group}>
+                {label}
+              </option>
+            ))}
             {[200, 201, 400, 401, 403, 404, 429, 500].map((code) => (
               <option key={code} value={String(code)}>
                 {code}
