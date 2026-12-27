@@ -49,6 +49,9 @@ interface ApplicationSummaryResponse {
   level: ApplicationLevel;
   status: ApplicationStatus;
   applicationType: ApplicationType;
+  purpose: string;
+  // 반려된 신청만 있음
+  rejectReason: string | null;
   // UTC(Z) 등 오프셋이 붙은 시각이거나 오프셋 없는 서울 시각
   appliedAt: string;
   decidedAt: string | null;
@@ -75,6 +78,8 @@ export interface ApplicationSummary {
   applicationType?: ApplicationType;
   // 승인 · 반려된 시각. 대기 중이면 null
   decidedAt?: string | null;
+  purpose?: string;
+  rejectReason?: string | null;
 }
 
 export interface ApplicationPage {
@@ -171,6 +176,8 @@ export async function fetchApplications(
       applicantName: item.applicantName,
       applicationType: item.applicationType,
       decidedAt: item.decidedAt ? formatDateTime(item.decidedAt) : null,
+      purpose: item.purpose,
+      rejectReason: item.rejectReason,
     })),
     totalCount: response.totalCount,
     totalPage: response.totalPage,

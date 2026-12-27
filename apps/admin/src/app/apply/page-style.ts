@@ -194,6 +194,17 @@ export const ApplicationTable = styled.table`
   }
 `;
 
+// 프로젝트 · 분야 아래의 사용 목적 또는 반려 사유. 한 줄만 보이고 넘치면 …
+export const RowNote = styled.span`
+  color: ${Xquare_theme.textSub};
+  display: block;
+  font-size: 13px;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
 export const EmptyCell = styled.td`
   color: ${Xquare_theme.textSub};
   height: 120px !important;
