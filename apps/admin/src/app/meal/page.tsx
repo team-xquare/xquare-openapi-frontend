@@ -1,7 +1,14 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   CellStatus,
   LoadStatus,
@@ -27,6 +34,7 @@ import {
   getWeekday,
   isWeekend,
 } from "../meal-content";
+import { MONTH_PARAM, monthOf, toMonthKey } from "../schedule-content";
 import {
   NoticePage as MealPage,
   PageDescription,
@@ -66,24 +74,51 @@ export default function MealListPage() {
         <PrimaryLink href="/meal/new">급식 등록</PrimaryLink>
       </PageHead>
 
-      {today ? (
-        <MealMonthList today={today} />
-      ) : (
-        <LoadStatus role="status">
-          <p>급식 목록을 불러오는 중입니다.</p>
-        </LoadStatus>
-      )}
+      {/* useSearchParams는 미리 그릴 때 Suspense 안에 있어야 함 */}
+      <Suspense fallback={<MealListLoading />}>
+        {today ? <MealMonthList today={today} /> : <MealListLoading />}
+      </Suspense>
     </MealPage>
   );
 }
 
-// 조회 조건과 그 달의 급식. 오늘(today, YYYY-MM-DD)이 있는 달부터 보여 줌
+function MealListLoading() {
+  return (
+    <LoadStatus role="status">
+      <p>급식 목록을 불러오는 중입니다.</p>
+    </LoadStatus>
+  );
+}
+
+// 조회 조건과 그 달의 급식. 오늘(today, YYYY-MM-DD)이 있는 달부터 보여 줌.
+// 급식을 저장한 뒤에는 /meal?month=YYYY-MM으로 와서 저장한 달을 보여 줌
 function MealMonthList({ today }: { today: string }) {
   const router = useRouter();
   const [baseYear, baseMonth] = today.split("-").map(Number);
-  const [year, setYear] = useState(baseYear);
-  const [month, setMonth] = useState(baseMonth);
-  const [period, setPeriod] = useState({ year: baseYear, month: baseMonth });
+  // 이 화면은 다른 곳에 갔다 와도 상태가 남으므로, 주소의 달이 바뀔 때마다 그 달로 맞춤
+  // 주소에 달이 없거나 연도 목록 밖이면 오늘이 있는 달
+  const years = getListYears(baseYear);
+  const toShownMonth = (param: string | null) => {
+    const shown = param && MONTH_PARAM.test(param) ? monthOf(param) : null;
+    return shown && years.includes(shown.year)
+      ? shown
+      : { year: baseYear, month: baseMonth };
+  };
+  const monthParam = useSearchParams().get("month");
+  const [appliedParam, setAppliedParam] = useState(monthParam);
+  const [year, setYear] = useState(() => toShownMonth(monthParam).year);
+  const [month, setMonth] = useState(() => toShownMonth(monthParam).month);
+  const [period, setPeriod] = useState(() => toShownMonth(monthParam));
+  if (monthParam !== appliedParam) {
+    setAppliedParam(monthParam);
+    const shown = toShownMonth(monthParam);
+    setYear(shown.year);
+    setMonth(shown.month);
+    // 같은 달이면 period를 새로 만들지 않아 같은 달을 다시 불러오지 않게 함
+    if (shown.year !== period.year || shown.month !== period.month) {
+      setPeriod(shown);
+    }
+  }
   // 불러온 급식과 실패 문구는 어느 달 것인지 같이 둬서, 달을 바꾼 직후 지난 달 것을 보이지 않게 함
   const [loaded, setLoaded] = useState<{
     period: string;
@@ -98,7 +133,6 @@ function MealMonthList({ today }: { today: string }) {
   const [deleteTarget, setDeleteTarget] = useState<MealResponse | null>(null);
   const yearSelectRef = useRef<HTMLSelectElement>(null);
 
-  const years = getListYears(baseYear);
   const periodKey = `${period.year}-${period.month}`;
 
   // 다른 화면에서 돌아와 다시 보일 때와 조회를 누를 때도 effect가 다시 돌아 최신 급식을 받음
@@ -149,7 +183,8 @@ function MealMonthList({ today }: { today: string }) {
   // 연·월을 바꾼 뒤 조회 버튼(또는 Enter)을 눌렀을 때 바꿈
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setPeriod({ year, month });
+    // 주소만 바꾸면 위에서 주소의 달로 맞춤. 같은 달에서 다시 저장해 돌아왔을 때도 그 달로 맞춰짐
+    router.replace(`/meal?month=${toMonthKey({ year, month })}`);
   };
 
   return (

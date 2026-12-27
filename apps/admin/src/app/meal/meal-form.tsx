@@ -391,8 +391,9 @@ export function MealForm({
           dateInputRef.current?.focus();
           markSaved();
         } else {
+          // 저장한 날짜의 달 목록으로 가서 저장한 급식을 바로 확인하게 함.
           // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
-          goToList();
+          leave(`/meal?month=${date.slice(0, 7)}`);
         }
       }
     } catch (saveError) {
