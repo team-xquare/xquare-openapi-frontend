@@ -20,7 +20,9 @@ import { errorMessage, isAbortError, isNotFoundError } from "@/lib/api-error";
 import {
   createSchedule,
   fetchSchedule,
+  fetchSchedules,
   updateSchedule,
+  type ScheduleResponse,
 } from "@/lib/schedules-api";
 import { useLeaveGuard } from "@/lib/use-leave-guard";
 import {
@@ -100,6 +102,27 @@ export function ScheduleForm({
   const titleRef = useRef<HTMLInputElement>(null);
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
   const requestRef = useRef<AbortController | null>(null);
+  // 등록 화면에서 고른 시작일에 이미 있는 일정. 같은 제목이면 안내만 함 (어느 날짜의 결과인지 함께 둠)
+  const [sameDay, setSameDay] = useState<{
+    date: string;
+    items: ScheduleResponse[];
+  } | null>(null);
+
+  useEffect(() => {
+    if (schedule || !date) return;
+    const request = new AbortController();
+    fetchSchedules({ startDate: date, finishDate: date }, request.signal)
+      .then((items) => setSameDay({ date, items }))
+      // 안내용이라 못 불러와도 등록은 그대로 할 수 있게 둠
+      .catch(() => {});
+    return () => request.abort();
+    // 방금 등록한 일정도 견주도록 저장할 때마다 다시 받음
+  }, [schedule, date, saved]);
+
+  const duplicate =
+    sameDay?.date === date && title.trim()
+      ? sameDay.items.find((item) => item.title.trim() === title.trim())
+      : undefined;
 
   // 앞뒤 공백만 바꾼 것은 바뀐 내용으로 보지 않음
   const isChanged =
@@ -127,6 +150,7 @@ export function ScheduleForm({
       setDateError("");
       setEndDateError("");
       setTitleError("");
+      setSameDay(null);
     };
   }, [startDate, initialEndDate, initialTitle, initialDescription]);
 
@@ -319,7 +343,14 @@ export function ScheduleForm({
               }}
             />
             <FieldHint id={`${id}-title-hint`}>
-              1~{SCHEDULE_TITLE_MAX_LENGTH}자입니다.
+              1~{SCHEDULE_TITLE_MAX_LENGTH}자입니다.{" "}
+              {/* 제목을 고치는 중에 바뀌므로 읽어 주도록 따로 둠 */}
+              <span role="status">
+                {duplicate &&
+                  (duplicate.source === "NEIS"
+                    ? "이 날짜에 나이스에서 가져온 같은 제목의 일정이 있습니다."
+                    : "이 날짜에 같은 제목의 일정이 이미 있습니다.")}
+              </span>
             </FieldHint>
             {titleError && (
               <ErrorText id={`${id}-title-error`} role="alert">
