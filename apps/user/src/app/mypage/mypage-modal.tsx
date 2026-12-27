@@ -620,8 +620,8 @@ export function ApiKeySuccessModal({
       </KeyRow>
       {copyError && <ModalError role="alert">{copyError}</ModalError>}
       <small id="api-key-success-warning">
-        이 키는 지금만 전체가 표시됩니다. 키를 복사한 뒤 [확인]으로 닫아
-        주세요.
+        이 키는 지금만 전체가 표시되고, 마이페이지에서는 키 앞부분만
+        보입니다. 키를 복사한 뒤 [확인]으로 닫아 주세요.
       </small>
       <ConfirmButton type="button" onClick={() => dialogRef.current?.close()}>
         확인
