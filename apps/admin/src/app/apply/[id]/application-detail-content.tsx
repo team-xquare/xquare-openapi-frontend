@@ -54,6 +54,10 @@ const AUTO_APPROVED_TEXT = {
   교내: " (교내 · 자동 승인)",
 } as const;
 
+// 공개 · 교내인데 대기로 남은 신청에는 ACCESS_TEXT 대신 보여 줌
+const STUCK_PENDING_TEXT =
+  "자동 승인되지 않아 대기 중입니다. 직접 승인하거나 반려할 수 있습니다.";
+
 export function ApplicationDetailContent({ id }: { id: string }) {
   const router = useRouter();
   const [application, setApplication] = useState<ApplicationDetail | null>(
@@ -153,8 +157,10 @@ export function ApplicationDetailContent({ id }: { id: string }) {
   }
 
   const { applicant, tier } = shown;
-  // 승인 · 반려는 제한 단계의 대기 신청만. 공개 · 교내는 자동 승인됨
-  const isPending = tier === "제한" && shown.status === "PENDING";
+  // 공개 · 교내는 자동 승인되지만, 대기로 남으면 단계와 상관없이 여기서 처리
+  const isPending = shown.status === "PENDING";
+  // 공개 · 교내라도 관리자가 직접 처리했으면 자동 승인 문구를 쓰지 않음
+  const isManual = tier !== "제한" && shown.decidedBy != null;
   const messageHere = actionMessage?.id === id ? actionMessage : null;
   const nextHere = next?.fromId === id ? next : null;
 
@@ -253,7 +259,12 @@ export function ApplicationDetailContent({ id }: { id: string }) {
         <DetailRow>
           <dt>단계</dt>
           <dd>
-            <Tag $tone={TIER_TONES[tier]}>{tier}</Tag> {ACCESS_TEXT[tier]}
+            <Tag $tone={TIER_TONES[tier]}>{tier}</Tag>{" "}
+            {isPending && tier !== "제한"
+              ? STUCK_PENDING_TEXT
+              : isManual
+                ? "관리자가 직접 처리했습니다."
+                : ACCESS_TEXT[tier]}
           </dd>
         </DetailRow>
         <DetailRow>
@@ -262,7 +273,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
             <Tag $tone={STATUS_TONES[shown.status]}>
               {STATUS_LABELS[shown.status]}
             </Tag>
-            {shown.status === "APPROVED" && tier !== "제한"
+            {shown.status === "APPROVED" && tier !== "제한" && !isManual
               ? AUTO_APPROVED_TEXT[tier]
               : shown.decidedAt && ` (${shown.decidedAt} 처리)`}
           </dd>
