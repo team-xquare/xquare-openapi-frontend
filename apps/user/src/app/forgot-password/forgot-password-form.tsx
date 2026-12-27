@@ -31,6 +31,7 @@ import { VerifyInputWrap } from "../signup/page-style";
 import {
   INITIAL_SIGNUP_FORM,
   SIGNUP_ERROR_MESSAGES,
+  SIGNUP_HINT_MESSAGES,
   validateSignupForm,
   type SignupFormValues,
 } from "../signup/signup-validation";
@@ -49,6 +50,11 @@ const VERIFY_EXPIRED_MESSAGE =
 const NOT_REGISTERED_MESSAGE =
   "가입되지 않은 이메일입니다. 회원가입 후 이용해주세요.";
 const RESENT_MESSAGE = "인증코드를 다시 보냈습니다.";
+// 입력하기 전에 칸 아래에 미리 보여 주는 규칙. 틀리면 같은 자리에 오류 문구가 대신 나옴
+const HINT_MESSAGES = {
+  email: "가입할 때 쓴 학교 이메일(@dsm.hs.kr)을 입력해주세요.",
+  password: SIGNUP_HINT_MESSAGES.password,
+};
 
 type ValidatedField = "email" | "verifyCode" | "password";
 // 서버 오류를 보여줄 입력칸
@@ -112,6 +118,17 @@ export function ForgotPasswordForm() {
   const errorFor = (key: ValidatedField) =>
     serverErrors[key] ||
     (form[key] && !validations[key] ? SIGNUP_ERROR_MESSAGES[key] : "");
+
+  // 오류가 없으면 입력 규칙을 안내 문구로 보여줌
+  // 가입되지 않은 이메일은 회원가입 링크와 함께 아래에 자세히 나오므로 칸에는 짧게 씀
+  const messageFor = (key: keyof typeof HINT_MESSAGES) => {
+    const error =
+      errorFor(key) ||
+      (key === "email" && isNotRegistered ? "가입되지 않은 이메일입니다." : "");
+    return error
+      ? { title: error, titleColor: ERROR_COLOR }
+      : { title: HINT_MESSAGES[key], titleColor: NOTICE_COLOR };
+  };
 
   const passwordCheckError =
     serverErrors.passwordCheck ||
@@ -374,8 +391,7 @@ export function ForgotPasswordForm() {
               placeholder="이메일을 입력해주세요"
               type="email"
               autoComplete="email"
-              title={errorFor("email")}
-              titleColor={ERROR_COLOR}
+              {...messageFor("email")}
               invalid={Boolean(errorFor("email")) || isNotRegistered}
               disabled={showVerifyInput}
             />
@@ -412,8 +428,7 @@ export function ForgotPasswordForm() {
               placeholder="새로운 비밀번호를 입력해주세요"
               type="password"
               autoComplete="new-password"
-              title={errorFor("password")}
-              titleColor={ERROR_COLOR}
+              {...messageFor("password")}
               invalid={Boolean(errorFor("password"))}
             />
 
