@@ -82,7 +82,7 @@ export function ForgotPasswordForm() {
     Partial<Record<ServerErrorField, string>>
   >({});
   const [notice, setNotice] = useState("");
-  // 인증은 가입 여부와 상관없이 통과하므로 변경 요청에서야 알게 됨
+  // 가입되지 않은 이메일. 인증코드를 보낼 때 서버가 알려 줌 (그사이 탈퇴했으면 변경 요청에서)
   const [isNotRegistered, setIsNotRegistered] = useState(false);
 
   const fadeTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -193,6 +193,7 @@ export function ForgotPasswordForm() {
         setShowVerifyInput(false);
         setIsEmailVerified(false);
         setEmailVerifiedToken("");
+        setIsNotRegistered(false);
       }
 
       clearServerError(key);
@@ -241,7 +242,11 @@ export function ForgotPasswordForm() {
     runAttempt(
       action,
       async (signal) => {
-        await api.auth.sendEmailOtp({ email: form.email }, { signal });
+        // 가입되지 않은 이메일이면 서버가 코드를 보내기 전에 404로 알려 줌
+        await api.auth.sendEmailOtp(
+          { email: form.email, purpose: "PASSWORD_RESET" },
+          { signal },
+        );
         if (signal.aborted) return;
         setShowVerifyInput(true);
         if (action === "resend") {
@@ -250,10 +255,19 @@ export function ForgotPasswordForm() {
         }
       },
       // 처음 보낼 때는 이메일 칸에, 다시 보낼 때는 인증코드 칸에 (너무 자주 요청 등)
-      (error) =>
+      (error) => {
+        if (
+          action === "send" &&
+          error instanceof ApiError &&
+          error.code === "USER_NOT_FOUND"
+        ) {
+          setIsNotRegistered(true);
+          return;
+        }
         setServerErrors({
           [action === "send" ? "email" : "verifyCode"]: messageOf(error),
-        }),
+        });
+      },
     );
 
   const verifyCode = () =>
@@ -337,6 +351,7 @@ export function ForgotPasswordForm() {
 
     if (step === 1) {
       setServerErrors({});
+      setIsNotRegistered(false);
       void (showVerifyInput ? verifyCode() : sendCode("send"));
       return;
     }
@@ -361,7 +376,7 @@ export function ForgotPasswordForm() {
               autoComplete="email"
               title={errorFor("email")}
               titleColor={ERROR_COLOR}
-              invalid={Boolean(errorFor("email"))}
+              invalid={Boolean(errorFor("email")) || isNotRegistered}
               disabled={showVerifyInput}
             />
 
