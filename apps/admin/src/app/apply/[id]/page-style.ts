@@ -101,13 +101,18 @@ export const BackLink = styled(Link)`
 export const ActionBar = styled.div`
   align-items: center;
   display: flex;
+  /* 좁은 화면에서 버튼이 많으면 다음 줄로 내림 */
+  flex-wrap: wrap;
+  gap: 12px;
   justify-content: space-between;
   margin-top: 34px;
   max-width: 1080px;
 `;
 
 export const ActionGroup = styled.div`
+  align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 `;
 
@@ -142,6 +147,21 @@ export const ApproveButton = styled.button`
   background: ${Xquare_theme.accent};
   border: 1px solid ${Xquare_theme.accent};
   color: ${Xquare_theme.onAccent};
+`;
+
+// 승인 · 반려한 결정을 승인 대기로 되돌림. 목록으로 버튼과 같은 테두리 모양
+export const RevertButton = styled.button`
+  ${ACTION_BUTTON}
+  background: ${Xquare_theme.bg};
+  border: ${STRONG_BORDER};
+  color: ${Xquare_theme.text};
+  padding: 13px 20px;
+  width: auto;
+
+  &:hover:not(:disabled) {
+    border-color: ${Xquare_theme.accentFocus};
+    color: ${Xquare_theme.accentText};
+  }
 `;
 
 // 처리한 뒤 다음 승인 대기 신청으로 가는 링크. 승인 버튼과 같은 모양
