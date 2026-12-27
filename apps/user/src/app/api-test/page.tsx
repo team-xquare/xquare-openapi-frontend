@@ -44,10 +44,12 @@ import {
   ResponseMeta,
   ResponseToolbar,
   SendButton,
+  StackedOnly,
   TabButton,
   TabList,
   TextInput,
   UrlInput,
+  WideOnly,
 } from "./page-style";
 
 const REQUEST_TABS = ["Params", "Headers"];
@@ -354,6 +356,32 @@ export default function ApiTestPage() {
         : "복사 실패"
       : label;
 
+  // 좁은 화면에서는 키를 먼저 넣고 보내도록 요청 바를 인증 칸 아래에 둠.
+  // 두 곳에 그리고 CSS로 한쪽만 보여 줘서 첫 화면이 튀지 않음 (숨긴 쪽은 display: none이라 포커스되지 않음)
+  const requestBar = (
+    <RequestBar>
+      <MethodBadge>{method}</MethodBadge>
+      <UrlInput
+        type="url"
+        aria-label="요청 URL"
+        value={url}
+        onChange={(event) => setUrl(event.target.value)}
+      />
+      <SendButton
+        type="button"
+        disabled={!parsedUrl || isSending}
+        onClick={handleSend}
+      >
+        {isSending ? "보내는 중" : "보내기"}
+      </SendButton>
+      {isSending && (
+        <CancelButton type="button" onClick={() => abortRef.current?.abort()}>
+          취소
+        </CancelButton>
+      )}
+    </RequestBar>
+  );
+
   return (
     <ApiTestContainer>
       <ApiTestHeader>
@@ -363,27 +391,7 @@ export default function ApiTestPage() {
         </ApiTestLead>
       </ApiTestHeader>
 
-      <RequestBar>
-        <MethodBadge>{method}</MethodBadge>
-        <UrlInput
-          type="url"
-          aria-label="요청 URL"
-          value={url}
-          onChange={(event) => setUrl(event.target.value)}
-        />
-        <SendButton
-          type="button"
-          disabled={!parsedUrl || isSending}
-          onClick={handleSend}
-        >
-          {isSending ? "보내는 중" : "보내기"}
-        </SendButton>
-        {isSending && (
-          <CancelButton type="button" onClick={() => abortRef.current?.abort()}>
-            취소
-          </CancelButton>
-        )}
-      </RequestBar>
+      <WideOnly>{requestBar}</WideOnly>
 
       <ApiTestColumns>
         <ApiTestPanel>
@@ -410,6 +418,7 @@ export default function ApiTestPage() {
               </FieldHint>
             </CardBody>
           </Card>
+          <StackedOnly>{requestBar}</StackedOnly>
 
           <FillCard aria-labelledby="api-test-request">
             <CardHead>
