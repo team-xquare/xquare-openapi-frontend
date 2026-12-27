@@ -13,16 +13,17 @@ export interface UsageLog {
   // 아래 값은 없으면 null
   projectId: string | null;
   userId: string | null;
+  // 프로젝트 · 신청자가 삭제됐거나 탈퇴했으면 번호만 있고 이름은 null
+  projectName: string | null;
+  applicantName: string | null;
   keyPrefix: string | null;
   errorCode: string | null;
   // PUBLIC · SCHOOL · RESTRICTED
   accessLevel: string | null;
 }
 
-// 상세 조회 결과. 목록에 없는 프로젝트 · 신청자 이름이 더해짐
+// 상세 조회 결과. 목록에 없는 신청자 아이디가 더해짐
 export interface UsageLogDetail extends UsageLog {
-  projectName: string | null;
-  applicantName: string | null;
   applicantUsername: string | null;
 }
 
@@ -68,6 +69,8 @@ interface UsageLogResponse {
   durationMs: number;
   projectId: number | null;
   userId: number | null;
+  projectName: string | null;
+  applicantName: string | null;
   keyPrefix: string | null;
   errorCode: string | null;
   accessLevel: string | null;
@@ -75,8 +78,6 @@ interface UsageLogResponse {
 
 // 서버 상세 API 응답 (GET /admin/api-usage-logs/{logId})
 interface UsageLogDetailResponse extends UsageLogResponse {
-  projectName: string | null;
-  applicantName: string | null;
   applicantUsername: string | null;
 }
 
@@ -145,6 +146,10 @@ export const addDays = (date: string, days: number) => {
 // 오늘 한국 날짜 "YYYY-MM-DD"
 export const seoulToday = () => SEOUL_DATE_FORMAT.format(new Date());
 
+// ISO 시각의 한국 날짜 "YYYY-MM-DD"
+export const toSeoulDate = (value: string) =>
+  SEOUL_DATE_FORMAT.format(new Date(value));
+
 // 고른 날짜(한국 시각) 시작일 0시부터 끝 날짜 다음 날 0시 전까지.
 // 날짜가 잘못됐거나 순서가 뒤집혔거나 31일을 넘으면 null (서버가 400으로 막는 조건)
 export function createDateRange(fromDate: string, toDate: string) {
@@ -202,6 +207,8 @@ function toUsageLog(response: UsageLogResponse): UsageLog {
     durationMs: response.durationMs,
     projectId: toIdText(response.projectId),
     userId: toIdText(response.userId),
+    projectName: response.projectName,
+    applicantName: response.applicantName,
     keyPrefix: response.keyPrefix,
     errorCode: response.errorCode,
     accessLevel: response.accessLevel,
@@ -218,8 +225,6 @@ export async function fetchUsageLog(
   );
   return {
     ...toUsageLog(response),
-    projectName: response.projectName,
-    applicantName: response.applicantName,
     applicantUsername: response.applicantUsername,
   };
 }

@@ -24,8 +24,10 @@ import {
   createDateRange,
   createUsageLogRange,
   seoulToday,
+  toSeoulDate,
   fetchUsageLogs,
   usageLogErrorMessage,
+  type UsageLog,
   type UsageLogPage,
   type UsageLogQuery,
 } from "./usage-log-content";
@@ -37,6 +39,7 @@ import {
   IdField,
   IdInput,
   EmptyCell,
+  FilterNameButton,
   FilterBar,
   FilterSelect,
   FilterSelectBox,
@@ -63,6 +66,10 @@ const withCurrentRange = (query: UsageLogQuery): UsageLogQuery => {
 // 프로젝트 · 신청자 번호 입력. 앞뒤 공백과 앞의 #는 허용 (서버 id는 Long이라 18자리까지)
 const ID_PATTERN = "\\s*#?\\s*[0-9]{1,18}\\s*";
 const toIdFilter = (value: string) => value.replace(/[\s#]/g, "");
+
+// 목록의 프로젝트 · 신청자 칸. 이름이 없으면(삭제 · 탈퇴) 번호에 표시를 붙임
+const nameOrId = (name: string | null, id: string) =>
+  name ?? `#${id} (삭제됨)`;
 
 export default function UsageLogPage() {
   const router = useRouter();
@@ -202,6 +209,52 @@ export default function UsageLogPage() {
 
   const goPage = (page: number) => setQuery((prev) => ({ ...prev, page }));
 
+  // 목록의 프로젝트 · 신청자 이름을 누르면 그 번호로 바로 거름. 다른 조건은 지금 적용된 그대로 둠.
+  // 검색하지 않고 바꿔 둔 입력칸은 적용된 조건으로 되돌려, 보이는 조건과 결과가 같게 함
+  const filterBy = (key: "projectId" | "userId", id: string) => {
+    const next = { ...withCurrentRange(query), [key]: id, page: 0 };
+    setPeriodFilter(next.period);
+    if (next.period === CUSTOM_PERIOD) {
+      // to는 끝 날짜 다음 날 0시라 하루 빼서 끝 날짜로 씀
+      setFromDate(toSeoulDate(next.from));
+      setToDate(addDays(toSeoulDate(next.to), -1));
+    }
+    setMethodFilter(next.method);
+    setStatusFilter(next.status);
+    setApiSearch(next.api);
+    setFieldFilter(next.field);
+    setLevelFilter(next.level);
+    setProjectIdInput(next.projectId);
+    setUserIdInput(next.userId);
+    setQuery(next);
+  };
+
+  // 이름 칸. 누르면 거르고, 행의 상세 이동은 버튼이라 일어나지 않음
+  const nameCell = (
+    log: UsageLog,
+    key: "projectId" | "userId",
+    label: string,
+  ) => {
+    const id = log[key];
+    if (!id) return <td>—</td>;
+    const name = nameOrId(
+      key === "projectId" ? log.projectName : log.applicantName,
+      id,
+    );
+    return (
+      <td>
+        <FilterNameButton
+          type="button"
+          title={`${name} · ${label} #${id}의 기록만 보기`}
+          aria-label={`${name} · ${label}의 기록만 보기`}
+          onClick={() => filterBy(key, id)}
+        >
+          {name}
+        </FilterNameButton>
+      </td>
+    );
+  };
+
   return (
     <UsagePage>
       <PageHead>
@@ -209,7 +262,8 @@ export default function UsageLogPage() {
         <PageDescription>
           API를 호출할 때마다 남는 기록입니다. 호출 시각, 메서드, 경로, 응답
           코드, 응답 시간을 최신순으로 보고, API 경로, 분야, 단계, 프로젝트 ·
-          신청자 번호로 찾을 수 있습니다.
+          신청자 번호로 찾을 수 있습니다. 목록의 프로젝트 · 신청자 이름을 눌러도
+          그 기록만 봅니다.
         </PageDescription>
       </PageHead>
 
@@ -340,7 +394,7 @@ export default function UsageLogPage() {
             상세 조건
             {detailCount > 0 && ` (${detailCount})`}
           </SearchButton>
-          {/* 서버는 번호로만 거름. 목록에 "#12"로 보이니 앞의 #는 붙여도 됨 */}
+          {/* 서버는 번호로만 거름. 목록 이름을 누르면 번호가 채워지고, 직접 넣을 때 앞의 #는 붙여도 됨 */}
           {detailOpen && (
             <>
               <IdField>
@@ -418,9 +472,9 @@ export default function UsageLogPage() {
                   <Status ok={log.status < 400}>{log.status}</Status>
                 </td>
                 <td>{log.durationMs}ms</td>
-                <td>{log.projectId ? `#${log.projectId}` : "—"}</td>
+                {nameCell(log, "projectId", "프로젝트")}
                 <td>{log.keyPrefix ? `${log.keyPrefix}•••` : "—"}</td>
-                <td>{log.userId ? `#${log.userId}` : "—"}</td>
+                {nameCell(log, "userId", "신청자")}
               </LinkRow>
             ))}
             {rows.length === 0 && (
