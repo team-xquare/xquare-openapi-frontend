@@ -448,6 +448,16 @@ export const TimetableTable = styled.table`
   td {
     height: 65px;
   }
+
+  /* 긴 과목명은 자르지 않고 칸 안에서 줄바꿈함 (칸 높이가 늘어남).
+     한글은 띄어쓰기에서 나누고, 칸보다 긴 낱말은 중간에서 나눔 */
+  td {
+    line-height: normal;
+    overflow-wrap: anywhere;
+    padding: 8px 16px;
+    white-space: normal;
+    word-break: keep-all;
+  }
 `;
 
 export const TimetableDate = styled.span`
