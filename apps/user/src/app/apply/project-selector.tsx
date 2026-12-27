@@ -233,10 +233,10 @@ export function ProjectSelector({
         setProjects(
           remoteProjects.map((project) => ({
             name: project.name,
-            description: project.apiKey
+            description: project.keyIssued
               ? "키 있음 · 신청 분야 사용 가능"
               : "키 없음 · 분야 신청 필요",
-            hasApiKey: Boolean(project.apiKey),
+            hasApiKey: project.keyIssued,
             projectId: project.projectId,
             serviceUrl: project.serviceUrl ?? undefined,
           })),
@@ -247,7 +247,7 @@ export function ProjectSelector({
         if (selectedProject) {
           onChangeRef.current(
             selectedProject.name,
-            Boolean(selectedProject.apiKey),
+            selectedProject.keyIssued,
             selectedProject.projectId,
             selectedProject.serviceUrl ?? undefined,
           );

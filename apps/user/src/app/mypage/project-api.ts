@@ -21,7 +21,9 @@ export interface Project {
   projectId?: number;
   name: string;
   serviceUrl?: string | null;
-  apiKey: string;
+  keyIssued: boolean;
+  // 키 앞부분 (예: xq_ab12cd34…). 키 원문은 발급할 때만 받으므로 앞부분만 보여 줌
+  keyPrefix: string | null;
   issuedAt: string;
   expiresAt: string;
   areas: Area[];
@@ -40,6 +42,8 @@ interface ProjectSummaryResponse {
   projectId: number;
   name: string;
   keyIssued: boolean;
+  // 키 앞 11글자. 키가 없으면 null
+  keyPrefix: string | null;
   issuedAt: string | null;
   expiresAt: string | null;
   fields: ProjectFieldResponse[];
@@ -115,7 +119,9 @@ const toProject = (response: ProjectDetailResponse): Project => ({
   projectId: response.projectId,
   name: response.name,
   serviceUrl: response.serviceUrl,
-  apiKey: response.keyIssued ? "발급된 API 키" : "",
+  keyIssued: response.keyIssued,
+  keyPrefix:
+    response.keyIssued && response.keyPrefix ? `${response.keyPrefix}…` : null,
   issuedAt: formatDateTime(response.issuedAt),
   expiresAt: formatExpiresAt(response.expiresAt),
   areas: response.fields.map((field) => ({
