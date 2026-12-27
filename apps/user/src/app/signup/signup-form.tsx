@@ -48,6 +48,9 @@ const DEFAULT_ERROR_MESSAGE =
 const VERIFY_EXPIRED_MESSAGE =
   "이메일 인증 시간이 지났습니다. 인증코드를 다시 받아주세요.";
 const EMAIL_TAKEN_MESSAGE = "이미 가입된 이메일입니다. 로그인하러 가기";
+// 1단계에서는 바로 아래에 로그인 링크가 있어 문구만 보여 줌
+const EMAIL_TAKEN_AT_SEND_MESSAGE =
+  "이미 가입된 이메일입니다. 아래에서 로그인해주세요.";
 const RESENT_MESSAGE = "인증코드를 다시 보냈습니다.";
 // 계정은 만들어졌는데 브라우저에 로그인 정보를 저장하지 못한 경우
 const SIGNED_UP_LOGIN_MESSAGE = "가입은 완료됐습니다. 로그인하러 가기";
@@ -251,7 +254,11 @@ export function SignupForm() {
     runAttempt(
       action,
       async (signal) => {
-        await api.auth.sendEmailOtp({ email: form.email }, { signal });
+        // 이미 가입된 이메일이면 서버가 코드를 보내기 전에 409로 알려 줌
+        await api.auth.sendEmailOtp(
+          { email: form.email, purpose: "SIGNUP" },
+          { signal },
+        );
         if (signal.aborted) return;
         setShowVerifyInput(true);
         if (action === "resend") {
@@ -260,10 +267,19 @@ export function SignupForm() {
         }
       },
       // 처음 보낼 때는 이메일 칸에, 다시 보낼 때는 인증코드 칸에 (너무 자주 요청 등)
-      (error) =>
+      (error) => {
+        if (
+          action === "send" &&
+          error instanceof ApiError &&
+          error.code === "EMAIL_ALREADY_EXISTS"
+        ) {
+          setServerErrors({ email: EMAIL_TAKEN_AT_SEND_MESSAGE });
+          return;
+        }
         setServerErrors({
           [action === "send" ? "email" : "verifyCode"]: messageOf(error),
-        }),
+        });
+      },
     );
 
   const verifyCode = () =>
@@ -324,6 +340,7 @@ export function SignupForm() {
           return;
         }
 
+        // 인증코드를 보낼 때 이미 걸러 내지만, 그사이 같은 이메일로 가입된 경우
         if (code === "EMAIL_ALREADY_EXISTS") {
           setLoginLinkShown(true);
           setServerErrors({ passwordCheck: EMAIL_TAKEN_MESSAGE });
