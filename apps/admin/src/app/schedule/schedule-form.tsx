@@ -27,6 +27,7 @@ import {
   SCHEDULE_CONTENT_MAX_LENGTH,
   SCHEDULE_MAX_SPAN_DAYS,
   SCHEDULE_TITLE_MAX_LENGTH,
+  scheduleErrorMessage,
   spanDays,
   toListMonth,
   toSchedule,
@@ -210,7 +211,7 @@ export function ScheduleForm({
       }
     } catch (saveError) {
       if (isAbortError(saveError) || request.signal.aborted) return;
-      setError(errorMessage(saveError, "일정을 저장하지 못했습니다."));
+      setError(scheduleErrorMessage(saveError, "일정을 저장하지 못했습니다."));
     } finally {
       if (requestRef.current === request) {
         requestRef.current = null;
@@ -443,8 +444,9 @@ export function ScheduleEditForm({ id }: { id: string }) {
     return () => setSchedule(null);
   }, []);
 
-  // 같은 일정을 다시 불러와도 입력 중인 폼이 초기화되지 않도록 불러온 내용으로 폼을 구분
-  if (schedule && !loadError) {
+  // 같은 일정을 다시 불러와도 입력 중인 폼이 초기화되지 않도록 불러온 내용으로 폼을 구분.
+  // 나이스 일정은 서버가 수정을 막으므로(409) 폼 대신 안내만 보여 줌
+  if (schedule && !loadError && schedule.source === "SCHOOL") {
     return (
       <ScheduleForm
         key={`${schedule.id}-${schedule.date}-${schedule.endDate}-${schedule.title}-${schedule.description ?? ""}`}
@@ -460,7 +462,16 @@ export function ScheduleEditForm({ id }: { id: string }) {
           <PageTitle>학사 일정 수정</PageTitle>
         </PageHeading>
       </PageHead>
-      {loadError ? (
+      {schedule?.source === "NEIS" && !loadError ? (
+        <LoadStatus role="status">
+          <p>나이스에서 가져온 일정은 수정할 수 없습니다.</p>
+          <ActionGroup>
+            <PrimaryLink href={withScheduleView("/schedule", view)}>
+              목록으로
+            </PrimaryLink>
+          </ActionGroup>
+        </LoadStatus>
+      ) : loadError ? (
         <LoadStatus role="alert">
           <p>{loadError.message}</p>
           <ActionGroup>

@@ -181,6 +181,20 @@ export const ScheduleTable = styled.table`
   }
 `;
 
+// 제목 칸. 긴 제목은 말줄임하고 나이스 태그는 끝까지 보이게 함
+export const TitleCell = styled.span`
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+`;
+
+export const TitleText = styled.span`
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+`;
+
 // 조회 조건 줄 오른쪽 끝의 리스트 · 캘린더 전환
 export const ViewSwitch = styled.div`
   display: flex;
@@ -342,6 +356,12 @@ export const ScheduleBar = styled(Link)`
   padding: 0 8px;
   /* 뒤에 오는 날짜 칸보다 위에 놓음 */
   z-index: 1;
+
+  /* 나이스 일정은 배경 없이 테두리만 둬서 학교 일정과 구분 */
+  &[data-neis] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px ${Xquare_theme.borderStrong};
+  }
 
   &[data-continues-before] {
     border-bottom-left-radius: 0;

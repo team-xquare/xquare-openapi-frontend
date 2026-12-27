@@ -1,3 +1,5 @@
+import { ApiError } from "@xquare/api";
+import { errorMessage } from "@/lib/api-error";
 import type { ScheduleResponse } from "@/lib/schedules-api";
 import { getMonthDates, getWeekday } from "./meal-content";
 
@@ -15,6 +17,8 @@ export interface Schedule {
   endDate: string;
   title: string;
   description?: string;
+  // NEIS: 나이스에서 받아온 일정(보기만 함), SCHOOL: 학교가 등록한 일정(수정 · 삭제 가능)
+  source: ScheduleResponse["source"];
 }
 
 export interface Month {
@@ -22,9 +26,11 @@ export interface Month {
   month: number;
 }
 
-// 나이스에서 받아온 일정(source NEIS)은 이 화면에서 고치지 않으므로 학교가 등록한 일정만 씀
-export const isSchoolSchedule = (response: ScheduleResponse) =>
-  response.source === "SCHOOL";
+// 나이스 일정을 고치거나 지우면 서버가 409 NEIS_SCHEDULE_NOT_EDITABLE로 거절함
+export const scheduleErrorMessage = (error: unknown, fallback: string) =>
+  error instanceof ApiError && error.code === "NEIS_SCHEDULE_NOT_EDITABLE"
+    ? "나이스에서 가져온 일정은 수정·삭제할 수 없습니다."
+    : errorMessage(error, fallback);
 
 export const toSchedule = (response: ScheduleResponse): Schedule => ({
   id: String(response.id),
@@ -32,6 +38,7 @@ export const toSchedule = (response: ScheduleResponse): Schedule => ({
   endDate: response.endDate ?? response.date,
   title: response.title,
   description: response.content || undefined,
+  source: response.source,
 });
 
 // 12/4 ~ 12/6 같은 기간. 하루짜리는 한 날짜만

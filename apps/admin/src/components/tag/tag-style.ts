@@ -7,7 +7,8 @@ export type TagTone =
   | "restricted"
   | "approved"
   | "pending"
-  | "rejected";
+  | "rejected"
+  | "neis";
 
 // 테두리는 글자색을 옅게(라이트 40%) 써서 글자보다 튀지 않게 함
 const tone = (text: string, border: string) => ({ text, border });
@@ -26,6 +27,8 @@ const TAG_TONES: Record<TagTone, { text: string; border: string }> = {
   approved: GREEN,
   pending: ORANGE,
   rejected: RED,
+  // 나이스에서 받아온 학사 일정
+  neis: GRAY,
 };
 
 export const Tag = styled.span<{ $tone: TagTone }>`

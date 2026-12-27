@@ -89,7 +89,8 @@ export function ScheduleCalendar({
                           toMonthKey(month),
                         )}
                         title={schedule.title}
-                        aria-label={`${schedule.title}, ${toSpokenPeriod(schedule)}`}
+                        aria-label={`${schedule.title}${schedule.source === "NEIS" ? ", 나이스 일정" : ""}, ${toSpokenPeriod(schedule)}`}
+                        data-neis={schedule.source === "NEIS" || undefined}
                         data-continues-before={continuesBefore || undefined}
                         data-continues-after={continuesAfter || undefined}
                         // 1행은 날짜 숫자

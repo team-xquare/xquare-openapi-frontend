@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ModalError } from "@/components/request-status/request-status-style";
-import { errorMessage, isAbortError, isNotFoundError } from "@/lib/api-error";
+import { isAbortError, isNotFoundError } from "@/lib/api-error";
 import { deleteSchedule } from "@/lib/schedules-api";
-import type { Schedule } from "../schedule-content";
+import { scheduleErrorMessage, type Schedule } from "../schedule-content";
 import {
   ModalActions,
   ModalCancelButton,
@@ -55,7 +55,7 @@ export function DeleteScheduleModal({
       if (isAbortError(deleteError) || request.signal.aborted) return;
       // 이미 지워진 일정(404)은 지운 것과 같으므로 목록에서 빼고 닫음
       if (!isNotFoundError(deleteError)) {
-        setError(errorMessage(deleteError, "일정을 삭제하지 못했습니다."));
+        setError(scheduleErrorMessage(deleteError, "일정을 삭제하지 못했습니다."));
         setDeleting(false);
         requestRef.current = null;
         return;
