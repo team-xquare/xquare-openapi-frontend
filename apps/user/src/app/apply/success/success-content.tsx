@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { notFound, useSearchParams } from "next/navigation";
 import { consumeApplySuccessResult, readAppliedPurpose } from "./result";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import {
   SuccessPage,
   SuccessTitle,
@@ -42,6 +43,27 @@ export function ApplySuccessContent() {
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
     "idle",
   );
+
+  // 새 키를 복사하기 전에 화면을 나가려 하면 확인을 받음. 키 전체는 이 화면에서만 보임
+  const { leaveModal } = useLeaveGuard(null, "/mypage", {
+    active: apiKey !== null && copyStatus !== "copied",
+    title: "API 키를 아직 복사하지 않았습니다",
+    description:
+      "이 화면을 나가면 키 전체를 다시 볼 수 없습니다. 잃어버리면 마이페이지에서 재발급해야 합니다.",
+    cancelLabel: "머무르기",
+  });
+
+  // 키를 직접 선택해 복사해도 복사한 것으로 봄
+  useEffect(() => {
+    if (!apiKey || copyStatus === "copied") return;
+    const handleCopy = () => {
+      if (window.getSelection()?.toString().includes(apiKey)) {
+        setCopyStatus("copied");
+      }
+    };
+    document.addEventListener("copy", handleCopy);
+    return () => document.removeEventListener("copy", handleCopy);
+  }, [apiKey, copyStatus]);
 
   const copyKey = async () => {
     if (!apiKey) return;
@@ -150,6 +172,7 @@ export function ApplySuccessContent() {
             문서로 돌아가기
           </SecondaryLink>
         </SuccessActions>
+        {leaveModal}
       </SuccessPage>
     );
   }
@@ -252,6 +275,7 @@ export function ApplySuccessContent() {
             문서로 돌아가기
           </SecondaryLink>
         </SuccessActions>
+        {leaveModal}
       </SuccessPage>
     );
   }

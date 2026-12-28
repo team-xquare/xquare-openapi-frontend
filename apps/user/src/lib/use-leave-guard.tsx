@@ -40,8 +40,18 @@ export function allowUnload() {
  * - 뒤로 가기: 같은 주소의 기록을 하나 덧붙여 두고, 거기서 빠져나오면 확인 창.
  *   앞에 화면이 없으면(새 탭) fallbackHref로 감
  * - 신청한 뒤 이동은 leave(href)로 해서 확인 없이 나가고 덧붙인 기록을 남기지 않음
+ * - options.active를 주면 입력값 대신 그 값으로 확인을 받을지 정함. 확인 창 문구도 바꿀 수 있음
  */
-export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
+export function useLeaveGuard(
+  snapshot: unknown,
+  fallbackHref: string,
+  options?: {
+    active?: boolean;
+    title?: string;
+    description?: string;
+    cancelLabel?: string;
+  },
+) {
   const router = useRouter();
   const current = JSON.stringify(snapshot);
   // 작성 중인지 견줄 값. 처음 값, 숨겨졌다 다시 보일 때 지금 값으로 맞춤
@@ -51,7 +61,7 @@ export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
     setRebase(false);
     setBaseline(current);
   }
-  const isDirty = !rebase && current !== baseline;
+  const isDirty = options?.active ?? (!rebase && current !== baseline);
   // 확인 창에서 나가기를 누르면 갈 주소나 할 일. null이면 창이 닫혀 있음
   const [pendingLeave, setPendingLeave] = useState<
     string | (() => void) | null
@@ -194,10 +204,12 @@ export function useLeaveGuard(snapshot: unknown, fallbackHref: string) {
 
   const leaveModal = pendingLeave && (
     <Modal
-      title="작성 중인 내용이 있습니다"
-      description="이 화면을 나가면 입력한 내용이 사라집니다."
+      title={options?.title ?? "작성 중인 내용이 있습니다"}
+      description={
+        options?.description ?? "이 화면을 나가면 입력한 내용이 사라집니다."
+      }
       confirmLabel="나가기"
-      cancelLabel="계속 작성"
+      cancelLabel={options?.cancelLabel ?? "계속 작성"}
       onConfirm={() => {
         if (typeof pendingLeave === "string") leave(pendingLeave);
         else pendingLeave();
