@@ -203,7 +203,7 @@ export function TimetableCard() {
                     return (
                       <td key={day}>
                         {subject ? (
-                          <LessonSubject>{subject}</LessonSubject>
+                          <LessonSubject title={subject}>{subject}</LessonSubject>
                         ) : (
                           <NoLesson>
                             <span aria-hidden="true">—</span>
