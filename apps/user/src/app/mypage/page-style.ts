@@ -204,7 +204,13 @@ export const FieldMeta = styled.div`
 export const ProjectTableWrap = styled.div`
   margin-top: 14px;
   overflow-x: auto;
+  /* 표는 화면 폭이 아니라 카드 안에서 쓸 수 있는 폭에 맞춰 모양을 바꿈 */
+  container-type: inline-size;
 `;
+
+// 이 폭보다 좁으면 표의 한 줄을 카드처럼 쌓아서 옆으로 밀지 않고 다 보이게 함
+const STACKED_TABLE = "@container (max-width: 799px)";
+
 
 export const ProjectTable = styled.table`
   border: 1px solid ${Xquare_theme.border};
@@ -212,12 +218,40 @@ export const ProjectTable = styled.table`
   border-radius: 8px;
   border-spacing: 0;
   font-size: 15px;
-  min-width: 860px;
   overflow: hidden;
   width: 100%;
+
+  ${STACKED_TABLE} {
+    display: block;
+
+    tbody {
+      display: block;
+    }
+    /* 열 제목은 화면에서만 숨기고 화면 읽기 프로그램에는 남김 */
+    thead {
+      clip-path: inset(50%);
+      height: 1px;
+      overflow: hidden;
+      position: absolute;
+      width: 1px;
+    }
+  }
 `;
 
-export const TableRow = styled.tr``;
+export const TableRow = styled.tr`
+  ${STACKED_TABLE} {
+    border-bottom: 1px solid ${Xquare_theme.border};
+    column-gap: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 14px 16px;
+    row-gap: 8px;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+`;
 
 export const TableHeader = styled.th`
   background: ${Xquare_theme.surface};
@@ -235,10 +269,11 @@ export const TableCell = styled.td`
   vertical-align: middle;
 
   &:first-child {
-    min-width: 210px;
+    min-width: 170px;
   }
-  &:nth-child(3) {
-    min-width: 310px;
+  /* 날짜가 하이픈에서 끊기지 않게 함 */
+  &:nth-child(4) {
+    white-space: nowrap;
   }
   &:last-child {
     white-space: nowrap;
@@ -248,6 +283,35 @@ export const TableCell = styled.td`
   }
   code {
     font-size: 14px;
+  }
+
+  ${STACKED_TABLE} {
+    border-bottom: 0;
+    grid-column: 1 / -1;
+    padding: 0;
+
+    /* 분야 이름과 상태 태그는 첫 줄에 나란히 */
+    &:first-child {
+      grid-column: 1;
+      min-width: 0;
+    }
+    &:nth-child(2) {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      white-space: nowrap;
+    }
+    /* 열 제목이 없어 날짜가 무엇인지 알 수 있게 붙임 */
+    &:nth-child(4) {
+      color: ${Xquare_theme.textGray};
+    }
+    &:nth-child(4)::before {
+      content: "신청 ";
+    }
+    /* 관리할 것이 없는 줄(만료 · 신청서 없는 분야)은 빈칸을 두지 않음 */
+    &:empty {
+      display: none;
+    }
   }
 `;
 
