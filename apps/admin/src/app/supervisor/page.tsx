@@ -53,6 +53,7 @@ import {
 } from "./page-style";
 import { TableScroll } from "../../components/table-scroll/table-scroll-style";
 import { useTeacherChoices } from "./use-teacher-choices";
+import { BulkLink, BulkNotice, HeadActions } from "@/components/bulk-paste";
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 
@@ -161,8 +162,12 @@ export default function SupervisorListPage() {
             날짜 한 건에 층별 감독 교직원을 함께 배정합니다.
           </PageDescription>
         </PageHeading>
-        <PrimaryLink href="/supervisor/new">배정 등록</PrimaryLink>
+        <HeadActions>
+          <BulkLink href="/supervisor/bulk">일괄 등록</BulkLink>
+          <PrimaryLink href="/supervisor/new">배정 등록</PrimaryLink>
+        </HeadActions>
       </PageHead>
+      <BulkNotice listPath="/supervisor" />
 
       <FilterBar role="search" aria-label="자습감독 배정 조회" onSubmit={handleSearch}>
         <SelectBox width={140}>
