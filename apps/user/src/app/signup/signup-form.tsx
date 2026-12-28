@@ -51,6 +51,8 @@ const EMAIL_TAKEN_MESSAGE = "이미 가입된 이메일입니다. 로그인하�
 // 1단계에서는 바로 아래에 로그인 링크가 있어 문구만 보여 줌
 const EMAIL_TAKEN_AT_SEND_MESSAGE =
   "이미 가입된 이메일입니다. 아래에서 로그인해주세요.";
+const EMAIL_TAKEN_AT_RESEND_MESSAGE =
+  "이미 가입된 이메일입니다. 이메일을 바꾸거나 로그인해주세요.";
 const RESENT_MESSAGE = "인증코드를 다시 보냈습니다.";
 // 계정은 만들어졌는데 브라우저에 로그인 정보를 저장하지 못한 경우
 const SIGNED_UP_LOGIN_MESSAGE = "가입은 완료됐습니다. 로그인하러 가기";
@@ -268,12 +270,18 @@ export function SignupForm() {
       },
       // 처음 보낼 때는 이메일 칸에, 다시 보낼 때는 인증코드 칸에 (너무 자주 요청 등)
       (error) => {
+        // 가입된 이메일은 인증코드가 아니라 이메일 문제라 다시 보낼 때도 이메일 칸에 알림
+        // (다시 보낼 때는 아래 로그인 링크 대신 이메일 바꾸기가 있음)
         if (
-          action === "send" &&
           error instanceof ApiError &&
           error.code === "EMAIL_ALREADY_EXISTS"
         ) {
-          setServerErrors({ email: EMAIL_TAKEN_AT_SEND_MESSAGE });
+          setServerErrors({
+            email:
+              action === "send"
+                ? EMAIL_TAKEN_AT_SEND_MESSAGE
+                : EMAIL_TAKEN_AT_RESEND_MESSAGE,
+          });
           return;
         }
         setServerErrors({

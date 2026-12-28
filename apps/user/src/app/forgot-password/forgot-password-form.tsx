@@ -272,12 +272,9 @@ export function ForgotPasswordForm() {
         }
       },
       // 처음 보낼 때는 이메일 칸에, 다시 보낼 때는 인증코드 칸에 (너무 자주 요청 등)
+      // 가입되지 않은 이메일은 다시 보낼 때도 회원가입 안내로 보여 줌
       (error) => {
-        if (
-          action === "send" &&
-          error instanceof ApiError &&
-          error.code === "USER_NOT_FOUND"
-        ) {
+        if (error instanceof ApiError && error.code === "USER_NOT_FOUND") {
           setIsNotRegistered(true);
           return;
         }
