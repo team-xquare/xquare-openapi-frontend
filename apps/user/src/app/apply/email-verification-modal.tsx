@@ -171,16 +171,17 @@ export function EmailVerificationModal({
 
   const handleVerify = async () => {
     const retryToken = verifiedTokenRef.current;
+    // Enter를 빠르게 두 번 눌러도 확인 요청은 하나만 보냄
     if (
       !isCodeSent ||
       isVerifying ||
+      verifyAttemptRef.current ||
       (!retryToken && (code.length !== 6 || secondsLeft === 0))
     ) {
       return;
     }
 
     const attempt = new AbortController();
-    verifyAttemptRef.current?.abort();
     verifyAttemptRef.current = attempt;
     setIsVerifying(true);
     setVerifyError("");
@@ -260,6 +261,7 @@ export function EmailVerificationModal({
           inputMode="numeric"
           maxLength={6}
           pattern="[0-9]{6}"
+          form={`${id}-form`}
           placeholder="인증 코드 6자리"
           value={code}
           onChange={(event) => {
@@ -292,15 +294,22 @@ export function EmailVerificationModal({
       {verifyError && (
         <VerificationNotice role="alert">{verifyError}</VerificationNotice>
       )}
-      <ModalActions>
+      {/* 입력칸이 form 속성으로 이 폼에 묶여 있어 Enter로도 확인함 */}
+      <ModalActions
+        id={`${id}-form`}
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          void handleVerify();
+        }}
+      >
         <PrimaryButton
-          type="button"
+          type="submit"
           disabled={
             !isCodeSent ||
             isVerifying ||
             (!hasVerifiedToken && (code.length !== 6 || secondsLeft === 0))
           }
-          onClick={() => void handleVerify()}
         >
           {isVerifying
             ? "확인 중..."
@@ -308,7 +317,9 @@ export function EmailVerificationModal({
               ? "인증하고 재발급"
               : mode === "renew"
                 ? "인증하고 갱신"
-                : "인증하고 바로 사용"}
+                : category === "restricted"
+                  ? "인증하고 신청"
+                  : "인증하고 바로 사용"}
         </PrimaryButton>
         <SecondaryButton
           type="button"
