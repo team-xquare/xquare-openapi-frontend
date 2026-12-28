@@ -265,6 +265,8 @@ export function ForgotPasswordForm() {
           { signal },
         );
         if (signal.aborted) return;
+        // 다시 보내기에서 미가입이었다가 성공하면 그 안내를 지움
+        setIsNotRegistered(false);
         setShowVerifyInput(true);
         if (action === "resend") {
           setForm((prev) => ({ ...prev, verifyCode: "" }));
