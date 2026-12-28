@@ -1,8 +1,14 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { consumeApplySuccessResult } from "../../success/result";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
+import {
+  apiTestHref,
+  consumeApiTestKey,
+  handOffApiTestKey,
+} from "../../../api-test-content";
 import {
   ApiKeyPanel,
   ApiKeyValue,
@@ -40,9 +46,33 @@ export function MealApplySuccessContent() {
     const pad = (n: number) => String(n).padStart(2, "0");
     return `${issued.getFullYear()}-${pad(issued.getMonth() + 1)}-${pad(issued.getDate())}`;
   })();
+  const apiTestLink = apiTestHref("GET", "/meals");
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
     "idle",
   );
+
+  // 새 키를 복사하기 전에 화면을 나가려 하면 확인을 받음. 키 전체는 이 화면에서만 보임
+  const { leaveModal } = useLeaveGuard(null, "/mypage", {
+    active: apiKey !== null && copyStatus !== "copied",
+    title: "API 키를 아직 복사하지 않았습니다",
+    description:
+      "이 화면을 나가면 키 전체를 다시 볼 수 없습니다. 잃어버리면 마이페이지에서 재발급해야 합니다.",
+    cancelLabel: "머무르기",
+    // 링크를 눌러 넘겨 둔 키는 머무르면 지움
+    onStay: () => consumeApiTestKey(""),
+  });
+
+  // 키를 직접 선택해 복사해도 복사한 것으로 봄
+  useEffect(() => {
+    if (!apiKey || copyStatus === "copied") return;
+    const handleCopy = () => {
+      if (window.getSelection()?.toString().includes(apiKey)) {
+        setCopyStatus("copied");
+      }
+    };
+    document.addEventListener("copy", handleCopy);
+    return () => document.removeEventListener("copy", handleCopy);
+  }, [apiKey, copyStatus]);
 
   const copyKey = async () => {
     if (!apiKey) return;
@@ -132,10 +162,30 @@ export function MealApplySuccessContent() {
       </KeyNotice>
 
       <SuccessActions>
-        <PrimaryLink href="/api-test">API 테스트 하러가기</PrimaryLink>
+        <PrimaryLink
+          href={apiTestLink}
+          // 키를 API 테스트로 넘기므로 복사 확인 없이 이동
+          data-keeps-input=""
+          onClick={(event) => {
+            // 새 탭 · 새 창으로 열면 이 화면이 남으므로 키를 넘기지 않음
+            if (
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey ||
+              event.button !== 0
+            ) {
+              return;
+            }
+            if (apiKey) handOffApiTestKey(apiKey, apiTestLink);
+          }}
+        >
+          API 테스트 하러가기
+        </PrimaryLink>
         <SecondaryLink href="/mypage">내 신청 내역</SecondaryLink>
         <SecondaryLink href="/meal">문서로 돌아가기</SecondaryLink>
       </SuccessActions>
+      {leaveModal}
     </MealSuccessPage>
   );
 }
