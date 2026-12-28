@@ -1,8 +1,15 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { notFound, useSearchParams } from "next/navigation";
 import { consumeApplySuccessResult, readAppliedPurpose } from "./result";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
+import {
+  apiTestHref,
+  consumeApiTestKey,
+  handOffApiTestKey,
+  withRequiredQuery,
+} from "../../api-test-content";
 import {
   SuccessPage,
   SuccessTitle,
@@ -42,6 +49,29 @@ export function ApplySuccessContent() {
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
     "idle",
   );
+
+  // 새 키를 복사하기 전에 화면을 나가려 하면 확인을 받음. 키 전체는 이 화면에서만 보임
+  const { leaveModal } = useLeaveGuard(null, "/mypage", {
+    active: apiKey !== null && copyStatus !== "copied",
+    title: "API 키를 아직 복사하지 않았습니다",
+    description:
+      "이 화면을 나가면 키 전체를 다시 볼 수 없습니다. 잃어버리면 마이페이지에서 재발급해야 합니다.",
+    cancelLabel: "머무르기",
+    // 링크를 눌러 넘겨 둔 키는 머무르면 지움
+    onStay: () => consumeApiTestKey(""),
+  });
+
+  // 키를 직접 선택해 복사해도 복사한 것으로 봄
+  useEffect(() => {
+    if (!apiKey || copyStatus === "copied") return;
+    const handleCopy = () => {
+      if (window.getSelection()?.toString().includes(apiKey)) {
+        setCopyStatus("copied");
+      }
+    };
+    document.addEventListener("copy", handleCopy);
+    return () => document.removeEventListener("copy", handleCopy);
+  }, [apiKey, copyStatus]);
 
   const copyKey = async () => {
     if (!apiKey) return;
@@ -126,7 +156,7 @@ export function ApplySuccessContent() {
           </KeyPanel>
           <KeyNotice>
             {apiKey
-              ? "프로젝트의 첫 신청이라 키가 발급되었습니다. 이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관하고, 브라우저(프론트엔드) 코드에 넣으면 누구나 볼 수 있으니, 서버나 서버리스 함수를 거쳐 호출하세요. "
+              ? "프로젝트의 첫 신청이라 키가 발급되었습니다. 이 키는 지금만 전체가 표시되고, 마이페이지에서는 키 앞부분만 보입니다. 복사해 안전한 곳에 보관하고, 브라우저(프론트엔드) 코드에 넣으면 누구나 볼 수 있으니, 서버나 서버리스 함수를 거쳐 호출하세요. "
               : isResultLost
                 ? "새로고침하거나 다시 들어온 화면에서는 이번 신청의 키 발급 결과를 다시 볼 수 없습니다. 키 값은 발급할 때만 보이므로, 키를 잃어버렸다면 마이페이지에서 재발급하세요. "
                 : "새 키는 발급되지 않습니다. 이 프로젝트의 기존 키를 계속 사용합니다. "}
@@ -150,6 +180,7 @@ export function ApplySuccessContent() {
             문서로 돌아가기
           </SecondaryLink>
         </SuccessActions>
+        {leaveModal}
       </SuccessPage>
     );
   }
@@ -169,6 +200,12 @@ export function ApplySuccessContent() {
         : "일정 (GET /schedules, GET /schedules/{scheduleId})";
     // 이번에 승인된 분야만 표시 (프로젝트의 다른 승인 분야는 서버 연동 후)
     const availableAreas = label;
+    const apiTestLink = apiTestHref(
+      "GET",
+      withRequiredQuery(
+        isSupervisor ? "/study-supervisors" : isClub ? "/clubs" : "/schedules",
+      ),
+    );
     const lead = `${label} 분야 · 교내 · 자동 승인${isResultLost ? "" : isFirstKey ? " · 프로젝트 첫 신청 · API 키 발급" : " · 기존 키에 추가"}`;
 
     return (
@@ -229,7 +266,7 @@ export function ApplySuccessContent() {
           </KeyPanel>
           <KeyNotice>
             {apiKey
-              ? "이 키는 지금만 전체가 표시됩니다. 복사해 안전한 곳에 보관하고, 브라우저(프론트엔드) 코드에 넣으면 누구나 볼 수 있으니, 서버나 서버리스 함수를 거쳐 호출하세요. 이 프로젝트에서 다른 분야를 신청해도 이 키로 호출합니다."
+              ? "이 키는 지금만 전체가 표시되고, 마이페이지에서는 키 앞부분만 보입니다. 복사해 안전한 곳에 보관하고, 브라우저(프론트엔드) 코드에 넣으면 누구나 볼 수 있으니, 서버나 서버리스 함수를 거쳐 호출하세요. 이 프로젝트에서 다른 분야를 신청해도 이 키로 호출합니다."
               : isResultLost
                 ? "새로고침하거나 다시 들어온 화면에서는 이번 신청의 키 발급 결과를 다시 볼 수 없습니다. 키 값은 발급할 때만 보이므로, 키를 잃어버렸다면 마이페이지에서 재발급하세요."
                 : `새 키는 발급되지 않습니다. 이 프로젝트의 키로 ${label} API를 바로 호출할 수 있습니다. 키를 잃어버렸다면 마이페이지에서 재발급하세요.`}
@@ -244,7 +281,26 @@ export function ApplySuccessContent() {
         </section>
 
         <SuccessActions>
-          <PrimaryLink href="/api-test">API 테스트 하러가기</PrimaryLink>
+          <PrimaryLink
+            href={apiTestLink}
+            // 키를 API 테스트로 넘기므로 복사 확인 없이 이동
+            data-keeps-input=""
+            onClick={(event) => {
+              // 새 탭 · 새 창으로 열면 이 화면이 남으므로 키를 넘기지 않음
+              if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0
+              ) {
+                return;
+              }
+              if (apiKey) handOffApiTestKey(apiKey, apiTestLink);
+            }}
+          >
+            API 테스트 하러가기
+          </PrimaryLink>
           <SecondaryLink href="/mypage">내 신청 내역</SecondaryLink>
           <SecondaryLink
             href={isSupervisor ? "/supervisor" : isClub ? "/club" : "/schedule"}
@@ -252,6 +308,7 @@ export function ApplySuccessContent() {
             문서로 돌아가기
           </SecondaryLink>
         </SuccessActions>
+        {leaveModal}
       </SuccessPage>
     );
   }

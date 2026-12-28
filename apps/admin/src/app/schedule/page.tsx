@@ -14,6 +14,8 @@ import { CellStatus } from "@/components/request-status/request-status-style";
 import {
   LinkRow,
   RowActions,
+  RowActionsCell,
+  RowActionsHead,
   RowDeleteButton,
   RowEditLink,
   RowLink,
@@ -349,9 +351,9 @@ function ScheduleList() {
                     <th scope="col">날짜</th>
                     <th scope="col">제목</th>
                     <th scope="col">설명</th>
-                    <th scope="col">
+                    <RowActionsHead scope="col">
                       <VisuallyHidden>관리</VisuallyHidden>
-                    </th>
+                    </RowActionsHead>
                   </tr>
                 </thead>
                 <tbody>
@@ -380,7 +382,7 @@ function ScheduleList() {
                         </TitleCell>
                       </td>
                       <td title={schedule.description}>{schedule.description}</td>
-                      <td>
+                      <RowActionsCell>
                         {/* 나이스 일정은 서버가 수정 · 삭제를 막으므로 버튼을 두지 않음 */}
                         {schedule.source === "SCHOOL" && (
                           <RowActions>
@@ -399,7 +401,7 @@ function ScheduleList() {
                             </RowDeleteButton>
                           </RowActions>
                         )}
-                      </td>
+                      </RowActionsCell>
                     </LinkRow>
                   ))}
                   {scheduleStatus && (

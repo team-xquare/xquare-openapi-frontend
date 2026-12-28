@@ -5,6 +5,7 @@ import { NARROW } from "../../components/sidebar/sidebar-style";
 import {
   FormActions,
   NoticeTable,
+  PrimaryButton,
   SecondaryButton,
   TitleInput,
 } from "../notice/page-style";
@@ -249,3 +250,8 @@ export const MealFormActions = styled(FormActions)`
 
 // 수정 화면에서 그 날짜에 급식이 없을 때의 `급식 입력`. 보조 버튼과 같은 모양의 링크
 export const SecondaryLink = SecondaryButton.withComponent(Link);
+
+// 급식 없음 저장 확인 창의 확인 버튼. 지우는 동작이 아니라 Danger 대신 기본 버튼 색을 씀
+export const ModalConfirmButton = styled(PrimaryButton)`
+  font-size: 14px;
+`;

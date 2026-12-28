@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Tag } from "../../components/tag";
+import { apiTestHref, withRequiredQuery } from "../api-test-content";
 import {
   ActionButton,
   AddProjectButton,
@@ -11,6 +12,7 @@ import {
   DangerButton,
   FieldMeta,
   InfoText,
+  KeyPrefix,
   MyPageContainer,
   PageHeader,
   PageLead,
@@ -64,6 +66,7 @@ import {
   createProject,
   deleteProject,
   fetchProjects,
+  MAX_PROJECTS,
   type Area,
   type Level,
   type Project,
@@ -90,6 +93,23 @@ const FIELD_CATEGORIES: Record<string, string> = {
   TEACHER: "teacher",
   STUDY_SUPERVISOR: "supervisor",
   SUPERVISOR: "supervisor",
+};
+
+// [API 테스트]가 분야의 목록 API로 요청 칸을 채워 열도록 함. 모르는 분야는 그냥 API 테스트로 감
+const FIELD_API_TEST_PATHS: Record<string, string> = {
+  CLUB: "/clubs",
+  MEAL: "/meals",
+  SCHEDULE: "/schedules",
+  STUDENT: "/students",
+  TEACHER: "/teachers",
+  TIMETABLE: "/timetables",
+  STUDY_SUPERVISOR: "/study-supervisors",
+  SUPERVISOR: "/study-supervisors",
+};
+
+const apiTestHrefFor = (field: string) => {
+  const path = FIELD_API_TEST_PATHS[field];
+  return path ? apiTestHref("GET", withRequiredQuery(path)) : "/api-test";
 };
 
 // 신청서가 있는 분야(FIELD_CATEGORIES)만 부름. 시간표처럼 없는 분야는 다시 신청 링크를 두지 않음
@@ -168,6 +188,17 @@ export default function MyPage() {
   // 재발급 요청 순번. 더 나중에 시작한 재발급이 먼저 반영됐다면 늦게 온 이전 응답(폐기된 키)은 무시함
   const reissueSeqRef = useRef(0);
   const appliedReissueSeqRef = useRef(0);
+  // 만들어서 5개가 차면 버튼이 꺼져 포커스가 사라지므로, 창이 닫힌 뒤 제한 안내로 옮김
+  const limitNoteRef = useRef<HTMLParagraphElement>(null);
+  const focusLimitNoteRef = useRef(false);
+  const atProjectLimit =
+    !isLoading && !loadError && projects.length >= MAX_PROJECTS;
+
+  useEffect(() => {
+    if (isCreateOpen || !focusLimitNoteRef.current) return;
+    focusLimitNoteRef.current = false;
+    limitNoteRef.current?.focus();
+  }, [isCreateOpen, atProjectLimit]);
 
   const loadProjects = useCallback(() => {
     const controller = new AbortController();
@@ -263,18 +294,33 @@ export default function MyPage() {
           <ProjectStack>
             <ProjectSectionHeader>
               <SectionTitle id="projects-title">
-                내 프로젝트 {isLoading ? "" : `${projects.length}개`}
+                내 프로젝트
+                {isLoading ? "" : ` ${projects.length}/${MAX_PROJECTS}개`}
               </SectionTitle>
               <CardActions>
                 <AddProjectButton
                   type="button"
-                  disabled={isLoading || loadError}
+                  disabled={isLoading || loadError || atProjectLimit}
+                  aria-describedby={
+                    atProjectLimit ? "project-limit-note" : undefined
+                  }
                   onClick={() => setIsCreateOpen(true)}
                 >
                   + 프로젝트 만들기
                 </AddProjectButton>
               </CardActions>
             </ProjectSectionHeader>
+
+            {atProjectLimit && (
+              <EmptyProjectNote
+                id="project-limit-note"
+                ref={limitNoteRef}
+                tabIndex={-1}
+              >
+                프로젝트는 {MAX_PROJECTS}개까지 만들 수 있습니다. 새로 만들려면
+                쓰지 않는 프로젝트를 먼저 삭제해주세요.
+              </EmptyProjectNote>
+            )}
 
             {isLoading && (
               <EmptyProjectNote>프로젝트를 불러오는 중입니다.</EmptyProjectNote>
@@ -319,7 +365,7 @@ export default function MyPage() {
                       >
                         분야 추가
                       </ActionButton>
-                      {project.apiKey && (
+                      {project.keyIssued && (
                         <>
                           <ActionButton
                             type="button"
@@ -360,12 +406,22 @@ export default function MyPage() {
                     <FieldMeta>
                       <dt>API 키</dt>
                       <dd>
-                        {project.apiKey
-                          ? "발급됨 · 키 값은 발급할 때만 보입니다 (잃어버리면 키 재발급)"
-                          : "아직 없음 — 분야를 처음 신청하면 발급됩니다"}
+                        {project.keyIssued ? (
+                          <>
+                            {project.keyPrefix ? (
+                              <KeyPrefix>{project.keyPrefix}</KeyPrefix>
+                            ) : (
+                              "발급됨"
+                            )}{" "}
+                            · 키 전체는 발급 · 재발급할 때만 보입니다
+                            (잃어버리면 키 재발급)
+                          </>
+                        ) : (
+                          "아직 없음 — 분야를 처음 신청하면 발급됩니다"
+                        )}
                       </dd>
                     </FieldMeta>
-                    {project.apiKey && (
+                    {project.keyIssued && (
                       <>
                         <FieldMeta>
                           <dt>발급일</dt>
@@ -465,7 +521,7 @@ export default function MyPage() {
                                 {area.status === "approved" ? (
                                   // 키가 만료되면 호출할 수 없어 API 테스트 링크를 숨김
                                   !isExpired(project.expiresAt, today) && (
-                                    <TextLink href="/api-test">
+                                    <TextLink href={apiTestHrefFor(area.field)}>
                                       API 테스트
                                     </TextLink>
                                   )
@@ -517,12 +573,14 @@ export default function MyPage() {
             onClose={() => setIsCreateOpen(false)}
             onCreate={async (name) => {
               const created = await createProject({ name });
+              focusLimitNoteRef.current = projects.length + 1 >= MAX_PROJECTS;
               setProjects((current) => [
                 {
                   projectId: created.projectId,
                   name: created.name,
                   serviceUrl: created.serviceUrl,
-                  apiKey: "",
+                  keyIssued: false,
+                  keyPrefix: null,
                   issuedAt: created.issuedAt ?? "",
                   expiresAt: created.expiresAt ?? "",
                   areas: [],
@@ -536,7 +594,7 @@ export default function MyPage() {
         {addFieldProject && (
           <AddFieldModal
             projectName={addFieldProject.name}
-            hasApiKey={Boolean(addFieldProject.apiKey)}
+            hasApiKey={addFieldProject.keyIssued}
             areas={addFieldProject.areas.map((area) => ({
               field: area.field,
               status: area.status,
@@ -606,7 +664,8 @@ export default function MyPage() {
         {deletingProject && (
           <ProjectDeleteModal
             projectName={deletingProject.name}
-            hasApiKey={Boolean(deletingProject.apiKey)}
+            hasApiKey={deletingProject.keyIssued}
+            keyPrefix={deletingProject.keyPrefix}
             areas={deletingProject.areas.map((area) => area.name)}
             onClose={() => setDeletingProject(null)}
             onDelete={async () => {
@@ -634,6 +693,7 @@ export default function MyPage() {
         {reissueProject && (
           <ReissueConfirmModal
             projectName={reissueProject.name}
+            keyPrefix={reissueProject.keyPrefix}
             onClose={() => setReissueProject(null)}
             areas={reissueProject.areas.map((area) => area.name)}
             onConfirm={() => {
@@ -669,6 +729,7 @@ export default function MyPage() {
         {renewProject && (
           <RenewConfirmModal
             projectName={renewProject.name}
+            keyPrefix={renewProject.keyPrefix}
             expiresAt={
               renewProject.expiresAt
                 ? formatProjectExpiry(renewProject.expiresAt, today)
