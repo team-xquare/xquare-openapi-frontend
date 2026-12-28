@@ -50,8 +50,14 @@ export const TeacherPage = styled.div`
 export const PageHead = styled.header`
   align-items: flex-start;
   display: flex;
+  gap: 16px;
   justify-content: space-between;
   margin-bottom: 34px;
+
+  /* 등록 버튼 둘이 설명 자리를 좁혀 여러 줄로 꺾이지 않게 아래로 내림 (공지 목록과 같음) */
+  ${NARROW} {
+    flex-direction: column;
+  }
 `;
 
 export const Heading = styled.div`

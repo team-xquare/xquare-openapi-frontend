@@ -35,6 +35,7 @@ import {
   TEACHER_SUBJECT_LABELS,
   TEACHER_SUBJECT_NOTE,
   formatHomeroom,
+  validateTeacherValues,
 } from "./teacher-content";
 import {
   CancelLink,
@@ -174,10 +175,11 @@ export function TeacherForm({ teacher }: { teacher?: TeacherResponse }) {
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const keepGoing = !teacher && submitter?.dataset.continue === "true";
     // 공백만 넣은 칸은 required를 통과하므로 직접 알림
-    if (!name.trim() || !office.trim()) {
-      setNameError(name.trim() ? "" : "이름을 입력하세요.");
-      setOfficeError(office.trim() ? "" : "교무실을 입력하세요.");
-      (name.trim() ? officeInputRef : nameInputRef).current?.focus();
+    const invalid = validateTeacherValues({ name, office });
+    if (invalid.name || invalid.office) {
+      setNameError(invalid.name);
+      setOfficeError(invalid.office);
+      (invalid.name ? nameInputRef : officeInputRef).current?.focus();
       return;
     }
     if (!subject || !position) return;

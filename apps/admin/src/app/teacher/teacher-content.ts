@@ -1,4 +1,6 @@
 import {
+  TEACHER_NAME_MAX_LENGTH,
+  TEACHER_OFFICE_MAX_LENGTH,
   TEACHER_POSITIONS,
   TEACHER_SUBJECTS,
   type TeacherPosition,
@@ -28,6 +30,31 @@ export const TEACHER_SUBJECT_NOTE = TEACHER_SUBJECTS.map(
 export const TEACHER_POSITION_NOTE = TEACHER_POSITIONS.map(
   (position) => TEACHER_POSITION_LABELS[position],
 ).join(" · ");
+
+// 이름 · 교무실 칸의 서버 검증. 칸마다 틀린 이유, 맞으면 빈 문자열.
+// 등록 폼(공백만 넣은 칸)과 일괄 등록이 같이 씀
+export function validateTeacherValues({
+  name,
+  office,
+}: {
+  name: string;
+  office: string;
+}) {
+  const trimmedName = name.trim();
+  const trimmedOffice = office.trim();
+  return {
+    name: !trimmedName
+      ? "이름을 입력하세요."
+      : trimmedName.length > TEACHER_NAME_MAX_LENGTH
+        ? `이름은 ${TEACHER_NAME_MAX_LENGTH}자 이하로 입력하세요.`
+        : "",
+    office: !trimmedOffice
+      ? "교무실을 입력하세요."
+      : trimmedOffice.length > TEACHER_OFFICE_MAX_LENGTH
+        ? `교무실은 ${TEACHER_OFFICE_MAX_LENGTH}자 이하로 입력하세요.`
+        : "",
+  };
+}
 
 // 담임 학년 · 반 선택지. 서버는 반을 9반까지 받지만 기존 화면처럼 4반까지만 보여 줌
 export const TEACHER_GRADES = [1, 2, 3];
