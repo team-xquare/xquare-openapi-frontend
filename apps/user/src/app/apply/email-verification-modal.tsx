@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ApiError } from "@xquare/api";
 import { api } from "../../lib/api";
+import { formatWait } from "../../lib/resend-wait";
 import {
   ModalActions,
   ModalDialog,
@@ -23,10 +24,6 @@ import {
 const RESEND_COOLDOWN_SECONDS = 60;
 
 // 앞 3글자만 보여 줌. 아이디가 3글자 이하면 첫 글자만 보여 줌
-// 남은 시간이 60초를 넘으면 분 단위로 보여 줌
-const formatWait = (seconds: number) =>
-  seconds > 60 ? `${Math.ceil(seconds / 60)}분 후` : `${seconds}초 후`;
-
 const maskEmail = (email: string) => {
   const at = email.lastIndexOf("@");
   if (at < 1) return email;
