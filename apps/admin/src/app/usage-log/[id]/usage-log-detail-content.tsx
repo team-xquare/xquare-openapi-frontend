@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import { isAbortError, isNotFoundError } from "@/lib/api-error";
 import {
   ACCESS_LEVEL_LABELS,
+  USAGE_FIELD_LABELS,
   fetchUsageLog,
   usageLogErrorMessage,
   type UsageLogDetail,
@@ -18,6 +19,7 @@ import {
   DetailPage,
   DetailRow,
   EmptyValue,
+  InlineLink,
   PageDescription,
   PageHead,
   PageTitle,
@@ -136,11 +138,16 @@ export function UsageLogDetailContent({ id }: { id: string }) {
           </dd>
         </DetailRow>
         <DetailRow>
-          {/* 응답에 분야가 없어 단계만 보여 줌 */}
-          <dt>단계</dt>
+          <dt>분야 · 단계</dt>
           <dd>
-            {log.accessLevel
-              ? (ACCESS_LEVEL_LABELS[log.accessLevel] ?? log.accessLevel)
+            {log.field || log.accessLevel
+              ? [
+                  log.field && (USAGE_FIELD_LABELS[log.field] ?? log.field),
+                  log.accessLevel &&
+                    (ACCESS_LEVEL_LABELS[log.accessLevel] ?? log.accessLevel),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
               : EMPTY_VALUE}
           </dd>
         </DetailRow>
@@ -173,6 +180,19 @@ export function UsageLogDetailContent({ id }: { id: string }) {
         <DetailRow>
           <dt>신청자</dt>
           <dd>{orEmpty(applicant)}</dd>
+        </DetailRow>
+        <DetailRow>
+          {/* 이 프로젝트가 이 분야에 낸 활용신청. 분야가 없는 호출이나 신청이 없으면 비어 있음 */}
+          <dt>활용신청</dt>
+          <dd>
+            {log.applicationId ? (
+              <InlineLink href={`/apply/${log.applicationId}`}>
+                활용신청 #{log.applicationId} 보기
+              </InlineLink>
+            ) : (
+              EMPTY_VALUE
+            )}
+          </dd>
         </DetailRow>
       </DetailCard>
 

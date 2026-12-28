@@ -40,6 +40,7 @@ import {
   PageHead,
   PageTitle,
   RetryButton,
+  RowNote,
   SearchButton,
   SearchInput,
   TitleCount,
@@ -275,16 +276,22 @@ export default function ApplyListPage() {
           <tbody>
             {rows.map((application) => {
               const title = `${application.projectName} · ${fieldLabel(application.field)}`;
+              // 제목 아래 작은 글씨 한 줄. 반려된 신청은 반려 사유, 나머지는 사용 목적
+              const note =
+                application.status === "REJECTED" && application.rejectReason
+                  ? `반려 사유: ${application.rejectReason}`
+                  : application.purpose;
               return (
                 <LinkRow
                   key={application.id}
                   onClick={followRowLink}
                   onAuxClick={openRowLinkInNewTab}
                 >
-                  <td title={title}>
+                  <td title={note ? `${title}\n${note}` : title}>
                     <RowLink href={`/apply/${application.id}`} data-row-link>
                       {title}
                     </RowLink>
+                    {note && <RowNote>{note}</RowNote>}
                   </td>
                   <td>
                     <Tag $tone={TIER_TONES[application.tier]}>

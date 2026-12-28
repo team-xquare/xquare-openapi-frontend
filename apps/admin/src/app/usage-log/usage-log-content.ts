@@ -13,17 +13,22 @@ export interface UsageLog {
   // 아래 값은 없으면 null
   projectId: string | null;
   userId: string | null;
+  // 프로젝트 · 신청자가 삭제됐거나 탈퇴했으면 번호만 있고 이름은 null
+  projectName: string | null;
+  applicantName: string | null;
   keyPrefix: string | null;
   errorCode: string | null;
   // PUBLIC · SCHOOL · RESTRICTED
   accessLevel: string | null;
 }
 
-// 상세 조회 결과. 목록에 없는 프로젝트 · 신청자 이름이 더해짐
+// 상세 조회 결과. 목록에 없는 신청자 아이디 · 분야 · 활용신청 번호가 더해짐
 export interface UsageLogDetail extends UsageLog {
-  projectName: string | null;
-  applicantName: string | null;
   applicantUsername: string | null;
+  // 분야 조회 경로가 아니면 null
+  field: string | null;
+  // 이 프로젝트가 이 분야에 낸 활용신청. 없으면 null
+  applicationId: string | null;
 }
 
 export interface UsageLogPage {
@@ -42,7 +47,7 @@ export interface UsageLogQuery {
   from: string;
   to: string;
   method: string;
-  // "all" 또는 정확한 상태 코드
+  // "all", 정확한 상태 코드, 또는 STATUS_GROUP_LABELS의 묶음 (ERROR 등)
   status: string;
   // API 경로 일부 (예: "/notices"). 빈 문자열이면 거르지 않음
   api: string;
@@ -68,6 +73,8 @@ interface UsageLogResponse {
   durationMs: number;
   projectId: number | null;
   userId: number | null;
+  projectName: string | null;
+  applicantName: string | null;
   keyPrefix: string | null;
   errorCode: string | null;
   accessLevel: string | null;
@@ -75,9 +82,9 @@ interface UsageLogResponse {
 
 // 서버 상세 API 응답 (GET /admin/api-usage-logs/{logId})
 interface UsageLogDetailResponse extends UsageLogResponse {
-  projectName: string | null;
-  applicantName: string | null;
   applicantUsername: string | null;
+  field: string | null;
+  applicationId: number | null;
 }
 
 interface UsageLogListResponse {
@@ -108,6 +115,12 @@ export const ACCESS_LEVEL_LABELS: Record<string, string> = {
   PUBLIC: "공개",
   SCHOOL: "교내",
   RESTRICTED: "제한",
+};
+// 응답 코드 묶음 (서버 statusGroup). 정확한 코드 대신 범위로 거름
+export const STATUS_GROUP_LABELS: Record<string, string> = {
+  ERROR: "오류 전체",
+  CLIENT_ERROR: "4xx 전체",
+  SERVER_ERROR: "5xx 전체",
 };
 // 서버가 받는 가장 큰 page 값
 export const MAX_PAGE_INDEX = 1000;
@@ -144,6 +157,10 @@ export const addDays = (date: string, days: number) => {
 
 // 오늘 한국 날짜 "YYYY-MM-DD"
 export const seoulToday = () => SEOUL_DATE_FORMAT.format(new Date());
+
+// ISO 시각의 한국 날짜 "YYYY-MM-DD"
+export const toSeoulDate = (value: string) =>
+  SEOUL_DATE_FORMAT.format(new Date(value));
 
 // 고른 날짜(한국 시각) 시작일 0시부터 끝 날짜 다음 날 0시 전까지.
 // 날짜가 잘못됐거나 순서가 뒤집혔거나 31일을 넘으면 null (서버가 400으로 막는 조건)
@@ -202,6 +219,8 @@ function toUsageLog(response: UsageLogResponse): UsageLog {
     durationMs: response.durationMs,
     projectId: toIdText(response.projectId),
     userId: toIdText(response.userId),
+    projectName: response.projectName,
+    applicantName: response.applicantName,
     keyPrefix: response.keyPrefix,
     errorCode: response.errorCode,
     accessLevel: response.accessLevel,
@@ -218,9 +237,9 @@ export async function fetchUsageLog(
   );
   return {
     ...toUsageLog(response),
-    projectName: response.projectName,
-    applicantName: response.applicantName,
     applicantUsername: response.applicantUsername,
+    field: response.field,
+    applicationId: toIdText(response.applicationId),
   };
 }
 
@@ -242,7 +261,11 @@ export async function fetchUsageLogs(
     size: String(PAGE_SIZE),
   });
   if (query.method !== "all") params.set("method", query.method);
-  if (query.status !== "all") params.set("status", query.status);
+  if (Object.hasOwn(STATUS_GROUP_LABELS, query.status)) {
+    params.set("statusGroup", query.status);
+  } else if (query.status !== "all") {
+    params.set("status", query.status);
+  }
   // 서버는 빈 문자열 · 공백만 있는 검색어를 400으로 막으므로 그런 값은 보내지 않음
   const apiSearch = query.api.trim();
   if (apiSearch) params.set("api", apiSearch);

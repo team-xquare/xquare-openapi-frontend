@@ -57,7 +57,8 @@ export function EmailVerificationModal({
   const [code, setCode] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(300);
   const [cooldown, setCooldown] = useState(0);
-  const [isSending, setIsSending] = useState(false);
+  // 첫 발송 전에 "보내지 못했습니다"가 잠깐 보이지 않게 보내는 중으로 시작함
+  const [isSending, setIsSending] = useState(true);
   const [isCodeSent, setIsCodeSent] = useState(false);
   const [sendError, setSendError] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
@@ -112,14 +113,19 @@ export function EmailVerificationModal({
       setCooldown(RESEND_COOLDOWN_SECONDS);
     } catch (error) {
       if (attempt.signal.aborted) return;
-      if (error instanceof ApiError && error.status === 429) {
-        // 이미 보낸 코드가 있다는 뜻이므로 그 코드를 입력할 수 있게 함
+      if (error instanceof ApiError && error.code === "OTP_RESEND_TOO_SOON") {
+        // 1분 안에 보낸 코드가 있다는 뜻이므로 그 코드를 입력할 수 있게 함
         setIsCodeSent(true);
         // 로컬 타이머가 끝났어도 앞서 보낸 코드를 입력할 수 있게 함 (유효 여부는 서버가 확인)
         setSecondsLeft((seconds) => (seconds === 0 ? 300 : seconds));
         setCooldown(error.retryAfter ?? RESEND_COOLDOWN_SECONDS);
         setSendError("앞서 보낸 인증 코드를 입력해 주세요.");
       } else {
+        // 발송 한도 초과 등은 코드를 보내지 않은 것이므로 타이머를 새로 시작하지 않고,
+        // 앞서 보낸 코드가 있으면 그 코드는 그대로 입력할 수 있게 둠
+        if (error instanceof ApiError && error.retryAfter) {
+          setCooldown(error.retryAfter);
+        }
         setSendError(
           error instanceof ApiError
             ? error.message
@@ -171,16 +177,17 @@ export function EmailVerificationModal({
 
   const handleVerify = async () => {
     const retryToken = verifiedTokenRef.current;
+    // Enter를 빠르게 두 번 눌러도 확인 요청은 하나만 보냄
     if (
       !isCodeSent ||
       isVerifying ||
+      verifyAttemptRef.current ||
       (!retryToken && (code.length !== 6 || secondsLeft === 0))
     ) {
       return;
     }
 
     const attempt = new AbortController();
-    verifyAttemptRef.current?.abort();
     verifyAttemptRef.current = attempt;
     setIsVerifying(true);
     setVerifyError("");
@@ -242,7 +249,11 @@ export function EmailVerificationModal({
       </ModalTitle>
       <ModalDescription id={`${id}-description`}>
         {maskEmail(email)}로 6자리 인증 코드를
-        {isSending ? " 보내는 중입니다." : " 보냈습니다."}
+        {isSending
+          ? " 보내는 중입니다."
+          : isCodeSent
+            ? " 보냈습니다."
+            : " 보내지 못했습니다."}
         <br />
         {mode === "reissue"
           ? `확인하면 ${projectName ?? "프로젝트"}의 새 키가 발급되고 지금 키는 바로 중지됩니다.`
@@ -260,6 +271,7 @@ export function EmailVerificationModal({
           inputMode="numeric"
           maxLength={6}
           pattern="[0-9]{6}"
+          form={`${id}-form`}
           placeholder="인증 코드 6자리"
           value={code}
           onChange={(event) => {
@@ -268,9 +280,11 @@ export function EmailVerificationModal({
           }}
           required
         />
-        <Timer>
-          {minutes}:{seconds}
-        </Timer>
+        {isCodeSent && (
+          <Timer>
+            {minutes}:{seconds}
+          </Timer>
+        )}
       </CodeInputWrap>
       <VerificationNotice>
         코드는 5분 동안 유효합니다.{" "}
@@ -292,15 +306,22 @@ export function EmailVerificationModal({
       {verifyError && (
         <VerificationNotice role="alert">{verifyError}</VerificationNotice>
       )}
-      <ModalActions>
+      {/* 입력칸이 form 속성으로 이 폼에 묶여 있어 Enter로도 확인함 */}
+      <ModalActions
+        id={`${id}-form`}
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          void handleVerify();
+        }}
+      >
         <PrimaryButton
-          type="button"
+          type="submit"
           disabled={
             !isCodeSent ||
             isVerifying ||
             (!hasVerifiedToken && (code.length !== 6 || secondsLeft === 0))
           }
-          onClick={() => void handleVerify()}
         >
           {isVerifying
             ? "확인 중..."
@@ -308,7 +329,9 @@ export function EmailVerificationModal({
               ? "인증하고 재발급"
               : mode === "renew"
                 ? "인증하고 갱신"
-                : "인증하고 바로 사용"}
+                : category === "restricted"
+                  ? "인증하고 신청"
+                  : "인증하고 바로 사용"}
         </PrimaryButton>
         <SecondaryButton
           type="button"

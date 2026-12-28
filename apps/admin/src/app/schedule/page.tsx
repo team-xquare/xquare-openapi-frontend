@@ -14,6 +14,8 @@ import { CellStatus } from "@/components/request-status/request-status-style";
 import {
   LinkRow,
   RowActions,
+  RowActionsCell,
+  RowActionsHead,
   RowDeleteButton,
   RowEditLink,
   RowLink,
@@ -348,9 +350,9 @@ function ScheduleList() {
                     <th scope="col">날짜</th>
                     <th scope="col">제목</th>
                     <th scope="col">설명</th>
-                    <th scope="col">
+                    <RowActionsHead scope="col">
                       <VisuallyHidden>관리</VisuallyHidden>
-                    </th>
+                    </RowActionsHead>
                   </tr>
                 </thead>
                 <tbody>
@@ -372,7 +374,7 @@ function ScheduleList() {
                       </td>
                       <td title={schedule.title}>{schedule.title}</td>
                       <td title={schedule.description}>{schedule.description}</td>
-                      <td>
+                      <RowActionsCell>
                         <RowActions>
                           <RowEditLink
                             href={`/schedule/${schedule.id}/edit`}
@@ -388,7 +390,7 @@ function ScheduleList() {
                             삭제
                           </RowDeleteButton>
                         </RowActions>
-                      </td>
+                      </RowActionsCell>
                     </LinkRow>
                   ))}
                   {scheduleStatus && (

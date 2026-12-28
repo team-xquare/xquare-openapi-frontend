@@ -15,8 +15,11 @@ import {
   fetchApplication,
   fetchPendingApplications,
   isAlreadyDecidedError,
+  isAutoApprovedError,
+  isNotRevertibleError,
   PENDING_CHANGED_EVENT,
   rejectApplication,
+  revertApplication,
   type ApplicationDetail,
 } from "../apply-content";
 import { DecideApplicationModal } from "./decide-application-modal";
@@ -39,6 +42,7 @@ import {
   ReasonHelp,
   ReasonTextarea,
   RejectButton,
+  RevertButton,
 } from "./page-style";
 
 // 단계 태그 뒤에 붙이는 설명
@@ -47,6 +51,14 @@ const ACCESS_TEXT = {
   교내: "이메일 인증 후 자동 승인",
   제한: "개인정보가 들어 있어 관리자가 승인해야 사용",
 } as const;
+
+type Action = "approve" | "reject" | "revert";
+
+const FAILED_TEXT: Record<Action, string> = {
+  approve: "승인하지 못했습니다. 잠시 후 다시 시도해주세요.",
+  reject: "반려하지 못했습니다. 잠시 후 다시 시도해주세요.",
+  revert: "되돌리지 못했습니다. 잠시 후 다시 시도해주세요.",
+};
 
 // 공개 · 교내는 신청하면 바로 승인되므로 처리 시각 대신 이 문구를 보여 줌
 const AUTO_APPROVED_TEXT = {
@@ -71,8 +83,8 @@ export function ApplicationDetailContent({ id }: { id: string }) {
   // 바뀌면 다시 불러옴 (다시 시도)
   const [reloadKey, setReloadKey] = useState(0);
   const [reason, setReason] = useState("");
-  // 승인 · 반려 요청 중이면 어느 쪽인지
-  const [deciding, setDeciding] = useState<"approve" | "reject" | null>(null);
+  // 승인 · 반려 · 되돌리기 요청 중이면 어느 쪽인지
+  const [deciding, setDeciding] = useState<Action | null>(null);
   // 승인 · 반려 결과 안내. 실패면 isError
   const [actionMessage, setActionMessage] = useState<{
     id: string;
@@ -81,10 +93,8 @@ export function ApplicationDetailContent({ id }: { id: string }) {
   } | null>(null);
   // 반려를 눌렀는데 사유가 비어 있으면 입력칸에 오류 표시
   const [reasonMissing, setReasonMissing] = useState(false);
-  // 승인 · 반려 전 확인 모달
-  const [confirming, setConfirming] = useState<"approve" | "reject" | null>(
-    null,
-  );
+  // 승인 · 반려 · 되돌리기 전 확인 모달
+  const [confirming, setConfirming] = useState<Action | null>(null);
   // 처리한 뒤 이어서 볼 승인 대기 신청. fromId에서 처리했을 때의 결과이고, 없으면 nextId가 null
   const [next, setNext] = useState<{
     fromId: string;
@@ -159,12 +169,14 @@ export function ApplicationDetailContent({ id }: { id: string }) {
   const { applicant, tier } = shown;
   // 공개 · 교내는 자동 승인되지만, 대기로 남으면 단계와 상관없이 여기서 처리
   const isPending = shown.status === "PENDING";
+  // 관리자가 승인 · 반려한 제한 신청은 승인 대기로 되돌릴 수 있음
+  const isDecided = tier === "제한" && shown.status !== "PENDING";
   // 공개 · 교내라도 관리자가 직접 처리했으면 자동 승인 문구를 쓰지 않음
   const isManual = tier !== "제한" && shown.decidedBy != null;
   const messageHere = actionMessage?.id === id ? actionMessage : null;
   const nextHere = next?.fromId === id ? next : null;
 
-  const decide = async (action: "approve" | "reject") => {
+  const decide = async (action: Action) => {
     const trimmed = reason.trim();
     if (action === "reject" && !trimmed) {
       setReasonMissing(true);
@@ -174,14 +186,31 @@ export function ApplicationDetailContent({ id }: { id: string }) {
     loadRequest.current?.abort();
     setDeciding(action);
     setActionMessage(null);
+    // 이전 처리에서 찾은 다음 신청은 이번 처리 결과와 맞지 않을 수 있어 지움
+    setNext(null);
     try {
       const updated =
         action === "approve"
           ? await approveApplication(id)
-          : await rejectApplication(id, trimmed);
+          : action === "reject"
+            ? await rejectApplication(id, trimmed)
+            : await revertApplication(id);
       setApplication(updated);
       setReason("");
       window.dispatchEvent(new Event(PENDING_CHANGED_EVENT));
+      if (action === "revert") {
+        // 되돌린 신청은 다시 이 화면에서 처리하므로 다음 신청은 찾지 않음
+        setActionMessage({
+          id,
+          text: "승인 대기로 되돌렸습니다. 다시 승인하거나 반려할 수 있습니다.",
+          isError: false,
+        });
+        // 누른 되돌리기 버튼이 사라지므로, 다시 나타난 반려 사유 입력칸으로 포커스를 옮김
+        requestAnimationFrame(() =>
+          document.getElementById("reject-reason")?.focus(),
+        );
+        return;
+      }
       // 목록으로 돌아가지 않고 이어서 처리하도록 가장 오래 기다린 대기 신청을 찾음.
       // 찾지 못하면 목록으로 돌아가면 되므로 따로 알리지 않음
       fetchPendingApplications()
@@ -198,7 +227,18 @@ export function ApplicationDetailContent({ id }: { id: string }) {
         isError: false,
       });
     } catch (error: unknown) {
-      if (isAlreadyDecidedError(error)) {
+      if (action === "revert" && isNotRevertibleError(error)) {
+        // 다른 관리자가 먼저 되돌렸거나 자동 승인된 신청이면 바뀐 상태를 다시 불러와 보여 줌
+        setActionMessage({
+          id,
+          text: isAutoApprovedError(error)
+            ? "자동 승인된 신청은 되돌릴 수 없습니다."
+            : "이미 승인 대기로 돌아간 신청입니다. 바뀐 상태를 다시 불러왔습니다.",
+          isError: true,
+        });
+        setReloadKey((key) => key + 1);
+        window.dispatchEvent(new Event(PENDING_CHANGED_EVENT));
+      } else if (isAlreadyDecidedError(error)) {
         // 다른 관리자가 먼저 처리했으면 바뀐 상태를 다시 불러와 보여 줌
         setActionMessage({
           id,
@@ -210,12 +250,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
       } else {
         setActionMessage({
           id,
-          text: errorMessage(
-            error,
-            action === "approve"
-              ? "승인하지 못했습니다. 잠시 후 다시 시도해주세요."
-              : "반려하지 못했습니다. 잠시 후 다시 시도해주세요.",
-          ),
+          text: errorMessage(error, FAILED_TEXT[action]),
           isError: true,
         });
       }
@@ -351,12 +386,24 @@ export function ApplicationDetailContent({ id }: { id: string }) {
 
       <ActionBar>
         <BackLink href="/apply">목록으로</BackLink>
-        {!isPending && nextHere && (
-          nextHere.nextId ? (
-            <NextLink href={`/apply/${nextHere.nextId}`}>다음 대기 신청</NextLink>
-          ) : (
-            <NextNote>남은 승인 대기 신청이 없습니다.</NextNote>
-          )
+        {isDecided && (
+          <ActionGroup>
+            <RevertButton
+              type="button"
+              disabled={deciding !== null}
+              onClick={() => setConfirming("revert")}
+            >
+              {deciding === "revert" ? "되돌리는 중…" : "결정 되돌리기"}
+            </RevertButton>
+            {nextHere &&
+              (nextHere.nextId ? (
+                <NextLink href={`/apply/${nextHere.nextId}`}>
+                  다음 대기 신청
+                </NextLink>
+              ) : (
+                <NextNote>남은 승인 대기 신청이 없습니다.</NextNote>
+              ))}
+          </ActionGroup>
         )}
         {isPending && (
           <ActionGroup>
@@ -388,6 +435,7 @@ export function ApplicationDetailContent({ id }: { id: string }) {
       {confirming && (
         <DecideApplicationModal
           action={confirming}
+          status={shown.status}
           projectName={shown.projectName}
           fieldName={fieldLabel(shown.field)}
           tier={tier}

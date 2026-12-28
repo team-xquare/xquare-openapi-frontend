@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { SquareButton } from "./button-square-style";
 
-// XQUARE 인프라 서비스의 Button_square와 같은 테두리 버튼
+// 로그인 · 회원가입 · 비밀번호 찾기의 제출 버튼 (XQUARE 인프라 서비스의 Button_square 크기)
 interface ButtonSquareProps {
   children: ReactNode;
   onClick?: () => void;

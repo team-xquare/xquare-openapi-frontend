@@ -513,9 +513,12 @@ export function createApiClient(options: ApiClientOptions) {
     signup(body: SignupBody, init?: { signal?: AbortSignal }) {
       return startSession("/auth/signup", body, init?.signal);
     },
-    // 회원가입 · 비밀번호 찾기에 쓰는 이메일 인증코드 발송. 너무 자주 보내면 429
+    // 회원가입 · 비밀번호 찾기 · 분야 신청에 쓰는 이메일 인증코드 발송. 너무 자주 보내면 429
+    // purpose를 주면 서버가 보내기 전에 가입 여부를 봄
+    // (SIGNUP: 이미 가입된 이메일 409 EMAIL_ALREADY_EXISTS, PASSWORD_RESET: 가입되지 않은 이메일 404 USER_NOT_FOUND)
+    // 분야 신청처럼 가입 여부와 상관없는 곳은 빼고 보냄
     async sendEmailOtp(
-      body: { email: string },
+      body: { email: string; purpose?: "SIGNUP" | "PASSWORD_RESET" },
       init?: { signal?: AbortSignal },
     ) {
       await request<unknown>("/auth/email/otp", {

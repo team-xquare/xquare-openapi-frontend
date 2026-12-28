@@ -54,6 +54,7 @@ import {
   SecondaryButton,
 } from "../notice/page-style";
 import { DeleteMealModal } from "./delete-meal-modal";
+import { EmptyMealModal } from "./empty-meal-modal";
 import {
   DateInput,
   ErrorLink,
@@ -169,6 +170,10 @@ export function MealForm({
   // `저장하고 계속 등록`으로 방금 등록한 급식 안내
   const [saved, setSaved] = useState("");
   const [deleting, setDeleting] = useState(false);
+  // 세 끼가 모두 비어 급식 없음으로 저장할지 묻는 중. 확인하면 이 값대로 저장을 이어감
+  const [emptyConfirm, setEmptyConfirm] = useState<{ keepGoing: boolean } | null>(
+    null,
+  );
   const dateInputRef = useRef<HTMLInputElement>(null);
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
   const requestRef = useRef<AbortController | null>(null);
@@ -187,6 +192,7 @@ export function MealForm({
       setError("");
       setSaved("");
       setDeleting(false);
+      setEmptyConfirm(null);
     };
   }, [meal, initialDate, copiedMenu]);
 
@@ -215,7 +221,7 @@ export function MealForm({
       ({ key }) =>
         menuItems[key].join("\n") !== toItems(initialMenu[key]).join("\n"),
     );
-  // 수정 화면의 `바뀐 것 없음`만 버튼을 막음. 세 끼를 모두 비우면 급식 없음으로 저장됨
+  // 수정 화면의 `바뀐 것 없음`만 버튼을 막음. 세 끼를 모두 비우면 확인을 받고 급식 없음으로 저장됨
   const canSave = (!meal || isChanged) && !submitting && !isTaken;
 
   // 등록 화면은 `저장하고 계속 등록` 뒤 다음 날짜로 넘어가므로 입력값 자체를 견줌.
@@ -321,7 +327,15 @@ export function MealForm({
       else document.getElementById(invalidCellId)?.focus();
       return;
     }
+    // 급식 없음은 세 끼를 비워 저장하는 것뿐이라 막지 않고, 실수로 비운 것인지 한 번 물음
+    if (MEAL_TIMES.every(({ key }) => menuItems[key].length === 0)) {
+      setEmptyConfirm({ keepGoing });
+      return;
+    }
+    await save(keepGoing);
+  };
 
+  const save = async (keepGoing: boolean) => {
     const request = new AbortController();
     requestRef.current = request;
     setSubmitting(true);
@@ -368,13 +382,18 @@ export function MealForm({
             setDate(getNextDate(date));
             setMenu(toMenuCells());
             setSubmitting(false);
-            setSaved(`${date} 급식 등록됨`);
+            setSaved(
+              MEAL_TIMES.every(({ key }) => menuItems[key].length === 0)
+                ? `${date} 급식 없음으로 등록됨`
+                : `${date} 급식 등록됨`,
+            );
           });
           dateInputRef.current?.focus();
           markSaved();
         } else {
+          // 저장한 날짜의 달 목록으로 가서 저장한 급식을 바로 확인하게 함.
           // 목록으로 가는 동안 저장을 한 번 더 누르지 않도록 잠금을 풀지 않음
-          goToList();
+          leave(`/meal?month=${date.slice(0, 7)}`);
         }
       }
     } catch (saveError) {
@@ -621,6 +640,13 @@ export function MealForm({
           meal={meal}
           onClose={() => setDeleting(false)}
           onDeleted={goToList}
+        />
+      )}
+      {emptyConfirm && (
+        <EmptyMealModal
+          date={date}
+          onClose={() => setEmptyConfirm(null)}
+          onConfirm={() => save(emptyConfirm.keepGoing)}
         />
       )}
       {leaveModal}

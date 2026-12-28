@@ -21,6 +21,8 @@ import {
 import {
   LinkRow,
   RowActions,
+  RowActionsCell,
+  RowActionsHead,
   RowDeleteButton,
   RowEditLink,
   RowLink,
@@ -268,7 +270,7 @@ export default function TeacherListPage() {
               <th>교무실</th>
               <th>직책</th>
               <th>담당 동아리</th>
-              <th>관리</th>
+              <RowActionsHead>관리</RowActionsHead>
             </tr>
           </thead>
           <tbody>
@@ -311,7 +313,7 @@ export default function TeacherListPage() {
                     <Unassigned label="없음" />
                   )}
                 </td>
-                <td>
+                <RowActionsCell>
                   <RowActions>
                     <RowEditLink
                       href={`/teacher/${teacher.id}/edit`}
@@ -327,7 +329,7 @@ export default function TeacherListPage() {
                       삭제
                     </RowDeleteButton>
                   </RowActions>
-                </td>
+                </RowActionsCell>
               </LinkRow>
             ))}
             {rows.length === 0 && (

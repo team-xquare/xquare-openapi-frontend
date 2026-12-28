@@ -11,6 +11,8 @@ const DISABLED_FIELD = `
 `;
 // 사이드바(280px)를 뺀 본문이 좁아 요청 바에 기본 URL이 다 안 보이는 폭
 const REQUEST_BAR_NARROW = "@media (max-width: 900px)";
+// 두 칸이 한 줄로 쌓이는 폭 (page.tsx의 STACKED_QUERY와 같음)
+const STACKED = "@media (max-width: 1024px)";
 
 export const ApiTestContainer = styled.div`
   display: flex;
@@ -135,13 +137,28 @@ export const CancelButton = styled.button`
   }
 `;
 
+// 요청 바는 넓은 화면에서는 맨 위, 칸이 쌓이는 화면에서는 인증 칸 아래에 보여 줌
+export const WideOnly = styled.div`
+  ${STACKED} {
+    display: none;
+  }
+`;
+
+export const StackedOnly = styled.div`
+  display: none;
+
+  ${STACKED} {
+    display: block;
+  }
+`;
+
 export const ApiTestColumns = styled.div`
   display: grid;
   flex: 1;
   gap: 24px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
-  @media (max-width: 1024px) {
+  ${STACKED} {
     align-content: start;
     grid-template-columns: minmax(0, 1fr);
   }
@@ -161,6 +178,15 @@ export const Card = styled.section`
   display: flex;
   flex-direction: column;
   overflow: hidden;
+`;
+
+// 응답이 오면 이 카드로 내려 줌. 좁은 화면에서는 위에 고정된 메뉴 줄(56px)에 가리지 않게 띄움
+export const ResponseCard = styled(Card)`
+  scroll-margin-top: 24px;
+
+  ${STACKED} {
+    scroll-margin-top: 72px;
+  }
 `;
 
 // 왼쪽 패널의 남은 높이를 요청 카드가 채움
