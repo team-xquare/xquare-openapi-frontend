@@ -386,15 +386,18 @@ export function ApplicationDetailContent({ id }: { id: string }) {
 
       <ActionBar>
         <BackLink href="/apply">목록으로</BackLink>
-        {isDecided && (
+        {/* 되돌리기는 제한 단계만. 다음 대기 신청은 직접 처리한 공개 · 교내 신청에서도 보여 줌 */}
+        {!isPending && (isDecided || nextHere) && (
           <ActionGroup>
-            <RevertButton
-              type="button"
-              disabled={deciding !== null}
-              onClick={() => setConfirming("revert")}
-            >
-              {deciding === "revert" ? "되돌리는 중…" : "결정 되돌리기"}
-            </RevertButton>
+            {isDecided && (
+              <RevertButton
+                type="button"
+                disabled={deciding !== null}
+                onClick={() => setConfirming("revert")}
+              >
+                {deciding === "revert" ? "되돌리는 중…" : "결정 되돌리기"}
+              </RevertButton>
+            )}
             {nextHere &&
               (nextHere.nextId ? (
                 <NextLink href={`/apply/${nextHere.nextId}`}>
