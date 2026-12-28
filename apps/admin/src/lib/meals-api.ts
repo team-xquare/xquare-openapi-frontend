@@ -43,6 +43,11 @@ export const fetchMeals = (
 export const createMeal = (body: MealRequest, signal?: AbortSignal) =>
   api.post("/meals", body, { signal });
 
+// 일괄 등록 (1 ~ 500건). 하나라도 틀리면 아무것도 넣지 않고 그 순서를 items[3]으로 알려 줌.
+// 이미 급식이 있거나 요청 안에서 날짜가 겹치면 409 (급식 없음인 날은 새 급식으로 바뀜)
+export const createMealsBulk = (items: MealRequest[], signal?: AbortSignal) =>
+  api.post("/meals/bulk", { items }, { signal });
+
 export const updateMeal = (
   id: number | string,
   body: MealRequest,
