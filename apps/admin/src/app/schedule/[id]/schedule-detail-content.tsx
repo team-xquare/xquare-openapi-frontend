@@ -157,18 +157,31 @@ export function ScheduleDetailContent({ id }: { id: string }) {
           <dt>설명</dt>
           <dd>{schedule.description ?? <EmptyValue>—</EmptyValue>}</dd>
         </DetailRow>
+        <DetailRow>
+          <dt>출처</dt>
+          <dd>
+            {schedule.source === "NEIS"
+              ? "나이스 (이 화면에서 수정·삭제할 수 없습니다)"
+              : "학교 입력"}
+          </dd>
+        </DetailRow>
       </DetailCard>
 
       <ScheduleActionBar>
         <BackLink href={listHref}>목록으로</BackLink>
-        <ActionGroup>
-          <RejectButton type="button" onClick={() => setIsDeleteOpen(true)}>
-            삭제
-          </RejectButton>
-          <EditLink href={toScheduleHref(schedule, view, monthParam, "/edit")}>
-            수정
-          </EditLink>
-        </ActionGroup>
+        {/* 나이스 일정은 서버가 수정 · 삭제를 막으므로 보기만 함 */}
+        {schedule.source === "SCHOOL" && (
+          <ActionGroup>
+            <RejectButton type="button" onClick={() => setIsDeleteOpen(true)}>
+              삭제
+            </RejectButton>
+            <EditLink
+              href={toScheduleHref(schedule, view, monthParam, "/edit")}
+            >
+              수정
+            </EditLink>
+          </ActionGroup>
+        )}
       </ScheduleActionBar>
 
       {isDeleteOpen && (

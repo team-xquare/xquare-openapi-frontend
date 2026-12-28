@@ -22,6 +22,7 @@ import {
   followRowLink,
   openRowLinkInNewTab,
 } from "@/components/row-link";
+import { Tag } from "@/components/tag";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
 import { useMyInfo } from "@/lib/my-info";
@@ -31,7 +32,6 @@ import {
   dedupeSchedules,
   getMonthRange,
   MONTH_PARAM,
-  isSchoolSchedule,
   monthOf,
   toMonthKey,
   toSchedule,
@@ -68,6 +68,8 @@ import {
   ScheduleTable,
   Select,
   SelectBox,
+  TitleCell,
+  TitleText,
   ViewButton,
   ViewSwitch,
 } from "./page-style";
@@ -182,10 +184,9 @@ function ScheduleList() {
       .then((list) => {
         setSchedules({
           monthKey,
+          // 나이스 일정도 함께 보여 줘서 같은 일정을 또 등록하지 않게 함.
           // 여러 날 일정은 그 달과 겹치기만 해도 오므로 id로 중복을 걸러 냄
-          items: dedupeSchedules(
-            list.filter(isSchoolSchedule).map(toSchedule),
-          ),
+          items: dedupeSchedules(list.map(toSchedule)),
         });
         setScheduleError(null);
       })
@@ -248,7 +249,7 @@ function ScheduleList() {
   ) : scheduleRows === null ? (
     "학사 일정을 불러오는 중입니다."
   ) : scheduleRows.length === 0 ? (
-    `${filter?.month}월에 등록된 학사 일정이 없습니다.`
+    `${filter?.month}월 학사 일정이 없습니다.`
   ) : null;
 
   return (
@@ -310,8 +311,8 @@ function ScheduleList() {
 
       <FilterHint>
         {view === "calendar"
-          ? "날짜를 누르면 그날 일정을 등록합니다."
-          : "등록한 일정은 이 화면에서 수정·삭제할 수 있습니다."}
+          ? "날짜를 누르면 그날 일정을 등록합니다. 테두리만 있는 일정은 나이스 일정으로, 보기만 할 수 있습니다."
+          : "학교에서 등록한 일정은 수정·삭제할 수 있습니다. 나이스 일정은 보기만 할 수 있습니다."}
       </FilterHint>
 
       <CardList>
@@ -339,7 +340,7 @@ function ScheduleList() {
             <CardHead>
               <CardHeading>
                 <CardTitle id={`${id}-schedule`}>학사 일정</CardTitle>
-                <CardMeta>학교 입력</CardMeta>
+                <CardMeta>학교 입력 · 나이스</CardMeta>
               </CardHeading>
             </CardHead>
 
@@ -372,24 +373,34 @@ function ScheduleList() {
                             : schedule.date}
                         </RowLink>
                       </td>
-                      <td title={schedule.title}>{schedule.title}</td>
+                      <td title={schedule.title}>
+                        <TitleCell>
+                          <TitleText>{schedule.title}</TitleText>
+                          {schedule.source === "NEIS" && (
+                            <Tag $tone="neis">나이스</Tag>
+                          )}
+                        </TitleCell>
+                      </td>
                       <td title={schedule.description}>{schedule.description}</td>
                       <RowActionsCell>
-                        <RowActions>
-                          <RowEditLink
-                            href={`/schedule/${schedule.id}/edit`}
-                            aria-label={`${schedule.title} 수정`}
-                          >
-                            수정
-                          </RowEditLink>
-                          <RowDeleteButton
-                            type="button"
-                            aria-label={`${schedule.title} 삭제`}
-                            onClick={() => setDeleteTarget(schedule)}
-                          >
-                            삭제
-                          </RowDeleteButton>
-                        </RowActions>
+                        {/* 나이스 일정은 서버가 수정 · 삭제를 막으므로 버튼을 두지 않음 */}
+                        {schedule.source === "SCHOOL" && (
+                          <RowActions>
+                            <RowEditLink
+                              href={`/schedule/${schedule.id}/edit`}
+                              aria-label={`${schedule.title} 수정`}
+                            >
+                              수정
+                            </RowEditLink>
+                            <RowDeleteButton
+                              type="button"
+                              aria-label={`${schedule.title} 삭제`}
+                              onClick={() => setDeleteTarget(schedule)}
+                            >
+                              삭제
+                            </RowDeleteButton>
+                          </RowActions>
+                        )}
                       </RowActionsCell>
                     </LinkRow>
                   ))}
