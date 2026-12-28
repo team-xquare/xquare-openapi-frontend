@@ -11,6 +11,7 @@ import {
   DangerButton,
   FieldMeta,
   InfoText,
+  KeyPrefix,
   MyPageContainer,
   PageHeader,
   PageLead,
@@ -319,7 +320,7 @@ export default function MyPage() {
                       >
                         분야 추가
                       </ActionButton>
-                      {project.apiKey && (
+                      {project.keyIssued && (
                         <>
                           <ActionButton
                             type="button"
@@ -360,12 +361,22 @@ export default function MyPage() {
                     <FieldMeta>
                       <dt>API 키</dt>
                       <dd>
-                        {project.apiKey
-                          ? "발급됨 · 키 값은 발급할 때만 보입니다 (잃어버리면 키 재발급)"
-                          : "아직 없음 — 분야를 처음 신청하면 발급됩니다"}
+                        {project.keyIssued ? (
+                          <>
+                            {project.keyPrefix ? (
+                              <KeyPrefix>{project.keyPrefix}</KeyPrefix>
+                            ) : (
+                              "발급됨"
+                            )}{" "}
+                            · 키 전체는 발급 · 재발급할 때만 보입니다
+                            (잃어버리면 키 재발급)
+                          </>
+                        ) : (
+                          "아직 없음 — 분야를 처음 신청하면 발급됩니다"
+                        )}
                       </dd>
                     </FieldMeta>
-                    {project.apiKey && (
+                    {project.keyIssued && (
                       <>
                         <FieldMeta>
                           <dt>발급일</dt>
@@ -522,7 +533,8 @@ export default function MyPage() {
                   projectId: created.projectId,
                   name: created.name,
                   serviceUrl: created.serviceUrl,
-                  apiKey: "",
+                  keyIssued: false,
+                  keyPrefix: null,
                   issuedAt: created.issuedAt ?? "",
                   expiresAt: created.expiresAt ?? "",
                   areas: [],
@@ -536,7 +548,7 @@ export default function MyPage() {
         {addFieldProject && (
           <AddFieldModal
             projectName={addFieldProject.name}
-            hasApiKey={Boolean(addFieldProject.apiKey)}
+            hasApiKey={addFieldProject.keyIssued}
             areas={addFieldProject.areas.map((area) => ({
               field: area.field,
               status: area.status,
@@ -606,7 +618,8 @@ export default function MyPage() {
         {deletingProject && (
           <ProjectDeleteModal
             projectName={deletingProject.name}
-            hasApiKey={Boolean(deletingProject.apiKey)}
+            hasApiKey={deletingProject.keyIssued}
+            keyPrefix={deletingProject.keyPrefix}
             areas={deletingProject.areas.map((area) => area.name)}
             onClose={() => setDeletingProject(null)}
             onDelete={async () => {
@@ -634,6 +647,7 @@ export default function MyPage() {
         {reissueProject && (
           <ReissueConfirmModal
             projectName={reissueProject.name}
+            keyPrefix={reissueProject.keyPrefix}
             onClose={() => setReissueProject(null)}
             areas={reissueProject.areas.map((area) => area.name)}
             onConfirm={() => {
@@ -669,6 +683,7 @@ export default function MyPage() {
         {renewProject && (
           <RenewConfirmModal
             projectName={renewProject.name}
+            keyPrefix={renewProject.keyPrefix}
             expiresAt={
               renewProject.expiresAt
                 ? formatProjectExpiry(renewProject.expiresAt, today)

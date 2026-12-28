@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import Link from "next/link";
 import { Xquare_theme, Xquare_tones } from "../../styles/colors";
+import { Xquare_fonts } from "../../styles/fonts";
 
 export const MyPageContainer = styled.div`
   color: ${Xquare_theme.text};
@@ -199,6 +200,11 @@ export const FieldMeta = styled.div`
   dd {
     margin: 0;
   }
+`;
+
+export const KeyPrefix = styled.code`
+  font-family: ${Xquare_fonts.mono};
+  font-size: 15px;
 `;
 
 export const ProjectTableWrap = styled.div`

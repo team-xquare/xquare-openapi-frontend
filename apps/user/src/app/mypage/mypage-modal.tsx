@@ -363,12 +363,14 @@ export function ProjectNameEditModal({
 export function ProjectDeleteModal({
   projectName,
   hasApiKey,
+  keyPrefix,
   areas,
   onClose,
   onDelete,
 }: {
   projectName: string;
   hasApiKey: boolean;
+  keyPrefix: string | null;
   areas: string[];
   onClose: () => void;
   onDelete: () => void | boolean | Promise<void | boolean>;
@@ -394,8 +396,8 @@ export function ProjectDeleteModal({
         {hasApiKey && (
           <>
             <br />
-            지금 쓰는 키는 바로 쓸 수 없게 되고, 다시 쓰려면 새 프로젝트로
-            신청해야 합니다.
+            지금 쓰는 키{keyPrefix && `(${keyPrefix})`}는 바로 쓸 수 없게 되고,
+            다시 쓰려면 새 프로젝트로 신청해야 합니다.
           </>
         )}
       </ModalDescription>
@@ -509,11 +511,13 @@ export function FieldCancelModal({
 
 export function ReissueConfirmModal({
   projectName,
+  keyPrefix,
   areas,
   onClose,
   onConfirm,
 }: {
   projectName: string;
+  keyPrefix: string | null;
   areas: string[];
   onClose: () => void;
   onConfirm: () => void;
@@ -526,9 +530,9 @@ export function ReissueConfirmModal({
           재발급하면 {projectName}의 키 값만 바뀌고, 이 프로젝트의 신청 분야 (
           {areas.length > 0 ? areas.join(", ") : "없음"})는 그대로 유지됩니다.
           <br />
-          지금 쓰는 키는 바로 쓸 수 없게 되고, 이 키를 쓰는 서비스의 설정도
-          바꿔 주세요. 새 키는 재발급일부터 60일 동안 쓸 수 있고, 다른
-          프로젝트의 키는 바뀌지 않습니다.
+          지금 쓰는 키{keyPrefix && `(${keyPrefix})`}는 바로 쓸 수 없게 되고, 이
+          키를 쓰는 서비스의 설정도 바꿔 주세요. 새 키는 재발급일부터 60일
+          동안 쓸 수 있고, 다른 프로젝트의 키는 바뀌지 않습니다.
           <br />
           재발급을 누르면 학교 이메일로 인증 코드를 보냅니다.
         </>
@@ -616,8 +620,8 @@ export function ApiKeySuccessModal({
       </KeyRow>
       {copyError && <ModalError role="alert">{copyError}</ModalError>}
       <small id="api-key-success-warning">
-        이 키는 지금만 전체가 표시됩니다. 키를 복사한 뒤 [확인]으로 닫아
-        주세요.
+        이 키는 지금만 전체가 표시되고, 마이페이지에서는 키 앞부분만
+        보입니다. 키를 복사한 뒤 [확인]으로 닫아 주세요.
       </small>
       <ConfirmButton type="button" onClick={() => dialogRef.current?.close()}>
         확인
@@ -628,11 +632,13 @@ export function ApiKeySuccessModal({
 
 export function RenewConfirmModal({
   projectName,
+  keyPrefix,
   expiresAt,
   onClose,
   onConfirm,
 }: {
   projectName: string;
+  keyPrefix: string | null;
   expiresAt: string;
   onClose: () => void;
   onConfirm: () => void;
@@ -642,9 +648,10 @@ export function RenewConfirmModal({
       title={`${projectName} 키를 갱신할까요?`}
       description={
         <>
-          갱신하면 {projectName} 키의 만료일(지금 {expiresAt})이 오늘부터
-          60일로 늘어납니다. 키 값과 신청 분야는 그대로라 서비스 설정을 바꾸지
-          않아도 되고, 다른 프로젝트의 키는 바뀌지 않습니다.
+          갱신하면 {projectName} 키{keyPrefix && `(${keyPrefix})`}의
+          만료일(지금 {expiresAt})이 오늘부터 60일로 늘어납니다. 키 값과 신청
+          분야는 그대로라 서비스 설정을 바꾸지 않아도 되고, 다른 프로젝트의
+          키는 바뀌지 않습니다.
           <br />
           갱신을 누르면 학교 이메일로 인증 코드를 보냅니다.
         </>
