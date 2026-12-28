@@ -180,18 +180,19 @@ export const UsageTable = styled.table`
     text-align: left;
   }
 
-  /* 시각 · 메서드 · 응답 코드 · 응답 시간 · 번호 · 키가 잘리지 않는 폭. 남는 폭은 경로 칸이 가짐 */
+  /* 시각 · 메서드 · 응답 코드 · 응답 시간 · 키가 잘리지 않는 폭. 이름은 길면 말줄임. 남는 폭은 경로 칸이 가짐 */
   th:nth-of-type(1) {
     width: 152px;
   }
   th:nth-of-type(2),
-  th:nth-of-type(5) {
-    width: 92px;
-  }
   th:nth-of-type(4),
+  th:nth-of-type(5) {
+    width: 84px;
+  }
+  /* 이름은 한글 7자 정도까지 보이고 길면 말줄임 (전체는 마우스를 올려 봄) */
   th:nth-of-type(6),
   th:nth-of-type(8) {
-    width: 84px;
+    width: 124px;
   }
   th:nth-of-type(7) {
     width: 148px;
@@ -214,6 +215,32 @@ export const UsageTable = styled.table`
 export const RoutePath = styled.span`
   font-family:
     ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+`;
+
+// 목록의 프로젝트 · 신청자 이름. 글자처럼 보이다가 올리면 밑줄로 누를 수 있음을 알림
+export const FilterNameButton = styled.button`
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus-visible {
+    color: ${Xquare_theme.accentText};
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${Xquare_theme.accentFocus};
+    outline-offset: 2px;
+  }
 `;
 
 // 응답 코드는 성공이면 초록, 실패면 빨강으로 구분
