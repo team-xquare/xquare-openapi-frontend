@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Tag } from "../../components/tag";
-import { apiTestHref } from "../api-test-content";
+import { apiTestHref, withRequiredQuery } from "../api-test-content";
 import {
   ActionButton,
   AddProjectButton,
@@ -107,7 +107,7 @@ const FIELD_API_TEST_PATHS: Record<string, string> = {
 
 const apiTestHrefFor = (field: string) => {
   const path = FIELD_API_TEST_PATHS[field];
-  return path ? apiTestHref("GET", path) : "/api-test";
+  return path ? apiTestHref("GET", withRequiredQuery(path)) : "/api-test";
 };
 
 // 신청서가 있는 분야(FIELD_CATEGORIES)만 부름. 시간표처럼 없는 분야는 다시 신청 링크를 두지 않음

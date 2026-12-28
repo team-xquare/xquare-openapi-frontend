@@ -8,6 +8,7 @@ import {
   apiTestHref,
   consumeApiTestKey,
   handOffApiTestKey,
+  withRequiredQuery,
 } from "../../api-test-content";
 import {
   SuccessPage,
@@ -201,7 +202,9 @@ export function ApplySuccessContent() {
     const availableAreas = label;
     const apiTestLink = apiTestHref(
       "GET",
-      isSupervisor ? "/study-supervisors" : isClub ? "/clubs" : "/schedules",
+      withRequiredQuery(
+        isSupervisor ? "/study-supervisors" : isClub ? "/clubs" : "/schedules",
+      ),
     );
     const lead = `${label} 분야 · 교내 · 자동 승인${isResultLost ? "" : isFirstKey ? " · 프로젝트 첫 신청 · API 키 발급" : " · 기존 키에 추가"}`;
 

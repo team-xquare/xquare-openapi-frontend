@@ -134,6 +134,31 @@ export const apiTestHref = (method: HttpMethod, path: string) =>
     url: `${API_BASE_URL.replace(/\/+$/, "")}${path}`,
   }).toString()}`;
 
+// 필수 쿼리가 있는 목록 API는 바로 보낼 수 있게 기본값을 붙임.
+// 날짜는 이번 달(서울 기준) 1일~말일, 시간표는 1학년 1반
+export const withRequiredQuery = (path: string) => {
+  const [year, month] = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+  })
+    .format(new Date())
+    .split("-");
+  const lastDay = new Date(
+    Date.UTC(Number(year), Number(month), 0),
+  ).getUTCDate();
+  const thisMonth = new URLSearchParams({
+    startDate: `${year}-${month}-01`,
+    finishDate: `${year}-${month}-${String(lastDay).padStart(2, "0")}`,
+  });
+  const query: Record<string, URLSearchParams> = {
+    "/schedules": thisMonth,
+    "/study-supervisors": thisMonth,
+    "/timetables": new URLSearchParams({ grade: "1", classNum: "1" }),
+  };
+  return query[path] ? `${path}?${query[path].toString()}` : path;
+};
+
 // 신청 완료 화면의 [API 테스트 하러가기]가 발급된 키를 키 칸에 넘김.
 // 주소에 키를 남기지 않도록 이 탭의 메모리로만 넘기고, 한 번 읽으면 지움.
 // 넘길 때의 주소(href)로 들어왔을 때만 키를 돌려줌 (다른 경로로 연 API 테스트에는 채우지 않음)
