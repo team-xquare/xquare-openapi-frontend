@@ -241,10 +241,9 @@ export const ProjectTable = styled.table`
 export const TableRow = styled.tr`
   ${STACKED_TABLE} {
     border-bottom: 1px solid ${Xquare_theme.border};
-    column-gap: 12px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
     padding: 14px 16px;
+    position: relative;
     row-gap: 8px;
 
     &:last-child {
@@ -290,15 +289,17 @@ export const TableCell = styled.td`
     grid-column: 1 / -1;
     padding: 0;
 
-    /* 분야 이름과 상태 태그는 첫 줄에 나란히 */
+    /* 분야 이름과 상태 태그는 첫 줄에 나란히. 설명 · 반려 사유는 그 아래 카드 너비 전체를 씀
+       (상태 태그는 첫 줄 오른쪽에 띄우고, 이름 줄만 그만큼 비워 둠) */
     &:first-child {
-      grid-column: 1;
       min-width: 0;
     }
     &:nth-child(2) {
-      grid-column: 2;
-      grid-row: 1;
-      justify-self: end;
+      /* 칸 지정을 풀어야 right가 줄의 테두리 기준이 됨 */
+      grid-column: auto;
+      position: absolute;
+      right: 16px;
+      top: 16px;
       white-space: nowrap;
     }
     /* 열 제목이 없어 날짜가 무엇인지 알 수 있게 붙임 */
@@ -319,6 +320,17 @@ export const AreaName = styled.div`
   align-items: center;
   display: flex;
   gap: 8px;
+
+  /* 띄어쓰기 없는 긴 분야 이름도 칸 안에서 줄바꿈 */
+  strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  ${STACKED_TABLE} {
+    min-height: 26px;
+    padding-right: 88px;
+  }
 `;
 
 export const InfoText = styled.p<{ $rejected?: boolean; $noMargin?: boolean }>`
