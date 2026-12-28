@@ -77,6 +77,12 @@ export const fetchTeacher = (id: number | string, signal?: AbortSignal) =>
 export const createTeacher = (body: TeacherRequest, signal?: AbortSignal) =>
   api.post("/teachers", body, { signal });
 
+// 일괄 등록 (1 ~ 500명). 하나라도 틀리면 아무것도 넣지 않고 그 순서를 items[3]으로 알려 줌
+export const createTeachersBulk = (
+  items: TeacherRequest[],
+  signal?: AbortSignal,
+) => api.post("/teachers/bulk", { items }, { signal });
+
 export const updateTeacher = (
   id: number | string,
   body: TeacherRequest,

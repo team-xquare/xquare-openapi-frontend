@@ -37,6 +37,7 @@ import {
 } from "./page-style";
 import { Select, SelectBox } from "../club/page-style";
 import { TableScroll } from "../../components/table-scroll/table-scroll-style";
+import { BulkLink, BulkNotice, HeadActions } from "@/components/bulk-paste";
 
 const PAGE_SIZE = 20;
 // 서버 size 최대값. 학번 검색은 한 반 전체를 한 번에 받아 번호를 거름
@@ -154,8 +155,12 @@ export default function StudentListPage() {
           <PageTitle>학생 관리</PageTitle>
           <PageDescription>학생 정보를 관리합니다.</PageDescription>
         </Heading>
-        <PrimaryLink href="/student/new">학생 등록</PrimaryLink>
+        <HeadActions>
+          <BulkLink href="/student/bulk">일괄 등록</BulkLink>
+          <PrimaryLink href="/student/new">학생 등록</PrimaryLink>
+        </HeadActions>
       </PageHead>
+      <BulkNotice listPath="/student" />
 
       <FilterBar
         role="search"

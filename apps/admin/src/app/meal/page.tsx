@@ -59,6 +59,7 @@ import {
   SelectBox,
   Weekday,
 } from "./page-style";
+import { BulkLink, BulkNotice, HeadActions } from "@/components/bulk-paste";
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 
@@ -73,8 +74,12 @@ export default function MealListPage() {
           <PageTitle>급식 관리</PageTitle>
           <PageDescription>날짜별 급식을 직접 등록하고 고칩니다.</PageDescription>
         </PageHeading>
-        <PrimaryLink href="/meal/new">급식 등록</PrimaryLink>
+        <HeadActions>
+          <BulkLink href="/meal/bulk">일괄 등록</BulkLink>
+          <PrimaryLink href="/meal/new">급식 등록</PrimaryLink>
+        </HeadActions>
       </PageHead>
+      <BulkNotice listPath="/meal" />
 
       {/* useSearchParams는 미리 그릴 때 Suspense 안에 있어야 함 */}
       <Suspense fallback={<MealListLoading />}>

@@ -59,6 +59,7 @@ import {
 import { Select, SelectBox } from "../club/page-style";
 import { VisuallyHidden } from "../notice/page-style";
 import { TableScroll } from "../../components/table-scroll/table-scroll-style";
+import { BulkLink, BulkNotice, HeadActions } from "@/components/bulk-paste";
 
 const PAGE_SIZE = 20;
 
@@ -190,8 +191,12 @@ export default function TeacherListPage() {
           <PageTitle>교직원 관리</PageTitle>
           <PageDescription>교직원 정보를 관리합니다.</PageDescription>
         </Heading>
-        <PrimaryLink href="/teacher/new">교직원 등록</PrimaryLink>
+        <HeadActions>
+          <BulkLink href="/teacher/bulk">일괄 등록</BulkLink>
+          <PrimaryLink href="/teacher/new">교직원 등록</PrimaryLink>
+        </HeadActions>
       </PageHead>
+      <BulkNotice listPath="/teacher" />
 
       <FilterBar role="search" onSubmit={handleSearch}>
         <SearchInput

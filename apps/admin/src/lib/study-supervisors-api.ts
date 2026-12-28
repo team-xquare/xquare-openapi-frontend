@@ -58,6 +58,13 @@ export const createSupervision = (
   signal?: AbortSignal,
 ) => api.post("/study-supervisors", body, { signal });
 
+// 일괄 등록 (1 ~ 500건). 하나라도 틀리면 아무것도 넣지 않고 그 순서를 items[3]으로 알려 줌.
+// 날짜가 이미 있거나 요청 안에서 겹치면 409, 없는 교직원 id면 404
+export const createSupervisionsBulk = (
+  items: StudySupervisorRequest[],
+  signal?: AbortSignal,
+) => api.post("/study-supervisors/bulk", { items }, { signal });
+
 export const updateSupervision = (
   id: number | string,
   body: StudySupervisorRequest,
