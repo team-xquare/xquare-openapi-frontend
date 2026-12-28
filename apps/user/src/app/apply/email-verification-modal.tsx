@@ -57,7 +57,8 @@ export function EmailVerificationModal({
   const [code, setCode] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(300);
   const [cooldown, setCooldown] = useState(0);
-  const [isSending, setIsSending] = useState(false);
+  // 첫 발송 전에 "보내지 못했습니다"가 잠깐 보이지 않게 보내는 중으로 시작함
+  const [isSending, setIsSending] = useState(true);
   const [isCodeSent, setIsCodeSent] = useState(false);
   const [sendError, setSendError] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
@@ -112,14 +113,19 @@ export function EmailVerificationModal({
       setCooldown(RESEND_COOLDOWN_SECONDS);
     } catch (error) {
       if (attempt.signal.aborted) return;
-      if (error instanceof ApiError && error.status === 429) {
-        // 이미 보낸 코드가 있다는 뜻이므로 그 코드를 입력할 수 있게 함
+      if (error instanceof ApiError && error.code === "OTP_RESEND_TOO_SOON") {
+        // 1분 안에 보낸 코드가 있다는 뜻이므로 그 코드를 입력할 수 있게 함
         setIsCodeSent(true);
         // 로컬 타이머가 끝났어도 앞서 보낸 코드를 입력할 수 있게 함 (유효 여부는 서버가 확인)
         setSecondsLeft((seconds) => (seconds === 0 ? 300 : seconds));
         setCooldown(error.retryAfter ?? RESEND_COOLDOWN_SECONDS);
         setSendError("앞서 보낸 인증 코드를 입력해 주세요.");
       } else {
+        // 발송 한도 초과 등은 코드를 보내지 않은 것이므로 타이머를 새로 시작하지 않고,
+        // 앞서 보낸 코드가 있으면 그 코드는 그대로 입력할 수 있게 둠
+        if (error instanceof ApiError && error.retryAfter) {
+          setCooldown(error.retryAfter);
+        }
         setSendError(
           error instanceof ApiError
             ? error.message
@@ -243,7 +249,11 @@ export function EmailVerificationModal({
       </ModalTitle>
       <ModalDescription id={`${id}-description`}>
         {maskEmail(email)}로 6자리 인증 코드를
-        {isSending ? " 보내는 중입니다." : " 보냈습니다."}
+        {isSending
+          ? " 보내는 중입니다."
+          : isCodeSent
+            ? " 보냈습니다."
+            : " 보내지 못했습니다."}
         <br />
         {mode === "reissue"
           ? `확인하면 ${projectName ?? "프로젝트"}의 새 키가 발급되고 지금 키는 바로 중지됩니다.`
@@ -270,9 +280,11 @@ export function EmailVerificationModal({
           }}
           required
         />
-        <Timer>
-          {minutes}:{seconds}
-        </Timer>
+        {isCodeSent && (
+          <Timer>
+            {minutes}:{seconds}
+          </Timer>
+        )}
       </CodeInputWrap>
       <VerificationNotice>
         코드는 5분 동안 유효합니다.{" "}
