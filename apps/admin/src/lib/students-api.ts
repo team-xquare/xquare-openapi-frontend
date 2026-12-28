@@ -58,6 +58,12 @@ export const fetchStudent = (id: number | string, signal?: AbortSignal) =>
 export const createStudent = (body: StudentRequest, signal?: AbortSignal) =>
   api.post("/students", body, { signal });
 
+// 일괄 등록 (1 ~ 500명). 하나라도 틀리면 아무것도 넣지 않고 그 순서를 items[3]으로 알려 줌
+export const createStudentsBulk = (
+  items: StudentRequest[],
+  signal?: AbortSignal,
+) => api.post("/students/bulk", { items }, { signal });
+
 export const updateStudent = (
   id: number | string,
   body: StudentRequest,
