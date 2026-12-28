@@ -185,6 +185,9 @@ export async function cancelProjectField(projectId: number, field: string) {
   );
 }
 
+// 사용자당 만들 수 있는 프로젝트 수 (넘으면 서버가 409 PROJECT_LIMIT_EXCEEDED)
+export const MAX_PROJECTS = 5;
+
 export async function createProject(body: { name: string }) {
   return api.post<CreateProjectResponse>("/projects", body);
 }

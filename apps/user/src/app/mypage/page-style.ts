@@ -126,9 +126,7 @@ export const ActionButton = styled.button`
     cursor: not-allowed;
   }
 `;
-export const AddProjectButton = styled.button`
-  ${ButtonBase}
-`;
+export const AddProjectButton = ActionButton;
 
 export const DangerButton = styled.button`
   ${ButtonBase}
@@ -295,6 +293,11 @@ export const EmptyProjectNote = styled.p`
   font-size: 16px;
   line-height: 1.5;
   margin: 16px 0 0;
+
+  /* 프로젝트 5개 제한 안내로 코드가 준 포커스라 테두리를 그리지 않음 */
+  &[tabindex="-1"]:focus {
+    outline: none;
+  }
 `;
 
 export const TextLink = styled(Link)`
