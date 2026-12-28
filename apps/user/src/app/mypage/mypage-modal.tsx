@@ -378,9 +378,12 @@ export function ProjectDeleteModal({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
+  const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     dialogRef.current?.showModal();
+    // Enter만 눌러 바로 삭제되지 않게 취소에 먼저 포커스
+    cancelRef.current?.focus();
   }, []);
 
   return (
@@ -425,6 +428,7 @@ export function ProjectDeleteModal({
           {isDeleting ? "삭제 중..." : "삭제"}
         </DeleteConfirmButton>
         <SecondaryButton
+          ref={cancelRef}
           type="button"
           onClick={() => dialogRef.current?.close()}
         >
@@ -450,9 +454,12 @@ export function FieldCancelModal({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     dialogRef.current?.showModal();
+    // Enter만 눌러 바로 취소되지 않게 닫기에 먼저 포커스
+    closeRef.current?.focus();
   }, []);
 
   const handleConfirm = async () => {
@@ -497,6 +504,7 @@ export function FieldCancelModal({
           신청 취소
         </DeleteConfirmButton>
         <SecondaryButton
+          ref={closeRef}
           type="button"
           disabled={pending}
           onClick={() => dialogRef.current?.close()}
