@@ -164,6 +164,8 @@ export function MealApplySuccessContent() {
       <SuccessActions>
         <PrimaryLink
           href={apiTestLink}
+          // 키를 API 테스트로 넘기므로 복사 확인 없이 이동
+          data-keeps-input=""
           onClick={(event) => {
             // 새 탭 · 새 창으로 열면 이 화면이 남으므로 키를 넘기지 않음
             if (
