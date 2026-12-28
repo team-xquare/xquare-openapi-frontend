@@ -50,6 +50,7 @@ import {
   SelectBox,
 } from "./page-style";
 import { TableScroll } from "../../components/table-scroll/table-scroll-style";
+import { BulkLink, BulkNotice, HeadActions } from "@/components/bulk-paste";
 
 // 담당 선생님 필터에서 '미지정'만 고르는 값 (교직원 id와 겹치지 않게)
 const NO_TEACHER = "__none__";
@@ -134,8 +135,12 @@ export default function ClubListPage() {
           <PageTitle>동아리 관리</PageTitle>
           <PageDescription>동아리 정보와 구성원을 관리합니다.</PageDescription>
         </PageHeading>
-        <PrimaryLink href="/club/new">동아리 등록</PrimaryLink>
+        <HeadActions>
+          <BulkLink href="/club/bulk">일괄 등록</BulkLink>
+          <PrimaryLink href="/club/new">동아리 등록</PrimaryLink>
+        </HeadActions>
       </PageHead>
+      <BulkNotice listPath="/club" />
 
       <FilterBar role="search" onSubmit={handleSearch}>
         <KeywordInput
