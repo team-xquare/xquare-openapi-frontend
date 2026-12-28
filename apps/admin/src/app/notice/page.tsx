@@ -10,7 +10,8 @@ import {
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import {
-  fetchAllNotices,
+  fetchNoticePage,
+  NOTICE_KEYWORD_MAX_LENGTH,
   takeSavedNoticeMessage,
   type NoticeSummary,
 } from "../notice-content";
@@ -50,9 +51,21 @@ const PAGE_SIZE = 10;
 
 export default function NoticeListPage() {
   const router = useRouter();
-  // 처음 불러오기 전에는 null
-  const [notices, setNotices] = useState<NoticeSummary[] | null>(null);
-  const [loadError, setLoadError] = useState("");
+  // 마지막으로 받은 목록과 그때의 검색어 · 페이지. 처음 불러오기 전에는 null
+  const [loaded, setLoaded] = useState<{
+    query: string;
+    page: number;
+    notices: NoticeSummary[];
+    // 검색 조건에 맞는 전체 건수 · 페이지 수 (서버 응답)
+    totalCount: number;
+    pageCount: number;
+  } | null>(null);
+  // 실패한 요청의 검색어 · 페이지와 문구
+  const [failed, setFailed] = useState<{
+    query: string;
+    page: number;
+    message: string;
+  } | null>(null);
   // 바뀌면 목록을 다시 불러옴 (다시 시도 · 삭제 후)
   const [reloadKey, setReloadKey] = useState(0);
   const [keyword, setKeyword] = useState("");
@@ -71,20 +84,36 @@ export default function NoticeListPage() {
       return;
     }
     const request = new AbortController();
-    // 안내는 취소되지 않은 요청이 끝날 때 꺼냄. 다시 불러올 때(삭제 뒤 · 다시 시도)는 비어 있어 지난 안내가 지워짐
-    fetchAllNotices(request.signal)
-      .then((list) => {
-        setNotices(list);
-        setLoadError("");
+    // 검색 · 페이지 나누기는 서버가 함. 안내는 취소되지 않은 요청이 끝날 때 꺼냄.
+    // 다시 불러올 때(삭제 뒤 · 다시 시도 · 페이지 이동)는 비어 있어 지난 안내가 지워짐
+    fetchNoticePage({ keyword: query, page, size: PAGE_SIZE }, request.signal)
+      .then((result) => {
+        // 그 사이 삭제돼 페이지가 비면 앞 페이지(남은 마지막 페이지까지)를 다시 불러옴
+        if (result.notices.length === 0 && page > 1) {
+          setPage(Math.min(page - 1, Math.max(1, result.totalPage)));
+          return;
+        }
+        setLoaded({
+          query,
+          page,
+          notices: result.notices,
+          totalCount: result.totalCount,
+          pageCount: Math.max(1, result.totalPage),
+        });
+        setFailed(null);
         setSavedMessage(takeSavedNoticeMessage());
       })
       .catch((error: unknown) => {
         if (isAbortError(error) || request.signal.aborted) return;
-        setLoadError(errorMessage(error, "공지 목록을 불러오지 못했습니다."));
+        setFailed({
+          query,
+          page,
+          message: errorMessage(error, "공지 목록을 불러오지 못했습니다."),
+        });
         setSavedMessage(takeSavedNoticeMessage());
       });
     return () => request.abort();
-  }, [router, reloadKey]);
+  }, [router, reloadKey, query, page]);
 
   // 다른 페이지로 이동해도 화면이 숨겨진 채 상태가 남으므로,
   // 열려 있던 삭제 모달이 돌아왔을 때 배경 없이 남지 않도록 숨겨질 때 닫음
@@ -95,16 +124,19 @@ export default function NoticeListPage() {
     };
   }, []);
 
-  const filtered = (notices ?? []).filter((notice) => notice.title.includes(query));
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  // 삭제로 마지막 페이지가 비면 그 앞 페이지를 보여줌
-  const currentPage = Math.min(page, pageCount);
-  const rows = filtered.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE,
-  );
+  // 지금 검색어 · 페이지의 목록만 보여 줌. 바꾼 뒤 응답이 오기 전에는 불러오는 중으로 둠
+  const isCurrent = loaded?.query === query && loaded.page === page;
+  const rows = isCurrent ? loaded.notices : [];
+  // 같은 검색어 안에서 페이지만 옮길 때는 페이저가 깜빡이지 않도록 지난 응답의 건수를 씀
+  const pagerSource = loaded?.query === query ? loaded : null;
+  const loadError =
+    failed?.query === query && failed.page === page ? failed.message : "";
+  const retry = () => {
+    setFailed(null);
+    setReloadKey((key) => key + 1);
+  };
 
-  // 입력할 때마다가 아니라 검색 버튼(또는 Enter)을 눌렀을 때 거름
+  // 입력할 때마다가 아니라 검색 버튼(또는 Enter)을 눌렀을 때 서버에 다시 요청
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setQuery(keyword.trim());
@@ -117,7 +149,8 @@ export default function NoticeListPage() {
         <PageHeading>
           <PageTitle>공지 관리</PageTitle>
           <PageDescription>
-            공지사항을 최신순으로 관리합니다. 목록에는 본문이 표시되지 않습니다.
+            공지사항을 최신순으로 관리합니다. 검색은 제목과 본문에서 찾고,
+            목록에는 본문이 표시되지 않습니다.
           </PageDescription>
         </PageHeading>
         <PrimaryLink href="/notice/new">공지 등록</PrimaryLink>
@@ -128,8 +161,9 @@ export default function NoticeListPage() {
           ref={searchInputRef}
           type="search"
           value={keyword}
-          placeholder="제목으로 검색"
-          aria-label="공지 제목 검색"
+          maxLength={NOTICE_KEYWORD_MAX_LENGTH}
+          placeholder="제목 · 본문으로 검색"
+          aria-label="공지 제목 · 본문 검색"
           onChange={(event) => setKeyword(event.target.value)}
         />
         <SecondaryButton type="submit">검색</SecondaryButton>
@@ -143,13 +177,7 @@ export default function NoticeListPage() {
       {loadError && rows.length > 0 && (
         <CellStatus role="alert">
           {loadError} 지금 보이는 목록은 최신이 아닐 수 있습니다.
-          <SecondaryButton
-            type="button"
-            onClick={() => {
-              setLoadError("");
-              setReloadKey((key) => key + 1);
-            }}
-          >
+          <SecondaryButton type="button" onClick={retry}>
             다시 시도
           </SecondaryButton>
         </CellStatus>
@@ -207,17 +235,11 @@ export default function NoticeListPage() {
                   {loadError ? (
                     <CellStatus role="alert">
                       {loadError}
-                      <SecondaryButton
-                        type="button"
-                        onClick={() => {
-                          setLoadError("");
-                          setReloadKey((key) => key + 1);
-                        }}
-                      >
+                      <SecondaryButton type="button" onClick={retry}>
                         다시 시도
                       </SecondaryButton>
                     </CellStatus>
-                  ) : notices === null ? (
+                  ) : !isCurrent ? (
                     "공지 목록을 불러오는 중입니다."
                   ) : query ? (
                     "검색 결과가 없습니다."
@@ -232,9 +254,9 @@ export default function NoticeListPage() {
       </TableScroll>
 
       <Pager
-        page={currentPage}
-        pageCount={pageCount}
-        total={`전체 ${filtered.length}건`}
+        page={page}
+        pageCount={pagerSource?.pageCount ?? 1}
+        total={pagerSource ? `전체 ${pagerSource.totalCount}건` : ""}
         onPageChange={setPage}
       />
 
@@ -243,11 +265,25 @@ export default function NoticeListPage() {
           notice={deleteTarget}
           onClose={() => setDeleteTarget(null)}
           onDeleted={() => {
-            // 지운 행은 바로 빼고, 그 사이 바뀐 내용까지 맞추도록 목록을 다시 받음
-            setNotices((prev) =>
-              prev && prev.filter((notice) => notice.id !== deleteTarget.id),
-            );
-            setReloadKey((key) => key + 1);
+            // 지운 행으로 페이지가 비면 앞 페이지로 가서 받음
+            if (
+              page > 1 &&
+              rows.every((notice) => notice.id === deleteTarget.id)
+            ) {
+              setPage(page - 1);
+            } else {
+              // 지운 행은 바로 빼고, 그 사이 바뀐 내용까지 맞추도록 목록을 다시 받음
+              setLoaded(
+                (prev) =>
+                  prev && {
+                    ...prev,
+                    notices: prev.notices.filter(
+                      (notice) => notice.id !== deleteTarget.id,
+                    ),
+                  },
+              );
+              setReloadKey((key) => key + 1);
+            }
             // 지운 행의 삭제 버튼이 사라져 포커스가 갈 곳이 없으므로 검색창으로 옮김
             searchInputRef.current?.focus();
           }}

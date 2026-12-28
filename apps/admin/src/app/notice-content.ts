@@ -72,17 +72,28 @@ export function takeSavedNoticeMessage() {
 // 서버가 한 번에 주는 최대 건수
 const LIST_FETCH_SIZE = 100;
 
-// 공지 API에 제목 검색이 없어서 목록을 모두 받아 화면에서 거르고 페이지를 나눔 (최신순)
-export async function fetchAllNotices(signal?: AbortSignal) {
-  const notices: NoticeSummary[] = [];
-  for (let page = 0; ; page += 1) {
-    const response = await api.get<NoticeListResponse>(
-      `/notices?page=${page}&size=${LIST_FETCH_SIZE}`,
-      { signal },
-    );
-    notices.push(...response.notices.map(toNoticeSummary));
-    if (page + 1 >= response.totalPage) return notices;
-  }
+// 검색어 최대 글자 수 (서버 keyword 검증 한도와 같음)
+export const NOTICE_KEYWORD_MAX_LENGTH = 30;
+
+// 공지 목록 한 페이지 (최신순). page는 1부터 셈.
+// keyword는 제목 또는 본문에서 찾고, 비어 있으면 거르지 않음
+export async function fetchNoticePage(
+  { keyword, page, size }: { keyword: string; page: number; size: number },
+  signal?: AbortSignal,
+) {
+  const params = new URLSearchParams({
+    page: String(page - 1),
+    size: String(size),
+  });
+  if (keyword) params.set("keyword", keyword);
+  const response = await api.get<NoticeListResponse>(`/notices?${params}`, {
+    signal,
+  });
+  return {
+    notices: response.notices.map(toNoticeSummary),
+    totalCount: response.totalCount,
+    totalPage: response.totalPage,
+  };
 }
 
 // 홈의 최근 공지 · 공지 현황. 최신순 첫 페이지와 전체 건수, 작성 일시가 month("2026-09")인 건수.
