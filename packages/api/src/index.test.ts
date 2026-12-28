@@ -1054,6 +1054,33 @@ test("인증코드 발송은 토큰 없이 이메일만 보냄", async () => {
   assert.deepEqual(calls[0].body, { email: "tester@dsm.hs.kr" });
 });
 
+test("인증코드 발송에 용도를 주면 같이 보냄", async () => {
+  const { storage } = memoryStorage();
+  const { fetchFn, calls } = fakeFetch(() => json(200, { message: "인증코드를 발송했습니다." }));
+  const api = createApiClient({ baseUrl: BASE, storage, fetch: fetchFn });
+
+  await api.auth.sendEmailOtp({ email: "tester@dsm.hs.kr", purpose: "SIGNUP" });
+
+  assert.deepEqual(calls[0].body, { email: "tester@dsm.hs.kr", purpose: "SIGNUP" });
+});
+
+for (const [purpose, status, code] of [
+  ["SIGNUP", 409, "EMAIL_ALREADY_EXISTS"],
+  ["PASSWORD_RESET", 404, "USER_NOT_FOUND"],
+] as const) {
+  test(`인증코드 발송(${purpose})이 ${status}면 서버 코드 그대로 던짐`, async () => {
+    const { storage } = memoryStorage();
+    const { fetchFn } = fakeFetch(() => json(status, { code, message: "거절" }));
+    const api = createApiClient({ baseUrl: BASE, storage, fetch: fetchFn });
+
+    await assert.rejects(
+      api.auth.sendEmailOtp({ email: "tester@dsm.hs.kr", purpose }),
+      (error: unknown) =>
+        error instanceof ApiError && error.status === status && error.code === code,
+    );
+  });
+}
+
 test("인증코드 발송이 429면 서버 코드 그대로 던짐", async () => {
   const { storage } = memoryStorage();
   const { fetchFn } = fakeFetch(() =>
