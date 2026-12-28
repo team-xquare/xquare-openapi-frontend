@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import {
   DEFAULT_REQUEST,
+  consumeApiTestKey,
   readPrefilledRequest,
   displayPath,
   pathPlaceholders,
@@ -184,6 +185,11 @@ export default function ApiTestPage() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const prefilled = readPrefilledRequest(window.location.search);
+      // 신청 완료 화면에서 넘긴 키가 있으면 키 칸도 채움
+      const handedOffKey = consumeApiTestKey(
+        `${window.location.pathname}${window.location.search}`,
+      );
+      if (handedOffKey) setApiKey(handedOffKey);
       if (!prefilled) return;
       setUrl(prefilled.url);
     }, 0);

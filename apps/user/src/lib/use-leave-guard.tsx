@@ -41,6 +41,7 @@ export function allowUnload() {
  *   앞에 화면이 없으면(새 탭) fallbackHref로 감
  * - 신청한 뒤 이동은 leave(href)로 해서 확인 없이 나가고 덧붙인 기록을 남기지 않음
  * - options.active를 주면 입력값 대신 그 값으로 확인을 받을지 정함. 확인 창 문구도 바꿀 수 있음
+ * - options.onStay는 확인 창에서 나가지 않고 머물렀을 때 부름
  */
 export function useLeaveGuard(
   snapshot: unknown,
@@ -50,6 +51,7 @@ export function useLeaveGuard(
     title?: string;
     description?: string;
     cancelLabel?: string;
+    onStay?: () => void;
   },
 ) {
   const router = useRouter();
@@ -214,7 +216,11 @@ export function useLeaveGuard(
         if (typeof pendingLeave === "string") leave(pendingLeave);
         else pendingLeave();
       }}
-      onClose={() => setPendingLeave(null)}
+      onClose={() => {
+        // 나가기를 고르면 leavingRef가 켜진 뒤 닫힘
+        if (!leavingRef.current) options?.onStay?.();
+        setPendingLeave(null);
+      }}
     />
   );
 

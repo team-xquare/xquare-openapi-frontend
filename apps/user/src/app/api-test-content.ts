@@ -134,6 +134,21 @@ export const apiTestHref = (method: HttpMethod, path: string) =>
     url: `${API_BASE_URL.replace(/\/+$/, "")}${path}`,
   }).toString()}`;
 
+// 신청 완료 화면의 [API 테스트 하러가기]가 발급된 키를 키 칸에 넘김.
+// 주소에 키를 남기지 않도록 이 탭의 메모리로만 넘기고, 한 번 읽으면 지움.
+// 넘길 때의 주소(href)로 들어왔을 때만 키를 돌려줌 (다른 경로로 연 API 테스트에는 채우지 않음)
+let handedOff: { apiKey: string; href: string } | null = null;
+
+export const handOffApiTestKey = (apiKey: string, href: string) => {
+  handedOff = { apiKey, href };
+};
+
+export const consumeApiTestKey = (pathAndSearch: string) => {
+  const current = handedOff;
+  handedOff = null;
+  return current?.href === pathAndSearch ? current.apiKey : null;
+};
+
 // 링크로 받은 요청은 우리 API 서버 주소일 때만 채움
 // (다른 주소를 채우면 입력한 API 키가 그쪽으로 전송될 수 있음)
 export const readPrefilledRequest = (

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Tag } from "../../components/tag";
+import { apiTestHref } from "../api-test-content";
 import {
   ActionButton,
   AddProjectButton,
@@ -90,6 +91,23 @@ const FIELD_CATEGORIES: Record<string, string> = {
   TEACHER: "teacher",
   STUDY_SUPERVISOR: "supervisor",
   SUPERVISOR: "supervisor",
+};
+
+// [API 테스트]가 분야의 목록 API로 요청 칸을 채워 열도록 함. 모르는 분야는 그냥 API 테스트로 감
+const FIELD_API_TEST_PATHS: Record<string, string> = {
+  CLUB: "/clubs",
+  MEAL: "/meals",
+  SCHEDULE: "/schedules",
+  STUDENT: "/students",
+  TEACHER: "/teachers",
+  TIMETABLE: "/timetables",
+  STUDY_SUPERVISOR: "/study-supervisors",
+  SUPERVISOR: "/study-supervisors",
+};
+
+const apiTestHrefFor = (field: string) => {
+  const path = FIELD_API_TEST_PATHS[field];
+  return path ? apiTestHref("GET", path) : "/api-test";
 };
 
 // 신청서가 있는 분야(FIELD_CATEGORIES)만 부름. 시간표처럼 없는 분야는 다시 신청 링크를 두지 않음
@@ -465,7 +483,7 @@ export default function MyPage() {
                                 {area.status === "approved" ? (
                                   // 키가 만료되면 호출할 수 없어 API 테스트 링크를 숨김
                                   !isExpired(project.expiresAt, today) && (
-                                    <TextLink href="/api-test">
+                                    <TextLink href={apiTestHrefFor(area.field)}>
                                       API 테스트
                                     </TextLink>
                                   )
