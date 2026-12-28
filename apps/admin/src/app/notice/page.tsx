@@ -18,6 +18,8 @@ import { errorMessage, isAbortError } from "@/lib/api-error";
 import {
   LinkRow,
   RowActions,
+  RowActionsCell,
+  RowActionsHead,
   RowDeleteButton,
   RowEditLink,
   RowLink,
@@ -160,9 +162,9 @@ export default function NoticeListPage() {
               <th scope="col">제목</th>
               <th scope="col">작성자</th>
               <th scope="col">최종 수정 일시</th>
-              <th scope="col">
+              <RowActionsHead scope="col">
                 <VisuallyHidden>관리</VisuallyHidden>
-              </th>
+              </RowActionsHead>
             </tr>
           </thead>
           <tbody>
@@ -180,7 +182,7 @@ export default function NoticeListPage() {
                 <td>{notice.author}</td>
                 {/* 수정한 적이 없으면 작성 일시가 마지막으로 바뀐 때 */}
                 <td>{notice.updatedAt ?? notice.createdAt}</td>
-                <td>
+                <RowActionsCell>
                   <RowActions>
                     <RowEditLink
                       href={`/notice/${notice.id}/edit`}
@@ -196,7 +198,7 @@ export default function NoticeListPage() {
                       삭제
                     </RowDeleteButton>
                   </RowActions>
-                </td>
+                </RowActionsCell>
               </LinkRow>
             ))}
             {rows.length === 0 && (

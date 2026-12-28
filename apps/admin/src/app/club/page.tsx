@@ -12,6 +12,8 @@ import { CellStatus } from "@/components/request-status/request-status-style";
 import {
   LinkRow,
   RowActions,
+  RowActionsCell,
+  RowActionsHead,
   RowDeleteButton,
   RowEditLink,
   RowLink,
@@ -207,9 +209,9 @@ export default function ClubListPage() {
               <th scope="col">팀장</th>
               <th scope="col">구성원</th>
               <th scope="col">담당 선생님</th>
-              <th scope="col">
+              <RowActionsHead scope="col">
                 <VisuallyHidden>관리</VisuallyHidden>
-              </th>
+              </RowActionsHead>
             </tr>
           </thead>
           <tbody>
@@ -228,7 +230,7 @@ export default function ClubListPage() {
                 <td>{club.manager?.name ?? "—"}</td>
                 <td>{getClubMembers(club).length}명</td>
                 <td>{club.teacher?.name ?? <Muted>미지정</Muted>}</td>
-                <td>
+                <RowActionsCell>
                   <RowActions>
                     <RowEditLink
                       href={`/club/${club.id}/edit`}
@@ -244,7 +246,7 @@ export default function ClubListPage() {
                       삭제
                     </RowDeleteButton>
                   </RowActions>
-                </td>
+                </RowActionsCell>
               </LinkRow>
             ))}
             {rows.length === 0 && (
