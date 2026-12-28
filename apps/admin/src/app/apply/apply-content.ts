@@ -227,6 +227,8 @@ interface ApplicationDetailResponse {
   rejectReason: string | null;
   appliedAt: string;
   decidedAt: string | null;
+  // 승인 · 반려한 관리자. 대기 중이거나 자동 승인이면 null
+  decidedBy: number | null;
   project: {
     projectId: number;
     name: string;
@@ -255,6 +257,7 @@ interface ApplicationDetailResponse {
 export interface ApplicationDetail extends ApplicationSummary {
   rejectReason: string | null;
   decidedAt: string | null;
+  decidedBy: number | null;
   purpose: string;
   serviceUrl: string | null;
   keyIssued: boolean;
@@ -271,6 +274,7 @@ const toDetail = (response: ApplicationDetailResponse): ApplicationDetail => ({
   appliedAt: formatDateTime(response.appliedAt),
   rejectReason: response.rejectReason,
   decidedAt: response.decidedAt ? formatDateTime(response.decidedAt) : null,
+  decidedBy: response.decidedBy,
   purpose: response.purpose,
   serviceUrl: response.project.serviceUrl,
   keyIssued: response.project.keyIssued,
