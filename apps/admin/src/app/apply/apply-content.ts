@@ -49,6 +49,9 @@ interface ApplicationSummaryResponse {
   level: ApplicationLevel;
   status: ApplicationStatus;
   applicationType: ApplicationType;
+  purpose: string;
+  // 반려된 신청만 있음
+  rejectReason: string | null;
   // UTC(Z) 등 오프셋이 붙은 시각이거나 오프셋 없는 서울 시각
   appliedAt: string;
   decidedAt: string | null;
@@ -75,6 +78,8 @@ export interface ApplicationSummary {
   applicationType?: ApplicationType;
   // 승인 · 반려된 시각. 대기 중이면 null
   decidedAt?: string | null;
+  purpose?: string;
+  rejectReason?: string | null;
 }
 
 export interface ApplicationPage {
@@ -171,6 +176,8 @@ export async function fetchApplications(
       applicantName: item.applicantName,
       applicationType: item.applicationType,
       decidedAt: item.decidedAt ? formatDateTime(item.decidedAt) : null,
+      purpose: item.purpose,
+      rejectReason: item.rejectReason,
     })),
     totalCount: response.totalCount,
     totalPage: response.totalPage,
@@ -300,6 +307,24 @@ export async function rejectApplication(id: string, reason: string) {
     }),
   );
 }
+
+// 승인 · 반려한 신청을 승인 대기로 되돌림. 처리 시각과 반려 사유가 지워짐.
+// 승인을 되돌리면 그 프로젝트는 다음 요청부터 이 분야를 못 쓰고, API 키는 그대로 남음
+export async function revertApplication(id: string) {
+  return toDetail(
+    await api.post<ApplicationDetailResponse>(`${detailPath(id)}/revert`),
+  );
+}
+
+// 이미 승인 대기이거나(APPLICATION_NOT_DECIDED) 자동 승인이라(APPLICATION_NOT_REVERTIBLE) 되돌릴 수 없는 신청 (409)
+export const isNotRevertibleError = (error: unknown) =>
+  error instanceof ApiError &&
+  (error.code === "APPLICATION_NOT_DECIDED" ||
+    error.code === "APPLICATION_NOT_REVERTIBLE");
+
+// 자동 승인(공개 · 교내)이라 되돌릴 수 없는 신청 (409 APPLICATION_NOT_REVERTIBLE)
+export const isAutoApprovedError = (error: unknown) =>
+  error instanceof ApiError && error.code === "APPLICATION_NOT_REVERTIBLE";
 
 // 다른 관리자가 먼저 승인 · 반려한 신청 (409 APPLICATION_ALREADY_DECIDED)
 export const isAlreadyDecidedError = (error: unknown) =>
