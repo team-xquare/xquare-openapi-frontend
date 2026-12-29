@@ -144,6 +144,11 @@ export const PreviewTable = styled.table`
     vertical-align: top;
   }
 
+  /* 확인 칸이 넓어도 2-3 · 3-1처럼 짧은 값이 꺾이지 않게 칸마다 최소 너비를 둠 */
+  td + td:not(:last-of-type) {
+    min-width: 4em;
+  }
+
   td:first-of-type,
   th:first-of-type {
     color: ${Xquare_theme.textSub};

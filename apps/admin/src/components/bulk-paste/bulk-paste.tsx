@@ -65,10 +65,39 @@ export interface BulkRowResult<T> {
   errors: BulkCellError[];
 }
 
+// 등록하는 방법. submit은 서버 일괄 등록 API로 한 번에 보내고(전부 되거나 전부 안 됨),
+// submitEach는 일괄 API가 없어 한 항목씩 차례로 보냄. 실패하면 거기서 멈추고
+// 이미 등록한 줄은 붙여 넣은 칸에서 빼서 다시 등록해도 겹치지 않게 함
+type BulkSubmit<T> =
+  | {
+      submit: (items: T[], signal: AbortSignal) => Promise<unknown>;
+      submitEach?: never;
+      onStopped?: never;
+    }
+  | {
+      submitEach: (item: T, signal: AbortSignal) => Promise<unknown>;
+      // 중간에 멈췄을 때 불림. 그사이 등록된 것을 반영하려고 확인용 목록을 다시 불러올 때 씀
+      onStopped?: () => void;
+      submit?: never;
+    };
+
+// 다시 붙여 넣은 칸에 쓸 수 있도록 줄을 엑셀이 복사하는 모양(탭 · 줄바꿈 · 큰따옴표)으로 되돌림
+const joinCells = (cells: string[]) =>
+  cells
+    .map((cell) =>
+      /[\t\n"]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell,
+    )
+    .join("\t");
+
+// 첫 칸이 제목으로 쓰는 말이면 제목 줄로 봄
+const isHeaderRow = (cells: string[], headerLabels: string[]) =>
+  headerLabels.includes((cells[0] ?? "").replace(/\s/g, ""));
+
 /**
  * 엑셀에서 복사한 여러 줄을 붙여 넣어 한 번에 등록하는 화면.
  * 붙여 넣으면 바로 아래 표로 줄마다 확인하고, 오류가 하나라도 있으면 등록 버튼을 막음.
- * 서버도 한 항목이라도 틀리면 아무것도 넣지 않고 그 항목 순서(items[3])를 알려 주므로 그 줄에 표시함
+ * 서버도 한 항목이라도 틀리면 아무것도 넣지 않고 그 항목 순서(items[3])를 알려 주므로 그 줄에 표시함.
+ * 일괄 API가 없는 목록(submitEach)은 한 항목씩 보내다 실패한 줄에서 멈춤
  */
 export function BulkPaste<T>({
   title,
@@ -82,15 +111,18 @@ export function BulkPaste<T>({
   status,
   parseRow,
   duplicate,
+  checkRows,
   submit,
+  submitEach,
+  onStopped,
   failMessage,
 }: {
   title: string;
   description: string;
   // 등록 뒤 돌아갈 목록 주소
   listPath: string;
-  // 버튼 · 안내에 붙는 단위 (5명 등록 · 5건 등록)
-  unit: "명" | "건";
+  // 버튼 · 안내에 붙는 단위 (5명 등록 · 5건 등록 · 5개 등록)
+  unit: "명" | "건" | "개";
   // 붙여 넣을 칸 순서
   columns: string[];
   // 첫 줄의 첫 칸이 이 중 하나면 제목 줄로 보고 건너뜀
@@ -108,13 +140,16 @@ export function BulkPaste<T>({
     key: (cell: string) => string;
     message: (line: number) => string;
   };
-  submit: (items: T[], signal: AbortSignal) => Promise<unknown>;
+  // 여러 칸 · 여러 값을 줄끼리 견주는 검사. 붙여 넣은 줄(제목 줄 뺌)마다 덧붙일 오류를 돌려줌
+  checkRows?: (rows: string[][]) => BulkCellError[][];
   failMessage: string;
-}) {
+} & BulkSubmit<T>) {
   const id = useId();
   const [text, setText] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // 한 항목씩 등록하는 중에 끝낸 항목 수. 그 줄까지 `등록함`, 다음 줄은 `등록 중`으로 보임
+  const [doneCount, setDoneCount] = useState<number | null>(null);
   // 서버가 알려 준 실패한 줄(0부터)과 이유. 붙여 넣은 글을 고치면 지움
   const [serverError, setServerError] = useState<{
     index: number;
@@ -133,6 +168,7 @@ export function BulkPaste<T>({
       setText("");
       setSubmitting(false);
       setError("");
+      setDoneCount(null);
       setServerError(null);
     };
   }, []);
@@ -141,15 +177,14 @@ export function BulkPaste<T>({
   const deferredText = useDeferredValue(text);
   const checked = useMemo(() => {
     const pasted = splitPastedRows(deferredText);
-    const hasHeader =
-      pasted.length > 0 &&
-      headerLabels.includes(pasted[0][0].replace(/\s/g, ""));
+    const hasHeader = pasted.length > 0 && isHeaderRow(pasted[0], headerLabels);
     const rows = hasHeader ? pasted.slice(1) : pasted;
+    const extraErrors = checkRows?.(rows);
     // 앞에서 본 겹치면 안 되는 값과 그 줄 번호
     const seen = new Map<string, number>();
-    return rows.map((cells, index) => {
+    const checked = rows.map((cells, index) => {
       const result = parseRow(cells);
-      const errors = [...result.errors];
+      const errors = [...result.errors, ...(extraErrors?.[index] ?? [])];
       if (cells.slice(columns.length).some((cell) => cell !== "")) {
         errors.push({
           column: null,
@@ -169,9 +204,10 @@ export function BulkPaste<T>({
       }
       return { cells, item: result.item, errors };
     });
-  }, [deferredText, headerLabels, columns, parseRow, duplicate]);
+    return { header: hasHeader ? pasted[0] : null, rows: checked };
+  }, [deferredText, headerLabels, columns, parseRow, duplicate, checkRows]);
   // 서버가 알려 준 실패한 줄은 확인 결과 위에 덧붙임
-  const results = checked.map((row, index) => {
+  const results = checked.rows.map((row, index) => {
     const errors =
       serverError?.index === index
         ? [...row.errors, { column: null, message: serverError.message }]
@@ -198,8 +234,20 @@ export function BulkPaste<T>({
     requestRef.current = request;
     setSubmitting(true);
     setError("");
+    // 한 항목씩 등록할 때 끝낸 항목 수
+    let done = 0;
     try {
-      await submit(items, request.signal);
+      if (submitEach) {
+        setDoneCount(0);
+        for (const item of items) {
+          await submitEach(item, request.signal);
+          if (request.signal.aborted) return;
+          done += 1;
+          setDoneCount(done);
+        }
+      } else if (submit) {
+        await submit(items, request.signal);
+      }
       if (request.signal.aborted) return;
       saveBulkNotice(listPath, `${items.length}${unit} 등록했습니다.`);
       // 목록으로 가는 동안 한 번 더 누르지 않도록 잠금을 풀지 않음
@@ -210,7 +258,40 @@ export function BulkPaste<T>({
       const message = errorMessage(submitError, failMessage);
       const index =
         submitError instanceof ApiError ? findFailedItem(message) : null;
-      if (index !== null && index < rows.length) {
+      if (submitEach) {
+        // 서버가 답해서 막은 것이 확실한 경우. 연결이 끊기면(status 0) 서버에는 등록됐을 수 있음
+        const rejected =
+          submitError instanceof ApiError && submitError.status !== 0;
+        // 등록한 줄을 붙여 넣은 칸에서 빼면 멈춘 줄이 맨 위(1번 줄)가 됨
+        const stopped = results[done];
+        const rest = results.slice(done).map((row) => row.cells);
+        // 제목 줄 없이 붙여 넣었는데 멈춘 줄의 첫 칸이 제목 같은 말("이름" 동아리 등)이면
+        // 맨 위로 올라와 제목으로 건너뛰지 않도록 진짜 제목 줄을 넣음
+        const header =
+          checked.header ??
+          (rest.length > 0 && isHeaderRow(rest[0], headerLabels)
+            ? [headerLabels[0], ...columns.slice(1)]
+            : null);
+        const remaining = header ? [header, ...rest] : rest;
+        flushSync(() => {
+          if (done > 0) setText(remaining.map(joinCells).join("\n"));
+          // 서버가 막은 줄만 표시해 고치기 전에는 다시 보내지 않음. 연결이 끊긴 것 등은 바로 다시 시도할 수 있게 둠
+          setServerError(rejected ? { index: 0, message } : null);
+          // 첫 칸(이름 등)으로 어느 줄인지 알림
+          const label = stopped?.cells[0] ? `(${stopped.cells[0]})` : "";
+          const unsure = rejected
+            ? ""
+            : " 응답을 받지 못해 이 줄이 이미 등록됐을 수 있으니 목록을 확인한 뒤 다시 등록해 주세요.";
+          setError(
+            (done > 0
+              ? `${done}${unit} 등록했습니다. 다음 줄${label}에서 멈췄습니다: ${message} 등록한 ${done}줄은 위 칸에서 뺐으니 고쳐서 다시 등록하면 남은 ${results.length - done}줄만 등록합니다.`
+              : `${rejected ? "아무것도 등록하지 않았습니다. " : ""}1번 줄${label}에서 멈췄습니다: ${message}`) +
+              unsure,
+          );
+        });
+        onStopped?.();
+        document.getElementById(rowId(0))?.scrollIntoView({ block: "center" });
+      } else if (index !== null && index < rows.length) {
         const reason = stripItemIndex(message);
         flushSync(() => {
           setServerError({ index, message: reason });
@@ -228,8 +309,17 @@ export function BulkPaste<T>({
       if (requestRef.current === request) {
         requestRef.current = null;
         setSubmitting(false);
+        setDoneCount(null);
       }
     }
+  };
+
+  // 한 항목씩 등록하는 중인 줄의 표시
+  const progressTag = (index: number) => {
+    if (doneCount === null) return null;
+    if (index < doneCount) return <Tag $tone="approved">등록함</Tag>;
+    if (index === doneCount) return <Tag $tone="pending">등록 중</Tag>;
+    return <Tag $tone="public">대기</Tag>;
   };
 
   return (
@@ -328,15 +418,16 @@ export function BulkPaste<T>({
                       );
                     })}
                     <td>
-                      {row.errors.length > 0 ? (
-                        <RowErrors>
-                          {row.errors.map((rowError, errorIndex) => (
-                            <li key={errorIndex}>{rowError.message}</li>
-                          ))}
-                        </RowErrors>
-                      ) : (
-                        <Tag $tone="approved">정상</Tag>
-                      )}
+                      {progressTag(index) ??
+                        (row.errors.length > 0 ? (
+                          <RowErrors>
+                            {row.errors.map((rowError, errorIndex) => (
+                              <li key={errorIndex}>{rowError.message}</li>
+                            ))}
+                          </RowErrors>
+                        ) : (
+                          <Tag $tone="approved">정상</Tag>
+                        ))}
                     </td>
                   </tr>
                 ))}
@@ -360,7 +451,8 @@ export function BulkPaste<T>({
                   {rows.length}줄 중{" "}
                   <strong>
                     {BULK_MAX_ITEMS}
-                    {unit}을 넘었습니다.
+                    {unit}
+                    {unit === "개" ? "를" : "을"} 넘었습니다.
                   </strong>{" "}
                   나눠서 붙여 넣어 주세요.
                 </>
@@ -399,7 +491,9 @@ export function BulkPaste<T>({
             onClick={handleSubmit}
           >
             {submitting
-              ? "등록 중…"
+              ? doneCount !== null
+                ? `등록 중… (${doneCount}/${rows.length})`
+                : "등록 중…"
               : `${rows.length}${unit} 등록`}
           </SaveButton>
         </SubmitActions>
