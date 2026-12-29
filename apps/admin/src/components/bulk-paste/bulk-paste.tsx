@@ -89,6 +89,10 @@ const joinCells = (cells: string[]) =>
     )
     .join("\t");
 
+// 첫 칸이 제목으로 쓰는 말이면 제목 줄로 봄
+const isHeaderRow = (cells: string[], headerLabels: string[]) =>
+  headerLabels.includes((cells[0] ?? "").replace(/\s/g, ""));
+
 /**
  * 엑셀에서 복사한 여러 줄을 붙여 넣어 한 번에 등록하는 화면.
  * 붙여 넣으면 바로 아래 표로 줄마다 확인하고, 오류가 하나라도 있으면 등록 버튼을 막음.
@@ -173,9 +177,7 @@ export function BulkPaste<T>({
   const deferredText = useDeferredValue(text);
   const checked = useMemo(() => {
     const pasted = splitPastedRows(deferredText);
-    const hasHeader =
-      pasted.length > 0 &&
-      headerLabels.includes(pasted[0][0].replace(/\s/g, ""));
+    const hasHeader = pasted.length > 0 && isHeaderRow(pasted[0], headerLabels);
     const rows = hasHeader ? pasted.slice(1) : pasted;
     const extraErrors = checkRows?.(rows);
     // 앞에서 본 겹치면 안 되는 값과 그 줄 번호
@@ -259,10 +261,15 @@ export function BulkPaste<T>({
       if (submitEach) {
         // 등록한 줄을 붙여 넣은 칸에서 빼면 멈춘 줄이 맨 위(1번 줄)가 됨
         const stopped = results[done];
-        const remaining = [
-          ...(checked.header ? [checked.header] : []),
-          ...results.slice(done).map((row) => row.cells),
-        ];
+        const rest = results.slice(done).map((row) => row.cells);
+        // 제목 줄 없이 붙여 넣었는데 멈춘 줄의 첫 칸이 제목 같은 말("이름" 동아리 등)이면
+        // 맨 위로 올라와 제목으로 건너뛰지 않도록 진짜 제목 줄을 넣음
+        const header =
+          checked.header ??
+          (rest.length > 0 && isHeaderRow(rest[0], headerLabels)
+            ? [headerLabels[0], ...columns.slice(1)]
+            : null);
+        const remaining = header ? [header, ...rest] : rest;
         flushSync(() => {
           if (done > 0) setText(remaining.map(joinCells).join("\n"));
           // 서버가 막은 줄만 표시해 고치기 전에는 다시 보내지 않음. 연결이 끊긴 것 등은 바로 다시 시도할 수 있게 둠
