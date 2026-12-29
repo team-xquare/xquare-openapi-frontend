@@ -11,6 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { ApiError, STORAGE_ERROR } from "@xquare/api";
 import { api } from "@/lib/api";
+import { formatWait, useResendWait } from "@/lib/resend-wait";
 import { returnPathFromLocation, withReturnPath } from "@/lib/return-path";
 import { Button_square } from "../../components/button";
 import { Input_text } from "../../components/input";
@@ -91,6 +92,8 @@ export function SignupForm() {
   const [notice, setNotice] = useState("");
   // 계정은 만들어졌는데 로그인 정보 저장만 실패한 상태. 다시 가입 요청을 보내지 않고 로그인으로만 보냄
   const [isSignedUp, setIsSignedUp] = useState(false);
+  // 서버가 429로 알려 준 Retry-After(초). 0이 될 때까지 인증코드를 다시 보내지 않음
+  const [resendWait, setResendWait] = useResendWait();
 
   const fadeTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   // 진행 중인 요청. 화면을 떠나면 취소해서 숨겨진 화면의 상태를 바꾸지 않게 함
@@ -103,6 +106,8 @@ export function SignupForm() {
 
   const validations = validateSignupForm(form);
   const isPending = pending !== null;
+  // 1단계 발송 버튼도 기다리는 동안 막음
+  const isSendWaiting = step === 1 && !showVerifyInput && resendWait > 0;
 
   const isNextDisabled = {
     1: !validations.email || (showVerifyInput && !validations.verifyCode),
@@ -122,6 +127,9 @@ export function SignupForm() {
         : step === LAST_STEP
           ? "회원가입 완료"
           : "다음으로"));
+  const submitText = isSendWaiting
+    ? `인증코드 발송 (${formatWait(resendWait)})`
+    : submitLabel;
 
   // 서버 오류를 먼저 보여주고, 없으면 입력값이 규칙에 맞지 않을 때만 형식 오류를 보여줌
   const errorFor = (key: ValidatedField) =>
@@ -165,8 +173,9 @@ export function SignupForm() {
       setLoginLinkShown(false);
       setNotice("");
       setIsSignedUp(false);
+      setResendWait(0);
     };
-  }, []);
+  }, [setResendWait]);
 
   useEffect(() => {
     if (isFading || isPending) return;
@@ -270,6 +279,9 @@ export function SignupForm() {
       },
       // 처음 보낼 때는 이메일 칸에, 다시 보낼 때는 인증코드 칸에 (너무 자주 요청 등)
       (error) => {
+        if (error instanceof ApiError && error.retryAfter) {
+          setResendWait(error.retryAfter);
+        }
         // 가입된 이메일은 인증코드가 아니라 이메일 문제라 다시 보낼 때도 이메일 칸에 알림
         // (다시 보낼 때는 아래 로그인 링크 대신 이메일 바꾸기가 있음)
         if (
@@ -376,7 +388,7 @@ export function SignupForm() {
   };
 
   const handleResend = () => {
-    if (isPending || isFading || isEmailVerified) return;
+    if (isPending || isFading || isEmailVerified || resendWait > 0) return;
     setServerErrors({});
     setNotice("");
     void sendCode("resend");
@@ -400,7 +412,7 @@ export function SignupForm() {
       return;
     }
 
-    if (isNextDisabled) return;
+    if (isNextDisabled || isSendWaiting) return;
 
     if (step === 1) {
       setServerErrors({});
@@ -565,9 +577,11 @@ export function SignupForm() {
         <AuthFormActions>
           <Button_square
             type="submit"
-            disabled={(isNextDisabled && !isSignedUp) || isPending}
+            disabled={
+              (isNextDisabled && !isSignedUp) || isPending || isSendWaiting
+            }
           >
-            {submitLabel}
+            {submitText}
           </Button_square>
 
           {canGoBack && (
@@ -591,9 +605,13 @@ export function SignupForm() {
                 <AuthLinkButton
                   type="button"
                   onClick={handleResend}
-                  disabled={isPending}
+                  disabled={isPending || resendWait > 0}
                 >
-                  {pending === "resend" ? "보내는 중..." : "다시 보내기"}
+                  {pending === "resend"
+                    ? "보내는 중..."
+                    : resendWait > 0
+                      ? `다시 보내기 (${formatWait(resendWait)})`
+                      : "다시 보내기"}
                 </AuthLinkButton>
               </AuthLinkRow>
               <AuthLinkRow>
