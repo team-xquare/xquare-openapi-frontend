@@ -306,6 +306,13 @@ export function ClubBulkForm() {
     return () => request.abort();
   }, [router, reloadKey]);
 
+  // 앞서 받은 목록을 비우고 다시 받음. 받는 동안 · 실패했을 때 옛 목록으로 확인해 등록하지 않게 함
+  const reload = () => {
+    setData(null);
+    setLoadError("");
+    setReloadKey((key) => key + 1);
+  };
+
   // 목록이 바뀔 때만 다시 확인함
   const parseRow = useCallback(
     (cells: string[]) => {
@@ -341,29 +348,23 @@ export function ClubBulkForm() {
         "DMS\t2-1\t홍길동\t2315\t2301, 2302, 2303\nInfo\t세미나 2-3\t\t2210\t2211 2212"
       }
       status={
-        data === null &&
-        (loadError ? (
+        loadError ? (
           <>
             {loadError}{" "}
-            <RetryButton
-              type="button"
-              onClick={() => {
-                setLoadError("");
-                setReloadKey((key) => key + 1);
-              }}
-            >
+            <RetryButton type="button" onClick={reload}>
               다시 시도
             </RetryButton>
           </>
         ) : (
+          data === null &&
           "확인에 쓸 동아리 · 교직원 · 학생 목록을 불러오는 중입니다."
-        ))
+        )
       }
       parseRow={parseRow}
       checkRows={checkRows}
       submitEach={createClub}
       // 등록된 동아리 · 교실 · 학생을 다시 받아 남은 줄을 새 목록으로 확인함
-      onStopped={() => setReloadKey((key) => key + 1)}
+      onStopped={reload}
       failMessage="동아리를 등록하지 못했습니다."
     />
   );
