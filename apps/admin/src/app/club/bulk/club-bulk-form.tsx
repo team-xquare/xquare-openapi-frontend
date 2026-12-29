@@ -9,15 +9,16 @@ import { errorMessage, isAbortError } from "@/lib/api-error";
 import {
   CLUB_MEMBER_MAX_COUNT,
   CLUB_NAME_MAX_LENGTH,
-  CLUB_ROOMS,
+  CLUB_ROOM_MAX_LENGTH,
   createClub,
+  formatClubRoom,
   type ClubRequest,
   type ClubResponse,
 } from "@/lib/clubs-api";
 import { fetchStudents, type StudentResponse } from "@/lib/students-api";
 import type { TeacherResponse } from "@/lib/teachers-api";
 import { RetryButton } from "../../student/new/page-style";
-import { fetchAllClubs, fetchAllTeachers, formatClubRoom } from "../../club-content";
+import { fetchAllClubs, fetchAllTeachers } from "../../club-content";
 import { formatTeacherChoice } from "../../teacher/teacher-content";
 
 // 줄을 확인하는 데 쓰는 지금 동아리 · 교직원 · 학생 목록
@@ -40,16 +41,6 @@ const MEMBERS = 4;
 const collapse = (value: string) => value.replace(/\s+/g, " ").trim();
 // 동아리명은 대소문자만 다르면 같은 이름으로 봄
 const nameKey = (value: string) => collapse(value).toLowerCase();
-
-// 2-3 · ROOM_2_3 → ROOM_2_3. 아니면 undefined
-const toRoom = (value: string) => {
-  const match = value
-    .replace(/\s/g, "")
-    .match(/^(?:ROOM_)?(\d)[-_](\d)$/i);
-  return match
-    ? CLUB_ROOMS.find((room) => room === `ROOM_${match[1]}_${match[2]}`)
-    : undefined;
-};
 
 // 교무실까지 같은 동명이인은 이름으로 구분할 수 없어 등록 화면에서 직접 고르게 함
 const cannotTell = (value: string) =>
@@ -88,7 +79,8 @@ const studentLabel = (student: StudentResponse) =>
 function readClubRow(data: ClubBulkData, cells: string[]) {
   const errors: BulkCellError[] = [];
   const name = collapse(cells[NAME] ?? "");
-  const roomCell = collapse(cells[ROOM] ?? "");
+  // 교실은 서버처럼 앞뒤 공백만 뺌. 옛 값(ROOM_2_3)은 "2-3"으로 바꿈 (등록 폼과 같음)
+  const room = formatClubRoom((cells[ROOM] ?? "").trim());
   const teacherCell = collapse(cells[TEACHER] ?? "");
   const leaderCell = collapse(cells[LEADER] ?? "");
 
@@ -103,20 +95,21 @@ function readClubRow(data: ClubBulkData, cells: string[]) {
     errors.push({ column: NAME, message: `${name}: 이미 있는 동아리명입니다.` });
   }
 
-  // 교실: 한 교실은 한 동아리만 씀
-  const room = toRoom(roomCell);
-  if (!roomCell) errors.push({ column: ROOM, message: "사용 교실을 입력하세요." });
-  else if (!room) {
+  // 교실: 이름은 자유롭게 적고(2-3, 세미나 2-3 등), 한 교실은 한 동아리만 씀
+  if (!room) errors.push({ column: ROOM, message: "사용 교실을 입력하세요." });
+  else if (room.length > CLUB_ROOM_MAX_LENGTH) {
     errors.push({
       column: ROOM,
-      message: "교실은 2-3처럼 층-번호로 적어 주세요. (1-1 ~ 5-9)",
+      message: `사용 교실은 ${CLUB_ROOM_MAX_LENGTH}자까지 쓸 수 있습니다.`,
     });
   } else {
-    const user = data.clubs.find((club) => club.room === room);
+    const user = data.clubs.find(
+      (club) => !!club.room && formatClubRoom(club.room) === room,
+    );
     if (user) {
       errors.push({
         column: ROOM,
-        message: `${formatClubRoom(room)} 교실은 이미 ${user.name} 동아리가 씁니다.`,
+        message: `${room} 교실은 이미 ${user.name} 동아리가 씁니다.`,
       });
     }
   }
@@ -337,7 +330,7 @@ export function ClubBulkForm() {
       headerLabels={HEADER_LABELS}
       notes={
         <>
-          교실은 2-3처럼 적습니다. 담당 선생님은 이름으로 적고, 비우면
+          교실은 이름으로 적습니다(예: 2-3, 세미나 2-3). 담당 선생님은 이름으로 적고, 비우면
           미지정입니다. 구성원은 학번을 쉼표나 띄어쓰기로 나눠 적고, 팀장은
           구성원 칸에 없어도 넣습니다. 로고는 등록한 뒤 수정 화면에서 올립니다.
           <br />한 개씩 등록하므로 중간에 실패하면 거기서 멈추고, 이미 등록한
@@ -345,7 +338,7 @@ export function ClubBulkForm() {
         </>
       }
       placeholder={
-        "DMS\t2-1\t홍길동\t2315\t2301, 2302, 2303\nInfo\t2-2\t\t2210\t2211 2212"
+        "DMS\t2-1\t홍길동\t2315\t2301, 2302, 2303\nInfo\t세미나 2-3\t\t2210\t2211 2212"
       }
       status={
         data === null &&
