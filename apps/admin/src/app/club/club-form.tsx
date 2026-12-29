@@ -326,17 +326,24 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
         : !hasLeader
           ? "팀장을 지정하세요."
           : "";
+    // 앞뒤 공백 때문에 잘리지 않도록 입력칸이 아니라 공백을 뺀 뒤 길이를 확인함
+    const nextRoomError =
+      trimmedRoom === ""
+        ? "사용 교실을 입력하세요."
+        : trimmedRoom.length > CLUB_ROOM_MAX_LENGTH
+          ? `사용 교실은 ${CLUB_ROOM_MAX_LENGTH}자까지 적을 수 있습니다.`
+          : "";
     if (
       name.trim() === "" ||
-      trimmedRoom === "" ||
+      nextRoomError ||
       roomTakenError ||
       nextMembersError
     ) {
       setNameError(name.trim() === "" ? "동아리명을 입력하세요." : "");
-      setRoomError(trimmedRoom === "" ? "사용 교실을 입력하세요." : "");
+      setRoomError(nextRoomError);
       setMembersError(nextMembersError);
       if (name.trim() === "") nameRef.current?.focus();
-      else if (trimmedRoom === "" || roomTakenError) roomRef.current?.focus();
+      else if (nextRoomError || roomTakenError) roomRef.current?.focus();
       else if (members.length === 0) memberSearchRef.current?.focus();
       else firstLeaderRef.current?.focus();
       return;
@@ -703,7 +710,6 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
               id={`${id}-room`}
               value={room}
               placeholder="교실 이름을 입력하세요"
-              maxLength={CLUB_ROOM_MAX_LENGTH}
               aria-required="true"
               disabled={submitting}
               aria-invalid={roomTakenError || roomError ? true : undefined}
