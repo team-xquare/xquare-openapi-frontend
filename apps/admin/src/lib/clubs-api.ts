@@ -4,16 +4,10 @@ import { withQuery } from "./query";
 
 // 동아리 API (GET · POST /clubs, GET · PATCH · DELETE /clubs/{clubId}, PUT · DELETE /clubs/{clubId}/logo)
 
-const FLOORS = [1, 2, 3, 4, 5] as const;
-const ROOM_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
-
-// 사용 교실. ROOM_{층}_{번호}
-export type ClubRoom =
-  `ROOM_${(typeof FLOORS)[number]}_${(typeof ROOM_NUMBERS)[number]}`;
-
-export const CLUB_ROOMS: ClubRoom[] = FLOORS.flatMap((floor) =>
-  ROOM_NUMBERS.map((number) => `ROOM_${floor}_${number}` as const),
-);
+// 사용 교실은 자유롭게 적는 이름(2-3, 세미나 2-3 등, 앞뒤 공백을 뺀 1 ~ 20자). 한 교실은 한 동아리만 씀.
+// 예전 값(ROOM_2_3)이 남아 있을 수 있어 화면에는 "2-3"으로 바꿔 보여 줌
+export const formatClubRoom = (room: string) =>
+  room.replace(/^ROOM_(\d+)_(\d+)$/, "$1-$2");
 
 export interface ClubStudentResponse {
   id: number;
@@ -33,7 +27,7 @@ export interface ClubResponse {
   logo: string;
   // 업로드한 로고의 서버 상대 경로(/clubs/1/logo). 없으면 null
   logoUrl: string | null;
-  room: ClubRoom | null;
+  room: string | null;
   // 팀장. 없으면 null
   manager: ClubStudentResponse | null;
   member: ClubStudentResponse[];
@@ -43,7 +37,7 @@ export interface ClubResponse {
 
 export type ClubSearch = {
   name?: string;
-  room?: ClubRoom;
+  room?: string;
   // 선생님 이름
   teacher?: string;
   // 0부터
@@ -56,7 +50,8 @@ export type ClubSearch = {
 export interface ClubRequest {
   name: string;
   logo: string;
-  room: ClubRoom;
+  // 앞뒤 공백을 뺀 1 ~ 20자
+  room: string;
   // 팀장 학생 id (구성원 중 한 명)
   manager: number;
   // 구성원 학생 id (최대 50명)
@@ -67,6 +62,7 @@ export interface ClubRequest {
 
 // 서버 ClubRequest 검증과 같음
 export const CLUB_NAME_MAX_LENGTH = 20;
+export const CLUB_ROOM_MAX_LENGTH = 20;
 export const CLUB_LOGO_MAX_LENGTH = 255;
 export const CLUB_MEMBER_MAX_COUNT = 50;
 // 서버 로고 업로드 한도 (2MB)

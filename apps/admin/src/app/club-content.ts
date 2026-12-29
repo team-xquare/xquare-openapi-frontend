@@ -1,21 +1,11 @@
 import { fetchAllPages, MAX_PAGE_SIZE } from "@/lib/api-types";
 import {
-  CLUB_ROOMS,
   fetchClubs,
   type ClubResponse,
-  type ClubRoom,
   type ClubStudentResponse,
 } from "@/lib/clubs-api";
 import { fetchStudents, type StudentResponse } from "@/lib/students-api";
 import { fetchTeachers } from "@/lib/teachers-api";
-
-// ROOM_2_3 → "2-3" (층-번호)
-export const formatClubRoom = (room: ClubRoom) =>
-  room.slice("ROOM_".length).replace("_", "-");
-
-// 선택 목록 값(문자열)을 교실 값으로 되돌림. 목록에 없는 값이면 undefined
-export const toClubRoom = (value: string) =>
-  CLUB_ROOMS.find((room) => room === value);
 
 // 학번만 있는 구성원 응답도 쓰도록 학번(2315)을 2학년 3반 15번으로 나눔
 export const formatStudentNumber = (studentNumber: number) =>
