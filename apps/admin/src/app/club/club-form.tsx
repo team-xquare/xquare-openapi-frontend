@@ -259,7 +259,9 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
 
   // 한 교실 · 한 선생님은 한 동아리만 맡음. 다른 동아리가 쓰는 교실은 적으면 바로 알리고,
   // 선생님은 목록에서 뺌. 지금 고른 선생님은 그사이 다른 동아리에 배정됐어도 선택이 풀려 보이지 않게 남김
-  const otherClubs = (clubs ?? []).filter((item) => item.id !== club?.id);
+  // 등록 뒤 로고만 실패해 다시 저장하는 경우 방금 만든 동아리도 자기 자신으로 봄
+  const ownId = club?.id ?? createdId;
+  const otherClubs = (clubs ?? []).filter((item) => item.id !== ownId);
   // 서버처럼 앞뒤 공백을 빼고 비교함. "2-3"과 "세미나 2-3"은 다른 교실
   // 옛 값(ROOM_2_3)을 그대로 적어도 "2-3"으로 바꿔 비교 · 저장함
   const trimmedRoom = formatClubRoom(room.trim());
