@@ -8,8 +8,8 @@ import {
   EMPTY_VALUE,
   useDetail,
 } from "@/components/detail-view";
-import { clubLogoSrc, fetchClub } from "@/lib/clubs-api";
-import { formatClubRoom, getClubMembers } from "../../club-content";
+import { clubLogoSrc, fetchClub, formatClubRoom } from "@/lib/clubs-api";
+import { getClubMembers } from "../../club-content";
 import { DetailRow, EmptyValue } from "../../usage-log/[id]/page-style";
 import { DeleteClubModal } from "../delete-club-modal";
 import { LogoBox } from "../page-style";

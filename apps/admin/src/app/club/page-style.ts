@@ -173,8 +173,9 @@ export const ClubTable = styled(NoticeTable)`
       width: auto;
     }
 
+    /* 교실은 이름(세미나 2-3, 인공지능 1실 등)으로 적어 숫자만 있던 때보다 넓힘 */
     th:nth-of-type(2) {
-      width: 90px;
+      width: 130px;
     }
 
     th:nth-of-type(3) {
