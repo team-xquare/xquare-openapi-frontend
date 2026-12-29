@@ -11,6 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { ApiError } from "@xquare/api";
 import { api } from "@/lib/api";
+import { formatWait, useResendWait } from "@/lib/resend-wait";
 import { returnPathFromLocation, withReturnPath } from "@/lib/return-path";
 import { Button_square } from "../../components/button";
 import { Input_text } from "../../components/input";
@@ -90,6 +91,8 @@ export function ForgotPasswordForm() {
   const [notice, setNotice] = useState("");
   // 가입되지 않은 이메일. 인증코드를 보낼 때 서버가 알려 줌 (그사이 탈퇴했으면 변경 요청에서)
   const [isNotRegistered, setIsNotRegistered] = useState(false);
+  // 서버가 429로 알려 준 Retry-After(초). 0이 될 때까지 인증코드를 다시 보내지 않음
+  const [resendWait, setResendWait] = useResendWait();
 
   const fadeTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   // 진행 중인 요청. 화면을 떠나면 취소해서 숨겨진 화면의 상태를 바꾸지 않게 함
@@ -100,6 +103,8 @@ export function ForgotPasswordForm() {
 
   const validations = validateSignupForm(form);
   const isPending = pending !== null;
+  // 1단계 발송 버튼도 기다리는 동안 막음
+  const isSendWaiting = step === 1 && !showVerifyInput && resendWait > 0;
 
   const isNextDisabled = {
     1: !validations.email || (showVerifyInput && !validations.verifyCode),
@@ -113,6 +118,9 @@ export function ForgotPasswordForm() {
         ? "인증코드 검증"
         : "인증코드 발송"
       : "비밀번호 변경");
+  const submitText = isSendWaiting
+    ? `인증코드 발송 (${formatWait(resendWait)})`
+    : submitLabel;
 
   // 서버 오류를 먼저 보여주고, 없으면 입력값이 규칙에 맞지 않을 때만 형식 오류를 보여줌
   const errorFor = (key: ValidatedField) =>
@@ -169,8 +177,9 @@ export function ForgotPasswordForm() {
       setServerErrors({});
       setNotice("");
       setIsNotRegistered(false);
+      setResendWait(0);
     };
-  }, []);
+  }, [setResendWait]);
 
   useEffect(() => {
     if (verifySecondsLeft <= 0) return;
@@ -276,6 +285,9 @@ export function ForgotPasswordForm() {
       // 처음 보낼 때는 이메일 칸에, 다시 보낼 때는 인증코드 칸에 (너무 자주 요청 등)
       // 가입되지 않은 이메일은 다시 보낼 때도 회원가입 안내로 보여 줌
       (error) => {
+        if (error instanceof ApiError && error.retryAfter) {
+          setResendWait(error.retryAfter);
+        }
         if (error instanceof ApiError && error.code === "USER_NOT_FOUND") {
           setIsNotRegistered(true);
           return;
@@ -347,7 +359,7 @@ export function ForgotPasswordForm() {
     );
 
   const handleResend = () => {
-    if (isPending || isFading || isEmailVerified) return;
+    if (isPending || isFading || isEmailVerified || resendWait > 0) return;
     setServerErrors({});
     setNotice("");
     void sendCode("resend");
@@ -363,7 +375,7 @@ export function ForgotPasswordForm() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isNextDisabled || isFading || isPending) return;
+    if (isNextDisabled || isFading || isPending || isSendWaiting) return;
 
     if (step === 1) {
       setServerErrors({});
@@ -474,8 +486,11 @@ export function ForgotPasswordForm() {
         )}
 
         <AuthFormActions>
-          <Button_square type="submit" disabled={isNextDisabled || isPending}>
-            {submitLabel}
+          <Button_square
+            type="submit"
+            disabled={isNextDisabled || isPending || isSendWaiting}
+          >
+            {submitText}
           </Button_square>
 
           {/* 인증코드를 보낸 뒤에는 이메일 칸이 잠기므로 다시 보내거나 이메일을 고칠 수 있게 함 */}
@@ -486,9 +501,13 @@ export function ForgotPasswordForm() {
                 <AuthLinkButton
                   type="button"
                   onClick={handleResend}
-                  disabled={isPending}
+                  disabled={isPending || resendWait > 0}
                 >
-                  {pending === "resend" ? "보내는 중..." : "다시 보내기"}
+                  {pending === "resend"
+                    ? "보내는 중..."
+                    : resendWait > 0
+                      ? `다시 보내기 (${formatWait(resendWait)})`
+                      : "다시 보내기"}
                 </AuthLinkButton>
               </AuthLinkRow>
               <AuthLinkRow>
