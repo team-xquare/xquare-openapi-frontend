@@ -24,6 +24,22 @@ else:
 ' 2>/dev/null || echo unknown
 }
 
+# 빌드 전에 Docker 디스크 남은 공간이 모자라면 빌드 캐시와 이름 없는 이미지를 비움
+# 떠 있거나 멈춘 컨테이너 · 그 이미지 · 볼륨은 건드리지 않음. 기준은 DEPLOY_MIN_FREE_MB(기본 5GB)
+ensure_space() {
+  local dir avail need="${DEPLOY_MIN_FREE_MB:-5120}"
+  dir="$(docker info -f '{{.DockerRootDir}}' 2>/dev/null || true)"
+  [ -d "$dir" ] || dir=/
+  avail="$(df -Pm "$dir" | awk 'NR==2 {print $4}')"
+  if [ "$avail" -ge "$need" ]; then
+    return 0
+  fi
+  echo "디스크 남은 공간이 ${avail}MB라 빌드 캐시와 이름 없는 이미지를 비웁니다"
+  docker builder prune -af > /dev/null || true
+  docker image prune -f > /dev/null || true
+  echo "정리 뒤 남은 공간: $(df -Pm "$dir" | awk 'NR==2 {print $4}')MB"
+}
+
 main() {
   set -euo pipefail
   local branch="${DEPLOY_BRANCH:-develop}"
@@ -68,6 +84,8 @@ main() {
   git checkout --quiet --force --detach "$target"
   git clean -fdxq -e .env -e compose.override.yaml -e .deployed -e .deploy-failed -e .deploy.lock
 
+  ensure_space
+
   # 먼저 빌드만 함. 실패하면 지금 떠 있는 컨테이너는 그대로 둠
   if ! docker compose build; then
     echo "$target" > .deploy-failed
@@ -99,7 +117,7 @@ main() {
   echo "$target" > .deployed
   rm -f .deploy-failed
   docker image prune -f > /dev/null
-  docker builder prune -f --filter until=168h > /dev/null
+  docker builder prune -f --filter until=48h > /dev/null
   echo "배포 끝: ${target:0:7}"
 }
 
