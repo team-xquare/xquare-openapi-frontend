@@ -354,6 +354,8 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
     requestRef.current = request;
     setSubmitting(true);
     setError("");
+    // 서버가 막았던 교실 오류는 다시 보내면 새 응답으로 판단함
+    setRoomError("");
     setSaved("");
     const body: ClubRequest = {
       // 앞뒤 공백은 바뀐 내용으로 보지 않으므로 빼고 보냄
