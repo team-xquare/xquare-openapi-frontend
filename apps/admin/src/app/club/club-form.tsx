@@ -12,6 +12,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
+import { ApiError } from "@xquare/api";
 import {
   FormError,
   FormSuccess,
@@ -25,16 +26,16 @@ import {
   CLUB_LOGO_MAX_LENGTH,
   CLUB_MEMBER_MAX_COUNT,
   CLUB_NAME_MAX_LENGTH,
-  CLUB_ROOMS,
+  CLUB_ROOM_MAX_LENGTH,
   clubLogoSrc,
   createClub,
   deleteClubLogo,
   fetchClub,
+  formatClubRoom,
   updateClub,
   uploadClubLogo,
   type ClubRequest,
   type ClubResponse,
-  type ClubRoom,
   type ClubStudentResponse,
   type ClubTeacherResponse,
 } from "@/lib/clubs-api";
@@ -44,12 +45,10 @@ import { useLeaveGuard } from "@/lib/use-leave-guard";
 import {
   fetchAllClubs,
   fetchAllTeachers,
-  formatClubRoom,
   formatStudentNumber,
   getClubMembers,
   SEARCH_RESULTS_STEP,
   searchStudents,
-  toClubRoom,
 } from "../club-content";
 import { formatTeacherChoice } from "../teacher/teacher-content";
 import {
@@ -100,8 +99,6 @@ import {
   ResultMore,
   ResultStatus,
   ResultText,
-  Select,
-  SelectBox,
   SmallButton,
 } from "./page-style";
 
@@ -120,7 +117,8 @@ interface Logo {
 
 interface FormValues {
   name: string;
-  room: ClubRoom | "";
+  // 교실 이름(2-3, 세미나 2-3 등). 예전 값(ROOM_2_3)은 2-3으로 바꿔 채움
+  room: string;
   // 담당 선생님 id. 선택 목록 값이라 문자열이고 미지정이면 빈 값
   teacherId: string;
   logo: Logo | null;
@@ -131,7 +129,7 @@ interface FormValues {
 
 const getInitialForm = (club?: ClubResponse): FormValues => ({
   name: club?.name ?? "",
-  room: club?.room ?? "",
+  room: club?.room ? formatClubRoom(club.room) : "",
   teacherId: club?.teacher ? String(club.teacher.id) : "",
   logo:
     club?.logo || club?.logoUrl
@@ -188,7 +186,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
   const [reloadKey, setReloadKey] = useState(0);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
-  const roomRef = useRef<HTMLSelectElement>(null);
+  const roomRef = useRef<HTMLInputElement>(null);
   const memberSearchRef = useRef<HTMLInputElement>(null);
   const firstLeaderRef = useRef<HTMLInputElement>(null);
   // 진행 중인 저장 요청. 화면을 떠나면 취소해서 다른 화면을 목록으로 덮어쓰지 않게 함
@@ -259,13 +257,22 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
     };
   }, [club]);
 
-  // 한 교실 · 한 선생님은 한 동아리만 맡으므로 다른 동아리 것은 목록에서 뺌.
-  // 지금 고른 값은 그사이 다른 동아리에 배정됐어도 선택이 풀려 보이지 않게 남김
-  const otherClubs = (clubs ?? []).filter((item) => item.id !== club?.id);
-  const roomOptions = CLUB_ROOMS.filter(
-    (option) =>
-      option === room || !otherClubs.some((item) => item.room === option),
-  );
+  // 한 교실 · 한 선생님은 한 동아리만 맡음. 다른 동아리가 쓰는 교실은 적으면 바로 알리고,
+  // 선생님은 목록에서 뺌. 지금 고른 선생님은 그사이 다른 동아리에 배정됐어도 선택이 풀려 보이지 않게 남김
+  // 등록 뒤 로고만 실패해 다시 저장하는 경우 방금 만든 동아리도 자기 자신으로 봄
+  const ownId = club?.id ?? createdId;
+  const otherClubs = (clubs ?? []).filter((item) => item.id !== ownId);
+  // 서버처럼 앞뒤 공백을 빼고 비교함. "2-3"과 "세미나 2-3"은 다른 교실
+  // 옛 값(ROOM_2_3)을 그대로 적어도 "2-3"으로 바꿔 비교 · 저장함
+  const trimmedRoom = formatClubRoom(room.trim());
+  const roomOwner = trimmedRoom
+    ? otherClubs.find(
+        (item) => !!item.room && formatClubRoom(item.room) === trimmedRoom,
+      )
+    : undefined;
+  const roomTakenError = roomOwner
+    ? `이미 ${roomOwner.name} 동아리가 쓰는 교실입니다.`
+    : "";
   const isTakenTeacher = (teacher: TeacherResponse) =>
     (!!teacher.club && teacher.club.id !== club?.id) ||
     otherClubs.some((item) => item.teacher?.id === teacher.id);
@@ -290,7 +297,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
   // 앞뒤 공백만 바꾼 것은 바뀐 내용으로 보지 않음
   const isChanged =
     name.trim() !== initial.name ||
-    room !== initial.room ||
+    trimmedRoom !== initial.room ||
     teacherId !== initial.teacherId ||
     !!logo?.file ||
     (logo === null) !== (initial.logo === null) ||
@@ -319,12 +326,24 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
         : !hasLeader
           ? "팀장을 지정하세요."
           : "";
-    if (name.trim() === "" || room === "" || nextMembersError) {
+    // 앞뒤 공백 때문에 잘리지 않도록 입력칸이 아니라 공백을 뺀 뒤 길이를 확인함
+    const nextRoomError =
+      trimmedRoom === ""
+        ? "사용 교실을 입력하세요."
+        : trimmedRoom.length > CLUB_ROOM_MAX_LENGTH
+          ? `사용 교실은 ${CLUB_ROOM_MAX_LENGTH}자까지 적을 수 있습니다.`
+          : "";
+    if (
+      name.trim() === "" ||
+      nextRoomError ||
+      roomTakenError ||
+      nextMembersError
+    ) {
       setNameError(name.trim() === "" ? "동아리명을 입력하세요." : "");
-      setRoomError(room === "" ? "사용 교실을 선택하세요." : "");
+      setRoomError(nextRoomError);
       setMembersError(nextMembersError);
       if (name.trim() === "") nameRef.current?.focus();
-      else if (room === "") roomRef.current?.focus();
+      else if (nextRoomError || roomTakenError) roomRef.current?.focus();
       else if (members.length === 0) memberSearchRef.current?.focus();
       else firstLeaderRef.current?.focus();
       return;
@@ -335,13 +354,15 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
     requestRef.current = request;
     setSubmitting(true);
     setError("");
+    // 서버가 막았던 교실 오류는 다시 보내면 새 응답으로 판단함
+    setRoomError("");
     setSaved("");
     const body: ClubRequest = {
       // 앞뒤 공백은 바뀐 내용으로 보지 않으므로 빼고 보냄
       name: name.trim(),
       // 서버가 logo 문자열을 비울 수 없게 받아서, 이미지를 지워도 수정할 때는 저장된 값을 그대로 보냄
       logo: logo?.fileName ?? club?.logo ?? "",
-      room,
+      room: trimmedRoom,
       manager: leaderId,
       // 팀장도 구성원이라 같이 보냄
       member: members.map((member) => member.id),
@@ -431,6 +452,20 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
       }
     } catch (saveError) {
       if (isAbortError(saveError) || request.signal.aborted) return;
+      // 그사이 다른 동아리가 같은 교실을 씀. 교실 칸에 알리고 동아리 목록을 다시 받아 어느 동아리인지 보여 줌
+      if (
+        saveError instanceof ApiError &&
+        saveError.code === "ROOM_ALREADY_IN_USE"
+      ) {
+        requestRef.current = null;
+        flushSync(() => {
+          setSubmitting(false);
+          setRoomError("이미 다른 동아리가 쓰는 교실입니다.");
+        });
+        roomRef.current?.focus();
+        setReloadKey((key) => key + 1);
+        return;
+      }
       setError(errorMessage(saveError, "동아리를 저장하지 못했습니다."));
     } finally {
       if (requestRef.current === request) {
@@ -578,7 +613,7 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
             {club
               ? [
                   club.name,
-                  club.room && formatClubRoom(club.room),
+                  initial.room,
                   `구성원 ${initial.members.length}명`,
                 ]
                   .filter(Boolean)
@@ -672,41 +707,30 @@ export function ClubForm({ club }: { club?: ClubResponse }) {
             <FieldLabel htmlFor={`${id}-room`}>
               사용 교실<RequiredMark aria-hidden="true">*</RequiredMark>
             </FieldLabel>
-            <SelectBox>
-              <Select
-                ref={roomRef}
-                id={`${id}-room`}
-                value={room}
-                aria-required="true"
-                disabled={submitting}
-                aria-invalid={roomError ? true : undefined}
-                aria-describedby={
-                  roomError
-                    ? `${id}-room-hint ${id}-room-error`
-                    : `${id}-room-hint`
-                }
-                data-empty={room === "" ? "" : undefined}
-                onChange={(event) => {
-                  setRoom(toClubRoom(event.target.value) ?? "");
-                  setRoomError("");
-                }}
-              >
-                <option value="" disabled>
-                  비어 있는 교실을 선택하세요
-                </option>
-                {roomOptions.map((option) => (
-                  <option key={option} value={option}>
-                    {formatClubRoom(option)}
-                  </option>
-                ))}
-              </Select>
-            </SelectBox>
+            <TitleInput
+              ref={roomRef}
+              id={`${id}-room`}
+              value={room}
+              placeholder="교실 이름을 입력하세요"
+              aria-required="true"
+              disabled={submitting}
+              aria-invalid={roomTakenError || roomError ? true : undefined}
+              aria-describedby={
+                roomTakenError || roomError
+                  ? `${id}-room-hint ${id}-room-error`
+                  : `${id}-room-hint`
+              }
+              onChange={(event) => {
+                setRoom(event.target.value);
+                setRoomError("");
+              }}
+            />
             <Hint id={`${id}-room-hint`}>
-              다른 동아리가 쓰고 있는 교실은 목록에 나오지 않습니다.
+              교실 이름을 적습니다. 예: 2-3, 세미나 2-3, 인공지능 1실
             </Hint>
-            {roomError && (
+            {(roomTakenError || roomError) && (
               <ErrorText id={`${id}-room-error`} role="alert">
-                {roomError}
+                {roomTakenError || roomError}
               </ErrorText>
             )}
             {clubsError && <ErrorText role="alert">{clubsError}</ErrorText>}

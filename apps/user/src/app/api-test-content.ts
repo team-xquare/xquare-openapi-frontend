@@ -50,7 +50,7 @@ const QUERY_FIELDS_BY_PATH: Record<string, QueryField[]> = {
   "/clubs": [
     { key: "name", placeholder: "동아리명 (부분 일치)" },
     { key: "member", placeholder: "구성원 이름" },
-    { key: "room", placeholder: "교실 (예: ROOM_2_1)" },
+    { key: "room", placeholder: "교실 이름 (예: 2-3, 세미나 2-3)" },
     { key: "teacher", placeholder: "담당 선생님 이름" },
     { key: "page", placeholder: "페이지 (0부터)" },
     { key: "size", placeholder: "페이지 크기" },

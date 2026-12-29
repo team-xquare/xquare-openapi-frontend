@@ -2,6 +2,7 @@ import { MAX_PAGE_SIZE } from "@/lib/api-types";
 import {
   CLUB_MEMBER_MAX_COUNT,
   fetchClub,
+  formatClubRoom,
   updateClub,
   type ClubRequest,
   type ClubResponse,
@@ -29,7 +30,8 @@ function withMembers(club: ClubResponse, member: number[]): ClubRequest {
   return {
     name: club.name,
     logo: club.logo,
-    room: club.room,
+    // 예전 값(ROOM_2_3)은 지금 형식(2-3)으로 바꿔 보냄
+    room: formatClubRoom(club.room),
     manager: club.manager.id,
     member,
     teacher: club.teacher?.id ?? null,

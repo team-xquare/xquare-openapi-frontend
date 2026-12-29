@@ -22,12 +22,8 @@ import {
 } from "@/components/row-link";
 import { api } from "@/lib/api";
 import { errorMessage, isAbortError } from "@/lib/api-error";
-import { CLUB_ROOMS, type ClubResponse } from "@/lib/clubs-api";
-import {
-  fetchAllClubs,
-  formatClubRoom,
-  getClubMembers,
-} from "../club-content";
+import { formatClubRoom, type ClubResponse } from "@/lib/clubs-api";
+import { fetchAllClubs, getClubMembers } from "../club-content";
 import {
   EmptyCell,
   NoticePage as ClubPage,
@@ -98,10 +94,13 @@ export default function ClubListPage() {
   }, []);
 
   const list = clubs ?? [];
-  // 교실은 층 · 번호 순으로, 선생님은 이름이 같아도 구분되도록 id로 고름
-  const roomOptions = CLUB_ROOMS.filter((option) =>
-    list.some((club) => club.room === option),
-  );
+  // 교실은 보이는 값(2-3)으로 겹침을 빼고 숫자 크기 순(2-9 다음 2-10)으로,
+  // 선생님은 이름이 같아도 구분되도록 id로 고름
+  const roomOptions = [
+    ...new Set(
+      list.flatMap((club) => (club.room ? [formatClubRoom(club.room)] : [])),
+    ),
+  ].sort((a, b) => a.localeCompare(b, "ko", { numeric: true }));
   const teacherOptions = list
     .flatMap((club) => (club.teacher ? [club.teacher] : []))
     .filter(
@@ -114,7 +113,8 @@ export default function ClubListPage() {
   const rows = list.filter(
     (club) =>
       club.name.toLowerCase().includes(normalizedKeyword) &&
-      (!filter.room || club.room === filter.room) &&
+      (!filter.room ||
+        (!!club.room && formatClubRoom(club.room) === filter.room)) &&
       (!filter.teacher ||
         (filter.teacher === NO_TEACHER
           ? !club.teacher
@@ -161,7 +161,7 @@ export default function ClubListPage() {
             <option value="">사용 교실 전체</option>
             {roomOptions.map((option) => (
               <option key={option} value={option}>
-                {formatClubRoom(option)}
+                {option}
               </option>
             ))}
           </Select>
@@ -185,8 +185,7 @@ export default function ClubListPage() {
         <SecondaryButton type="submit">검색</SecondaryButton>
       </FilterBar>
       <ListHint>
-        사용 교실은 한 동아리만 쓸 수 있습니다. 이미 배정된 교실은 등록·수정 화면
-        목록에 나오지 않습니다.
+        사용 교실은 한 동아리만 쓸 수 있습니다.
       </ListHint>
 
       {/* 목록이 이미 보이는데 다시 불러오기가 실패하면 빈 행 자리가 없어 표 위에 알림 */}
@@ -231,7 +230,9 @@ export default function ClubListPage() {
                     {club.name}
                   </RowLink>
                 </td>
-                <td>{club.room ? formatClubRoom(club.room) : "—"}</td>
+                <td title={club.room ? formatClubRoom(club.room) : undefined}>
+                  {club.room ? formatClubRoom(club.room) : "—"}
+                </td>
                 <td>{club.manager?.name ?? "—"}</td>
                 <td>{getClubMembers(club).length}명</td>
                 <td>{club.teacher?.name ?? <Muted>미지정</Muted>}</td>
