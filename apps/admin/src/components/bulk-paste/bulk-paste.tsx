@@ -259,6 +259,9 @@ export function BulkPaste<T>({
       const index =
         submitError instanceof ApiError ? findFailedItem(message) : null;
       if (submitEach) {
+        // 서버가 답해서 막은 것이 확실한 경우. 연결이 끊기면(status 0) 서버에는 등록됐을 수 있음
+        const rejected =
+          submitError instanceof ApiError && submitError.status !== 0;
         // 등록한 줄을 붙여 넣은 칸에서 빼면 멈춘 줄이 맨 위(1번 줄)가 됨
         const stopped = results[done];
         const rest = results.slice(done).map((row) => row.cells);
@@ -273,20 +276,16 @@ export function BulkPaste<T>({
         flushSync(() => {
           if (done > 0) setText(remaining.map(joinCells).join("\n"));
           // 서버가 막은 줄만 표시해 고치기 전에는 다시 보내지 않음. 연결이 끊긴 것 등은 바로 다시 시도할 수 있게 둠
-          setServerError(
-            submitError instanceof ApiError ? { index: 0, message } : null,
-          );
+          setServerError(rejected ? { index: 0, message } : null);
           // 첫 칸(이름 등)으로 어느 줄인지 알림
           const label = stopped?.cells[0] ? `(${stopped.cells[0]})` : "";
-          // 응답을 못 받은 경우 서버에는 등록됐을 수 있음
-          const unsure =
-            submitError instanceof ApiError
-              ? ""
-              : " 응답을 받지 못해 이 줄이 이미 등록됐을 수 있으니 목록을 확인한 뒤 다시 등록해 주세요.";
+          const unsure = rejected
+            ? ""
+            : " 응답을 받지 못해 이 줄이 이미 등록됐을 수 있으니 목록을 확인한 뒤 다시 등록해 주세요.";
           setError(
             (done > 0
               ? `${done}${unit} 등록했습니다. 다음 줄${label}에서 멈췄습니다: ${message} 등록한 ${done}줄은 위 칸에서 뺐으니 고쳐서 다시 등록하면 남은 ${results.length - done}줄만 등록합니다.`
-              : `아무것도 등록하지 않았습니다. 1번 줄${label}에서 멈췄습니다: ${message}`) +
+              : `${rejected ? "아무것도 등록하지 않았습니다. " : ""}1번 줄${label}에서 멈췄습니다: ${message}`) +
               unsure,
           );
         });
